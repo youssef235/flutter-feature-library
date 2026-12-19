@@ -9,6 +9,22 @@ final class StoreCouponsConfig {
 
   static const StoreCouponsConfig defaults = StoreCouponsConfig();
 
+  /// The manifest's `history_enabled` (yes, no), read from an app's settings.
+  factory StoreCouponsConfig.fromMap(Map<String, String> values) {
+    final raw = values['history_enabled'];
+    return StoreCouponsConfig(
+      historyEnabled: switch (raw) {
+        null || 'yes' => true,
+        'no' => false,
+        _ => throw ArgumentError.value(
+          raw,
+          'history_enabled',
+          'Unknown history_enabled value.',
+        ),
+      },
+    );
+  }
+
   StoreCouponsConfig copyWith({bool? historyEnabled}) =>
       StoreCouponsConfig(historyEnabled: historyEnabled ?? this.historyEnabled);
 }

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'data/repositories/fake_profile_repository.dart';
+import 'profile_config.dart';
 import 'domain/entities/user_identity.dart';
 import 'domain/repositories/profile_repository.dart';
 import 'presentation/cubit/profile_cubit.dart';
@@ -16,8 +17,13 @@ import 'presentation/screens/profile_screen.dart';
 /// backend; the default [FakeProfileRepository] keeps the feature fully
 /// usable offline.
 final class ProfileFeature extends FeatureModule {
-  ProfileFeature({ProfileRepository? repository})
-    : _repositoryOverride = repository;
+  ProfileFeature({
+    ProfileRepository? repository,
+    this.config = const ProfileConfig(),
+  }) : _repositoryOverride = repository;
+
+  /// What the owner lets a customer edit (the manifest's `editable_fields`).
+  final ProfileConfig config;
 
   /// Rendered under the profile's own actions. A host whose template gives
   /// orders, settings and notifications no tab of their own sets this, so the
@@ -90,6 +96,9 @@ final class ProfileFeature extends FeatureModule {
     profileRoute: (_) =>
         BlocProvider.value(value: _cubit, child: const ProfileScreen()),
     editProfileRoute: (_) =>
-        BlocProvider.value(value: _cubit, child: const EditProfileScreen()),
+        BlocProvider.value(
+          value: _cubit,
+          child: EditProfileScreen(config: config),
+        ),
   };
 }

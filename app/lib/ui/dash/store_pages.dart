@@ -17,6 +17,7 @@ import 'store_banners_page.dart';
 import 'store_categories_page.dart';
 import 'store_notifications_page.dart';
 import 'store_payments_page.dart';
+import 'feature_settings_page.dart';
 import 'store_shipping_cities_page.dart';
 import 'store_support_page.dart';
 import 'store_products_page.dart';
@@ -48,6 +49,7 @@ enum StorePageKind {
   customersAdmin('customers', 'العملاء'),
   reportsAdmin('reports', 'التقارير'),
   reviewsAdmin('reviews', 'المراجعات'),
+  features('features', 'إعدادات الميزات'),
   settings('settings', 'إعدادات اللوحة');
 
   const StorePageKind(this.segment, this.label);
@@ -115,8 +117,12 @@ enum StorePageKind {
     // The counts the owner reports on: whatever the app actually took.
     StorePageKind.reportsAdmin => _commerceIds,
     StorePageKind.reviewsAdmin => _reviewIds,
-    // Not feature surfaces: the numbers and the dashboard's own settings.
-    StorePageKind.overview || StorePageKind.settings => const {},
+    // Not feature surfaces: the numbers, the app's own settings and the
+    // settings of the features it carries (which shows every installed
+    // feature, so it has no feature of its own to depend on).
+    StorePageKind.overview ||
+    StorePageKind.settings ||
+    StorePageKind.features => const {},
   };
 
   /// Whether the app has the surface behind this page. A hidden page is not
@@ -128,7 +134,11 @@ enum StorePageKind {
   }
 
   /// The two pages every dashboard has because they are not features.
-  static const _alwaysShown = {StorePageKind.overview, StorePageKind.settings};
+  static const _alwaysShown = {
+    StorePageKind.overview,
+    StorePageKind.features,
+    StorePageKind.settings,
+  };
 }
 
 /// Whether the app has the surface a page needs, asked by the pages that read
@@ -468,6 +478,11 @@ class _DashStorePageState extends State<DashStorePage> {
       store: widget.store,
     ),
     StorePageKind.overview => DashOverviewPage(
+      t: Dash.of(context),
+      app: app,
+      store: widget.store,
+    ),
+    StorePageKind.features => DashFeatureSettingsPage(
       t: Dash.of(context),
       app: app,
       store: widget.store,

@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:feature_auth/feature_auth.dart';
 
 import '../feature_groups.dart';
+import '../feature_settings_values.dart';
 import '../presets/presets.dart';
 import '../restaurant_config.dart';
 import '../shell/preview_shell.dart';
@@ -21,6 +22,28 @@ class GeneratedConfig {
     'BANNA_RESTAURANT_NAME',
   );
   static const _features = String.fromEnvironment('BANNA_FEATURES');
+
+  /// The settings the app's owner chose for its features, as JSON
+  /// (`{"catalog":{"calories":"hidden"}}`), written by the platform into the
+  /// build. Empty in a build that predates them and in the platform app: every
+  /// feature then runs on the default its manifest declares, which is what
+  /// every app did before this define existed.
+  static const _featureSettings = String.fromEnvironment(
+    'BANNA_FEATURE_SETTINGS',
+  );
+
+  static final FeatureValues featureSettings = FeatureValues.fromJson(
+    _featureSettings,
+  );
+
+  /// One feature's settings: [defaults] under the owner's choices. The
+  /// defaults are the ones the host would otherwise pass by hand (the
+  /// theme_mode default a build asks for), so a saved value wins and an
+  /// unsaved one keeps what the app did before.
+  static Map<String, String> settingsFor(
+    String featureId, [
+    Map<String, String> defaults = const {},
+  ]) => {...defaults, ...featureSettings.of(featureId)};
   static const _themeMode = String.fromEnvironment('BANNA_THEME_MODE');
   static const _primary = String.fromEnvironment('BANNA_PRIMARY');
   static const _secondary = String.fromEnvironment('BANNA_SECONDARY');

@@ -2,6 +2,8 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../profile_config.dart';
+
 import '../cubit/profile_cubit.dart';
 import '../cubit/profile_state.dart';
 
@@ -10,7 +12,13 @@ import '../cubit/profile_state.dart';
 /// (rule 12): field contents go straight to `ProfileCubit.save`; validation is
 /// limited to what the form itself needs (a name must exist to render).
 class EditProfileScreen extends StatefulWidget {
-  const EditProfileScreen({super.key});
+  const EditProfileScreen({
+    super.key,
+    this.config = const ProfileConfig(),
+  });
+
+  /// Which fields this app lets a customer change.
+  final ProfileConfig config;
 
   @override
   State<EditProfileScreen> createState() => _EditProfileScreenState();
@@ -82,6 +90,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     ? 'الاسم مطلوب'
                     : null,
               ),
+              if (widget.config.editableFields != EditableFields.nameOnly) ...[
               Divider(height: 1, thickness: 1, color: Midnight.line),
               _Field(
                 fieldKey: const Key('profile_phone_field'),
@@ -90,6 +99,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 hint: 'أضف رقم هاتفك',
                 keyboardType: TextInputType.phone,
               ),
+              ],
+              if (widget.config.editableFields == EditableFields.full) ...[
               Divider(height: 1, thickness: 1, color: Midnight.line),
               _Field(
                 fieldKey: const Key('profile_bio_field'),
@@ -98,6 +109,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 hint: 'اكتب سطرين عنك',
                 maxLines: 3,
               ),
+              ],
               Divider(height: 1, thickness: 1, color: Midnight.line),
               if (state.status == ProfileStatus.error && state.message != null)
                 Padding(

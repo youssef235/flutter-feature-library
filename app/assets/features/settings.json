@@ -1,0 +1,1153 @@
+{
+  "features": {
+    "addresses": {
+      "name": {
+        "ar": "العناوين",
+        "en": "Addresses"
+      },
+      "settings": {
+        "max_addresses": {
+          "customerEditable": true,
+          "default": "unlimited",
+          "label": {
+            "ar": "أقصى عدد عناوين العميل يقدر يحفظها",
+            "en": "Most addresses a customer can save"
+          },
+          "options": [
+            {
+              "ar": "٥ عناوين",
+              "en": "5 addresses",
+              "value": "5"
+            },
+            {
+              "ar": "١٠ عناوين",
+              "en": "10 addresses",
+              "value": "10"
+            },
+            {
+              "ar": "بلا حد",
+              "en": "No limit",
+              "value": "unlimited"
+            }
+          ]
+        }
+      }
+    },
+    "admin": {
+      "name": {
+        "ar": "لوحة التحكم",
+        "en": "Dashboard"
+      },
+      "settings": {
+        "allow_image_url_entry": {
+          "customerEditable": true,
+          "default": "true",
+          "label": {
+            "ar": "لصق رابط صورة",
+            "en": "Pasting an image link"
+          },
+          "options": [
+            {
+              "ar": "مسموح",
+              "en": "Allowed",
+              "value": "true"
+            },
+            {
+              "ar": "مقفول",
+              "en": "Locked",
+              "value": "false"
+            }
+          ]
+        }
+      }
+    },
+    "auth": {
+      "name": {
+        "ar": "الحسابات وتسجيل الدخول",
+        "en": "Accounts and sign-in"
+      },
+      "settings": {
+        "identifier_mode": {
+          "customerEditable": true,
+          "default": "email",
+          "label": {
+            "ar": "العميل بيسجل دخوله بإيه",
+            "en": "How customers sign in"
+          },
+          "options": [
+            {
+              "ar": "بالإيميل",
+              "en": "Email",
+              "value": "email"
+            },
+            {
+              "ar": "بالموبايل",
+              "en": "Phone number",
+              "value": "phone"
+            },
+            {
+              "ar": "اسم وكلمة سر",
+              "en": "Name and password",
+              "value": "name_password"
+            },
+            {
+              "ar": "سوشيال",
+              "en": "Social sign-in",
+              "value": "social"
+            }
+          ]
+        },
+        "social_login": {
+          "customerEditable": true,
+          "default": "disabled",
+          "label": {
+            "ar": "قسم الدخول بالسوشيال",
+            "en": "Social sign-in section"
+          },
+          "options": [
+            {
+              "ar": "مفعّل",
+              "en": "Enabled",
+              "value": "enabled"
+            },
+            {
+              "ar": "مقفول",
+              "en": "Off",
+              "value": "disabled"
+            }
+          ]
+        }
+      }
+    },
+    "banners": {
+      "name": {
+        "ar": "البنرات",
+        "en": "Banners"
+      },
+      "settings": {
+        "auto_play": {
+          "customerEditable": false,
+          "default": "off",
+          "label": {
+            "ar": "يتحرك لوحده",
+            "en": "Move on its own"
+          },
+          "options": [
+            {
+              "ar": "لأ",
+              "en": "Off",
+              "value": "off"
+            },
+            {
+              "ar": "آه",
+              "en": "On",
+              "value": "on"
+            }
+          ]
+        },
+        "interval_seconds": {
+          "customerEditable": true,
+          "default": "4",
+          "label": {
+            "ar": "ثواني بين البنر والتاني",
+            "en": "Seconds between banners"
+          },
+          "options": [
+            {
+              "ar": "٣ ثواني",
+              "en": "3 seconds",
+              "value": "3"
+            },
+            {
+              "ar": "٤ ثواني",
+              "en": "4 seconds",
+              "value": "4"
+            },
+            {
+              "ar": "٥ ثواني",
+              "en": "5 seconds",
+              "value": "5"
+            },
+            {
+              "ar": "٦ ثواني",
+              "en": "6 seconds",
+              "value": "6"
+            }
+          ]
+        },
+        "max_banners": {
+          "customerEditable": true,
+          "default": "10",
+          "label": {
+            "ar": "أقصى عدد بنرات",
+            "en": "Most banners shown"
+          },
+          "options": [
+            {
+              "ar": "٥ بنرات",
+              "en": "5 banners",
+              "value": "5"
+            },
+            {
+              "ar": "١٠ بنرات",
+              "en": "10 banners",
+              "value": "10"
+            }
+          ]
+        }
+      }
+    },
+    "booking_branches": {
+      "name": {
+        "ar": "فروع الحجز",
+        "en": "Booking branches"
+      },
+      "settings": {
+        "directions_enabled": {
+          "customerEditable": true,
+          "default": "yes",
+          "label": {
+            "ar": "زرار الاتجاهات",
+            "en": "Directions button"
+          },
+          "options": [
+            {
+              "ar": "آه",
+              "en": "Yes",
+              "value": "yes"
+            },
+            {
+              "ar": "لأ",
+              "en": "No",
+              "value": "no"
+            }
+          ]
+        }
+      }
+    },
+    "booking_catalog": {
+      "name": {
+        "ar": "كتالوج الحجوزات",
+        "en": "Booking catalog"
+      },
+      "settings": {
+        "promo_enabled": {
+          "customerEditable": true,
+          "default": "yes",
+          "label": {
+            "ar": "قسم العروض",
+            "en": "Offers section"
+          },
+          "options": [
+            {
+              "ar": "آه",
+              "en": "Yes",
+              "value": "yes"
+            },
+            {
+              "ar": "لأ",
+              "en": "No",
+              "value": "no"
+            }
+          ]
+        }
+      }
+    },
+    "booking_chat": {
+      "name": {
+        "ar": "دردشة الحجز",
+        "en": "Booking chat"
+      },
+      "settings": {
+        "quick_replies_enabled": {
+          "customerEditable": true,
+          "default": "yes",
+          "label": {
+            "ar": "ردود سريعة",
+            "en": "Quick replies"
+          },
+          "options": [
+            {
+              "ar": "آه",
+              "en": "Yes",
+              "value": "yes"
+            },
+            {
+              "ar": "لأ",
+              "en": "No",
+              "value": "no"
+            }
+          ]
+        }
+      }
+    },
+    "booking_flow": {
+      "name": {
+        "ar": "خطوات الحجز",
+        "en": "Booking flow"
+      },
+      "settings": {
+        "deposit_option_enabled": {
+          "customerEditable": true,
+          "default": "yes",
+          "label": {
+            "ar": "خيار العربون",
+            "en": "Deposit option"
+          },
+          "options": [
+            {
+              "ar": "آه",
+              "en": "Yes",
+              "value": "yes"
+            },
+            {
+              "ar": "لأ",
+              "en": "No",
+              "value": "no"
+            }
+          ]
+        }
+      }
+    },
+    "booking_rating": {
+      "name": {
+        "ar": "تقييم الحجز",
+        "en": "Booking reviews"
+      },
+      "settings": {
+        "tips_enabled": {
+          "customerEditable": true,
+          "default": "yes",
+          "label": {
+            "ar": "البقشيش على الحجز",
+            "en": "Tip on a booking"
+          },
+          "options": [
+            {
+              "ar": "آه",
+              "en": "Yes",
+              "value": "yes"
+            },
+            {
+              "ar": "لأ",
+              "en": "No",
+              "value": "no"
+            }
+          ]
+        }
+      }
+    },
+    "booking_reminders": {
+      "name": {
+        "ar": "تذكيرات الحجز",
+        "en": "Booking reminders"
+      },
+      "settings": {
+        "travel_alert_enabled": {
+          "customerEditable": true,
+          "default": "yes",
+          "label": {
+            "ar": "تنبيه قبل الميعاد",
+            "en": "Reminder before the visit"
+          },
+          "options": [
+            {
+              "ar": "آه",
+              "en": "Yes",
+              "value": "yes"
+            },
+            {
+              "ar": "لأ",
+              "en": "No",
+              "value": "no"
+            }
+          ]
+        }
+      }
+    },
+    "booking_search": {
+      "name": {
+        "ar": "بحث الحجوزات",
+        "en": "Booking search"
+      },
+      "settings": {
+        "search_sort_enabled": {
+          "customerEditable": true,
+          "default": "yes",
+          "label": {
+            "ar": "ترتيب نتائج البحث",
+            "en": "Sorting the search results"
+          },
+          "options": [
+            {
+              "ar": "آه",
+              "en": "Yes",
+              "value": "yes"
+            },
+            {
+              "ar": "لأ",
+              "en": "No",
+              "value": "no"
+            }
+          ]
+        }
+      }
+    },
+    "cart": {
+      "name": {
+        "ar": "السلة",
+        "en": "Cart"
+      },
+      "settings": {
+        "coupons": {
+          "customerEditable": true,
+          "default": "enabled",
+          "label": {
+            "ar": "الكوبونات في السلة",
+            "en": "Coupons in the cart"
+          },
+          "options": [
+            {
+              "ar": "مفعّل",
+              "en": "Enabled",
+              "value": "enabled"
+            },
+            {
+              "ar": "مقفول",
+              "en": "Off",
+              "value": "disabled"
+            }
+          ]
+        },
+        "service_fee": {
+          "customerEditable": true,
+          "default": "charged",
+          "label": {
+            "ar": "رسوم الخدمة",
+            "en": "Service fee"
+          },
+          "options": [
+            {
+              "ar": "بتتحسب",
+              "en": "Charged",
+              "value": "charged"
+            },
+            {
+              "ar": "مجانية",
+              "en": "Free",
+              "value": "free"
+            }
+          ]
+        }
+      }
+    },
+    "catalog": {
+      "name": {
+        "ar": "قائمة الطعام",
+        "en": "Menu"
+      },
+      "settings": {
+        "calories": {
+          "customerEditable": true,
+          "default": "visible",
+          "label": {
+            "ar": "السعرات على الصنف",
+            "en": "Calories on a dish"
+          },
+          "options": [
+            {
+              "ar": "ظاهرة",
+              "en": "Shown",
+              "value": "visible"
+            },
+            {
+              "ar": "مخفية",
+              "en": "Hidden",
+              "value": "hidden"
+            }
+          ]
+        },
+        "ratings": {
+          "customerEditable": true,
+          "default": "visible",
+          "label": {
+            "ar": "التقييمات في المنيو",
+            "en": "Ratings on the menu"
+          },
+          "options": [
+            {
+              "ar": "ظاهرة",
+              "en": "Shown",
+              "value": "visible"
+            },
+            {
+              "ar": "مخفية",
+              "en": "Hidden",
+              "value": "hidden"
+            }
+          ]
+        }
+      }
+    },
+    "coupons": {
+      "name": {
+        "ar": "الكوبونات",
+        "en": "Coupons"
+      },
+      "settings": {
+        "progress_visible": {
+          "customerEditable": true,
+          "default": "yes",
+          "label": {
+            "ar": "شريط تقدّم الكوبون",
+            "en": "Coupon progress bar"
+          },
+          "options": [
+            {
+              "ar": "آه",
+              "en": "Yes",
+              "value": "yes"
+            },
+            {
+              "ar": "لأ",
+              "en": "No",
+              "value": "no"
+            }
+          ]
+        }
+      }
+    },
+    "favorites": {
+      "name": {
+        "ar": "المفضلة",
+        "en": "Favorites"
+      },
+      "settings": {
+        "ratings": {
+          "customerEditable": true,
+          "default": "visible",
+          "label": {
+            "ar": "التقييمات في المفضلة",
+            "en": "Ratings in favorites"
+          },
+          "options": [
+            {
+              "ar": "ظاهرة",
+              "en": "Shown",
+              "value": "visible"
+            },
+            {
+              "ar": "مخفية",
+              "en": "Hidden",
+              "value": "hidden"
+            }
+          ]
+        }
+      }
+    },
+    "loyalty": {
+      "name": {
+        "ar": "نقاط الولاء",
+        "en": "Loyalty points"
+      },
+      "settings": {
+        "redeem_enabled": {
+          "customerEditable": true,
+          "default": "yes",
+          "label": {
+            "ar": "استبدال النقاط",
+            "en": "Redeeming points"
+          },
+          "options": [
+            {
+              "ar": "آه",
+              "en": "Yes",
+              "value": "yes"
+            },
+            {
+              "ar": "لأ",
+              "en": "No",
+              "value": "no"
+            }
+          ]
+        }
+      }
+    },
+    "my_bookings": {
+      "name": {
+        "ar": "حجوزاتي",
+        "en": "My bookings"
+      },
+      "settings": {
+        "cancel_enabled": {
+          "customerEditable": true,
+          "default": "yes",
+          "label": {
+            "ar": "إلغاء الحجز",
+            "en": "Cancelling a booking"
+          },
+          "options": [
+            {
+              "ar": "آه",
+              "en": "Yes",
+              "value": "yes"
+            },
+            {
+              "ar": "لأ",
+              "en": "No",
+              "value": "no"
+            }
+          ]
+        }
+      }
+    },
+    "notifications": {
+      "name": {
+        "ar": "الإشعارات",
+        "en": "Notifications"
+      },
+      "settings": {
+        "grouping": {
+          "customerEditable": true,
+          "default": "by_day",
+          "label": {
+            "ar": "تجميع الإشعارات",
+            "en": "How the inbox groups"
+          },
+          "options": [
+            {
+              "ar": "باليوم",
+              "en": "Grouped by day",
+              "value": "by_day"
+            },
+            {
+              "ar": "قائمة واحدة",
+              "en": "One list",
+              "value": "flat"
+            }
+          ]
+        },
+        "mark_all_button": {
+          "customerEditable": true,
+          "default": "enabled",
+          "label": {
+            "ar": "زرار تعليم الكل كمقروء",
+            "en": "Mark-all-read button"
+          },
+          "options": [
+            {
+              "ar": "مفعّل",
+              "en": "Enabled",
+              "value": "enabled"
+            },
+            {
+              "ar": "مقفول",
+              "en": "Off",
+              "value": "disabled"
+            }
+          ]
+        }
+      }
+    },
+    "orders": {
+      "name": {
+        "ar": "الطلبات",
+        "en": "Orders"
+      },
+      "settings": {
+        "notes": {
+          "customerEditable": true,
+          "default": "enabled",
+          "label": {
+            "ar": "ملاحظات على الطلب",
+            "en": "Notes on an order"
+          },
+          "options": [
+            {
+              "ar": "مفعّل",
+              "en": "Enabled",
+              "value": "enabled"
+            },
+            {
+              "ar": "مقفول",
+              "en": "Off",
+              "value": "disabled"
+            }
+          ]
+        },
+        "pickup": {
+          "customerEditable": true,
+          "default": "enabled",
+          "label": {
+            "ar": "الاستلام من الفرع",
+            "en": "Pick up from the branch"
+          },
+          "options": [
+            {
+              "ar": "مفعّل",
+              "en": "Enabled",
+              "value": "enabled"
+            },
+            {
+              "ar": "مقفول",
+              "en": "Off",
+              "value": "disabled"
+            }
+          ]
+        }
+      }
+    },
+    "profile": {
+      "name": {
+        "ar": "الملف الشخصي",
+        "en": "Profile"
+      },
+      "settings": {
+        "avatar": {
+          "customerEditable": false,
+          "default": "enabled",
+          "label": {
+            "ar": "صورة البروفايل",
+            "en": "Profile picture"
+          },
+          "options": [
+            {
+              "ar": "مفعّل",
+              "en": "Enabled",
+              "value": "enabled"
+            },
+            {
+              "ar": "مقفول",
+              "en": "Off",
+              "value": "disabled"
+            }
+          ]
+        },
+        "editable_fields": {
+          "customerEditable": true,
+          "default": "full",
+          "label": {
+            "ar": "العميل يعدّل إيه في بياناته",
+            "en": "What a customer can edit"
+          },
+          "options": [
+            {
+              "ar": "الاسم بس",
+              "en": "Name only",
+              "value": "name_only"
+            },
+            {
+              "ar": "الاسم والموبايل",
+              "en": "Name and phone",
+              "value": "name_and_phone"
+            },
+            {
+              "ar": "كل الحقول",
+              "en": "Every field",
+              "value": "full"
+            }
+          ]
+        }
+      }
+    },
+    "rating": {
+      "name": {
+        "ar": "التقييم",
+        "en": "Ratings"
+      },
+      "settings": {
+        "courier_tip": {
+          "customerEditable": true,
+          "default": "enabled",
+          "label": {
+            "ar": "بقشيش الطيار",
+            "en": "Courier tip"
+          },
+          "options": [
+            {
+              "ar": "مفعّل",
+              "en": "Enabled",
+              "value": "enabled"
+            },
+            {
+              "ar": "مقفول",
+              "en": "Off",
+              "value": "disabled"
+            }
+          ]
+        }
+      }
+    },
+    "settings": {
+      "name": {
+        "ar": "الإعدادات",
+        "en": "Settings"
+      },
+      "settings": {
+        "languages": {
+          "customerEditable": true,
+          "default": "en_ar",
+          "label": {
+            "ar": "لغات التطبيق",
+            "en": "Languages in the app"
+          },
+          "options": [
+            {
+              "ar": "عربي وإنجليزي",
+              "en": "Arabic and English",
+              "value": "en_ar"
+            },
+            {
+              "ar": "عربي بس",
+              "en": "Arabic only",
+              "value": "en_only"
+            }
+          ]
+        },
+        "notifications_toggle": {
+          "customerEditable": true,
+          "default": "enabled",
+          "label": {
+            "ar": "مفتاح الإشعارات",
+            "en": "Notifications switch"
+          },
+          "options": [
+            {
+              "ar": "مفعّل",
+              "en": "Enabled",
+              "value": "enabled"
+            },
+            {
+              "ar": "مقفول",
+              "en": "Off",
+              "value": "disabled"
+            }
+          ]
+        },
+        "theme_picker": {
+          "customerEditable": true,
+          "default": "enabled",
+          "label": {
+            "ar": "اختيار المظهر",
+            "en": "Appearance picker"
+          },
+          "options": [
+            {
+              "ar": "مفعّل",
+              "en": "Enabled",
+              "value": "enabled"
+            },
+            {
+              "ar": "مقفول",
+              "en": "Off",
+              "value": "disabled"
+            }
+          ]
+        }
+      }
+    },
+    "store_cart": {
+      "name": {
+        "ar": "سلة المتجر",
+        "en": "Store cart"
+      },
+      "settings": {
+        "free_shipping_threshold": {
+          "customerEditable": true,
+          "default": "5000",
+          "label": {
+            "ar": "التوصيل مجاني من",
+            "en": "Free delivery from"
+          },
+          "options": [
+            {
+              "ar": "٥٠٠٠ ج.م",
+              "en": "EGP 5,000",
+              "value": "5000"
+            },
+            {
+              "ar": "٣٠٠٠ ج.م",
+              "en": "EGP 3,000",
+              "value": "3000"
+            },
+            {
+              "ar": "من غير حد",
+              "en": "No threshold",
+              "value": "0"
+            }
+          ]
+        }
+      }
+    },
+    "store_catalog": {
+      "name": {
+        "ar": "كتالوج المتجر",
+        "en": "Store catalog"
+      },
+      "settings": {
+        "flash_sale_enabled": {
+          "customerEditable": true,
+          "default": "yes",
+          "label": {
+            "ar": "العرض السريع",
+            "en": "Flash sale"
+          },
+          "options": [
+            {
+              "ar": "آه",
+              "en": "Yes",
+              "value": "yes"
+            },
+            {
+              "ar": "لأ",
+              "en": "No",
+              "value": "no"
+            }
+          ]
+        },
+        "reviews_enabled": {
+          "customerEditable": true,
+          "default": "yes",
+          "label": {
+            "ar": "مراجعات المنتجات",
+            "en": "Product reviews"
+          },
+          "options": [
+            {
+              "ar": "آه",
+              "en": "Yes",
+              "value": "yes"
+            },
+            {
+              "ar": "لأ",
+              "en": "No",
+              "value": "no"
+            }
+          ]
+        }
+      }
+    },
+    "store_coupons": {
+      "name": {
+        "ar": "كوبونات المتجر",
+        "en": "Store coupons"
+      },
+      "settings": {
+        "history_enabled": {
+          "customerEditable": true,
+          "default": "yes",
+          "label": {
+            "ar": "سجل الكوبونات المستخدمة",
+            "en": "Used-coupons history"
+          },
+          "options": [
+            {
+              "ar": "آه",
+              "en": "Yes",
+              "value": "yes"
+            },
+            {
+              "ar": "لأ",
+              "en": "No",
+              "value": "no"
+            }
+          ]
+        }
+      }
+    },
+    "store_favorites": {
+      "name": {
+        "ar": "مفضلة المتجر",
+        "en": "Store favorites"
+      },
+      "settings": {
+        "grid_columns": {
+          "customerEditable": true,
+          "default": "2",
+          "label": {
+            "ar": "أعمدة المفضلة",
+            "en": "Columns in favorites"
+          },
+          "options": [
+            {
+              "ar": "عمودين",
+              "en": "Two columns",
+              "value": "2"
+            },
+            {
+              "ar": "٣ أعمدة",
+              "en": "Three columns",
+              "value": "3"
+            }
+          ]
+        }
+      }
+    },
+    "store_orders": {
+      "name": {
+        "ar": "طلبات المتجر",
+        "en": "Store orders"
+      },
+      "settings": {
+        "show_canceled_tab": {
+          "customerEditable": true,
+          "default": "yes",
+          "label": {
+            "ar": "تاب الملغية",
+            "en": "Cancelled tab"
+          },
+          "options": [
+            {
+              "ar": "آه",
+              "en": "Yes",
+              "value": "yes"
+            },
+            {
+              "ar": "لأ",
+              "en": "No",
+              "value": "no"
+            }
+          ]
+        }
+      }
+    },
+    "store_payment": {
+      "name": {
+        "ar": "الدفع",
+        "en": "Payment"
+      },
+      "settings": {
+        "installments_enabled": {
+          "customerEditable": true,
+          "default": "yes",
+          "label": {
+            "ar": "التقسيط",
+            "en": "Instalments"
+          },
+          "options": [
+            {
+              "ar": "آه",
+              "en": "Yes",
+              "value": "yes"
+            },
+            {
+              "ar": "لأ",
+              "en": "No",
+              "value": "no"
+            }
+          ]
+        }
+      }
+    },
+    "store_support": {
+      "name": {
+        "ar": "دعم المتجر",
+        "en": "Store support"
+      },
+      "settings": {
+        "quick_replies_enabled": {
+          "customerEditable": true,
+          "default": "yes",
+          "label": {
+            "ar": "ردود سريعة",
+            "en": "Quick replies"
+          },
+          "options": [
+            {
+              "ar": "آه",
+              "en": "Yes",
+              "value": "yes"
+            },
+            {
+              "ar": "لأ",
+              "en": "No",
+              "value": "no"
+            }
+          ]
+        }
+      }
+    },
+    "support": {
+      "name": {
+        "ar": "الدعم",
+        "en": "Support"
+      },
+      "settings": {
+        "quick_replies_enabled": {
+          "customerEditable": true,
+          "default": "yes",
+          "label": {
+            "ar": "ردود سريعة",
+            "en": "Quick replies"
+          },
+          "options": [
+            {
+              "ar": "آه",
+              "en": "Yes",
+              "value": "yes"
+            },
+            {
+              "ar": "لأ",
+              "en": "No",
+              "value": "no"
+            }
+          ]
+        }
+      }
+    },
+    "theme_mode": {
+      "name": {
+        "ar": "المظهر",
+        "en": "Appearance"
+      },
+      "settings": {
+        "default_mode": {
+          "customerEditable": true,
+          "default": "light",
+          "label": {
+            "ar": "المظهر لما التطبيق يفتح",
+            "en": "Appearance when the app opens"
+          },
+          "options": [
+            {
+              "ar": "فاتح",
+              "en": "Light",
+              "value": "light"
+            },
+            {
+              "ar": "غامق",
+              "en": "Dark",
+              "value": "dark"
+            },
+            {
+              "ar": "زي النظام",
+              "en": "Follow the phone",
+              "value": "system"
+            }
+          ]
+        },
+        "persist_choice": {
+          "customerEditable": true,
+          "default": "enabled",
+          "label": {
+            "ar": "افتكر اختيار العميل",
+            "en": "Remember the customer's pick"
+          },
+          "options": [
+            {
+              "ar": "مفعّل",
+              "en": "Enabled",
+              "value": "enabled"
+            },
+            {
+              "ar": "مقفول",
+              "en": "Off",
+              "value": "disabled"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "schema": 1
+}
