@@ -1,0 +1,35 @@
+# GENERATED from feature.manifest.json by tools/manifests.py --write. Do not edit by hand.
+# Module manifest - the machine-readable contract the platform's composition engine resolves builds from.
+module:
+  id: prescription
+  name: Prescription
+  version: 0.1.0
+  schemaVersion: 1
+  category: template
+
+  dependencies:
+    - core
+
+  compatible_with:
+    - auth
+    - profile
+    - settings
+    - notifications
+    - store_catalog
+    - store_cart
+    - store_orders
+    - store_payment
+    - store_support
+
+  conflicts: []
+
+  provides:
+    - prescription_upload
+
+  requires: []
+
+  files:
+    - 'lib/'
+
+  # Declared configuration contract (standing rule 9).
+  configuration: {}

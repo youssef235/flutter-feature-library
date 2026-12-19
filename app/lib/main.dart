@@ -38,6 +38,7 @@ import 'package:feature_booking_chat/feature_booking_chat.dart';
 import 'package:feature_booking_search/feature_booking_search.dart';
 import 'package:feature_booking_reminders/feature_booking_reminders.dart';
 import 'package:feature_my_bookings/feature_my_bookings.dart';
+import 'package:feature_prescription/feature_prescription.dart';
 import 'package:feature_store_orders/feature_store_orders.dart';
 import 'package:feature_store_payment/feature_store_payment.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -55,6 +56,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'components_screen.dart';
 import 'preview_samples/preview_sample_data.dart';
 import 'preview_session.dart';
+import 'prescription_picker.dart';
 import 'shell/more_screen.dart';
 import 'shell/preview_shell.dart';
 import 'shell/inline_preview.dart';
@@ -451,6 +453,12 @@ Future<void> main() async {
           ? null
           : SpringBootStoreOrdersRepository(apiClient: apiClient),
     )..init(context),
+    PrescriptionFeature(
+      pick: pickPrescriptionPhoto,
+      repository: apiClient == null
+          ? null
+          : SpringBootPrescriptionRepository(apiClient: apiClient),
+    )..init(context),
     StoreFavoritesFeature(
       config: StoreFavoritesConfig.fromMap(BuildConfig.featureSettingsFor('store_favorites')),
       repository: apiClient == null
@@ -670,6 +678,11 @@ class _BannaAppState extends State<BannaApp> {
         MenuCartBar(cubit: _cartFeature?.cubit, onOpen: _openCart);
     _catalogFeature?.headerActionBuilder = (context) =>
         MenuCartIcon(cubit: _cartFeature?.cubit, onOpen: _openCart);
+    // The orders card's prescription button: the navigator lives here, so
+    // the hook is wired here and not where the features are built.
+    for (final f in widget.features.whereType<StoreOrdersFeature>()) {
+      f.onPrescriptionTap = _openPrescription;
+    }
     // The store's payment step: the cart announces a checkout with its
     // total, the host opens the payment screen, and the order is placed
     // only after the payment reads PAID (or straight away when no payment
@@ -1315,6 +1328,21 @@ class _BannaAppState extends State<BannaApp> {
                   ? PlatformLoginPage(auth: auth)
                   : e.value(ctx),
     };
+  }
+
+  /// Opens the prescription screen for one order. The orders card only says
+  /// which order asked (no feature imports another), so the host owns the
+  /// route and the customer id the list was loaded with.
+  void _openPrescription(StoreOrder order) {
+    final orders = widget.features.whereType<StoreOrdersFeature>().firstOrNull;
+    _navigatorKey.currentState?.pushNamed(
+      PrescriptionUploadScreen.route,
+      arguments: PrescriptionUploadArgs(
+        userId: orders?.userId ?? 'preview-customer',
+        number: order.number,
+        alreadySent: order.hasPrescription,
+      ),
+    );
   }
 
   @override

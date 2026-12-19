@@ -94,6 +94,10 @@ dependencies:
   feature_banners:
     path: ../features/banners
   # END FEATURES
+  # Platform-only for now: the prescription screen is wired by hand in
+  # main.dart until the feature is in the catalogue.
+  feature_prescription:
+    path: ../features/prescription
   # Builder-only screens (store owner admin). Not a composed feature.
   feature_admin:
     path: ../features/admin

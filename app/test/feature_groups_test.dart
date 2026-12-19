@@ -27,8 +27,8 @@ void main() {
           ? 'core'
           : m['group'] as String;
     }
-    // 31 since `banners` joined as a shared feature (its own manifest).
-    expect(want.length, 31);
+    // 32 since `prescription` joined as a store feature (its own manifest).
+    expect(want.length, 32);
     expect(featureGroups, want);
   });
 
@@ -52,7 +52,15 @@ void main() {
     // the old default put them in restaurant by accident.
     // addresses is shared too: it belongs to the account, not to one
     // template, so a restaurant app and a store app both get it.
-    expect(different, {'admin', 'theme_mode', 'banners', 'addresses'});
+    // prescription is a store feature in its manifest; the old default put
+    // every id that did not start with store_ into restaurant.
+    expect(different, {
+      'admin',
+      'theme_mode',
+      'banners',
+      'addresses',
+      'prescription',
+    });
     expect(loaderGroupOf('banners'), 'shared');
     expect(loaderGroupOf('admin'), 'shared');
     expect(loaderGroupOf('theme_mode'), 'shared');

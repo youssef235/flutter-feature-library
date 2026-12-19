@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:app_core/app_core.dart';
 import 'package:banna_app/apps_store.dart';
 import 'package:banna_app/owner_admin_api.dart';
@@ -15,6 +16,10 @@ import 'support/memory_apps_api.dart';
 /// what is proven here.
 class _FakeApi implements OwnerAdminApi {
   List<ShippingCity> cities = const [];
+
+  @override
+  Future<Uint8List> orderPrescription(String appId, String orderId) async =>
+      Uint8List.fromList([1, 2, 3]);
 
   @override
   Future<List<ShippingCity>> shippingCities(String appId) async => cities;

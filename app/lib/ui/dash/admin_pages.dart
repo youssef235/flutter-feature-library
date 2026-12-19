@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../apps_store.dart';
@@ -391,6 +393,76 @@ class _DashOrdersAdminPageState extends State<DashOrdersAdminPage> {
     }
   }
 
+  /// The prescription the customer sent, read only when the owner asks for
+  /// it: the list carries the flag, never the image.
+  Future<void> _showPrescription(OwnerOrder order) async {
+    final api = _api;
+    if (api == null) return;
+    Uint8List bytes;
+    try {
+      bytes = await api.orderPrescription(widget.app.id, order.id);
+    } catch (e) {
+      if (!mounted) return;
+      showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('الروشتة'),
+          content: Text(friendlyApiMessage(e)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('تمام'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => Dialog(
+        key: const Key('prescription.dialog'),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              child: Row(
+                children: [
+                  Text(
+                    'روشتة الطلب ${order.number}',
+                    style: widget.t.a(15, FontWeight.w700),
+                  ),
+                  const Spacer(),
+                  IconButton(
+                    onPressed: () => Navigator.of(ctx).pop(),
+                    icon: const Icon(Icons.close, size: 18),
+                  ),
+                ],
+              ),
+            ),
+            Flexible(
+              child: InteractiveViewer(
+                maxScale: 4,
+                child: Image.memory(
+                  bytes,
+                  key: const Key('prescription.image'),
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, _, _) => const Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Text('الصورة مش واضحة للعرض.'),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
+        ),
+      ),
+    );
+  }
+
   /// The row's action: the states the server accepts from where this order
   /// stands. A finished order offers nothing, so no dead button is drawn.
   Widget _statusAction(Dash t, OwnerOrder order) {
@@ -558,7 +630,27 @@ class _DashOrdersAdminPageState extends State<DashOrdersAdminPage> {
                       flex: 2,
                     ),
                     ownerCell(t, dashDayLabel(o.placedAt), flex: 3),
-                    (1, _statusAction(t, o)),
+                    (
+                      1,
+                      // A narrow action column: the two controls wrap
+                      // instead of pushing the row past its edge.
+                      Wrap(
+                        spacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          if (o.hasPrescription)
+                            TextButton(
+                              key: Key('orders.prescription.${o.id}'),
+                              onPressed: () => _showPrescription(o),
+                              child: Text(
+                                'الروشتة',
+                                style: t.p(11.5, FontWeight.w700, t.accent),
+                              ),
+                            ),
+                          _statusAction(t, o),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
             ],

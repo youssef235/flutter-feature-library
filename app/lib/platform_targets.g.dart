@@ -22,6 +22,7 @@ const Map<String, List<String>> featureTargets = {
   'my_bookings': ['android', 'web'],
   'notifications': ['android', 'web'],
   'orders': ['android', 'web'],
+  'prescription': ['android', 'web'],
   'profile': ['android', 'web'],
   'rating': ['android', 'web'],
   'settings': ['android', 'web'],

@@ -20,6 +20,7 @@ const Map<String, String> featureGroups = {
   'my_bookings': 'bookings',
   'notifications': 'core',
   'orders': 'restaurant',
+  'prescription': 'store',
   'profile': 'core',
   'rating': 'restaurant',
   'settings': 'core',

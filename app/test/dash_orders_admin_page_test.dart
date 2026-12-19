@@ -23,6 +23,7 @@ OwnerOrder _order(
   String status = 'placed',
   String customerName = '',
   String customerPhone = '',
+  bool hasPrescription = false,
 }) => OwnerOrder(
   source: 'store',
   id: 'o-$number',
@@ -33,6 +34,7 @@ OwnerOrder _order(
   placedAt: '2026-12-01T20:15:00Z',
   customerName: customerName,
   customerPhone: customerPhone,
+  hasPrescription: hasPrescription,
 );
 
 void main() {
@@ -205,5 +207,48 @@ void main() {
     expect(api.calls, contains('setOrderStatus:o-#1001:CANCELED'));
     expect(find.text('ملغية'), findsOneWidget);
     expect(find.text('قيد التحضير'), findsNothing);
+  });
+
+  testWidgets('an order with a prescription offers it, and only then', (
+    tester,
+  ) async {
+    final api = FakeOwnerAdminApi()
+      ..ordersPage = Paged(
+        items: [_order('#1001', hasPrescription: true), _order('#1002')],
+        page: 0,
+        size: 20,
+        total: 2,
+      );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: DashOrdersAdminPage(
+              t: Dash.of(context),
+              app: _app(),
+              store: AppsStore.memory(api: MemoryAppsApi()),
+              api: api,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Only the order that has one offers the button, and nothing was read
+    // until the owner pressed it.
+    expect(
+      find.byKey(const Key('orders.prescription.o-#1001')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('orders.prescription.o-#1002')), findsNothing);
+    expect(api.calls.where((c) => c.startsWith('orderPrescription')), isEmpty);
+
+    await tester.tap(find.byKey(const Key('orders.prescription.o-#1001')));
+    await tester.pumpAndSettle();
+
+    expect(api.calls, contains('orderPrescription:o-#1001'));
+    expect(find.byKey(const Key('prescription.dialog')), findsOneWidget);
+    expect(find.textContaining('روشتة الطلب #1001'), findsOneWidget);
   });
 }

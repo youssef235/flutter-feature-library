@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:app_core/app_core.dart';
 
 import 'apps_api.dart' show HttpAppsApi;
@@ -32,6 +34,12 @@ abstract interface class OwnerAdminApi {
     String orderId,
     OrderStatus status,
   );
+
+  /// `GET /api/v1/store-admin/{appId}/orders/{orderId}/prescription` — the
+  /// image the customer sent, as bytes behind the platform token. Read only
+  /// when the owner opens it; the list carries [OwnerOrder.hasPrescription]
+  /// and never an image.
+  Future<Uint8List> orderPrescription(String appId, String orderId);
 
   /// `GET /api/v1/owner-admin/{appId}/customers` —
   /// `{items:[{userId, displayName, email}], page, size, total}`.
@@ -323,6 +331,7 @@ class OwnerOrder {
     required this.placedAt,
     this.customerName = '',
     this.customerPhone = '',
+    this.hasPrescription = false,
   });
 
   /// `store` or `restaurant`.
@@ -341,6 +350,11 @@ class OwnerOrder {
   /// (an older server sends the id in `customer`, which is not a name).
   final String customerName;
   final String customerPhone;
+
+  /// True when the customer sent a prescription with this order. The list
+  /// carries the flag, never the image: the bytes are read only when the
+  /// owner opens it.
+  final bool hasPrescription;
 
   /// ISO instant, shown as the server sent it.
   final String placedAt;
@@ -361,6 +375,7 @@ class OwnerOrder {
     placedAt: _str(j, 'placedAt'),
     customerName: _str(_map(j, 'customer'), 'name'),
     customerPhone: _str(_map(j, 'customer'), 'phone'),
+    hasPrescription: j['hasPrescription'] == true,
   );
 
   /// The PATCH answer: the same order under the names that route uses —
@@ -745,6 +760,13 @@ final class HttpOwnerAdminApi implements OwnerAdminApi {
     );
     return _page(body, OwnerOrder.fromJson, page, size);
   }
+
+  @override
+  Future<Uint8List> orderPrescription(String appId, String orderId) =>
+      _client.getBytes(
+        '${_base('store-admin', appId)}/orders/'
+        '${Uri.encodeComponent(orderId)}/prescription',
+      );
 
   @override
   Future<OwnerOrder> setOrderStatus(

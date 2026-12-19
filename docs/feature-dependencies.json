@@ -369,6 +369,26 @@
     "show_canceled_tab"
    ]
   },
+  "prescription": {
+   "label": "Prescription photo",
+   "group": "store",
+   "requires": [
+    {
+     "id": "store_orders",
+     "basis": "product_rule",
+     "why": "A prescription belongs to a placed order: the photo is uploaded against the order number the customer already has."
+    },
+    {
+     "id": "auth",
+     "basis": "product_rule",
+     "why": "The upload is made as the signed-in customer, on that customer own order."
+    }
+   ],
+   "requires_any": [],
+   "suggests": [],
+   "conflicts": [],
+   "customizable": []
+  },
   "store_favorites": {
    "label": "Store favorites",
    "group": "store",

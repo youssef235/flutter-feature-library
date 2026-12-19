@@ -1,0 +1,198 @@
+{
+ "$schema": "../../docs/feature.manifest.schema.json",
+ "manifestVersion": 1,
+ "id": "prescription",
+ "version": "0.1.0",
+ "name": "Prescription",
+ "label": "Prescription photo",
+ "description": "Prescription feature module - a customer sends one photo of a prescription with an order and the app owner reads it from the dashboard. The image is always bytes behind an authenticated route, never a URL.",
+ "category": "template",
+ "group": "store",
+ "dependencies": [
+  "core"
+ ],
+ "files": [
+  "lib/"
+ ],
+ "requires": [
+  {
+   "id": "store_orders",
+   "kind": "feature",
+   "autoAdd": true,
+   "basis": "product_rule",
+   "why": "A prescription belongs to a placed order: the photo is uploaded against the order number the customer already has."
+  },
+  {
+   "id": "auth",
+   "kind": "feature",
+   "autoAdd": true,
+   "basis": "product_rule",
+   "why": "The upload is made as the signed-in customer, on that customer own order."
+  }
+ ],
+ "requiresAny": [],
+ "optionalWith": [],
+ "conflicts": [],
+ "provides": [
+  "prescription_upload"
+ ],
+ "consumes": [],
+ "compatibleWith": [
+  "auth",
+  "profile",
+  "settings",
+  "notifications",
+  "store_catalog",
+  "store_cart",
+  "store_orders",
+  "store_payment",
+  "store_support"
+ ],
+ "settings": {},
+ "surfaces": {
+  "status": "not_declared",
+  "reason": "No design surface of its own yet: the upload screen is drawn with the platform tokens and gets its brief with the pharmacy template."
+ },
+ "backend": {
+  "status": "not_declared",
+  "reason": "The routes are the live backend own and are named in the repository implementation: POST and GET /api/v1/store-orders/{userId}/{number}/prescription, and GET /api/v1/store-admin/{appId}/orders/{orderId}/prescription for the owner."
+ },
+ "data": {
+  "status": "not_declared",
+  "reason": "The backend keeps the image; the app holds no copy and no URL."
+ },
+ "integrations": {
+  "status": "not_declared",
+  "reason": "None: the picker is the host own, so the feature carries no plugin."
+ },
+ "targets": [
+  "android",
+  "web"
+ ],
+ "admin": {
+  "status": "declared",
+  "collections": [
+   {
+    "id": "prescriptions",
+    "label": {
+     "key": "prescription.admin.prescriptions.label"
+    },
+    "titleKey": "orderNumber",
+    "subtitleKey": "uploadedAt",
+    "creatable": false,
+    "deletable": false,
+    "fields": [
+     {
+      "key": "orderNumber",
+      "type": "text",
+      "label": {
+       "key": "prescription.admin.prescriptions.field.orderNumber"
+      },
+      "required": true,
+      "editable": false
+     },
+     {
+      "key": "customerName",
+      "type": "text",
+      "label": {
+       "key": "prescription.admin.prescriptions.field.customerName"
+      },
+      "required": false,
+      "editable": false
+     },
+     {
+      "key": "hasPhoto",
+      "type": "toggle",
+      "label": {
+       "key": "prescription.admin.prescriptions.field.hasPhoto"
+      },
+      "required": true,
+      "editable": false
+     },
+     {
+      "key": "uploadedAt",
+      "type": "text",
+      "label": {
+       "key": "prescription.admin.prescriptions.field.uploadedAt"
+      },
+      "required": false,
+      "editable": false
+     }
+    ]
+   }
+  ],
+  "listViews": [
+   {
+    "collection": "prescriptions",
+    "columns": [
+     "orderNumber",
+     "customerName",
+     "hasPhoto",
+     "uploadedAt"
+    ],
+    "search": [
+     "orderNumber"
+    ],
+    "pageSize": 20
+   }
+  ],
+  "forms": [],
+  "actions": [],
+  "statistics": [
+   {
+    "id": "prescription_count",
+    "label": {
+     "key": "prescription.admin.stat.count"
+    },
+    "collection": "prescriptions",
+    "aggregate": "count"
+   }
+  ],
+  "navigation": {
+   "label": {
+    "key": "prescription.admin.nav"
+   },
+   "icon": "receipt",
+   "order": 21
+  },
+  "permissions": []
+ },
+ "strings": {
+  "status": "declared",
+  "coverage": "full",
+  "catalog": {
+   "prescription.admin.nav": {
+    "en": "Prescriptions",
+    "ar": "الروشتات"
+   },
+   "prescription.admin.prescriptions.label": {
+    "en": "Prescriptions",
+    "ar": "الروشتات"
+   },
+   "prescription.admin.prescriptions.field.orderNumber": {
+    "en": "Order number",
+    "ar": "رقم الطلب"
+   },
+   "prescription.admin.prescriptions.field.customerName": {
+    "en": "Customer",
+    "ar": "العميل"
+   },
+   "prescription.admin.prescriptions.field.hasPhoto": {
+    "en": "Photo received",
+    "ar": "وصلت صورة"
+   },
+   "prescription.admin.prescriptions.field.uploadedAt": {
+    "en": "Received on",
+    "ar": "تاريخ الاستلام"
+   },
+   "prescription.admin.stat.count": {
+    "en": "Prescriptions",
+    "ar": "الروشتات"
+   }
+  }
+ },
+ "quality": {
+  "status": "not_declared",
+  "reason": "Not migrated: the package carries its own tests (7) and the wire test names the live routes."
+ }
+}
