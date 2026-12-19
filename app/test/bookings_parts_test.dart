@@ -20,6 +20,7 @@ void main() {
     'booking_branches',
     'booking_chat',
     'booking_flow',
+    'booking_payment',
     'my_bookings',
     'booking_rating',
     'booking_reminders',
