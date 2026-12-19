@@ -7,21 +7,9 @@ import '../cubit/store_favorites_cubit.dart';
 
 /// Western digits -> Arabic-Indic, matching the designs' numbers.
 /// Local copy: features never import each other (rule 11).
-String _digits(String value) {
-  const d = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-  return value.split('').map((c) {
-    final i = '0123456789'.indexOf(c);
-    return i < 0 ? c : d[i];
-  }).join();
-}
+String _digits(String value) => AppMoney.digits(value);
 
-String _price(num price) {
-  final grouped = price.round().toString().replaceAllMapped(
-    RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
-    (m) => '${m[1]}٬',
-  );
-  return '${_digits(grouped)} ج.م';
-}
+String _price(num price) => AppMoney.price(price);
 
 /// "٦ منتجات" / "منتج واحد" / "منتجين".
 String countLabel(int n) {

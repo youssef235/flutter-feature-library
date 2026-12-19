@@ -14,8 +14,11 @@ on:
       theme_mode:   { description: "light | dark", required: false, default: "light" }
       font_family:  { description: "plex | alexandria | cairo | noto (empty = the design own family)", required: false, default: "" }
       corner_scale: { description: "Corner scale for the generated app (empty = 1)", required: false, default: "" }
+      currency:     { description: "The app's currency code (EGP | SAR | AED | USD); empty = EGP", required: false, default: "" }
+      language:     { description: "The app's language (ar-EG | ar | en); empty = ar-EG", required: false, default: "" }
+      feature_settings: { description: "Per-feature settings the owner chose, as JSON ({\"catalog\":{\"calories\":\"hidden\"}}); empty = every feature on its manifest default", required: false, default: "" }
       api_base_url: { description: "Backend base URL", required: true }
-      abi:          { description: "arm (phones, default) | emulator (arm + x86_64, for PC emulators) | universal (every ABI Flutter supports)", required: false, type: choice, default: arm, options: [arm, emulator, universal] }
+      abi:          { description: "arm (phones, default) | emulator (arm + x86_64, for PC emulators) | universal (every ABI Flutter supports)", required: false, type: choice, default: arm, options: [arm, arm64, emulator, universal] }
       signing_url:  { description: "One-time per-app signing material URL from the backend; empty keeps the old debug signing", required: false, default: "" }
       library_ref:  { description: "Optional git ref (branch, tag or sha) of this repo to build; empty = the ref the workflow was dispatched on", required: false, default: "" }
       package_id:   { description: "The package id the platform registered for this app; the build uses it verbatim", required: false, default: "" }
@@ -87,12 +90,53 @@ jobs:
           SIGNING_URL=$(python3 -c "import json,os;print((json.load(open(os.environ['GITHUB_EVENT_PATH'])).get('inputs') or {}).get('signing_url',''))")
           export SIGNING_URL
           python3 tools/apply_signing.py
-      - name: Write this app's google-services.json
-        if: ${{ inputs.google_services_b64 != '' }}
+      - name: Write this app's google-services.json, or leave the build without one
         shell: bash
         run: |
-          printf '%s' "${{ inputs.google_services_b64 }}" | base64 -d > app/android/app/google-services.json
-          python3 -c "import json,sys; d=json.load(open('app/android/app/google-services.json')); print('google-services packages:', [c['client_info']['android_client_info']['package_name'] for c in d.get('client',[])])"
+          if [ -n "${{ inputs.google_services_b64 }}" ]; then
+            printf '%s' "${{ inputs.google_services_b64 }}" | base64 -d > app/android/app/google-services.json
+            python3 -c "import json,sys; d=json.load(open('app/android/app/google-services.json')); print('google-services packages:', [c['client_info']['android_client_info']['package_name'] for c in d.get('client',[])])"
+          else
+            # No per-app config: the repository's own file belongs to other
+            # packages, and leaving it makes the Google Services plugin fail
+            # the build. Removing it makes the plugin skip, and the app builds
+            # without push notifications.
+            rm -f app/android/app/google-services.json
+            echo "no per-app google-services.json: this build has no push notifications"
+          fi
+      - name: Warm the Gradle cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('app/android/**/*.gradle*', 'app/android/gradle/wrapper/gradle-wrapper.properties', 'app/pubspec.lock') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+      - name: Warm the Gradle plugin and dependency cache first
+        # The plugin portal and Maven Central fail intermittently from the
+        # build runner ("Gradle threw an error while downloading artifacts
+        # from the network", "Repository ... is disabled due to earlier
+        # error"). Retrying the whole build is not enough: once a repository
+        # is marked disabled inside a build, that build cannot recover. So the
+        # downloads happen here, in their own retry loop, before the build
+        # that matters starts. A failure here is not a failure of the build:
+        # the build then runs exactly as it did before this step existed.
+        continue-on-error: true
+        working-directory: app/android
+        run: |
+          chmod +x ./gradlew || true
+          for attempt in 1 2 3 4 5; do
+            echo "warm-up attempt $attempt"
+            if ./gradlew help --console=plain -q; then
+              echo "gradle plugins and dependencies are cached"
+              exit 0
+            fi
+            echo "warm-up attempt $attempt failed; waiting before the next one"
+            sleep $((attempt * 15))
+          done
+          echo "::warning::the Gradle warm-up did not finish; the build runs online as before"
+
       - name: Build APK
         working-directory: app
         env:
@@ -106,6 +150,9 @@ jobs:
           SECONDARY: ${{ inputs.secondary_color }}
           FONT: ${{ inputs.font_family }}
           CORNER: ${{ inputs.corner_scale }}
+          CURRENCY: ${{ inputs.currency }}
+          LANGUAGE: ${{ inputs.language }}
+          FEATURE_SETTINGS: ${{ inputs.feature_settings }}
           COMPOSED: ${{ steps.path.outputs.composed }}
           LIB_SHA: ${{ steps.lib.outputs.sha }}
           RUN_NUMBER: ${{ github.run_number }}
@@ -117,6 +164,7 @@ jobs:
           # only (no x86), so "universal" is every ABI Flutter can build.
           case "${ABI:-arm}" in
             arm)       PLATFORMS="android-arm,android-arm64"; SUFFIX="" ;;
+            arm64)     PLATFORMS="android-arm64"; SUFFIX="-a64" ;;
             emulator)  PLATFORMS="android-arm,android-arm64,android-x64"; SUFFIX="-emu" ;;
             universal) PLATFORMS="android-arm,android-arm64,android-x64"; SUFFIX="-uni" ;;
             *) echo "unknown abi: $ABI"; exit 1 ;;
@@ -132,20 +180,61 @@ jobs:
             TARGET="lib/main.dart"
             AUTH_MODE="platform"
           fi
-          flutter build apk --release -t "$TARGET" \
-            --target-platform "$PLATFORMS" \
-            --build-name="1.0.0-${LIB_SHA:0:7}${SUFFIX}" --build-number="$RUN_NUMBER" \
-            --dart-define=BANNA_AUTH_MODE="$AUTH_MODE" \
-            --dart-define=API_BASE_URL="$API_BASE_URL" \
-            --dart-define=BANNA_APP_ID="$APP_ID" \
-            --dart-define=BANNA_APP_NAME="$APP_NAME" \
-            --dart-define=BANNA_TEMPLATE="$TEMPLATE" \
-            --dart-define=BANNA_FEATURES="$FEATURES" \
-            --dart-define=BANNA_THEME_MODE="$THEME_MODE" \
-            --dart-define=BANNA_PRIMARY="$PRIMARY" \
-            --dart-define=BANNA_SECONDARY="$SECONDARY" \
-            --dart-define=BANNA_FONT="$FONT" \
-            --dart-define=BANNA_RADIUS="$CORNER"
+          # One retry, and only for a network or repository failure: the build
+          # runner has failed a build with "Gradle threw an error while
+          # downloading artifacts from the network" and then built the same app
+          # fine a minute later. A red build for a download hiccup is not a
+          # real failure, so the same command runs once more before we say so.
+          apk_build() {
+            flutter build apk --release -t "$TARGET" \
+              --target-platform "$PLATFORMS" \
+              --build-name="1.0.0-${LIB_SHA:0:7}${SUFFIX}" --build-number="$RUN_NUMBER" \
+              --dart-define=BANNA_AUTH_MODE="$AUTH_MODE" \
+              --dart-define=API_BASE_URL="$API_BASE_URL" \
+              --dart-define=BANNA_APP_ID="$APP_ID" \
+              --dart-define=BANNA_APP_NAME="$APP_NAME" \
+              --dart-define=BANNA_TEMPLATE="$TEMPLATE" \
+              --dart-define=BANNA_FEATURES="$FEATURES" \
+              --dart-define=BANNA_THEME_MODE="$THEME_MODE" \
+              --dart-define=BANNA_PRIMARY="$PRIMARY" \
+              --dart-define=BANNA_SECONDARY="$SECONDARY" \
+              --dart-define=BANNA_FONT="$FONT" \
+              --dart-define=BANNA_RADIUS="$CORNER" \
+              --dart-define=BANNA_CURRENCY="$CURRENCY" \
+              --dart-define=BANNA_LANGUAGE="$LANGUAGE" \
+              --dart-define=BANNA_FEATURE_SETTINGS="$FEATURE_SETTINGS"
+          }
+          set +e
+          apk_build 2>&1 | tee /tmp/apk-build.log
+          rc=${PIPESTATUS[0]}
+          if [ "$rc" -ne 0 ] && grep -qiE "error while downloading|Could not resolve|disabled due to earlier error|Connection reset|Read timed out|timed out" /tmp/apk-build.log; then
+            echo "::warning::the APK build failed on a network or repository error; retrying once"
+            sleep 20
+            apk_build 2>&1 | tee /tmp/apk-build.log
+            rc=${PIPESTATUS[0]}
+          fi
+          # A phone build ships two files: the universal APK (every device, and
+          # still the default everywhere) and an arm64-only one, which is about
+          # 40% smaller because the APK no longer carries a second copy of the
+          # same native code. The second build reuses the Gradle cache, so it
+          # costs about a minute. If it fails, the universal APK is still the
+          # build's output and the run stays green.
+          if [ "$rc" -eq 0 ] && [ "${ABI:-arm}" = "arm" ]; then
+            cp build/app/outputs/flutter-apk/app-release.apk /tmp/app-universal.apk
+            PLATFORMS="android-arm64"
+            set +e
+            apk_build 2>&1 | tee /tmp/apk-arm64.log
+            rc2=${PIPESTATUS[0]}
+            set -e
+            if [ "$rc2" -eq 0 ]; then
+              cp build/app/outputs/flutter-apk/app-release.apk "../app-$APP_ID-arm64.apk"
+              echo "arm64 apk: $(stat -c %s "../app-$APP_ID-arm64.apk") bytes"
+            else
+              echo "::warning::the arm64-only apk did not build; the universal apk is still this build's output"
+            fi
+            cp /tmp/app-universal.apk build/app/outputs/flutter-apk/app-release.apk
+          fi
+          exit "$rc"
       - name: Build AAB (Play bundle)
         working-directory: app
         env:
@@ -159,6 +248,9 @@ jobs:
           SECONDARY: ${{ inputs.secondary_color }}
           FONT: ${{ inputs.font_family }}
           CORNER: ${{ inputs.corner_scale }}
+          CURRENCY: ${{ inputs.currency }}
+          LANGUAGE: ${{ inputs.language }}
+          FEATURE_SETTINGS: ${{ inputs.feature_settings }}
           COMPOSED: ${{ steps.path.outputs.composed }}
           LIB_SHA: ${{ steps.lib.outputs.sha }}
           RUN_NUMBER: ${{ github.run_number }}
@@ -182,12 +274,24 @@ jobs:
             --dart-define=BANNA_PRIMARY="$PRIMARY" \
             --dart-define=BANNA_SECONDARY="$SECONDARY" \
             --dart-define=BANNA_FONT="$FONT" \
-            --dart-define=BANNA_RADIUS="$CORNER"
+            --dart-define=BANNA_RADIUS="$CORNER" \
+            --dart-define=BANNA_CURRENCY="$CURRENCY" \
+            --dart-define=BANNA_LANGUAGE="$LANGUAGE" \
+              --dart-define=BANNA_FEATURE_SETTINGS="$FEATURE_SETTINGS"
       - name: Print proof (package id, label, versionName, size, library sha)
+        # Reporting only: this step reads the built files and writes the
+        # summary. It must never be able to fail a customer's build, which is
+        # what a shell quoting mistake in it did to two builds on 16 Dec.
+        continue-on-error: true
         env:
           APP_ID: ${{ inputs.app_id }}
           LIB_SHA: ${{ steps.lib.outputs.sha }}
           ABI: ${{ inputs.abi }}
+          THEME_MODE: ${{ inputs.theme_mode }}
+          PRIMARY: ${{ inputs.primary_color }}
+          SECONDARY: ${{ inputs.secondary_color }}
+          FONT: ${{ inputs.font_family }}
+          CORNER: ${{ inputs.corner_scale }}
         run: |
           APK="app/build/app/outputs/flutter-apk/app-release.apk"
           AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt 2>/dev/null | sort -V | tail -1)
@@ -205,6 +309,11 @@ jobs:
             echo "library sha: $LIB_SHA"
             echo "app id: $APP_ID"
             echo "abi input: ${ABI:-arm}"
+            echo "theme mode: ${THEME_MODE:-light}"
+            echo "primary colour: ${PRIMARY:-template default}"
+            echo "secondary colour: ${SECONDARY:-template default}"
+            echo "font: ${FONT:-design default}"
+            echo "corner scale: ${CORNER:-1}"
             echo "native ABIs: $(unzip -Z1 "$APK" 'lib/*/libapp.so' | cut -d/ -f2 | sort | tr '\n' ' ')"
             AAB="app/build/app/outputs/bundle/release/app-release.aab"
             echo "aab size bytes: $(stat -c %s "$AAB")"
@@ -222,6 +331,9 @@ jobs:
           SECONDARY: ${{ inputs.secondary_color }}
           FONT: ${{ inputs.font_family }}
           CORNER: ${{ inputs.corner_scale }}
+          CURRENCY: ${{ inputs.currency }}
+          LANGUAGE: ${{ inputs.language }}
+          FEATURE_SETTINGS: ${{ inputs.feature_settings }}
         run: |
           # The same exporter the platform's source download is tested with
           # (tools/test_feature_strip.sh): unpicked features carry no code.
@@ -305,6 +417,7 @@ jobs:
             echo "upload $name -> $parts part(s), $total bytes, sha256 verified"
           }
           put app/build/app/outputs/flutter-apk/app-release.apk "app-$APP_ID.apk"
+          put "app-$APP_ID-arm64.apk" "app-$APP_ID-arm64.apk"
           put app/build/app/outputs/bundle/release/app-release.aab "app-$APP_ID.aab"
           put "app-$APP_ID-source.zip" "app-$APP_ID-source.zip"
       - name: Publish private release
@@ -317,13 +430,21 @@ jobs:
           cp app/build/app/outputs/flutter-apk/app-release.apk "app-$APP_ID.apk"
           cp app/build/app/outputs/bundle/release/app-release.aab "app-$APP_ID.aab"
           { echo "Generated by Banna"; echo; cat proof.txt; } > notes.txt
-          # A PUBLISHED release, on purpose: the backend resolves the download
-          # link through /releases/tags/{tag}, which never returns drafts, so a
-          # draft would be a broken download link. The repo is public, so each
-          # build's APK, AAB and source are downloadable by anyone with the
-          # link; Youssef chose that trade on 2026-12-13.
-          gh release create "apk-$BUILD_ID" "app-$APP_ID.apk" "app-$APP_ID.aab" "app-$APP_ID-source.zip" \
-            --title "$APP_NAME" --notes-file notes.txt
+          # A DRAFT release, on purpose: this repository is public, so a
+          # published release makes every customer's APK, AAB and full source
+          # zip downloadable by anyone who guesses the tag. The backend asks
+          # GitHub with a token that can see drafts, and falls back to finding
+          # the release by tag in the release list when /releases/tags 404s
+          # (a draft has no tag ref), so the platform's signed download links
+          # keep working while the files stay private.
+          # The arm64-only apk rides along when this run built one, so the
+          # smaller download survives this machine's disk cleanup too.
+          ASSETS=("app-$APP_ID.apk" "app-$APP_ID.aab" "app-$APP_ID-source.zip")
+          if [ -f "app-$APP_ID-arm64.apk" ]; then
+            ASSETS+=("app-$APP_ID-arm64.apk")
+          fi
+          gh release create "apk-$BUILD_ID" "${ASSETS[@]}" \
+            --title "$APP_NAME" --notes-file notes.txt --draft
       - name: "Verify source = APK = selection (composed templates)"
         if: steps.path.outputs.composed == 'true'
         env:
@@ -391,6 +512,10 @@ jobs:
           BANNA_PRIMARY: ${{ inputs.primary_color }}
           BANNA_SECONDARY: ${{ inputs.secondary_color }}
           BANNA_PACKAGE_ID: ${{ inputs.package_id }}
+          # The owner's per-feature choices, the same JSON the Android job
+          # passes: one app has one set of choices, whichever platform it is
+          # built for. Empty keeps every feature on its manifest default.
+          BANNA_FEATURE_SETTINGS: ${{ inputs.feature_settings }}
         run: |
           # The export ships android/ as well as ios/, and the build script
           # writes this app's google-services.json whenever that directory is
@@ -461,9 +586,9 @@ jobs:
           cp ios-app-unsigned.zip "app-$APP_ID-unsigned.zip"
           cp app-source.zip "app-$APP_ID-source.zip"
           { echo "Generated by Banna (iOS, unsigned)"; echo; cat proof-ios.txt; } > notes.txt
-          # A PUBLISHED release, on purpose: the backend resolves the download
-          # link through /releases/tags/{tag}, which never returns drafts. The
-          # repo is public, so the iOS zip and source are downloadable by
-          # anyone with the link; Youssef chose that trade on 2026-12-13.
+          # A DRAFT release, on purpose: this repository is public, so a
+          # published release makes the unsigned iOS build and its full source
+          # downloadable by anyone who guesses the tag. The backend reads the
+          # draft with its own token and still hands out a signed link.
           gh release create "apk-$BUILD_ID" "app-$APP_ID-unsigned.zip" "app-$APP_ID-source.zip" \
-            --title "$APP_NAME (iOS)" --notes-file notes.txt
+            --title "$APP_NAME (iOS)" --notes-file notes.txt --draft

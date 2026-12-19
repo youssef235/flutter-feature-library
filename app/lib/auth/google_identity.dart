@@ -112,17 +112,39 @@ final class GoogleIdentitySignIn implements GoogleSignInPort {
   static GoogleSignInFailure failureFor(Object error) {
     if (error is GoogleSignInException) {
       final code = error.code.name;
+      final description = error.description ?? '';
       final problem = switch (code) {
         'canceled' => GoogleSignInProblem.dismissed,
         'networkError' => GoogleSignInProblem.network,
+        // Google refuses the page itself when this origin is not listed for
+        // the client: the popup comes back with origin_mismatch, and the SDK
+        // reports a client configuration error. It is the one failure an
+        // operator can fix, so it is named instead of folded into unknown.
+        'clientConfigurationError' => GoogleSignInProblem.unauthorizedOrigin,
+        _ when refusedOrigin(description) => GoogleSignInProblem.unauthorizedOrigin,
         _ => GoogleSignInProblem.unknown,
       };
-      return GoogleSignInFailure(problem, code, error.description ?? '');
+      return GoogleSignInFailure(problem, code, description);
+    }
+    if (refusedOrigin(error.toString())) {
+      return GoogleSignInFailure(
+        GoogleSignInProblem.unauthorizedOrigin,
+        'client/origin',
+        error.toString(),
+      );
     }
     return GoogleSignInFailure(
       GoogleSignInProblem.unknown,
       'client/unknown',
       error.toString(),
     );
+  }
+
+  /// The words Google uses when it will not let this page use the client:
+  /// `origin_mismatch` in the popup, `invalid_client` when the client itself
+  /// is refused. Either way the page origin is what has to be registered.
+  static bool refusedOrigin(String text) {
+    final lower = text.toLowerCase();
+    return lower.contains('origin_mismatch') || lower.contains('invalid_client');
   }
 }

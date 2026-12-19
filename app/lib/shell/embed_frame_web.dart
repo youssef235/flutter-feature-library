@@ -20,16 +20,26 @@ Widget buildEmbedFrame(
   List<String>? features,
   Map<String, String> look = const {},
   String? appId,
-}) => _EmbedFrame(
-  key: ValueKey(
-    'embed.$templateId.${features?.join(',')}.${look.entries.map((e) => '${e.key}${e.value}').join()}.$attempt',
-  ),
-  templateId: templateId,
-  features: features,
-  look: look,
-  appId: appId,
-  onEvent: onEvent,
-);
+}) {
+  // The address is the frame's identity. An iframe reads its address once,
+  // when it is created, and changing only the fragment of a live frame never
+  // reloads the document, so the app inside it keeps the screens it booted
+  // with. Keying the element on the whole address makes a different app,
+  // template, feature set or look a new iframe — a real load, never the
+  // previous app's shell with the new name over it.
+  final url = EmbedRoute.urlForLook(
+    templateId,
+    features: features,
+    look: look,
+    appId: appId,
+  );
+  return _EmbedFrame(
+    key: ValueKey('embed.$url.$attempt'),
+    url: url,
+    appId: appId,
+    onEvent: onEvent,
+  );
+}
 
 /// Tells the parent page that the preview is ready or failed. Only the event
 /// name is sent, to this origin only.
@@ -43,16 +53,15 @@ void notifyParent(String event) {
 class _EmbedFrame extends StatefulWidget {
   const _EmbedFrame({
     super.key,
-    required this.templateId,
+    required this.url,
     required this.onEvent,
-    this.features,
-    this.look = const {},
     this.appId,
   });
 
-  final String templateId;
-  final List<String>? features;
-  final Map<String, String> look;
+  /// The embed address this frame loads: `/#/preview-embed/tpl-<template>`
+  /// with the owner's app, the chosen features and the app's look in it.
+  final String url;
+
   final String? appId;
   final void Function(String event) onEvent;
 
@@ -70,12 +79,7 @@ class _EmbedFrameState extends State<_EmbedFrame> {
     super.initState();
     _viewType = 'binaa-preview-embed-${_frames++}';
     _iframe = web.HTMLIFrameElement()
-      ..src = EmbedRoute.urlForLook(
-        widget.templateId,
-        features: widget.features,
-        look: widget.look,
-        appId: widget.appId,
-      )
+      ..src = widget.url
       ..title = 'معاينة التطبيق'
       ..referrerPolicy = 'no-referrer';
     _iframe.style
@@ -102,6 +106,14 @@ class _EmbedFrameState extends State<_EmbedFrame> {
       widget.onEvent(event);
     }).toJS;
     web.window.addEventListener('message', _listener);
+  }
+
+  @override
+  void didUpdateWidget(covariant _EmbedFrame old) {
+    super.didUpdateWidget(old);
+    // The key already makes a new address a new element; this keeps the
+    // element honest if the same one is ever handed another address.
+    if (old.url != widget.url) _iframe.src = widget.url;
   }
 
   /// The preview asked for the app's session: fetch it here, with the

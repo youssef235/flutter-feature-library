@@ -95,17 +95,12 @@ class _Ready extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final restaurant = state.menu!.restaurant;
-    final items = state.visibleItems;
+    final items = state.sortedItems;
     // The shelves read the whole menu, not the open tab: a discount or a new
     // dish belongs on the home even when the customer is inside a section.
-    final all = state.menu!.items;
-    final discounted = all
-        .where((i) => i.originalPrice != null && i.originalPrice! > i.price)
-        .toList();
-    // The menu arrives in the owner's order, newest last, so the tail of the
-    // list is what was added most recently. The API sends no creation date
-    // yet, so this is order, not a timestamp.
-    final newest = all.reversed.take(2).toList();
+    final discounted = state.discountedItems;
+    final fresh = state.newItems;
+    final top = state.topRated;
     return Column(
       children: [
         _Header(restaurant: restaurant, action: headerAction),
@@ -134,6 +129,7 @@ class _Ready extends StatelessWidget {
           categories: state.menu!.categories,
           selectedId: state.selectedCategoryId,
           onSelected: (id) => context.read<CatalogCubit>().selectCategory(id),
+          onAll: context.read<CatalogCubit>().selectAll,
           inset: inset,
         ),
         Expanded(
@@ -162,53 +158,69 @@ class _Ready extends StatelessWidget {
                                 .read<CatalogCubit>()
                                 .toggleFavorite(item),
                           ),
-                      ] else if (all.length > 3) ...[
-                        if (discounted.isNotEmpty) ...[
-                          _SectionTitle('خصومات'),
-                          _DishGrid(
-                            items: discounted.take(2).toList(),
-                            showRating: showRating,
-                            onTap: onItemTap,
-                            keyPrefix: 'catalog.deal.',
-                          ),
-                          const SizedBox(height: 18),
-                        ],
-                        _SectionTitle('أضيف حديثًا'),
-                        _DishGrid(
-                          items: newest,
-                          showRating: showRating,
-                          onTap: onItemTap,
-                          keyPrefix: 'catalog.new.',
-                          isFavorite: (id) => state.favoriteIds.contains(id),
-                          onToggleFavorite: (item) => context
-                              .read<CatalogCubit>()
-                              .toggleFavorite(item),
-                        ),
-                        const SizedBox(height: 18),
-                        _SectionTitle('الأكثر طلبًا'),
-                        _DishGrid(
-                          items: items.take(2).toList(),
-                          showRating: showRating,
-                          onTap: onItemTap,
-                          keyPrefix: 'catalog.card.',
-                          isFavorite: (id) => state.favoriteIds.contains(id),
-                          onToggleFavorite: (item) => context
-                              .read<CatalogCubit>()
-                              .toggleFavorite(item),
-                        ),
-                        const SizedBox(height: 18),
-                        _SectionTitle('كل الأصناف'),
-                        for (final item in items)
-                          MenuItemCard(
-                            item: item,
-                            onTap: () => onItemTap(item.id),
-                            isFavorite: state.favoriteIds.contains(item.id),
-                            onToggleFavorite: () => context
-                                .read<CatalogCubit>()
-                                .toggleFavorite(item),
-                          ),
                       ] else ...[
-                        _SectionTitle('الأصناف'),
+                        // The home: the owner's offers, what he added lately,
+                        // the dishes the customers rate most, then the whole
+                        // menu in the order the chips ask for. A section tab
+                        // shows its own dishes under the same chips.
+                        if (state.isAllCategories) ...[
+                          if (discounted.isNotEmpty) ...[
+                            _SectionTitle('خصومات'),
+                            _DishGrid(
+                              items: discounted.take(4).toList(),
+                              showRating: showRating,
+                              onTap: onItemTap,
+                              keyPrefix: 'catalog.deal.',
+                              isFavorite: (id) => state.favoriteIds.contains(id),
+                              onToggleFavorite: (item) => context
+                                  .read<CatalogCubit>()
+                                  .toggleFavorite(item),
+                            ),
+                            const SizedBox(height: 18),
+                          ],
+                          if (fresh.isNotEmpty) ...[
+                            _SectionTitle('أضيف حديثًا'),
+                            _DishGrid(
+                              items: fresh.take(4).toList(),
+                              showRating: showRating,
+                              onTap: onItemTap,
+                              keyPrefix: 'catalog.new.',
+                              isFavorite: (id) => state.favoriteIds.contains(id),
+                              onToggleFavorite: (item) => context
+                                  .read<CatalogCubit>()
+                                  .toggleFavorite(item),
+                            ),
+                            const SizedBox(height: 18),
+                          ],
+                          if (top.isNotEmpty) ...[
+                            _SectionTitle('الأكثر طلبًا'),
+                            _DishGrid(
+                              items: top.take(2).toList(),
+                              showRating: showRating,
+                              onTap: onItemTap,
+                              keyPrefix: 'catalog.card.',
+                              isFavorite: (id) => state.favoriteIds.contains(id),
+                              onToggleFavorite: (item) => context
+                                  .read<CatalogCubit>()
+                                  .toggleFavorite(item),
+                            ),
+                            const SizedBox(height: 18),
+                          ],
+                          _SectionTitle('كل الأصناف'),
+                        ] else
+                          _SectionTitle(
+                            state.menu!.categories
+                                    .where(
+                                      (c) => c.id == state.selectedCategoryId,
+                                    )
+                                    .map((c) => c.name)
+                                    .firstOrNull ??
+                                'الأصناف',
+                          ),
+                        _SortChips(
+                          value: state.sort,
+                          onChanged: context.read<CatalogCubit>().setSort,
+                        ),
                         for (final item in items)
                           MenuItemCard(
                             item: item,
@@ -465,6 +477,61 @@ class _DefaultBanner extends StatelessWidget {
   }
 }
 
+/// The order chips the store home has ("الفلترة" in the owner's words): the
+/// menu's own order, cheapest first, dearest first. Local sorting only, so no
+/// extra read reaches the server.
+class _SortChips extends StatelessWidget {
+  const _SortChips({required this.value, required this.onChanged});
+
+  final CatalogSort value;
+  final ValueChanged<CatalogSort> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    const labels = {
+      CatalogSort.featured: 'الأكثر رواجًا',
+      CatalogSort.cheapest: 'الأرخص',
+      CatalogSort.dearest: 'الأغلى',
+    };
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final entry in labels.entries)
+            GestureDetector(
+              key: Key('catalog.sort.${entry.key.name}'),
+              behavior: HitTestBehavior.opaque,
+              onTap: () => onChanged(entry.key),
+              child: Container(
+                height: 32,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  color: entry.key == value ? Midnight.tint : Midnight.surface,
+                  borderRadius: BorderRadius.circular(MidnightAppRadius.badge),
+                  border: Border.all(
+                    color: entry.key == value
+                        ? Midnight.action
+                        : Midnight.line,
+                  ),
+                ),
+                child: Text(
+                  entry.value,
+                  style: MidnightType.meta.copyWith(
+                    color: entry.key == value
+                        ? Midnight.action
+                        : Midnight.muted,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class _SectionTitle extends StatelessWidget {
   const _SectionTitle(this.text);
 
@@ -584,26 +651,52 @@ class _DishCard extends StatelessWidget {
             Stack(
               children: [
                 DishMedia(item: item, width: width, height: width, radius: 0),
-                if (item.badge != null)
+                if (item.discountPercent != null || item.badge != null)
                   PositionedDirectional(
                     top: 8,
                     start: 8,
-                    child: Container(
-                      height: 22,
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: Midnight.brand,
-                        borderRadius: BorderRadius.circular(
-                          MidnightAppRadius.badge,
-                        ),
-                      ),
-                      child: Text(
-                        item.badge!,
-                        style: MidnightType.badge.copyWith(
-                          color: Midnight.brandInk,
-                        ),
-                      ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (item.discountPercent != null) ...[
+                          Container(
+                            height: 22,
+                            padding: const EdgeInsets.symmetric(horizontal: 6),
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: Midnight.action,
+                              borderRadius: BorderRadius.circular(
+                                MidnightAppRadius.badge,
+                              ),
+                            ),
+                            child: Text(
+                              'خصم ${catalogDigits('${item.discountPercent}')}٪',
+                              style: MidnightType.badge.copyWith(
+                                color: Midnight.brandInk,
+                              ),
+                            ),
+                          ),
+                          if (item.badge != null) const SizedBox(width: 4),
+                        ],
+                        if (item.badge != null)
+                          Container(
+                            height: 22,
+                            padding: const EdgeInsets.symmetric(horizontal: 6),
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: Midnight.brand,
+                              borderRadius: BorderRadius.circular(
+                                MidnightAppRadius.badge,
+                              ),
+                            ),
+                            child: Text(
+                              item.badge!,
+                              style: MidnightType.badge.copyWith(
+                                color: Midnight.brandInk,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 if (onToggleFavorite != null)
@@ -689,11 +782,7 @@ class _DishCard extends StatelessWidget {
                         : null,
                   ),
                   const SizedBox(height: 5),
-                  Text(
-                    catalogPrice(item.price),
-                    maxLines: 1,
-                    style: MidnightType.price.copyWith(color: Midnight.action),
-                  ),
+                  DishPrice(item: item, large: true),
                 ],
               ),
             ),

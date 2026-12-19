@@ -230,6 +230,7 @@ String renderRegistry(List<String> ids, Map<String, dynamic> factories) {
   }
   b
     ..writeln()
+    ..writeln("import '../host/generated_config.dart';")
     ..writeln("import '../host/registry_env.dart';")
     ..writeln()
     ..writeln('/// The feature ids this registry builds, in order.')
@@ -241,9 +242,38 @@ String renderRegistry(List<String> ids, Map<String, dynamic> factories) {
     ..writeln('List<FeatureModule> buildRegistry(RegistryEnv env) {')
     ..writeln('  final api = env.apiClient;')
     ..writeln('  return <FeatureModule>[');
-  String arg(String name, dynamic v) {
+  String arg(String name, dynamic v, String featureId) {
     if (v is String) return '$name: env.$v';
     final m = v as Map<String, dynamic>;
+    // A typed config built from the app's own settings (the dashboard's
+    // feature settings screen). The feature's `fromMap` parses and validates
+    // them, so a value the feature does not know stops the build instead of
+    // being ignored. `defaults` are the values the host would otherwise pass
+    // by hand; `defaults_dart` is the same as Dart code when a default is only
+    // known at run time (theme_mode's build default). `without` drops the
+    // defaults when another feature is composed.
+    // A config that keeps what the host already built and takes the owner's
+    // settings on top (`withSettings`). Used where the host's config carries
+    // something no setting does: auth's own app name.
+    if (m.containsKey('settings_with')) {
+      final base = m['base'] as String;
+      return "config: $base.withSettings(GeneratedConfig.settingsFor('$featureId'))";
+    }
+    if (m.containsKey('settings_config')) {
+      final cls = m['settings_config'] as String;
+      final without = m['without'] as String?;
+      final literal = m['defaults'] as Map<String, dynamic>?;
+      final code = m['defaults_dart'] as String?;
+      final useDefaults = without == null || !selected.contains(without);
+      String defaults = '';
+      if (useDefaults && literal != null && literal.isNotEmpty) {
+        defaults =
+            ", const {${literal.entries.map((e) => "'${e.key}': '${e.value}'").join(', ')}}";
+      } else if (useDefaults && code != null && code.isNotEmpty) {
+        defaults = ', $code';
+      }
+      return "config: $cls.fromMap(GeneratedConfig.settingsFor('$featureId'$defaults))";
+    }
     // A fixed expression the host passes only when another feature is absent:
     // settings hides its notifications switch in an app composed without the
     // notifications feature.
@@ -264,14 +294,14 @@ String renderRegistry(List<String> ids, Map<String, dynamic> factories) {
     final f = known[id] as Map<String, dynamic>;
     final args = <String>[];
     (f['args'] as Map<String, dynamic>).forEach((k, v) {
-      final a = arg(k, v);
+      final a = arg(k, v, id);
       if (a.isNotEmpty) args.add(a);
     });
     final repo = f['repository'] as String?;
     if (repo != null) {
       final rargs = <String>['apiClient: api'];
       (f['repository_args'] as Map<String, dynamic>).forEach((k, v) {
-        final a = arg(k, v);
+        final a = arg(k, v, id);
         if (a.isNotEmpty) rargs.add(a);
       });
       args.add('repository: api == null ? null : $repo(${rargs.join(', ')})');

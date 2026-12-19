@@ -202,15 +202,15 @@ class _DashOverviewPageState extends State<DashOverviewPage> {
                   OwnerRow(
                     t: t,
                     cells: [
-                      ownerCell(t, _orDash(o.number), flex: 2, strong: true),
+                      ownerCell(t, orDash(o.number), flex: 2, strong: true),
                       ownerCell(t, o.sourceLabel, flex: 2),
                       ownerCell(t, '${dashDigits('${o.total}')} ج', flex: 2),
                       ownerCell(
                         t,
-                        OrderStatus.parse(o.status)?.label ?? _orDash(o.status),
+                        OrderStatus.parse(o.status)?.label ?? orDash(o.status),
                         flex: 2,
                       ),
-                      ownerCell(t, _day(o.placedAt), flex: 3),
+                      ownerCell(t, dashDayLabel(o.placedAt), flex: 3),
                     ],
                   ),
               ],
@@ -236,9 +236,9 @@ class _DashOverviewPageState extends State<DashOverviewPage> {
                   OwnerRow(
                     t: t,
                     cells: [
-                      ownerCell(t, _orDash(b.serviceName), flex: 3, strong: true),
-                      ownerCell(t, _orDash(b.specialistName), flex: 2),
-                      ownerCell(t, _orDash(b.venueName), flex: 2),
+                      ownerCell(t, orDash(b.serviceName), flex: 3, strong: true),
+                      ownerCell(t, orDash(b.specialistName), flex: 2),
+                      ownerCell(t, orDash(b.venueName), flex: 2),
                       ownerCell(t, b.when, flex: 3),
                       ownerCell(t, b.state.label, flex: 2),
                     ],
@@ -259,20 +259,6 @@ class _DashOverviewPageState extends State<DashOverviewPage> {
     ),
     child: Text(text, style: t.p(11.5, FontWeight.w500, t.muted)),
   );
-}
-
-String _orDash(String v) => v.isEmpty ? '—' : v;
-
-/// `2026-12-01T20:15:00Z` → `١ ديسمبر`. The server's instant is shown as a
-/// day, never invented into a time the dashboard did not read.
-String _day(String iso) {
-  final d = DateTime.tryParse(iso);
-  if (d == null) return _orDash(iso);
-  const months = [
-    'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
-    'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
-  ];
-  return '${dashDigits('${d.day}')} ${months[d.month - 1]}';
 }
 
 class _Kpi extends StatelessWidget {
@@ -629,7 +615,7 @@ class _DashOrdersAdminPageState extends State<DashOrdersAdminPage> {
                 OwnerRow(
                   t: t,
                   cells: [
-                    ownerCell(t, _orDash(o.number), flex: 2, strong: true),
+                    ownerCell(t, orDash(o.number), flex: 2, strong: true),
                     ownerCell(t, o.sourceLabel, flex: 2),
                     ownerCustomerCell(
                       t,
@@ -640,10 +626,10 @@ class _DashOrdersAdminPageState extends State<DashOrdersAdminPage> {
                     ownerCell(t, '${dashDigits('${o.total}')} ج', flex: 2),
                     ownerCell(
                       t,
-                      OrderStatus.parse(o.status)?.label ?? _orDash(o.status),
+                      OrderStatus.parse(o.status)?.label ?? orDash(o.status),
                       flex: 2,
                     ),
-                    ownerCell(t, _day(o.placedAt), flex: 3),
+                    ownerCell(t, dashDayLabel(o.placedAt), flex: 3),
                     (
                       1,
                       // A narrow action column: the two controls wrap
@@ -826,9 +812,9 @@ class _DashCustomersAdminPageState extends State<DashCustomersAdminPage> {
                 OwnerRow(
                   t: t,
                   cells: [
-                    ownerCell(t, _orDash(c.displayName), flex: 3, strong: true),
-                    ownerCell(t, _orDash(c.email), flex: 3),
-                    ownerCell(t, _orDash(c.userId), flex: 3),
+                    ownerCell(t, orDash(c.displayName), flex: 3, strong: true),
+                    ownerCell(t, orDash(c.email), flex: 3),
+                    ownerCell(t, orDash(c.userId), flex: 3),
                   ],
                 ),
             ],
@@ -1131,7 +1117,7 @@ class _DashReviewsAdminPageState extends State<DashReviewsAdminPage> {
                   cells: [
                     ownerCell(
                       t,
-                      _orDash(_names[r.userId] ?? r.userId),
+                      orDash(_names[r.userId] ?? r.userId),
                       flex: 3,
                       strong: true,
                     ),
@@ -1151,10 +1137,10 @@ class _DashReviewsAdminPageState extends State<DashReviewsAdminPage> {
                     ),
                     ownerCell(
                       t,
-                      _orDash(r.comment),
+                      orDash(r.comment),
                       flex: 4,
                     ),
-                    ownerCell(t, _day(r.createdAt), flex: 3),
+                    ownerCell(t, dashDayLabel(r.createdAt), flex: 3),
                     (
                       4,
                       Align(

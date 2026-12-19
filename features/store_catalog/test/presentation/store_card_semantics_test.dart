@@ -1,6 +1,5 @@
 import 'package:app_core/app_core.dart';
 import 'package:feature_store_catalog/feature_store_catalog.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -54,7 +53,7 @@ void main() {
     expect(cards, findsWidgets);
     final node = tester.getSemantics(cards.first);
     expect(
-      node.hasFlag(SemanticsFlag.isButton),
+      node.flagsCollection.isButton,
       isTrue,
       reason: 'a card that opens a product is a button',
     );

@@ -5,6 +5,7 @@ import 'package:feature_auth/feature_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../apps_api.dart';
 import '../build_choices.dart';
@@ -345,6 +346,62 @@ String _elapsed(DateTime startedAt) {
   return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
 }
 
+/// The raw text behind a failure, on demand: GitHub's own answer, a Gradle
+/// line, a JSON body. The sentence above it is the Arabic reason; this exists
+/// so the reason is never lost and never printed in English as if it were one.
+class _FailureDetails extends StatefulWidget {
+  const _FailureDetails({required this.t, required this.detail});
+
+  final Dash t;
+  final String detail;
+
+  @override
+  State<_FailureDetails> createState() => _FailureDetailsState();
+}
+
+class _FailureDetailsState extends State<_FailureDetails> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TextButton(
+          key: const Key('build.failure.details'),
+          onPressed: () => setState(() => _open = !_open),
+          style: TextButton.styleFrom(
+            padding: EdgeInsets.zero,
+            minimumSize: const Size(0, 34),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            alignment: AlignmentDirectional.centerStart,
+          ),
+          child: Text(
+            _open ? 'إخفاء التفاصيل' : 'التفاصيل',
+            style: t.p(12, FontWeight.w600, t.muted),
+          ),
+        ),
+        if (_open)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: t.shade,
+              border: Border.all(color: t.line),
+            ),
+            child: SelectableText(
+              widget.detail,
+              key: const Key('build.failure.detail.text'),
+              textDirection: TextDirection.ltr,
+              style: t.p(11, FontWeight.w400, t.muted).copyWith(height: 1.45),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 class _BuildState extends StatelessWidget {
   const _BuildState({
     required this.t,
@@ -399,7 +456,7 @@ class _BuildState extends StatelessWidget {
         : (ready
               ? 'آخر بيلد ناجح'
               : (failed
-                    ? (build.failureMessage ?? 'البيلد وقف قبل ما يخلص')
+                    ? buildFailureText(build)
                     : (unknown
                           ? 'آخر محاولة للسيرفر ما رجعتش بحالة، جرّب تحديث الصفحة'
                           : 'لسه مفيش بيلد اتعمل للتطبيق ده')));
@@ -478,6 +535,10 @@ class _BuildState extends StatelessWidget {
               style: t.p(12, FontWeight.w600, const Color(0xFFD92D20)),
             ),
           ),
+        // The machine's own words, behind a tap. A real reason must never be
+        // thrown away, and a platform-side bug is easier to report with it.
+        if (build != null && failed && buildFailureDetail(build).isNotEmpty)
+          _FailureDetails(t: t, detail: buildFailureDetail(build)),
         // The stages only exist while the server reports them; a finished
         // build read from the history list carries none, and then the state
         // row above is the whole story. When they are there, the same staged
@@ -895,6 +956,72 @@ String _groupOf(String id) {
 /// What a successful build handed over. Before the first success there is
 /// nothing to hand over, and the section says so in one line instead of
 /// drawing three empty cards.
+/// «معاينة في المتصفح» when the app has one, and why not when it does not.
+class _BrowserPreview extends StatefulWidget {
+  const _BrowserPreview({required this.t, required this.store, required this.app});
+
+  final Dash t;
+  final AppsStore store;
+  final AppProject app;
+
+  @override
+  State<_BrowserPreview> createState() => _BrowserPreviewState();
+}
+
+class _BrowserPreviewState extends State<_BrowserPreview> {
+  AppPreview? _preview;
+  bool _asked = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final answer = await widget.store.preview(widget.app.id);
+    if (!mounted) return;
+    setState(() {
+      _preview = answer;
+      _asked = true;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    if (!_asked) {
+      return Text('بنشوف لو فيه معاينة…',
+          style: t.p(11, FontWeight.w400, t.muted));
+    }
+    final preview = _preview;
+    if (preview == null || !preview.available || preview.url.isEmpty) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('معاينة المتصفح غير متاحة لهذا التطبيق',
+              style: t.p(12, FontWeight.w600, t.ink)),
+          const SizedBox(height: 4),
+          Text(
+            'المعاينة بتتعمل مع كل بناء، وبتغيب لما التطبيق بيستخدم حاجة '
+            'المتصفح مابيشغّلهاش. التطبيق نفسه شغال وملف التحميل زي ما هو.',
+            style: t.p(11, FontWeight.w400, t.muted),
+          ),
+        ],
+      );
+    }
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: DashGhostButton(
+        t,
+        key: const Key('preview.open'),
+        label: 'معاينة في المتصفح',
+        onTap: () => launchUrl(Uri.parse(preview.url)),
+      ),
+    );
+  }
+}
+
 class _Delivery extends StatelessWidget {
   const _Delivery({required this.t, required this.store, required this.app});
 
@@ -937,6 +1064,13 @@ class _Delivery extends StatelessWidget {
                 ),
             ],
           ),
+        // Looking at the app before installing it. The server says whether a
+        // preview exists; when it does not, the page says so instead of
+        // offering a button that answers 404.
+        if (build != null) ...[
+          const SizedBox(height: 16),
+          _BrowserPreview(t: t, store: store, app: app),
+        ],
         // The same address the button opens, so a copied link lands on the
         // dashboard itself and not on this page.
         const SizedBox(height: 10),
@@ -1431,6 +1565,31 @@ class _LastBuildsState extends State<_LastBuilds> {
     _load();
   }
 
+  /// A build that starts or finishes while this page is open changes the app's
+  /// own build record. The panel used to read once and then keep saying «لسه
+  /// مفيش بيلد» next to a finished build on the same screen, so it follows the
+  /// app from now on.
+  @override
+  void didUpdateWidget(_LastBuilds oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.app.build?.buildId != widget.app.build?.buildId) {
+      _load();
+    }
+  }
+
+  /// What the panel lists: the history the server returned, plus the app's own
+  /// build when that history does not carry it. The apps list reads the app's
+  /// build record; the two must never disagree about the same app on the same
+  /// screen, which is exactly what a customer saw after their first build.
+  List<AppBuild> get _rows {
+    final own = widget.app.build;
+    final rows = <AppBuild>[..._builds];
+    if (own != null && !rows.any((b) => b.buildId == own.buildId)) {
+      rows.insert(0, own);
+    }
+    return rows;
+  }
+
   Future<void> _load() async {
     try {
       final list = await widget.store.buildHistory(widget.app.id);
@@ -1464,7 +1623,7 @@ class _LastBuildsState extends State<_LastBuilds> {
             style: t.p(12, FontWeight.w600, t.ink),
           ),
         ),
-        if (_builds.isEmpty)
+        if (_rows.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: Text(
@@ -1473,7 +1632,7 @@ class _LastBuildsState extends State<_LastBuilds> {
             ),
           )
         else
-          for (final (i, b) in _builds.take(3).indexed)
+          for (final (i, b) in _rows.take(3).indexed)
             Container(
               height: 46,
               decoration: BoxDecoration(

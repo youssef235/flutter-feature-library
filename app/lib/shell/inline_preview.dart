@@ -221,17 +221,51 @@ class _EmbeddedPreviewPanelState extends State<EmbeddedPreviewPanel> {
   /// widget per attempt, so a rebuild of the page never restarts a preview.
   Widget? _frame;
   int _frameAttempt = -1;
-  String? _frameTemplate;
+  String? _frameSignature;
+
+  /// Everything the frame's address is made of: the template, the owner's app,
+  /// the chosen features and the app's own look. The frame reads its address
+  /// once, when it is created, so any change here is a different app and has
+  /// to build a new frame instead of reusing the one on screen.
+  static String _signatureOf(EmbeddedPreviewPanel p) {
+    final look = p.look.entries.toList()
+      ..sort((a, b) => a.key.compareTo(b.key));
+    return [
+      p.templateId,
+      p.appId ?? '',
+      (p.features ?? const <String>[]).join(','),
+      for (final e in look) '${e.key}=${e.value}',
+    ].join('|');
+  }
+
+  @override
+  void didUpdateWidget(covariant EmbeddedPreviewPanel old) {
+    super.didUpdateWidget(old);
+    if (_signatureOf(old) == _signatureOf(widget)) return;
+    // Another app, template, feature set or look: this panel is now a
+    // different app's preview. The frame only ever read its address when it
+    // was created, so keeping it left the previous app's shell on screen
+    // under the new app's name (a store app drew the bookings home). Load
+    // again, with the same loading and retry states a first load gets.
+    _autoRetries = 0;
+    _attempt++;
+    _phase = _Phase.loading;
+    _recovering = false;
+    _slow = false;
+    _frame = null;
+    if (_started) _arm();
+  }
 
   Widget _frameFor(BuildContext context) {
+    final signature = _signatureOf(widget);
     final same = _frame != null &&
         _frameAttempt == _attempt &&
-        _frameTemplate == widget.templateId;
+        _frameSignature == signature;
     if (same) return _frame!;
     final build = PreviewHost.frameBuilder ?? _defaultFrame;
     _frame = build(context, widget.templateId, _attempt, _onEvent);
     _frameAttempt = _attempt;
-    _frameTemplate = widget.templateId;
+    _frameSignature = signature;
     return _frame!;
   }
 

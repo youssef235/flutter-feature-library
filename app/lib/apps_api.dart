@@ -184,6 +184,14 @@ enum StageStatus {
 }
 
 /// One build of an app, as the backend reports it.
+/// Whether the app has a browser preview, and its address.
+class AppPreview {
+  const AppPreview({required this.available, required this.url});
+
+  final bool available;
+  final String url;
+}
+
 class AppBuild {
   const AppBuild({
     required this.buildId,
@@ -192,11 +200,13 @@ class AppBuild {
     this.runUrl,
     this.failureCode,
     this.failureMessage,
+    this.failureReason,
     this.progress,
     this.executor,
     this.stages = const [],
     this.target = BuildTarget.android,
     this.createdAt,
+    this.notice,
   });
 
   final String buildId;
@@ -205,6 +215,12 @@ class AppBuild {
   final String? runUrl;
   final String? failureCode;
   final String? failureMessage;
+
+  /// The server's resolved reason for the failure, when it sent one. It is
+  /// finer than failureCode: the row stores "BUILD_FAILED" for everything the
+  /// workflow reported, and this says which of those it actually was
+  /// (NOTIFICATIONS_NOT_REGISTERED, DEPENDENCY_DOWNLOAD_FAILED, ...).
+  final String? failureReason;
   final BuildProgress? progress;
 
   /// Who is running the build, as the server names it: the hosted builder or
@@ -226,6 +242,12 @@ class AppBuild {
   /// progress for the build.
   final DateTime? createdAt;
 
+  /// Something the owner must know about a build that otherwise succeeded,
+  /// as a code the screen words itself (NOTIFICATIONS_OFF). Null when there is
+  /// nothing to say. The server works it out on every read, so it disappears
+  /// by itself once the app carries its Firebase config.
+  final String? notice;
+
   factory AppBuild.fromJson(Map<String, dynamic> j) => AppBuild(
     buildId: j['buildId'] as String,
     appId: (j['appId'] as String?) ?? '',
@@ -233,11 +255,17 @@ class AppBuild {
     runUrl: j['runUrl'] as String?,
     failureCode: j['failureCode'] as String?,
     failureMessage: j['failureMessage'] as String?,
+    failureReason: (j['failureReason'] as String?)?.trim().isEmpty ?? true
+        ? null
+        : j['failureReason'] as String,
     progress: BuildProgress.fromJson(j['progress']),
     executor: (j['executor'] ?? j['runner'] ?? j['machine']) as String?,
     stages: BuildStage.listFromJson(j['stages']),
     target: BuildTarget.parse(j['platform'] as String?),
     createdAt: DateTime.tryParse('${j['createdAt']}'),
+    notice: (j['notice'] as String?)?.trim().isEmpty ?? true
+        ? null
+        : j['notice'] as String,
   );
 }
 
@@ -263,19 +291,125 @@ String? buildExecutorLabel(AppBuild build) {
 /// unknown code is named rather than hidden.
 String buildFailureText(AppBuild build) {
   final msg = (build.failureMessage ?? '').trim();
-  if (msg.isNotEmpty) return msg;
-  final code = (build.failureCode ?? '').trim();
+  // The resolved reason first: the stored code is "BUILD_FAILED" for every
+  // failure the workflow reported, so keying on it alone answered an iOS
+  // refusal with a sentence about Gradle.
+  final code = ((build.failureReason ?? '').trim().isNotEmpty
+          ? build.failureReason!
+          : build.failureCode ?? '')
+      .trim()
+      .toUpperCase();
+  // A reason written for the owner, in his own language, is the answer.
+  if (msg.isNotEmpty && containsArabic(msg) && !looksLikeUpstreamPayload(msg)) {
+    return msg;
+  }
+  // GitHub refusing the request to start the build is a platform setting, not
+  // something the owner did to his app. It used to arrive as one long English
+  // line ("Could not start the build: HTTP 422: {...}") and that was the whole
+  // reason on screen. The status is the part that means something; the rest is
+  // GitHub's payload and belongs behind «التفاصيل».
+  final status = dispatchHttpStatus(msg);
+  if (status != null || code == 'DISPATCH_FAILED') {
+    if (status == 401 || status == 403) {
+      return 'GitHub رفض طلب البناء (HTTP $status): مفتاح المنصة مش مقبول. ده خلل عندنا بنصلحه.';
+    }
+    if (status == 404) {
+      return 'GitHub مش لاقي مسار البناء (HTTP 404). ده خلل في إعدادات المنصة بنصلحه.';
+    }
+    return status == null
+        ? 'البناء مابدأش: السيرفر ماقدرش يبعت الطلب لـGitHub.'
+        : 'GitHub رفض طلب بدء البناء (HTTP $status): إعداد في مسار البناء مش مطابق. ده خلل في المنصة مش في تطبيقك، وبنصلحه.';
+  }
   if (code.isNotEmpty) {
-    return switch (code.toUpperCase()) {
-      'GRADLE_FAILED' || 'BUILD_FAILED' => 'البناء فشل جوه Gradle. التفاصيل في سجل البناء.',
-      'TIMEOUT' || 'TIMED_OUT' => 'البناء عدّى الوقت المسموح قبل ما يخلص.',
-      'NO_SIGNING_KEY' || 'SIGNING_FAILED' => 'مفتاح التوقيع مش جاهز، والبناء وقف عنده.',
+    return switch (code) {
+      // The compiler that failed is named by the platform that built it: an
+      // iOS build never runs Gradle, so saying so would be a wrong reason.
+      // The platform refused the build because this app has no Firebase
+      // registration yet. The owner cannot fix it and must not read it as his
+      // own mistake, so the sentence says whose gap it is.
+      'NOTIFICATIONS_NOT_REGISTERED' =>
+        'بناء iOS وقف لأن التطبيق لسه ما اتسجّلش عندنا في خدمة الإشعارات، '
+            'والبناء محتاج الملف اللي بيطلع من التسجيل ده. النقص عندنا مش في '
+            'تطبيقك، وبنحاول التسجيل تلقائي مع كل بناء.',
+      'GOOGLE_SERVICES_MISSING' =>
+        'ملف إعدادات الإشعارات (google-services.json) مش موجود، والبناء محتاجه.',
+      'GOOGLE_SERVICES_MISMATCH' =>
+        'ملف إعدادات الإشعارات مسجّل باسم حزمة تاني غير اللي بنبنيها، والبناء وقف.',
+      'DEPENDENCY_DOWNLOAD_FAILED' =>
+        'البناء ماقدرش ينزّل مكتباته: السيرفر رفض الطلب أو الشبكة وقعت. '
+            'ده مش خطأ في تطبيقك، وإعادة البناء بتحلّه غالبًا.',
+      'DART_COMPILE_FAILED' => 'كود التطبيق فيه خطأ منع الترجمة.',
+      'ARTIFACT_VERIFY_FAILED' =>
+        'الملفات اللي طلعت من البناء مش مطابقة لاختياراتك، فوقفناها قبل ما توصلك.',
+      'SHELL_COMMAND_FAILED' => 'خطوة في البناء فشلت قبل ما تكمّل.',
+      'SIGNING_FAILED' => 'مفتاح التوقيع مش جاهز، والبناء وقف عنده.',
+      'BUILD_TIMED_OUT' || 'BUILD_TIMEOUT' =>
+        'البناء عدّى الوقت المسموح قبل ما يخلص.',
+      'BUILD_CANCELED' => 'البناء اتلغى قبل ما يخلص.',
+      'GRADLE_FAILED' || 'GRADLE_BUILD_FAILED' || 'BUILD_FAILED' =>
+        build.target == BuildTarget.ios
+          ? 'البناء فشل جوه Xcode. التفاصيل في سجل البناء.'
+          : 'البناء فشل جوه Gradle. التفاصيل في سجل البناء.',
+      'TIMEOUT' || 'TIMED_OUT' || 'BUILD_TIMEOUT' =>
+        'البناء عدّى الوقت المسموح قبل ما يخلص.',
+      'NO_SIGNING_KEY' || 'SIGNING_FAILED' =>
+        'مفتاح التوقيع مش جاهز، والبناء وقف عنده.',
       'CODEMAGIC_UNAVAILABLE' => 'Codemagic مش متاح دلوقتي، والبناء مابدأش.',
+      'GITHUB_UNAVAILABLE' =>
+        'مش قادرين نوصل لـGitHub دلوقتي، فمافيش بناء بدأ.',
+      'BUILD_NOT_CONFIGURED' => 'بناء التطبيقات مش متظبط على السيرفر.',
+      'BUILD_ALREADY_RUNNING' => 'فيه بناء شغال بالفعل للتطبيق ده.',
+      'CLOUD_BUILD_BUSY' => 'فيه بناء شغال على حسابك. استنى يخلص وبعدها ابدأ.',
       'CANCELED' => 'البناء اتلغى قبل ما يخلص.',
       _ => 'البناء وقف بسبب $code.',
     };
   }
+  // English but unrecognised: say that it stopped, and let «التفاصيل» carry
+  // the words. Never the upstream text as the sentence itself.
+  if (msg.isNotEmpty) {
+    return 'البناء وقف قبل ما يخلص. السبب مكتوب في التفاصيل.';
+  }
   return 'البناء وقف قبل ما يخلص، والسيرفر مبعتش سبب.';
+}
+
+/// Whether a string carries Arabic letters. A failure sentence the platform
+/// wrote for the owner is Arabic; anything else came from a machine.
+bool containsArabic(String text) => RegExp(r'[\u0600-\u06FF]').hasMatch(text);
+
+/// The HTTP status of a failed GitHub dispatch, when the message carries one:
+/// "Could not start the build: HTTP 422: {...}". Null for anything else, so a
+/// number inside a Gradle path is never read as a status.
+int? dispatchHttpStatus(String message) {
+  final m = RegExp(r'HTTP\s+(\d{3})').firstMatch(message);
+  if (m == null) return null;
+  final status = int.tryParse(m.group(1) ?? '');
+  if (status == null || status < 400 || status > 599) return null;
+  return status;
+}
+
+/// Whether a failure message is an upstream system's own payload rather than
+/// something written for the owner: a GitHub or Gradle answer pasted whole,
+/// with its documentation URL. Those used to be printed as the reason, twice,
+/// in English. They are not the reason he reads; they belong behind «التفاصيل».
+bool looksLikeUpstreamPayload(String message) {
+  final text = message.toLowerCase();
+  if (text.contains('documentation_url')) return true;
+  if (text.contains('api.github.com') || text.contains('github.com/')) return true;
+  if (text.startsWith('{') || text.startsWith('[')) return true;
+  if (text.contains('"message"') || text.contains('"status"')) return true;
+  // A payload glued together twice reads as one long line of JSON fragments.
+  return text.contains('}{');
+}
+
+/// The raw text behind a failure, for the «التفاصيل» toggle. Empty when the
+/// server sent none, or when what it sent is already the sentence shown.
+String buildFailureDetail(AppBuild build) {
+  final msg = (build.failureMessage ?? '').trim();
+  if (msg.isEmpty) return '';
+  // Anything the sentence above does not already say: GitHub's own words, a
+  // Gradle line, a JSON body. Shown only when the owner asks for it.
+  if (msg == buildFailureText(build)) return '';
+  return msg;
 }
 
 /// What the server is doing with an app's content.
@@ -643,6 +777,11 @@ abstract interface class AppsApi {
   /// Newest first.
   Future<List<AppBuild>> builds(String userId, String appId);
 
+  /// Whether this app can be looked at in a browser, and where. The server
+  /// answers from the folder it actually serves, so the dashboard never offers
+  /// a preview that answers 404.
+  Future<AppPreview> preview(String userId, String appId);
+
   /// The build job's log as plain text, oldest line first. Null when the
   /// server has no log for it yet, so the screen shows nothing rather than an
   /// invented line.
@@ -856,6 +995,16 @@ class HttpAppsApi implements AppsApi, AppsApiOne {
       body: const <String, dynamic>{},
     ),
   );
+
+  @override
+  Future<AppPreview> preview(String userId, String appId) async {
+    final body = await _client.getJsonAny('${_app(userId, appId)}/preview');
+    if (body is! Map) return const AppPreview(available: false, url: '');
+    return AppPreview(
+      available: body['available'] == true,
+      url: '${body['url'] ?? ''}',
+    );
+  }
 
   @override
   Future<List<AppBuild>> builds(String userId, String appId) async {

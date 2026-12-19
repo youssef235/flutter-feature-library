@@ -77,6 +77,41 @@ String dashDigits(String s) {
   }).join();
 }
 
+/// A cell that is never blank: the value the server sent, or an em dash when it
+/// sent nothing. The two admin page families each carried a copy of this; this
+/// is the one.
+String orDash(String v) => v.isEmpty ? '—' : v;
+
+/// The day part of an ISO instant, as the server wrote it:
+/// `2026-12-01T20:15:00Z` → `2026-12-01`. Anything that is not an ISO instant
+/// comes back as it arrived (trimmed), or as the dash when it is empty.
+///
+/// Deliberately not [dashDayLabel]: the owner pages (bookings, coupon uses)
+/// print the server's own day, while orders, reviews and the overview print the
+/// Arabic day label. Both are kept as they were; merging them would change what
+/// an owner reads on one of those screens.
+String dashIsoDay(String raw) {
+  final s = raw.trim();
+  if (s.length >= 10 &&
+      RegExp(r'^\d{4}-\d{2}-\d{2}').hasMatch(s)) {
+    return s.substring(0, 10);
+  }
+  return orDash(s);
+}
+
+/// An ISO instant as the dashboard's own day label: `2026-12-01T20:15:00Z` →
+/// `١ ديسمبر`. The server's instant is shown as a day, never invented into a
+/// time the dashboard did not read. Deliberately not [dashIsoDay]: see there.
+String dashDayLabel(String iso) {
+  final d = DateTime.tryParse(iso);
+  if (d == null) return orDash(iso);
+  const months = [
+    'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+    'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+  ];
+  return '${dashDigits('${d.day}')} ${months[d.month - 1]}';
+}
+
 /// The five steps the wizard takes, the template one lit.
 class DashStepBar extends StatelessWidget {
   const DashStepBar(this.t, {super.key, required this.current});

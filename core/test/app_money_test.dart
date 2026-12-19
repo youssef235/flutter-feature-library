@@ -1,0 +1,61 @@
+import 'package:app_core/app_core.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  setUp(AppMoney.reset);
+  tearDown(AppMoney.reset);
+
+  test('the defaults are today\'s money: EGP with Arabic-Indic digits', () {
+    expect(AppMoney.currency.code, 'EGP');
+    expect(AppMoney.language.code, 'ar-EG');
+    expect(AppMoney.amount(1499), '١٬٤٩٩');
+    expect(AppMoney.price(1499), '١٬٤٩٩ ج.م');
+    expect(AppMoney.count(1240), '١٬٢٤٠');
+    expect(AppMoney.digits('2026'), '٢٠٢٦');
+  });
+
+  test('a currency change keeps the numerals the language prints', () {
+    AppMoney.apply(currencyCode: 'SAR');
+    expect(AppMoney.price(1499), '١٬٤٩٩ ر.س');
+    AppMoney.apply(currencyCode: 'AED');
+    expect(AppMoney.price(250), '٢٥٠ د.إ');
+  });
+
+  test('a dollar price keeps its cents and reads before the amount', () {
+    AppMoney.apply(currencyCode: 'USD', languageCode: 'en');
+    expect(AppMoney.price(19.99), r'$19.99');
+    expect(AppMoney.price(1499), r'$1,499.00');
+    expect(AppMoney.amount(1499), '1,499.00');
+    expect(AppMoney.count(1240), '1,240');
+    expect(AppMoney.digits('2026'), '2026');
+  });
+
+  test('an unknown or missing setting falls back to the default', () {
+    AppMoney.apply(currencyCode: 'XXX', languageCode: 'fr');
+    expect(AppMoney.currency.code, 'EGP');
+    expect(AppMoney.language.code, 'ar-EG');
+    AppMoney.apply();
+    expect(AppMoney.currency.code, 'EGP');
+    expect(AppMoney.price(85), '٨٥ ج.م');
+  });
+
+  test('a currency with decimals shows them only when it has them', () {
+    AppMoney.apply(currencyCode: 'SAR');
+    expect(AppMoney.price(19.5), '٢٠ ر.س');
+    AppMoney.apply(currencyCode: 'USD', languageCode: 'en');
+    expect(AppMoney.price(19.5), r'$19.50');
+  });
+
+  test('negative amounts group without losing the sign', () {
+    AppMoney.apply(currencyCode: 'USD', languageCode: 'en');
+    expect(AppMoney.amount(-1499), '-1,499.00');
+    AppMoney.reset();
+    expect(AppMoney.amount(-1499), '-١٬٤٩٩');
+  });
+
+  test('Arabic and English are the same numerals, two scripts', () {
+    AppMoney.apply(currencyCode: 'SAR', languageCode: 'ar');
+    expect(AppMoney.price(1499), '١٬٤٩٩ ر.س');
+    expect(AppMoney.language.locale, 'ar');
+  });
+}

@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/services.dart'
     show LengthLimitingTextInputFormatter, TextInputFormatter;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 
 import 'dial_codes.dart';
@@ -496,6 +497,47 @@ class _AuthIdentifierFieldState extends State<AuthIdentifierField> {
   }
 }
 
+/// The country's mark: the emoji flag where the platform draws one, and a
+/// small ISO badge in a browser, where emoji flags render as nothing at all.
+Widget _dialFlag(DialCode entry) {
+  if (!kIsWeb) {
+    return Text(entry.flag, style: const TextStyle(fontSize: 16, height: 1.1));
+  }
+  return DialFlagBadge(entry: entry);
+}
+
+/// The ISO badge a browser gets instead of an emoji flag. Public so a test
+/// can prove it without pretending to be the web.
+class DialFlagBadge extends StatelessWidget {
+  const DialFlagBadge({super.key, required this.entry});
+
+  final DialCode entry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+    key: const Key('auth.dialFlagBadge'),
+    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+    decoration: BoxDecoration(
+      color: Midnight.glass2,
+      borderRadius: BorderRadius.circular(4),
+      border: Border.all(color: Midnight.line),
+    ),
+    child: Text(
+      entry.iso,
+      textDirection: TextDirection.ltr,
+      style: TextStyle(
+        color: Midnight.ink,
+        fontSize: 9.5,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.4,
+        height: 1.2,
+      ),
+    ),
+  );
+  }
+}
+
 /// The country key at the start of a phone field: flag, key and a chevron,
 /// in one box the height of the field. Tapping it opens the list.
 class _CountryChip extends StatelessWidget {
@@ -526,10 +568,7 @@ class _CountryChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              entry.flag,
-              style: const TextStyle(fontSize: 16, height: 1.1),
-            ),
+            _dialFlag(entry),
             const SizedBox(width: 6),
             Text(
               entry.code,
@@ -685,10 +724,7 @@ class _CountrySheetState extends State<_CountrySheet> {
                               ),
                               child: Row(
                                 children: [
-                                  Text(
-                                    d.flag,
-                                    style: const TextStyle(fontSize: 20),
-                                  ),
+                                  _dialFlag(d),
                                   const SizedBox(width: 10),
                                   Expanded(
                                     child: Text(

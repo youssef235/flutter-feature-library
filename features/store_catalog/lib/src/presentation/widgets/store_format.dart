@@ -1,30 +1,14 @@
-/// Western digits -> Arabic-Indic, matching the designs' numbers.
-String arabicDigits(String value) {
-  const digits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-  return value.split('').map((c) {
-    final i = '0123456789'.indexOf(c);
-    return i < 0 ? c : digits[i];
-  }).join();
-}
+import 'package:app_core/app_core.dart';
 
-/// 1499 -> "١٬٤٩٩" — the amount alone, for a styled currency unit next to it.
-String formatAmount(num price) {
-  final whole = price.round().toString();
-  final grouped = whole.replaceAllMapped(
-    RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
-    (m) => '${m[1]}٬',
-  );
-  return arabicDigits(grouped);
-}
+/// The app's digits, from its own language setting.
+String arabicDigits(String value) => AppMoney.digits(value);
 
-/// 1499 -> "١٬٤٩٩ ج.م" — one currency format on every screen.
-String formatPrice(num price) => '${formatAmount(price)} ج.م';
+/// 1499 -> "١٬٤٩٩": the amount alone, for a styled currency unit next to it.
+String formatAmount(num price) => AppMoney.amount(price);
+
+/// 1499 -> "١٬٤٩٩ ج.م", or "1,499 ر.س" for an app priced in riyals: one
+/// currency format on every screen, from the app's own setting.
+String formatPrice(num price) => AppMoney.price(price);
 
 /// 1240 -> "١٬٢٤٠" (rating counts, sold counts).
-String formatCount(num value) {
-  final grouped = value.round().toString().replaceAllMapped(
-    RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
-    (m) => '${m[1]}٬',
-  );
-  return arabicDigits(grouped);
-}
+String formatCount(num value) => AppMoney.count(value);

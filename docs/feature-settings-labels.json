@@ -1,0 +1,189 @@
+{
+  "schema": 1,
+  "note": "Arabic and English words for the per-feature settings the manifests declare. tools/gen_feature_settings.py reads it together with every features/*/feature.manifest.json and writes app/assets/features/settings.json (the dashboard's copy). The manifest owns the options and the default; this file owns the words. A setting or an option with no words here stops the generator, so a new setting can never reach an owner as a bare key.",
+  "features": {
+    "addresses": {"en": "Addresses", "ar": "العناوين"},
+    "admin": {"en": "Dashboard", "ar": "لوحة التحكم"},
+    "auth": {"en": "Accounts and sign-in", "ar": "الحسابات وتسجيل الدخول"},
+    "banners": {"en": "Banners", "ar": "البنرات"},
+    "booking_branches": {"en": "Booking branches", "ar": "فروع الحجز"},
+    "booking_catalog": {"en": "Booking catalog", "ar": "كتالوج الحجوزات"},
+    "booking_chat": {"en": "Booking chat", "ar": "دردشة الحجز"},
+    "booking_flow": {"en": "Booking flow", "ar": "خطوات الحجز"},
+    "booking_rating": {"en": "Booking reviews", "ar": "تقييم الحجز"},
+    "booking_reminders": {"en": "Booking reminders", "ar": "تذكيرات الحجز"},
+    "booking_search": {"en": "Booking search", "ar": "بحث الحجوزات"},
+    "cart": {"en": "Cart", "ar": "السلة"},
+    "catalog": {"en": "Menu", "ar": "قائمة الطعام"},
+    "coupons": {"en": "Coupons", "ar": "الكوبونات"},
+    "favorites": {"en": "Favorites", "ar": "المفضلة"},
+    "loyalty": {"en": "Loyalty points", "ar": "نقاط الولاء"},
+    "my_bookings": {"en": "My bookings", "ar": "حجوزاتي"},
+    "notifications": {"en": "Notifications", "ar": "الإشعارات"},
+    "orders": {"en": "Orders", "ar": "الطلبات"},
+    "profile": {"en": "Profile", "ar": "الملف الشخصي"},
+    "rating": {"en": "Ratings", "ar": "التقييم"},
+    "settings": {"en": "Settings", "ar": "الإعدادات"},
+    "store_cart": {"en": "Store cart", "ar": "سلة المتجر"},
+    "store_catalog": {"en": "Store catalog", "ar": "كتالوج المتجر"},
+    "store_coupons": {"en": "Store coupons", "ar": "كوبونات المتجر"},
+    "store_favorites": {"en": "Store favorites", "ar": "مفضلة المتجر"},
+    "store_orders": {"en": "Store orders", "ar": "طلبات المتجر"},
+    "store_payment": {"en": "Payment", "ar": "الدفع"},
+    "store_support": {"en": "Store support", "ar": "دعم المتجر"},
+    "support": {"en": "Support", "ar": "الدعم"},
+    "theme_mode": {"en": "Appearance", "ar": "المظهر"}
+  },
+  "values": {
+    "yes": {"en": "Yes", "ar": "آه"},
+    "no": {"en": "No", "ar": "لأ"},
+    "on": {"en": "On", "ar": "آه"},
+    "off": {"en": "Off", "ar": "لأ"},
+    "enabled": {"en": "Enabled", "ar": "مفعّل"},
+    "disabled": {"en": "Off", "ar": "مقفول"},
+    "true": {"en": "Allowed", "ar": "مسموح"},
+    "false": {"en": "Locked", "ar": "مقفول"},
+    "visible": {"en": "Shown", "ar": "ظاهر"},
+    "hidden": {"en": "Hidden", "ar": "مخفي"},
+    "light": {"en": "Light", "ar": "فاتح"},
+    "dark": {"en": "Dark", "ar": "غامق"},
+    "system": {"en": "Follow the phone", "ar": "زي النظام"},
+    "email": {"en": "Email", "ar": "بالإيميل"},
+    "phone": {"en": "Phone number", "ar": "بالموبايل"},
+    "name_password": {"en": "Name and password", "ar": "اسم وكلمة سر"},
+    "social": {"en": "Social sign-in", "ar": "سوشيال"},
+    "en_ar": {"en": "Arabic and English", "ar": "عربي وإنجليزي"},
+    "en_only": {"en": "Arabic only", "ar": "عربي بس"},
+    "by_day": {"en": "Grouped by day", "ar": "باليوم"},
+    "flat": {"en": "One list", "ar": "قائمة واحدة"},
+    "charged": {"en": "Charged", "ar": "بتتحسب"},
+    "free": {"en": "Free", "ar": "مجانية"},
+    "name_only": {"en": "Name only", "ar": "الاسم بس"},
+    "name_and_phone": {"en": "Name and phone", "ar": "الاسم والموبايل"},
+    "full": {"en": "Every field", "ar": "كل الحقول"},
+    "unlimited": {"en": "No limit", "ar": "بلا حد"}
+  },
+  "settings": {
+    "addresses.max_addresses": {
+      "en": "Most addresses a customer can save",
+      "ar": "أقصى عدد عناوين العميل يقدر يحفظها",
+      "options": {"5": {"ar": "٥ عناوين", "en": "5 addresses"}, "10": {"ar": "١٠ عناوين", "en": "10 addresses"}}
+    },
+    "admin.allow_image_url_entry": {
+      "en": "Pasting an image link",
+      "ar": "لصق رابط صورة",
+      "options": {"true": {"ar": "مسموح", "en": "Allowed"}, "false": {"ar": "مقفول", "en": "Locked"}}
+    },
+    "auth.identifier_mode": {
+      "en": "How customers sign in",
+      "ar": "العميل بيسجل دخوله بإيه",
+      "options": {
+        "email": {"ar": "بالإيميل", "en": "Email"},
+        "phone": {"ar": "بالموبايل", "en": "Phone number"},
+        "name_password": {"ar": "اسم وكلمة سر", "en": "Name and password"},
+        "social": {"ar": "سوشيال", "en": "Social sign-in"}
+      }
+    },
+    "auth.social_login": {"en": "Social sign-in section", "ar": "قسم الدخول بالسوشيال"},
+    "banners.auto_play": {"en": "Move on its own", "ar": "يتحرك لوحده"},
+    "banners.interval_seconds": {
+      "en": "Seconds between banners",
+      "ar": "ثواني بين البنر والتاني",
+      "options": {
+        "3": {"ar": "٣ ثواني", "en": "3 seconds"},
+        "4": {"ar": "٤ ثواني", "en": "4 seconds"},
+        "5": {"ar": "٥ ثواني", "en": "5 seconds"},
+        "6": {"ar": "٦ ثواني", "en": "6 seconds"}
+      }
+    },
+    "banners.max_banners": {
+      "en": "Most banners shown",
+      "ar": "أقصى عدد بنرات",
+      "options": {"5": {"ar": "٥ بنرات", "en": "5 banners"}, "10": {"ar": "١٠ بنرات", "en": "10 banners"}}
+    },
+    "booking_branches.directions_enabled": {"en": "Directions button", "ar": "زرار الاتجاهات"},
+    "booking_catalog.promo_enabled": {"en": "Offers section", "ar": "قسم العروض"},
+    "booking_chat.quick_replies_enabled": {"en": "Quick replies", "ar": "ردود سريعة"},
+    "booking_flow.deposit_option_enabled": {"en": "Deposit option", "ar": "خيار العربون"},
+    "booking_rating.tips_enabled": {"en": "Tip on a booking", "ar": "البقشيش على الحجز"},
+    "booking_reminders.travel_alert_enabled": {"en": "Reminder before the visit", "ar": "تنبيه قبل الميعاد"},
+    "booking_search.search_sort_enabled": {"en": "Sorting the search results", "ar": "ترتيب نتائج البحث"},
+    "cart.coupons": {"en": "Coupons in the cart", "ar": "الكوبونات في السلة"},
+    "cart.service_fee": {
+      "en": "Service fee",
+      "ar": "رسوم الخدمة",
+      "options": {"charged": {"ar": "بتتحسب", "en": "Charged"}, "free": {"ar": "مجانية", "en": "Free"}}
+    },
+    "catalog.ratings": {
+      "en": "Ratings on the menu",
+      "ar": "التقييمات في المنيو",
+      "options": {"visible": {"ar": "ظاهرة", "en": "Shown"}, "hidden": {"ar": "مخفية", "en": "Hidden"}}
+    },
+    "catalog.calories": {
+      "en": "Calories on a dish",
+      "ar": "السعرات على الصنف",
+      "options": {"visible": {"ar": "ظاهرة", "en": "Shown"}, "hidden": {"ar": "مخفية", "en": "Hidden"}}
+    },
+    "coupons.progress_visible": {"en": "Coupon progress bar", "ar": "شريط تقدّم الكوبون"},
+    "favorites.ratings": {
+      "en": "Ratings in favorites",
+      "ar": "التقييمات في المفضلة",
+      "options": {"visible": {"ar": "ظاهرة", "en": "Shown"}, "hidden": {"ar": "مخفية", "en": "Hidden"}}
+    },
+    "loyalty.redeem_enabled": {"en": "Redeeming points", "ar": "استبدال النقاط"},
+    "my_bookings.cancel_enabled": {"en": "Cancelling a booking", "ar": "إلغاء الحجز"},
+    "notifications.grouping": {
+      "en": "How the inbox groups",
+      "ar": "تجميع الإشعارات",
+      "options": {"by_day": {"ar": "باليوم", "en": "Grouped by day"}, "flat": {"ar": "قائمة واحدة", "en": "One list"}}
+    },
+    "notifications.mark_all_button": {"en": "Mark-all-read button", "ar": "زرار تعليم الكل كمقروء"},
+    "orders.pickup": {"en": "Pick up from the branch", "ar": "الاستلام من الفرع"},
+    "orders.notes": {"en": "Notes on an order", "ar": "ملاحظات على الطلب"},
+    "profile.editable_fields": {
+      "en": "What a customer can edit",
+      "ar": "العميل يعدّل إيه في بياناته",
+      "options": {
+        "name_only": {"ar": "الاسم بس", "en": "Name only"},
+        "name_and_phone": {"ar": "الاسم والموبايل", "en": "Name and phone"},
+        "full": {"ar": "كل الحقول", "en": "Every field"}
+      }
+    },
+    "profile.avatar": {"en": "Profile picture", "ar": "صورة البروفايل"},
+    "rating.courier_tip": {"en": "Courier tip", "ar": "بقشيش الطيار"},
+    "settings.languages": {
+      "en": "Languages in the app",
+      "ar": "لغات التطبيق",
+      "options": {"en_ar": {"ar": "عربي وإنجليزي", "en": "Arabic and English"}, "en_only": {"ar": "عربي بس", "en": "Arabic only"}}
+    },
+    "settings.theme_picker": {"en": "Appearance picker", "ar": "اختيار المظهر"},
+    "settings.notifications_toggle": {"en": "Notifications switch", "ar": "مفتاح الإشعارات"},
+    "store_cart.free_shipping_threshold": {
+      "en": "Free delivery from",
+      "ar": "التوصيل مجاني من",
+      "options": {
+        "5000": {"ar": "٥٠٠٠ ج.م", "en": "EGP 5,000"},
+        "3000": {"ar": "٣٠٠٠ ج.م", "en": "EGP 3,000"},
+        "0": {"ar": "من غير حد", "en": "No threshold"}
+      }
+    },
+    "store_catalog.flash_sale_enabled": {"en": "Flash sale", "ar": "العرض السريع"},
+    "store_catalog.reviews_enabled": {"en": "Product reviews", "ar": "مراجعات المنتجات"},
+    "store_coupons.history_enabled": {"en": "Used-coupons history", "ar": "سجل الكوبونات المستخدمة"},
+    "store_favorites.grid_columns": {
+      "en": "Columns in favorites",
+      "ar": "أعمدة المفضلة",
+      "options": {"2": {"ar": "عمودين", "en": "Two columns"}, "3": {"ar": "٣ أعمدة", "en": "Three columns"}}
+    },
+    "store_orders.show_canceled_tab": {"en": "Cancelled tab", "ar": "تاب الملغية"},
+    "store_payment.installments_enabled": {"en": "Instalments", "ar": "التقسيط"},
+    "store_support.quick_replies_enabled": {"en": "Quick replies", "ar": "ردود سريعة"},
+    "support.quick_replies_enabled": {"en": "Quick replies", "ar": "ردود سريعة"},
+    "theme_mode.default_mode": {
+      "en": "Appearance when the app opens",
+      "ar": "المظهر لما التطبيق يفتح",
+      "options": {"light": {"ar": "فاتح", "en": "Light"}, "dark": {"ar": "غامق", "en": "Dark"}, "system": {"ar": "زي النظام", "en": "Follow the phone"}}
+    },
+    "theme_mode.persist_choice": {"en": "Remember the customer's pick", "ar": "افتكر اختيار العميل"}
+  }
+}

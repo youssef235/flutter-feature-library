@@ -1,3 +1,5 @@
+import 'package:app_core/app_core.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../apps_store.dart';
@@ -236,7 +238,7 @@ class _DashStoreShippingCitiesPageState
                     flex: 2,
                     child: _CityField(
                       t: t,
-                      label: 'سعر التوصيل (ج.م)',
+                      label: 'سعر التوصيل (${AppMoney.currency.symbol})',
                       controller: _price,
                       hint: '30',
                       numeric: true,
@@ -403,7 +405,7 @@ class _CityEditDialogState extends State<_CityEditDialog> {
           const SizedBox(height: 12),
           _CityField(
             t: t,
-            label: 'سعر التوصيل (ج.م)',
+            label: 'سعر التوصيل (${AppMoney.currency.symbol})',
             controller: _price,
             hint: '30',
             numeric: true,

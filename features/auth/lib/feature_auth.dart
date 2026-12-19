@@ -32,6 +32,12 @@ export 'src/domain/repositories/auth_repository.dart';
 // Only what a host or a test needs from the field widgets: AuthHeading and
 // AuthShell keep their platform-side names unambiguous.
 export 'src/presentation/widgets/auth_fields.dart'
-    show AuthIdentifierField, PhoneDigitsFormatter;
+    show
+        AuthErrorBanner,
+        AuthIdentifierField,
+        AuthPasswordField,
+        AuthSubmitButton,
+        DialFlagBadge,
+        PhoneDigitsFormatter;
 export 'src/presentation/widgets/dial_codes.dart'
     show DialCode, dialCodeEntry, dialCodeOf, dialCodes, defaultDialCode;

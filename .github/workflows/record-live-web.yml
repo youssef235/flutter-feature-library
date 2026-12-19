@@ -1,0 +1,78 @@
+name: record-live-web
+
+# Answers "which commit is live" without changing the deploy path.
+#
+# The Pages build carries no commit stamp, so nothing on the site can say what
+# it is. What it CAN say is which commit Cloudflare Pages built: the Pages check
+# run on a push to main names it. This workflow waits for that check, hashes the
+# live bundle, and appends one row to docs/evidence/live-web.md. It changes no
+# deploy behaviour and touches nothing but that file.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/evidence/live-web.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  checks: read
+  statuses: write
+
+concurrency:
+  group: record-live-web
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: [self-hosted, binaa-server]
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Wait for the Pages deploy of this commit, then record what is live
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -uo pipefail
+          api="https://api.github.com/repos/${GITHUB_REPOSITORY}"
+          result="none"
+          for i in $(seq 1 80); do
+            body=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" "$api/commits/$SHA/check-runs")
+            result=$(printf '%s' "$body" | jq -r '[.check_runs[] | select(.name=="Cloudflare Pages")][0] | "\(.status) \(.conclusion // "-")"' 2>/dev/null)
+            echo "pages check: ${result:-none}"
+            case "$result" in
+              "completed success") break;;
+              "completed "*) echo "Pages did not succeed for $SHA: $result"; exit 1;;
+            esac
+            sleep 15
+          done
+          if [ "$result" != "completed success" ]; then
+            echo "::error::the Pages check for $SHA never finished; nothing recorded"
+            exit 1
+          fi
+          # What Pages itself says it built, from the check's own summary.
+          built=$(printf '%s' "$body" | jq -r '[.check_runs[] | select(.name=="Cloudflare Pages")][0].output.summary // ""' \
+            | grep -o '<code>[0-9a-f]\{7\}</code>' | head -1 | sed 's/<[^>]*>//g')
+          [ -n "$built" ] || built=$(git rev-parse --short=7 HEAD)
+          md5=$(curl -sS --max-time 120 https://www.benaa.site/main.dart.js | md5sum | cut -c1-32)
+          stamp=$(date -u '+%Y-%m-%d %H:%M')
+          echo "commit=$built md5=$md5 at $stamp"
+          # main takes changes only through a pull request, so the record lives
+          # on the commit itself: a status named live-web carrying the hash of
+          # the bundle that is actually being served. The run summary carries
+          # the same line for whoever is looking at the run.
+          curl -sS -o /dev/null -w 'status http=%{http_code}\n' \
+            -X POST -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "$api/statuses/$SHA" \
+            -d "{\"state\":\"success\",\"context\":\"live-web\",\"description\":\"www live: main.dart.js $md5 (commit $built)\"}"
+          {
+            echo "## What is live on www.benaa.site"
+            echo ""
+            echo "| Recorded (UTC) | Commit Pages built | Pages result | Live main.dart.js md5 |"
+            echo "| --- | --- | --- | --- |"
+            echo "| $stamp | $built | $result | \`$md5\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "recorded"

@@ -9,6 +9,22 @@ final class StoreCartConfig {
 
   static const StoreCartConfig defaults = StoreCartConfig();
 
+  /// The manifest's `free_shipping_threshold` options (5000, 3000, 0), read
+  /// from an app's stored settings. Anything else is an error, never a guess.
+  factory StoreCartConfig.fromMap(Map<String, String> values) {
+    final raw = values['free_shipping_threshold'];
+    if (raw == null) return defaults;
+    final v = double.tryParse(raw);
+    if (v == null || v < 0) {
+      throw ArgumentError.value(
+        raw,
+        'free_shipping_threshold',
+        'Unknown free_shipping_threshold value.',
+      );
+    }
+    return StoreCartConfig(freeShippingThreshold: v);
+  }
+
   StoreCartConfig copyWith({double? freeShippingThreshold}) => StoreCartConfig(
     freeShippingThreshold: freeShippingThreshold ?? this.freeShippingThreshold,
   );

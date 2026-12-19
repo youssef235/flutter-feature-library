@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
+import 'package:banna_app/auth/google_identity.dart';
 import 'package:banna_app/auth/google_sign_in.dart';
 import 'package:banna_app/ui/platform_auth_shell.dart';
 import 'package:banna_app/ui/platform_login_page.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Google, with the parts a test needs to steer.
@@ -99,10 +101,15 @@ Future<void> _pumpLogin(
   WidgetTester tester, {
   required AuthRepository repository,
   required GoogleSignInPort google,
+  Stream<bool> Function()? chooserFocus,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
-      home: PlatformLoginPage(auth: _auth(repository), google: google),
+      home: PlatformLoginPage(
+        auth: _auth(repository),
+        google: google,
+        chooserFocus: chooserFocus,
+      ),
     ),
   );
   await tester.pump();
@@ -110,6 +117,46 @@ Future<void> _pumpLogin(
 }
 
 void main() {
+  /// Google refusing the page's origin is the one failure an operator can
+  /// fix, and it used to arrive as "unknown": the person saw a generic
+  /// failure while the real cause was an origin missing from the OAuth
+  /// client. It is now named, in the words that say what to register.
+  test('an origin Google refuses is named, not folded into unknown', () {
+    final failure = GoogleIdentitySignIn.failureFor(
+      GoogleSignInException(
+        code: GoogleSignInExceptionCode.unknownError,
+        description: 'origin_mismatch',
+      ),
+    );
+
+    expect(failure.problem, GoogleSignInProblem.unauthorizedOrigin);
+    expect(
+      const AuthCopy(true).googleFailure(failure),
+      contains('Authorized JavaScript origins'),
+    );
+  });
+
+  test('a client configuration error is the origin problem too', () {
+    final failure = GoogleIdentitySignIn.failureFor(
+      GoogleSignInException(
+        code: GoogleSignInExceptionCode.clientConfigurationError,
+      ),
+    );
+
+    expect(failure.problem, GoogleSignInProblem.unauthorizedOrigin);
+  });
+
+  test('a refusal that is not about the origin still says unknown', () {
+    final failure = GoogleIdentitySignIn.failureFor(
+      GoogleSignInException(
+        code: GoogleSignInExceptionCode.unknownError,
+        description: 'something else entirely',
+      ),
+    );
+
+    expect(failure.problem, GoogleSignInProblem.unknown);
+  });
+
   testWidgets('Google sits under the sign-in button, after the divider', (
     tester,
   ) async {
@@ -214,6 +261,78 @@ void main() {
     expect(
       find.textContaining(const AuthCopy(true).googleTimeout),
       findsNothing,
+    );
+  });
+
+  /// The live page used to put «بندخل…» on the button whenever the window lost
+  /// focus - a click into Google's frame, another app, the Windows key - and
+  /// leave it there when the focus never came back. The cover now has a
+  /// ceiling: a focus change that no token follows ends in words and a retry.
+  testWidgets('a focus change with no token ends the busy cover', (
+    tester,
+  ) async {
+    final chooser = StreamController<bool>.broadcast();
+    addTearDown(chooser.close);
+    final google = _FakeGoogle(usesSdk: true);
+    await _pumpLogin(
+      tester,
+      repository: _Repo(),
+      google: google,
+      chooserFocus: () => chooser.stream,
+    );
+
+    chooser.add(true);
+    await tester.pump();
+    await tester.pump();
+
+    expect(
+      find.byKey(const Key('auth.social.google.busy')),
+      findsOneWidget,
+      reason: 'a press shows «بندخل…» while Google has the focus',
+    );
+
+    await tester.pump(const Duration(seconds: 21));
+    await tester.pump();
+
+    expect(
+      find.byKey(const Key('auth.social.google.busy')),
+      findsNothing,
+      reason: 'no token arrived, so the cover comes off',
+    );
+    expect(
+      find.textContaining(const AuthCopy(true).googleTimeout),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('auth.social.google.retry')), findsOneWidget);
+  });
+
+  testWidgets('the focus coming back takes the cover off by itself', (
+    tester,
+  ) async {
+    final chooser = StreamController<bool>.broadcast();
+    addTearDown(chooser.close);
+    final google = _FakeGoogle(usesSdk: true);
+    await _pumpLogin(
+      tester,
+      repository: _Repo(),
+      google: google,
+      chooserFocus: () => chooser.stream,
+    );
+
+    chooser.add(true);
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(const Key('auth.social.google.busy')), findsOneWidget);
+
+    chooser.add(false);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1600));
+    await tester.pump();
+
+    expect(
+      find.byKey(const Key('auth.social.google.busy')),
+      findsNothing,
+      reason: 'a chooser that closed without a token is not a sign-in',
     );
   });
 

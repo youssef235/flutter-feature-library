@@ -72,6 +72,18 @@ final class AuthConfig {
     );
   }
 
+  /// This config with the app's own settings applied, keeping [appName]: the
+  /// app's name is the host's, not a manifest setting, so a config rebuilt
+  /// from the settings alone would drop it.
+  AuthConfig withSettings(Map<String, String> values) {
+    final parsed = AuthConfig.fromMap(values);
+    return AuthConfig(
+      identifierMode: parsed.identifierMode,
+      socialLogin: parsed.socialLogin,
+      appName: appName,
+    );
+  }
+
   @override
   bool operator ==(Object other) =>
       other is AuthConfig &&

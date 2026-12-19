@@ -59,6 +59,7 @@ final class FakeCatalogRepository implements CatalogRepository {
         name: 'دبل تشيز برجر',
         description: 'قطعتا لحم، جبنة مضاعفة، بصل مكرمل',
         price: 125,
+        originalPrice: 150,
       ),
       MenuItem(
         id: 'item-shawarma-arabi',
@@ -66,6 +67,7 @@ final class FakeCatalogRepository implements CatalogRepository {
         name: 'شاورما عربي',
         description: 'لحم مشوي على السيخ، ثومية، مخلل',
         price: 65,
+        isNew: true,
       ),
       MenuItem(
         id: 'item-cheese-fries',
@@ -73,6 +75,7 @@ final class FakeCatalogRepository implements CatalogRepository {
         name: 'بطاطس تشيز صوص',
         description: 'بطاطس مقرمشة بصوص الجبنة والهالبينو',
         price: 35,
+        originalPrice: 45,
       ),
       MenuItem(
         id: 'item-lotus-shake',
@@ -80,6 +83,7 @@ final class FakeCatalogRepository implements CatalogRepository {
         name: 'ميلك شيك لوتس',
         description: 'آيس كريم فانيليا، بسكويت لوتس، كريمة',
         price: 55,
+        isNew: true,
       ),
     ],
   );
