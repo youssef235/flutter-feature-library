@@ -525,13 +525,9 @@ Future<void> main() async {
     storeCatalog.cartCount = count;
     storeCatalog.onAddToCart = (product) =>
         storeCart.cubit.addProduct(productId: product.id, quantity: 1);
-    // A template preview has no signed-in user; without an id every add
-    // returns before touching the cart, so the button would do nothing. The
-    // owner's own app preview is signed in as that app's customer and loads
-    // its real cart through the host wiring instead.
-    if (previewMode && embed.ownerAppId == null) {
-      storeCart.loadFor('preview');
-    }
+    // The cart is bound to the signed-in customer in onSessionStarted, never
+    // to a placeholder: the server refuses a write whose user id is not the
+    // token's own subject, so a literal 'preview' id made every add vanish.
   }
 
   runApp(
@@ -855,6 +851,14 @@ class _BannaAppState extends State<BannaApp> {
         _sessionUserId = uid;
         _customerName = session.displayName;
         unawaited(PushService.instance.start(uid));
+        // The store's cart and orders belong to this customer: binding them
+        // here is what makes an add persist and the home's prescription card
+        // read a real list instead of guessing.
+        widget.features.whereType<StoreCartFeature>().firstOrNull?.loadFor(uid);
+        widget.features
+            .whereType<StoreOrdersFeature>()
+            .firstOrNull
+            ?.loadFor(uid);
         _loadedGroups.clear();
         _ensureGroup('core');
         _loadServerConfig();
