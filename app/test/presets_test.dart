@@ -78,6 +78,14 @@ void main() {
           ['حسابي', Icons.person_rounded, '/profile'],
           ['المزيد', Icons.grid_view_rounded, moreRoute],
         ],
+        // A pharmacy is the store's own tabs, with the orders tab where the
+        // prescription lives.
+        'pharmacy': [
+          ['الرئيسية', Icons.home_outlined, '/store'],
+          ['الأقسام', Icons.grid_view_outlined, '/store-categories'],
+          ['طلباتي', Icons.receipt_long_rounded, '/store-orders'],
+          ['حسابي', Icons.person_outline, '/profile'],
+        ],
       };
       expect(previewTabs.keys.toSet(), old.keys.toSet());
       for (final e in old.entries) {
@@ -89,8 +97,10 @@ void main() {
           expect(got[i].route, e.value[i][2], reason: '${e.key}[$i]');
         }
       }
-      expect(PreviewSession.appIds, {'store': 'tpl-store'});
+      expect(PreviewSession.appIds,
+          {'store': 'tpl-store', 'pharmacy': 'tpl-pharmacy'});
       expect(PreviewSession.needsSession('store'), isTrue);
+      expect(PreviewSession.needsSession('pharmacy'), isTrue);
       expect(PreviewSession.needsSession('restaurant'), isFalse);
       expect(PreviewSession.needsSession('bookings'), isFalse);
     },

@@ -13,6 +13,7 @@ void main() {
       'store',
       'bookings',
       'blank',
+      'pharmacy',
     ]);
     for (final e in oldTemplates.entries) {
       final t = AppTemplate.byId(e.key);
@@ -46,6 +47,7 @@ void main() {
       'store',
       'bookings',
       'blank',
+      'pharmacy',
     });
     // Its tabs are the store's and the bookings' entries: the shell drops a
     // tab whose route the app does not have, so one preset serves a store app,
