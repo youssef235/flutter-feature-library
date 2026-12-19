@@ -10,6 +10,7 @@ import 'apps_store.dart';
 import 'ui/dash/store_pages.dart';
 import 'ui/dash/app_details_page.dart';
 import 'feature_groups.dart';
+import 'preview_wiring.dart';
 import 'feature_settings_catalog.dart';
 import 'version_guard.dart';
 import 'push/push_service.dart';
@@ -418,7 +419,7 @@ Future<void> main() async {
           : () => notifyParent(EmbedMessage.openProducts),
     )..init(context),
     StoreCartFeature(
-      config: StoreCartConfig.fromMap(BuildConfig.featureSettingsFor('store_cart')),
+      config: storeCartConfig,
       // A preview has no signed-in user, so its cart runs on the in-memory
       // fake under a preview id (see the wiring below). A real backend cart
       // would return early on every add and leave the add button decoration.
@@ -428,7 +429,10 @@ Future<void> main() async {
       // cart is the real one: on the fake, «أضف للسلة» was dropped and the
       // cart opened empty while the product page said it was added.
       repository: previewMode && embed.ownerAppId == null
-          ? FakeStoreCartRepository(seeded: false)
+          // The owner's free-shipping threshold, not the fake's default: the
+          // fake prices the cart, so a default here showed 5,000 in the
+          // preview of an app that chose 3,000.
+          ? previewStoreCartRepository(seeded: false)
           : apiClient == null
           ? null
           : SpringBootStoreCartRepository(apiClient: apiClient),
