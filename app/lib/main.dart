@@ -38,6 +38,7 @@ import 'package:feature_booking_chat/feature_booking_chat.dart';
 import 'package:feature_booking_search/feature_booking_search.dart';
 import 'package:feature_booking_reminders/feature_booking_reminders.dart';
 import 'package:feature_my_bookings/feature_my_bookings.dart';
+import 'package:feature_booking_payment/feature_booking_payment.dart';
 import 'package:feature_prescription/feature_prescription.dart';
 import 'package:feature_store_orders/feature_store_orders.dart';
 import 'package:feature_store_payment/feature_store_payment.dart';
@@ -455,6 +456,11 @@ Future<void> main() async {
       repository: apiClient == null
           ? null
           : SpringBootStoreOrdersRepository(apiClient: apiClient),
+    )..init(context),
+    BookingPaymentFeature(
+      repository: apiClient == null
+          ? null
+          : SpringBootBookingPaymentRepository(apiClient: apiClient),
     )..init(context),
     PrescriptionFeature(
       pick: pickPrescriptionPhoto,

@@ -1,0 +1,296 @@
+{
+ "$schema": "../../docs/feature.manifest.schema.json",
+ "manifestVersion": 1,
+ "id": "booking_payment",
+ "version": "0.1.0",
+ "name": "Booking Payment",
+ "label": "Appointment deposit",
+ "description": "Booking payment feature module - collects the appointment's deposit online through the app owner's Paymob setup. The amount is the server's own deposit figure for the confirmed booking, never a number the app computes (design bookings/b6-b7).",
+ "category": "template",
+ "group": "bookings",
+ "dependencies": [
+  "core"
+ ],
+ "files": [
+  "lib/"
+ ],
+ "requires": [
+  {
+   "id": "booking_flow",
+   "kind": "feature",
+   "autoAdd": true,
+   "basis": "product_rule",
+   "why": "The deposit is the payment side of a booking the flow has already confirmed; without that booking there is nothing to pay."
+  },
+  {
+   "id": "auth",
+   "kind": "feature",
+   "autoAdd": true,
+   "basis": "code",
+   "why": "A payment intent belongs to the signed-in customer's account."
+  }
+ ],
+ "requiresAny": [],
+ "optionalWith": [],
+ "conflicts": [],
+ "provides": [
+  "booking_payment",
+  "booking_deposit"
+ ],
+ "consumes": [],
+ "compatibleWith": [
+  "auth",
+  "profile",
+  "settings",
+  "notifications",
+  "catalog",
+  "cart",
+  "orders",
+  "favorites",
+  "rating",
+  "addresses",
+  "coupons",
+  "loyalty",
+  "support",
+  "store_catalog",
+  "store_cart",
+  "store_payment",
+  "store_orders",
+  "store_favorites",
+  "store_coupons",
+  "store_support",
+  "booking_catalog",
+  "booking_flow",
+  "my_bookings",
+  "booking_reminders",
+  "booking_rating",
+  "booking_chat"
+ ],
+ "settings": {},
+ "surfaces": {
+  "status": "not_declared",
+  "reason": "No design surface of its own yet: the deposit screen is drawn with the platform tokens and gets its brief with the clinic template."
+ },
+ "backend": {
+  "status": "not_declared",
+  "reason": "The routes are the live backend own and are named in the repository implementation: POST /api/v1/payments/{userId}/intents for the booking, then GET /api/v1/payments/{userId}/intents/{id} for the outcome."
+ },
+ "data": {
+  "status": "not_declared",
+  "reason": "No local store: an intent lives on the server and is read back by id."
+ },
+ "integrations": {
+  "status": "not_declared",
+  "reason": "Paymob runs through the platform backend, the same setup store_payment uses; the feature carries no plugin."
+ },
+ "targets": [
+  "android",
+  "web"
+ ],
+ "admin": {
+  "status": "declared",
+  "collections": [
+   {
+    "id": "booking_deposits",
+    "label": {
+     "key": "booking_payment.admin.deposits.label"
+    },
+    "titleKey": "bookingNumber",
+    "subtitleKey": "paidAt",
+    "creatable": false,
+    "deletable": false,
+    "fields": [
+     {
+      "key": "bookingNumber",
+      "type": "text",
+      "label": {
+       "key": "booking_payment.admin.deposits.field.bookingNumber"
+      },
+      "required": true,
+      "editable": false
+     },
+     {
+      "key": "customerName",
+      "type": "text",
+      "label": {
+       "key": "booking_payment.admin.deposits.field.customerName"
+      },
+      "required": false,
+      "editable": false
+     },
+     {
+      "key": "amount",
+      "type": "text",
+      "label": {
+       "key": "booking_payment.admin.deposits.field.amount"
+      },
+      "required": true,
+      "editable": false
+     },
+     {
+      "key": "paidAt",
+      "type": "text",
+      "label": {
+       "key": "booking_payment.admin.deposits.field.paidAt"
+      },
+      "required": false,
+      "editable": false
+     }
+    ]
+   }
+  ],
+  "listViews": [
+   {
+    "collection": "booking_deposits",
+    "columns": [
+     "bookingNumber",
+     "customerName",
+     "amount",
+     "paidAt"
+    ],
+    "search": [
+     "bookingNumber"
+    ],
+    "pageSize": 20
+   }
+  ],
+  "forms": [],
+  "actions": [],
+  "statistics": [
+   {
+    "id": "booking_deposit_count",
+    "label": {
+     "key": "booking_payment.admin.stat.count"
+    },
+    "collection": "booking_deposits",
+    "aggregate": "count"
+   }
+  ],
+  "navigation": {
+   "label": {
+    "key": "booking_payment.admin.nav"
+   },
+   "icon": "payments",
+   "order": 22
+  },
+  "permissions": []
+ },
+ "strings": {
+  "status": "declared",
+  "coverage": "full",
+  "catalog": {
+   "booking_payment.title": {
+    "en": "Pay the deposit",
+    "ar": "دفع العربون"
+   },
+   "booking_payment.bookingNumber": {
+    "en": "Booking no. {number}",
+    "ar": "حجز رقم {number}"
+   },
+   "booking_payment.deposit": {
+    "en": "Deposit due now",
+    "ar": "العربون المطلوب دلوقتي"
+   },
+   "booking_payment.remaining": {
+    "en": "Rest on arrival",
+    "ar": "الباقي عند الوصول"
+   },
+   "booking_payment.pay": {
+    "en": "Pay the deposit online",
+    "ar": "ادفع العربون أونلاين"
+   },
+   "booking_payment.paying": {
+    "en": "Paying…",
+    "ar": "بندفع…"
+   },
+   "booking_payment.done": {
+    "en": "Done",
+    "ar": "تمام"
+   },
+   "booking_payment.paid": {
+    "en": "Deposit paid",
+    "ar": "تم دفع العربون"
+   },
+   "booking_payment.paidMessage": {
+    "en": "The booking is confirmed and the deposit is recorded.",
+    "ar": "الحجز مؤكد والعربون اتسجل."
+   },
+   "booking_payment.waiting": {
+    "en": "Waiting for the payment to confirm",
+    "ar": "مستنيين تأكيد الدفع"
+   },
+   "booking_payment.waitingMessage": {
+    "en": "If the payment page closed early, tap pay again.",
+    "ar": "لو صفحة الدفع اتقفلت قبل ما تخلص، اضغط ادفع تاني."
+   },
+   "booking_payment.timedOut": {
+    "en": "No confirmation yet",
+    "ar": "لسه مفيش تأكيد"
+   },
+   "booking_payment.timedOutMessage": {
+    "en": "The payment has not reached us. If you were charged it will confirm shortly.",
+    "ar": "الدفع ما وصلناش. لو اتخصم منك، هيتأكد لوحده بعد شوية."
+   },
+   "booking_payment.failed": {
+    "en": "The payment did not go through",
+    "ar": "الدفع مكتملش"
+   },
+   "booking_payment.retry": {
+    "en": "Try again?",
+    "ar": "تحاول تاني؟"
+   },
+   "booking_payment.mismatch": {
+    "en": "The deposit amount does not match",
+    "ar": "مبلغ العربون مش مطابق"
+   },
+   "booking_payment.mismatchMessage": {
+    "en": "The server returned a different amount than the booking. Nothing is charged until they agree.",
+    "ar": "السيرفر رجّع مبلغ مختلف عن الحجز. مش هنسحب أي مبلغ قبل ما يتراضوا."
+   },
+   "booking_payment.cannotStart": {
+    "en": "We could not start the payment",
+    "ar": "مش قادرين نبدأ الدفع"
+   },
+   "booking_payment.nothingToPay": {
+    "en": "No deposit needed",
+    "ar": "مفيش عربون مطلوب"
+   },
+   "booking_payment.nothingToPayMessage": {
+    "en": "This booking needs no payment now.",
+    "ar": "الحجز ده مش محتاج دفع دلوقتي."
+   },
+   "booking_payment.admin.nav": {
+    "en": "Deposits",
+    "ar": "دفعات العربون"
+   },
+   "booking_payment.admin.deposits.label": {
+    "en": "Deposits",
+    "ar": "دفعات العربون"
+   },
+   "booking_payment.admin.deposits.field.bookingNumber": {
+    "en": "Booking number",
+    "ar": "رقم الحجز"
+   },
+   "booking_payment.admin.deposits.field.customerName": {
+    "en": "Customer",
+    "ar": "العميل"
+   },
+   "booking_payment.admin.deposits.field.amount": {
+    "en": "Deposit",
+    "ar": "العربون"
+   },
+   "booking_payment.admin.deposits.field.paidAt": {
+    "en": "Paid on",
+    "ar": "تاريخ الدفع"
+   },
+   "booking_payment.admin.stat.count": {
+    "en": "Deposits",
+    "ar": "دفعات العربون"
+   }
+  }
+ },
+ "quality": {
+  "status": "not_declared",
+  "reason": "Not migrated: the package carries its own tests (3) over the cubit and the fake, including the amount-mismatch guard."
+ }
+}

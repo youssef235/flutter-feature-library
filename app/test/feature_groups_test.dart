@@ -27,8 +27,9 @@ void main() {
           ? 'core'
           : m['group'] as String;
     }
-    // 32 since `prescription` joined as a store feature (its own manifest).
-    expect(want.length, 32);
+    // 33 since `booking_payment` joined the bookings group (its own
+    // manifest); 32 was `prescription` joining as a store feature.
+    expect(want.length, 33);
     expect(featureGroups, want);
   });
 

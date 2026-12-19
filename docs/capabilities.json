@@ -160,6 +160,14 @@
   "user_settings": {
    "kind": "concrete",
    "description": "Settings (provided by the settings feature)."
+  },
+  "booking_deposit": {
+   "kind": "concrete",
+   "description": "A customer pays an appointment's deposit online and the server records it (provided by the booking_payment feature)."
+  },
+  "booking_payment": {
+   "kind": "concrete",
+   "description": "Booking payment (provided by the booking_payment feature)."
   }
  }
 }

@@ -148,6 +148,11 @@ const Map<String, ComponentInfo> componentInfo = {
     'العميل يرفع صورة الروشتة على طلبه، والصيدلي يشوفها من الطلبات.',
     ['رفع الروشتة', 'قراءة الروشتة'],
   ),
+  'booking_payment': ComponentInfo(
+    Icons.payments_rounded,
+    'العميل يدفع عربون الحجز أونلاين من المبلغ اللي السيرفر أكّده.',
+    ['دفع العربون', 'تأكيد الدفع'],
+  ),
   'store_payment': ComponentInfo(
     Icons.payments_rounded,
     'شاشة اختيار طريقة الدفع. الدفع الإلكتروني الفعلي لسه مش موصول.',

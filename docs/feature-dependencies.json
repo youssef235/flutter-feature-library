@@ -479,6 +479,26 @@
     "deposit_option_enabled"
    ]
   },
+  "booking_payment": {
+   "label": "Appointment deposit",
+   "group": "bookings",
+   "requires": [
+    {
+     "id": "booking_flow",
+     "basis": "product_rule",
+     "why": "The deposit is the payment side of a booking the flow has already confirmed; without that booking there is nothing to pay."
+    },
+    {
+     "id": "auth",
+     "basis": "code",
+     "why": "A payment intent belongs to the signed-in customer's account."
+    }
+   ],
+   "requires_any": [],
+   "suggests": [],
+   "conflicts": [],
+   "customizable": []
+  },
   "my_bookings": {
    "label": "My bookings",
    "group": "bookings",

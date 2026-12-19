@@ -26,6 +26,7 @@ const Map<String, String> featureArtPaths = {
   'booking_catalog': 'assets/feature_art/booking_catalog.svg',
   'booking_flow': 'assets/feature_art/booking_flow.svg',
   'my_bookings': 'assets/feature_art/my_bookings.svg',
+  'booking_payment': 'assets/feature_art/booking_payment.svg',
   'booking_reminders': 'assets/feature_art/booking_reminders.svg',
   'booking_rating': 'assets/feature_art/booking_rating.svg',
   'booking_search': 'assets/feature_art/booking_search.svg',

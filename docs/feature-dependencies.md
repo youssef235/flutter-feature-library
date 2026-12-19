@@ -240,6 +240,14 @@ Requires:
 
 Customizable parts: `deposit_option_enabled`.
 
+### `booking_payment` - Appointment deposit
+
+Requires:
+- `booking_flow` (product_rule): The deposit is the payment side of a booking the flow has already confirmed; without that booking there is nothing to pay.
+- `auth` (code): A payment intent belongs to the signed-in customer's account.
+
+Customizable parts: none.
+
 ### `my_bookings` - My bookings
 
 Requires:

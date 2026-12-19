@@ -32,6 +32,10 @@
    "android",
    "web"
   ],
+  "booking_payment": [
+   "android",
+   "web"
+  ],
   "booking_rating": [
    "android",
    "web"
