@@ -292,7 +292,8 @@ void _markSampleShown() => previewSampleShown.value = true;
 /// The store catalog of a preview: the app's own products, or the template's
 /// sample store when the app has none yet.
 class PreviewStoreCatalogRepository implements StoreCatalogRepository {
-  PreviewStoreCatalogRepository({this.live, this.sampleWhenEmpty = true});
+  PreviewStoreCatalogRepository({this.live, this.sampleWhenEmpty = true,
+      this.storeSample = true});
 
   /// The app's own catalog, null in a host with no backend.
   final StoreCatalogRepository? live;
@@ -302,6 +303,12 @@ class PreviewStoreCatalogRepository implements StoreCatalogRepository {
   /// data to show. False for a preview of the owner's OWN app: an empty app
   /// must say it is empty, not wear the template's catalogue under its name.
   final bool sampleWhenEmpty;
+
+  /// Whether this preview is the store template itself. The sample banner and
+  /// the sample photos are the store's own marketing («تخفيضات نهاية
+  /// الموسم»); another store-type template (the pharmacy) must not inherit
+  /// them, so it shows its own banner or none at all.
+  final bool storeSample;
 
   final FakeStoreCatalogRepository _sample = FakeStoreCatalogRepository();
 
@@ -319,7 +326,7 @@ class PreviewStoreCatalogRepository implements StoreCatalogRepository {
         flashEndsAt: sample.flashEndsAt,
         newProducts: _dressedAll(sample.newProducts),
         featuredProducts: _dressedAll(sample.featuredProducts),
-        banner: _sampleBanner,
+        banner: storeSample ? _sampleBanner : null,
       );
     }
     // A store with no products at all has nothing to draw: the home would be
@@ -339,7 +346,7 @@ class PreviewStoreCatalogRepository implements StoreCatalogRepository {
         flashEndsAt: sample.flashEndsAt,
         newProducts: _dressedAll(sample.newProducts),
         featuredProducts: _dressedAll(sample.featuredProducts),
-        banner: own.banner ?? _sampleBanner,
+        banner: own.banner ?? (storeSample ? _sampleBanner : null),
       );
     }
     // The template's own catalogue, drawn with the template's photos and
@@ -353,7 +360,7 @@ class PreviewStoreCatalogRepository implements StoreCatalogRepository {
       flashEndsAt: own.flashEndsAt,
       newProducts: _withArtAll(own.newProducts),
       featuredProducts: _withArtAll(own.featuredProducts),
-      banner: own.banner ?? _sampleBanner,
+      banner: own.banner ?? (storeSample ? _sampleBanner : null),
     );
   }
 

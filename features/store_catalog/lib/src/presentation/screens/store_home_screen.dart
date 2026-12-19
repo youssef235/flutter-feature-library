@@ -719,10 +719,17 @@ class _CategoryItem extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 label,
-                maxLines: 1,
+                // Two lines: «مستلزمات أطفال» and «فيتامينات ومكملات» are
+                // whole names, and a category cut to «مستلزمات أ…» is a
+                // category nobody can read.
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: MidnightType.meta.copyWith(color: Midnight.ink),
+                style: MidnightType.meta.copyWith(
+                  color: Midnight.ink,
+                  fontSize: 10,
+                  height: 1.25,
+                ),
               ),
             ],
           ),
