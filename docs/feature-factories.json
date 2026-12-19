@@ -2,6 +2,19 @@
  "schema": 1,
  "note": "Data only. Read by tools/compose.dart to write app/lib/generated/registry.g.dart. `args` and `repository_args` map a constructor parameter to a RegistryEnv field (a string) or to a literal that is passed only when `only_if` is also selected. `repository` null means the feature has no remote repository. `group` follows docs/feature-dependencies.json. `connectors` lists the host wiring: a connector is mounted when all its `requires` are composed, and its `packages` must compile, so they are added to the pubspec block even when the feature is not selected (the registry still builds only the selected features). A connector with `host: true` is built by the host itself (its constructor takes host callbacks). Any other connector has a `class`, a `file` under app/lib/connectors/ and `args` (ConnectorEnv field names); tools/gen_connectors.py turns them into app/lib/connectors/connectors.g.dart.",
  "features": {
+  "addresses": {
+   "package": "feature_addresses",
+   "path": "../features/addresses",
+   "class": "AddressesFeature",
+   "repository": "SpringBootAddressesRepository",
+   "group": "restaurant",
+   "args": {
+    "config": {
+     "settings_config": "AddressesConfig"
+    }
+   },
+   "repository_args": {}
+  },
   "auth": {
    "package": "feature_auth",
    "path": "../features/auth",
@@ -18,154 +31,119 @@
     "basePath": "authBasePath"
    }
   },
-  "profile": {
-   "package": "feature_profile",
-   "path": "../features/profile",
-   "class": "ProfileFeature",
-   "repository": "SpringBootProfileRepository",
-   "group": "shared",
-   "args": {
-    "config": {
-     "settings_config": "ProfileConfig"
-    }
-   },
-   "repository_args": {}
-  },
-  "settings": {
-   "package": "feature_settings",
-   "path": "../features/settings",
-   "class": "SettingsFeature",
-   "repository": "SpringBootSettingsRepository",
-   "group": "shared",
-   "args": {
-    "config": {
-     "settings_config": "SettingsConfig",
-     "defaults": {
-      "notifications_toggle": "disabled"
-     },
-     "without": "notifications"
-    }
-   },
-   "repository_args": {}
-  },
-  "notifications": {
-   "package": "feature_notifications",
-   "path": "../features/notifications",
-   "class": "NotificationsFeature",
-   "repository": "SpringBootNotificationsRepository",
-   "group": "shared",
-   "args": {
-    "config": {
-     "settings_config": "NotificationConfig"
-    }
-   },
-   "repository_args": {}
-  },
-  "theme_mode": {
-   "package": "feature_theme_mode",
-   "path": "../features/theme_mode",
-   "class": "ThemeModeFeature",
+  "banners": {
+   "package": "feature_banners",
+   "path": "../features/banners",
+   "class": "BannersFeature",
    "repository": null,
    "group": "shared",
    "args": {
     "config": {
-     "settings_config": "ThemeModeConfig",
-     "defaults_dart": "{'default_mode': (env.themeModeConfig as ThemeModeConfig).defaultMode.name}"
+     "settings_config": "BannersConfig"
     }
    },
    "repository_args": {}
   },
-  "store_catalog": {
-   "package": "feature_store_catalog",
-   "path": "../features/store_catalog",
-   "class": "StoreCatalogFeature",
-   "repository": "SpringBootStoreCatalogRepository",
-   "group": "store",
+  "booking_branches": {
+   "package": "feature_booking_branches",
+   "path": "../features/booking_branches",
+   "class": "BookingBranchesFeature",
+   "repository": "SpringBootBookingBranchesRepository",
+   "group": "bookings",
    "args": {
-    "cartRoute": {
-     "literal": "/store-cart",
-     "only_if": "store_cart"
-    },
     "config": {
-     "settings_config": "StoreCatalogConfig"
+     "settings_config": "BookingBranchesConfig"
     }
    },
    "repository_args": {}
   },
-  "store_cart": {
-   "package": "feature_store_cart",
-   "path": "../features/store_cart",
-   "class": "StoreCartFeature",
-   "repository": "SpringBootStoreCartRepository",
-   "group": "store",
+  "booking_catalog": {
+   "package": "feature_booking_catalog",
+   "path": "../features/booking_catalog",
+   "class": "BookingCatalogFeature",
+   "repository": "SpringBootBookingCatalogRepository",
+   "group": "bookings",
    "args": {
     "config": {
-     "settings_config": "StoreCartConfig"
+     "settings_config": "BookingCatalogConfig"
     }
    },
    "repository_args": {}
   },
-  "store_payment": {
-   "package": "feature_store_payment",
-   "path": "../features/store_payment",
-   "class": "StorePaymentFeature",
-   "repository": "SpringBootStorePaymentRepository",
-   "group": "store",
+  "booking_chat": {
+   "package": "feature_booking_chat",
+   "path": "../features/booking_chat",
+   "class": "BookingChatFeature",
+   "repository": "SpringBootBookingChatRepository",
+   "group": "bookings",
    "args": {
     "config": {
-     "settings_config": "StorePaymentConfig"
+     "settings_config": "BookingChatConfig"
     }
    },
    "repository_args": {}
   },
-  "store_orders": {
-   "package": "feature_store_orders",
-   "path": "../features/store_orders",
-   "class": "StoreOrdersFeature",
-   "repository": "SpringBootStoreOrdersRepository",
-   "group": "store",
+  "booking_flow": {
+   "package": "feature_booking_flow",
+   "path": "../features/booking_flow",
+   "class": "BookingFlowFeature",
+   "repository": "SpringBootBookingFlowRepository",
+   "group": "bookings",
    "args": {
     "config": {
-     "settings_config": "StoreOrdersConfig"
+     "settings_config": "BookingFlowConfig"
     }
    },
    "repository_args": {}
   },
-  "store_favorites": {
-   "package": "feature_store_favorites",
-   "path": "../features/store_favorites",
-   "class": "StoreFavoritesFeature",
-   "repository": "SpringBootStoreFavoritesRepository",
-   "group": "store",
+  "booking_rating": {
+   "package": "feature_booking_rating",
+   "path": "../features/booking_rating",
+   "class": "BookingRatingFeature",
+   "repository": "SpringBootBookingRatingRepository",
+   "group": "bookings",
    "args": {
     "config": {
-     "settings_config": "StoreFavoritesConfig"
+     "settings_config": "BookingRatingConfig"
     }
    },
    "repository_args": {}
   },
-  "store_coupons": {
-   "package": "feature_store_coupons",
-   "path": "../features/store_coupons",
-   "class": "StoreCouponsFeature",
-   "repository": "SpringBootStoreCouponsRepository",
-   "group": "store",
+  "booking_reminders": {
+   "package": "feature_booking_reminders",
+   "path": "../features/booking_reminders",
+   "class": "BookingRemindersFeature",
+   "repository": "SpringBootBookingRemindersRepository",
+   "group": "bookings",
    "args": {
     "config": {
-     "settings_config": "StoreCouponsConfig"
+     "settings_config": "BookingRemindersConfig"
     }
    },
    "repository_args": {}
   },
-  "store_support": {
-   "package": "feature_store_support",
-   "path": "../features/store_support",
-   "class": "StoreSupportFeature",
-   "repository": "SpringBootStoreSupportRepository",
-   "group": "store",
+  "booking_search": {
+   "package": "feature_booking_search",
+   "path": "../features/booking_search",
+   "class": "BookingSearchFeature",
+   "repository": "SpringBootBookingSearchRepository",
+   "group": "bookings",
    "args": {
     "config": {
-     "settings_config": "StoreSupportConfig"
+     "settings_config": "BookingSearchConfig"
+    }
+   },
+   "repository_args": {}
+  },
+  "cart": {
+   "package": "feature_cart",
+   "path": "../features/cart",
+   "class": "CartFeature",
+   "repository": "SpringBootCartRepository",
+   "group": "restaurant",
+   "args": {
+    "config": {
+     "settings_config": "CartConfig"
     }
    },
    "repository_args": {}
@@ -183,15 +161,67 @@
    },
    "repository_args": {}
   },
-  "cart": {
-   "package": "feature_cart",
-   "path": "../features/cart",
-   "class": "CartFeature",
-   "repository": "SpringBootCartRepository",
+  "coupons": {
+   "package": "feature_coupons",
+   "path": "../features/coupons",
+   "class": "CouponsFeature",
+   "repository": "SpringBootCouponsRepository",
    "group": "restaurant",
    "args": {
     "config": {
-     "settings_config": "CartConfig"
+     "settings_config": "CouponsConfig"
+    }
+   },
+   "repository_args": {}
+  },
+  "favorites": {
+   "package": "feature_favorites",
+   "path": "../features/favorites",
+   "class": "FavoritesFeature",
+   "repository": "SpringBootFavoritesRepository",
+   "group": "restaurant",
+   "args": {
+    "config": {
+     "settings_config": "FavoritesConfig"
+    }
+   },
+   "repository_args": {}
+  },
+  "loyalty": {
+   "package": "feature_loyalty",
+   "path": "../features/loyalty",
+   "class": "LoyaltyFeature",
+   "repository": "SpringBootLoyaltyRepository",
+   "group": "restaurant",
+   "args": {
+    "config": {
+     "settings_config": "LoyaltyConfig"
+    }
+   },
+   "repository_args": {}
+  },
+  "my_bookings": {
+   "package": "feature_my_bookings",
+   "path": "../features/my_bookings",
+   "class": "MyBookingsFeature",
+   "repository": "SpringBootMyBookingsRepository",
+   "group": "bookings",
+   "args": {
+    "config": {
+     "settings_config": "MyBookingsConfig"
+    }
+   },
+   "repository_args": {}
+  },
+  "notifications": {
+   "package": "feature_notifications",
+   "path": "../features/notifications",
+   "class": "NotificationsFeature",
+   "repository": "SpringBootNotificationsRepository",
+   "group": "shared",
+   "args": {
+    "config": {
+     "settings_config": "NotificationConfig"
     }
    },
    "repository_args": {}
@@ -213,15 +243,24 @@
    },
    "repository_args": {}
   },
-  "favorites": {
-   "package": "feature_favorites",
-   "path": "../features/favorites",
-   "class": "FavoritesFeature",
-   "repository": "SpringBootFavoritesRepository",
-   "group": "restaurant",
+  "prescription": {
+   "package": "feature_prescription",
+   "path": "../features/prescription",
+   "class": "PrescriptionFeature",
+   "repository": "SpringBootPrescriptionRepository",
+   "group": "store",
+   "args": {},
+   "repository_args": {}
+  },
+  "profile": {
+   "package": "feature_profile",
+   "path": "../features/profile",
+   "class": "ProfileFeature",
+   "repository": "SpringBootProfileRepository",
+   "group": "shared",
    "args": {
     "config": {
-     "settings_config": "FavoritesConfig"
+     "settings_config": "ProfileConfig"
     }
    },
    "repository_args": {}
@@ -239,41 +278,114 @@
    },
    "repository_args": {}
   },
-  "addresses": {
-   "package": "feature_addresses",
-   "path": "../features/addresses",
-   "class": "AddressesFeature",
-   "repository": "SpringBootAddressesRepository",
-   "group": "restaurant",
+  "settings": {
+   "package": "feature_settings",
+   "path": "../features/settings",
+   "class": "SettingsFeature",
+   "repository": "SpringBootSettingsRepository",
+   "group": "shared",
    "args": {
     "config": {
-     "settings_config": "AddressesConfig"
+     "settings_config": "SettingsConfig",
+     "defaults": {
+      "notifications_toggle": "disabled"
+     },
+     "without": "notifications"
     }
    },
    "repository_args": {}
   },
-  "coupons": {
-   "package": "feature_coupons",
-   "path": "../features/coupons",
-   "class": "CouponsFeature",
-   "repository": "SpringBootCouponsRepository",
-   "group": "restaurant",
+  "store_cart": {
+   "package": "feature_store_cart",
+   "path": "../features/store_cart",
+   "class": "StoreCartFeature",
+   "repository": "SpringBootStoreCartRepository",
+   "group": "store",
    "args": {
     "config": {
-     "settings_config": "CouponsConfig"
+     "settings_config": "StoreCartConfig"
     }
    },
    "repository_args": {}
   },
-  "loyalty": {
-   "package": "feature_loyalty",
-   "path": "../features/loyalty",
-   "class": "LoyaltyFeature",
-   "repository": "SpringBootLoyaltyRepository",
-   "group": "restaurant",
+  "store_catalog": {
+   "package": "feature_store_catalog",
+   "path": "../features/store_catalog",
+   "class": "StoreCatalogFeature",
+   "repository": "SpringBootStoreCatalogRepository",
+   "group": "store",
+   "args": {
+    "cartRoute": {
+     "literal": "/store-cart",
+     "only_if": "store_cart"
+    },
+    "config": {
+     "settings_config": "StoreCatalogConfig"
+    }
+   },
+   "repository_args": {}
+  },
+  "store_coupons": {
+   "package": "feature_store_coupons",
+   "path": "../features/store_coupons",
+   "class": "StoreCouponsFeature",
+   "repository": "SpringBootStoreCouponsRepository",
+   "group": "store",
    "args": {
     "config": {
-     "settings_config": "LoyaltyConfig"
+     "settings_config": "StoreCouponsConfig"
+    }
+   },
+   "repository_args": {}
+  },
+  "store_favorites": {
+   "package": "feature_store_favorites",
+   "path": "../features/store_favorites",
+   "class": "StoreFavoritesFeature",
+   "repository": "SpringBootStoreFavoritesRepository",
+   "group": "store",
+   "args": {
+    "config": {
+     "settings_config": "StoreFavoritesConfig"
+    }
+   },
+   "repository_args": {}
+  },
+  "store_orders": {
+   "package": "feature_store_orders",
+   "path": "../features/store_orders",
+   "class": "StoreOrdersFeature",
+   "repository": "SpringBootStoreOrdersRepository",
+   "group": "store",
+   "args": {
+    "config": {
+     "settings_config": "StoreOrdersConfig"
+    }
+   },
+   "repository_args": {}
+  },
+  "store_payment": {
+   "package": "feature_store_payment",
+   "path": "../features/store_payment",
+   "class": "StorePaymentFeature",
+   "repository": "SpringBootStorePaymentRepository",
+   "group": "store",
+   "args": {
+    "config": {
+     "settings_config": "StorePaymentConfig"
+    }
+   },
+   "repository_args": {}
+  },
+  "store_support": {
+   "package": "feature_store_support",
+   "path": "../features/store_support",
+   "class": "StoreSupportFeature",
+   "repository": "SpringBootStoreSupportRepository",
+   "group": "store",
+   "args": {
+    "config": {
+     "settings_config": "StoreSupportConfig"
     }
    },
    "repository_args": {}
@@ -291,119 +403,16 @@
    },
    "repository_args": {}
   },
-  "booking_catalog": {
-   "package": "feature_booking_catalog",
-   "path": "../features/booking_catalog",
-   "class": "BookingCatalogFeature",
-   "repository": "SpringBootBookingCatalogRepository",
-   "group": "bookings",
-   "args": {
-    "config": {
-     "settings_config": "BookingCatalogConfig"
-    }
-   },
-   "repository_args": {}
-  },
-  "booking_flow": {
-   "package": "feature_booking_flow",
-   "path": "../features/booking_flow",
-   "class": "BookingFlowFeature",
-   "repository": "SpringBootBookingFlowRepository",
-   "group": "bookings",
-   "args": {
-    "config": {
-     "settings_config": "BookingFlowConfig"
-    }
-   },
-   "repository_args": {}
-  },
-  "my_bookings": {
-   "package": "feature_my_bookings",
-   "path": "../features/my_bookings",
-   "class": "MyBookingsFeature",
-   "repository": "SpringBootMyBookingsRepository",
-   "group": "bookings",
-   "args": {
-    "config": {
-     "settings_config": "MyBookingsConfig"
-    }
-   },
-   "repository_args": {}
-  },
-  "booking_reminders": {
-   "package": "feature_booking_reminders",
-   "path": "../features/booking_reminders",
-   "class": "BookingRemindersFeature",
-   "repository": "SpringBootBookingRemindersRepository",
-   "group": "bookings",
-   "args": {
-    "config": {
-     "settings_config": "BookingRemindersConfig"
-    }
-   },
-   "repository_args": {}
-  },
-  "booking_rating": {
-   "package": "feature_booking_rating",
-   "path": "../features/booking_rating",
-   "class": "BookingRatingFeature",
-   "repository": "SpringBootBookingRatingRepository",
-   "group": "bookings",
-   "args": {
-    "config": {
-     "settings_config": "BookingRatingConfig"
-    }
-   },
-   "repository_args": {}
-  },
-  "booking_search": {
-   "package": "feature_booking_search",
-   "path": "../features/booking_search",
-   "class": "BookingSearchFeature",
-   "repository": "SpringBootBookingSearchRepository",
-   "group": "bookings",
-   "args": {
-    "config": {
-     "settings_config": "BookingSearchConfig"
-    }
-   },
-   "repository_args": {}
-  },
-  "booking_branches": {
-   "package": "feature_booking_branches",
-   "path": "../features/booking_branches",
-   "class": "BookingBranchesFeature",
-   "repository": "SpringBootBookingBranchesRepository",
-   "group": "bookings",
-   "args": {
-    "config": {
-     "settings_config": "BookingBranchesConfig"
-    }
-   },
-   "repository_args": {}
-  },
-  "booking_chat": {
-   "package": "feature_booking_chat",
-   "path": "../features/booking_chat",
-   "class": "BookingChatFeature",
-   "repository": "SpringBootBookingChatRepository",
-   "group": "bookings",
-   "args": {
-    "config": {
-     "settings_config": "BookingChatConfig"
-    }
-   },
-   "repository_args": {}
-  },
-  "banners": {
-   "package": "feature_banners",
-   "path": "../features/banners",
-   "class": "BannersFeature",
+  "theme_mode": {
+   "package": "feature_theme_mode",
+   "path": "../features/theme_mode",
+   "class": "ThemeModeFeature",
    "repository": null,
    "group": "shared",
    "args": {
     "config": {
-     "settings_config": "BannersConfig"
+     "settings_config": "ThemeModeConfig",
+     "defaults_dart": "{'default_mode': (env.themeModeConfig as ThemeModeConfig).defaultMode.name}"
     }
    },
    "repository_args": {}

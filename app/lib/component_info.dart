@@ -143,6 +143,11 @@ const Map<String, ComponentInfo> componentInfo = {
     'طلبات المتجر ومتابعتها.',
     ['طلباتي', 'تتبّع الطلب'],
   ),
+  'prescription': ComponentInfo(
+    Icons.medication_rounded,
+    'العميل يرفع صورة الروشتة على طلبه، والصيدلي يشوفها من الطلبات.',
+    ['رفع الروشتة', 'قراءة الروشتة'],
+  ),
   'store_payment': ComponentInfo(
     Icons.payments_rounded,
     'شاشة اختيار طريقة الدفع. الدفع الإلكتروني الفعلي لسه مش موصول.',

@@ -453,6 +453,12 @@ Future<void> main() async {
           ? null
           : SpringBootStoreOrdersRepository(apiClient: apiClient),
     )..init(context),
+    PrescriptionFeature(
+      pick: pickPrescriptionPhoto,
+      repository: apiClient == null
+          ? null
+          : SpringBootPrescriptionRepository(apiClient: apiClient),
+    )..init(context),
     StoreFavoritesFeature(
       config: StoreFavoritesConfig.fromMap(BuildConfig.featureSettingsFor('store_favorites')),
       repository: apiClient == null
@@ -1339,25 +1345,6 @@ class _BannaAppState extends State<BannaApp> {
     );
   }
 
-  /// The prescription screen itself: bytes up an authenticated route, with
-  /// the app's own picker.
-  Widget _prescriptionRoute(BuildContext context) {
-    final args = ModalRoute.of(context)?.settings.arguments;
-    if (args is! PrescriptionUploadArgs) {
-      return const PrescriptionMissingOrderScreen();
-    }
-    final api = widget.apiClient;
-    return PrescriptionUploadScreen(
-      repository: api == null
-          ? FakePrescriptionRepository()
-          : SpringBootPrescriptionRepository(apiClient: api),
-      userId: args.userId,
-      number: args.number,
-      pick: pickPrescriptionPhoto,
-      alreadySent: args.alreadySent,
-    );
-  }
-
   @override
   void dispose() {
     for (final sub in _storeFlow) {
@@ -1376,11 +1363,6 @@ class _BannaAppState extends State<BannaApp> {
             return e.value(context);
           },
       ..._ensureLoadedRoutes(),
-      // The customer's prescription screen. The feature is not in the
-      // catalogue yet, so it has no loader group and is not composed: this
-      // one route is wired here so an order card has somewhere to go, and
-      // nothing else about it ships.
-      PrescriptionUploadScreen.route: _prescriptionRoute,
     };
     // The "المزيد" tab (settings, theme, notifications...) exists in the
     // preview exactly as in the generated app: same entries, same rule.

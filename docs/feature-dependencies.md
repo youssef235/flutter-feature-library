@@ -191,6 +191,14 @@ Requires:
 
 Customizable parts: `show_canceled_tab`.
 
+### `prescription` - Prescription photo
+
+Requires:
+- `store_orders` (product_rule): A prescription belongs to a placed order: the photo is uploaded against the order number the customer already has.
+- `auth` (product_rule): The upload is made as the signed-in customer, on that customer own order.
+
+Customizable parts: none.
+
 ### `store_favorites` - Store favorites
 
 Requires:

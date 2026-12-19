@@ -34,6 +34,7 @@
   "store_cart",
   "store_payment",
   "store_orders",
+  "prescription",
   "store_favorites",
   "store_coupons",
   "store_support",

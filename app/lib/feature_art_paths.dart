@@ -10,6 +10,7 @@ const Map<String, String> featureArtPaths = {
   'store_cart': 'assets/feature_art/store_cart.svg',
   'store_payment': 'assets/feature_art/store_payment.svg',
   'store_orders': 'assets/feature_art/store_orders.svg',
+  'prescription': 'assets/feature_art/prescription.svg',
   'store_favorites': 'assets/feature_art/store_favorites.svg',
   'store_coupons': 'assets/feature_art/store_coupons.svg',
   'store_support': 'assets/feature_art/store_support.svg',

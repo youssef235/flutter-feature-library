@@ -49,9 +49,25 @@
    "kind": "concrete",
    "description": "Restaurant coupons (provided by the coupons feature)."
   },
+  "dashboard_statistics": {
+   "kind": "dashboard",
+   "description": "The dashboard shell renders the statistics widgets a feature declares in its admin block (count, sum, avg over its own collections). Provided by the dashboard, not by a feature; no manifest lists it in provides."
+  },
   "favorites": {
    "kind": "concrete",
    "description": "Restaurant favorites (provided by the favorites feature)."
+  },
+  "home_banners": {
+   "kind": "concrete",
+   "description": "Home banner strip (provided by the banners feature)."
+  },
+  "item_catalog": {
+   "kind": "abstract",
+   "description": "A browsable list of items (menu entries, products) with categories. The Phase 1 pair is catalog and store_catalog.",
+   "realizedBy": [
+    "menu_browsing",
+    "store_catalog"
+   ]
   },
   "loyalty_points": {
    "kind": "concrete",
@@ -73,13 +89,33 @@
    "kind": "concrete",
    "description": "Restaurant checkout and orders (provided by the orders feature)."
   },
+  "order_lifecycle": {
+   "kind": "abstract",
+   "description": "An order with status steps, placed from a cart. The Phase 1 pair is orders and store_orders.",
+   "realizedBy": [
+    "order_history",
+    "store_orders"
+   ]
+  },
   "order_rating": {
    "kind": "concrete",
    "description": "Order rating (provided by the rating feature)."
   },
+  "prescription_upload": {
+   "kind": "concrete",
+   "description": "A customer sends one photo of a prescription with an order and the app owner reads it from the dashboard (provided by the prescription feature)."
+  },
   "saved_addresses": {
    "kind": "concrete",
    "description": "Addresses (provided by the addresses feature)."
+  },
+  "shopping_cart": {
+   "kind": "abstract",
+   "description": "A cart of selected items with quantities and a total. The Phase 1 pair is cart and store_cart.",
+   "realizedBy": [
+    "cart",
+    "store_cart"
+   ]
   },
   "store_cart": {
    "kind": "concrete",
@@ -124,38 +160,6 @@
   "user_settings": {
    "kind": "concrete",
    "description": "Settings (provided by the settings feature)."
-  },
-  "item_catalog": {
-   "kind": "abstract",
-   "description": "A browsable list of items (menu entries, products) with categories. The Phase 1 pair is catalog and store_catalog.",
-   "realizedBy": [
-    "menu_browsing",
-    "store_catalog"
-   ]
-  },
-  "shopping_cart": {
-   "kind": "abstract",
-   "description": "A cart of selected items with quantities and a total. The Phase 1 pair is cart and store_cart.",
-   "realizedBy": [
-    "cart",
-    "store_cart"
-   ]
-  },
-  "order_lifecycle": {
-   "kind": "abstract",
-   "description": "An order with status steps, placed from a cart. The Phase 1 pair is orders and store_orders.",
-   "realizedBy": [
-    "order_history",
-    "store_orders"
-   ]
-  },
-  "dashboard_statistics": {
-   "kind": "dashboard",
-   "description": "The dashboard shell renders the statistics widgets a feature declares in its admin block (count, sum, avg over its own collections). Provided by the dashboard, not by a feature; no manifest lists it in provides."
-  },
-  "home_banners": {
-   "kind": "concrete",
-   "description": "Home banner strip (provided by the banners feature)."
   }
  }
 }

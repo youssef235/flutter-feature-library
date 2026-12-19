@@ -23,16 +23,22 @@ final class PrescriptionUploadArgs {
 /// from an order. The image picker is the host's ([pick]) and so is the
 /// order: the module never reads a path, a URL or a file.
 final class PrescriptionFeature extends FeatureModule {
-  PrescriptionFeature({required this.pick, PrescriptionRepository? repository})
+  PrescriptionFeature({this.pick, PrescriptionRepository? repository})
     : _repositoryOverride = repository;
+
+  /// The picker a host hands over once at startup, for a host that builds
+  /// its features from configuration (a generated app) and cannot pass it
+  /// to the constructor. A constructor [pick] wins over this.
+  static PrescriptionPicker? pickerOverride;
 
   /// The customer's route. Hosts wire the orders screen's prescription
   /// button to this path with a [PrescriptionUploadArgs] argument.
   static const String uploadRoute = PrescriptionUploadScreen.route;
 
   /// Picks one image; the host supplies it so the feature carries no
-  /// picker plugin of its own.
-  final PrescriptionPicker pick;
+  /// picker plugin of its own. Null means the host has none: the route
+  /// says so instead of drawing a button that cannot do anything.
+  final PrescriptionPicker? pick;
 
   final PrescriptionRepository? _repositoryOverride;
   late final PrescriptionRepository _repository;
@@ -58,11 +64,13 @@ final class PrescriptionFeature extends FeatureModule {
       if (args is! PrescriptionUploadArgs) {
         return const PrescriptionMissingOrderScreen();
       }
+      final picker = pick ?? pickerOverride;
+      if (picker == null) return const PrescriptionNoPickerScreen();
       return PrescriptionUploadScreen(
         repository: _repository,
         userId: args.userId,
         number: args.number,
-        pick: pick,
+        pick: picker,
         alreadySent: args.alreadySent,
       );
     },
@@ -94,6 +102,40 @@ class PrescriptionMissingOrderScreen extends StatelessWidget {
             Text(
               'صورة الروشتة بتترفع من جوه الطلب نفسه، '
               'علشان تتربط بالطلب الصح.',
+              style: t.copyWith(color: Midnight.muted, height: 1.7),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Reached when the host has no image picker (a build without one): say it
+/// plainly rather than draw a button that does nothing.
+class PrescriptionNoPickerScreen extends StatelessWidget {
+  const PrescriptionNoPickerScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = MidnightType.body;
+    return MidnightScaffold(
+      tint: MidnightTint.app,
+      child: Padding(
+        padding: const EdgeInsets.all(MidnightSpace.x4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'رفع الصور مش متاح في النسخة دي',
+              key: const Key('prescription.no-picker'),
+              style: MidnightType.section.copyWith(color: Midnight.ink),
+            ),
+            const SizedBox(height: MidnightSpace.x2),
+            Text(
+              'التطبيق ده اتبني من غير اختيار صور، '
+              'فمفيش طريقة ترفع الروشتة منه. اطلب من صاحب المتجر نسخة فيها الرفع.',
               style: t.copyWith(color: Midnight.muted, height: 1.7),
             ),
           ],
