@@ -7,7 +7,6 @@ import '../../domain/entities/store_product.dart';
 import '../../store_catalog_config.dart';
 import '../../store_catalog_feature.dart';
 import '../cubit/store_catalog_cubit.dart';
-import '../widgets/store_badge.dart';
 import '../widgets/store_format.dart';
 import 'store_categories_screen.dart';
 import 'store_listing_screen.dart';
