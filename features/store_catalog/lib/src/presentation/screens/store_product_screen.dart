@@ -164,16 +164,26 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
     return [
       Stack(
         children: [
-          Container(
-            height: wide ? 360 : 280,
-            decoration: BoxDecoration(color: Midnight.placeholder),
-            clipBehavior: Clip.hardEdge,
-            child: ContentImage(
-              imageUrl: p.imageUrl,
-              iconKey: p.iconKey,
-              color: Midnight.muted,
-              iconSize: 84,
-            ),
+          // The photo slot: a real photo covers this box edge to edge, so the
+          // empty state keeps exactly its landscape shape rather than growing
+          // taller than a photo ever would. Its mark is sized from the slot,
+          // so a photo-less product reads as a drawn card and not as a large
+          // grey rectangle with a speck in the middle.
+          Builder(
+            builder: (context) {
+              final slot = wide ? 360.0 : 280.0;
+              return Container(
+                height: slot,
+                decoration: BoxDecoration(color: Midnight.placeholder),
+                clipBehavior: Clip.hardEdge,
+                child: ContentImage(
+                  imageUrl: p.imageUrl,
+                  iconKey: p.iconKey,
+                  color: Midnight.muted,
+                  iconSize: slot * 0.44,
+                ),
+              );
+            },
           ),
           PositionedDirectional(
             top: 12,
