@@ -51,6 +51,7 @@ flutter build web --release --no-wasm-dry-run --no-web-resources-cdn --web-conte
   --dart-define=BANNA_SECONDARY="$SECONDARY" \
   --dart-define=BANNA_FONT="${FONT:-}" \
   --dart-define=BANNA_RADIUS="${CORNER:-}" \
+  --dart-define=BANNA_FEATURE_SETTINGS="${FEATURE_SETTINGS:-}" \
   --dart-define=APP_VERSION="$SHA"
 "$ROOT/tools/strip_web_build.sh" build/web
 # Start the first-screen fonts downloading before the engine asks for them.

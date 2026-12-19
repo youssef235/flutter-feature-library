@@ -3,18 +3,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/menu.dart';
 
-/// Western digits -> Arabic-Indic, matching the designs' numbers.
-String catalogDigits(String value) {
-  const d = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-  return value.split('').map((c) {
-    final i = '0123456789'.indexOf(c);
-    return i < 0 ? c : d[i];
-  }).join();
-}
+/// The app's digits, from its own language setting.
+String catalogDigits(String value) => AppMoney.digits(value);
 
-/// 85 -> "٨٥ ج".
-String catalogPrice(num price) =>
-    '${catalogDigits(price.round().toString())} ج.م';
+/// A price in the app's own currency.
+String catalogPrice(num price) => AppMoney.price(price);
 
 /// 4.9 with 350 reviews -> "٤.٩ (٣٥٠)"; one decimal, Arabic digits, and the
 /// count only when there is one.
@@ -146,4 +139,46 @@ class DishGlyph extends StatelessWidget {
 
 extension MenuItemFormat on MenuItem {
   String get priceLabel => catalogPrice(price);
+
+  /// "٧٥ ج.م" before the discount, or null when the dish has none.
+  String? get oldPriceLabel =>
+      isDiscounted ? catalogPrice(originalPrice!) : null;
+}
+
+/// The dish's price as the customer pays it, with the price before the
+/// discount struck through beside it when the owner set one. The struck
+/// price is what makes a discount visible on the card and in the row.
+class DishPrice extends StatelessWidget {
+  const DishPrice({super.key, required this.item, this.large = false});
+
+  final MenuItem item;
+
+  /// The dish card's price is bigger than a row's.
+  final bool large;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = (large ? MidnightType.price : MidnightType.price.copyWith(
+      fontSize: 14,
+    )).copyWith(color: Midnight.action);
+    final old = item.oldPriceLabel;
+    if (old == null) {
+      return Text(item.priceLabel, maxLines: 1, style: style);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+            old,
+            maxLines: 1,
+            style: MidnightType.meta.copyWith(
+              color: Midnight.muted,
+              decoration: TextDecoration.lineThrough,
+            ),
+          ),
+        Text(item.priceLabel, maxLines: 1, style: style),
+      ],
+    );
+  }
 }

@@ -1,5 +1,8 @@
 import 'dart:convert';
 
+import 'package:app_core/app_core.dart';
+
+import '../feature_settings_values.dart';
 import '../presets/presets.dart';
 import 'preview_shell.dart';
 
@@ -90,16 +93,29 @@ class EmbedRoute {
   /// path or an empty app.
   static final RegExp _appId = RegExp(r'^[A-Za-z0-9][A-Za-z0-9_-]{7,63}$');
 
+  /// The currency codes a preview URL may carry. The list itself lives in
+  /// [AppCurrency]; this only rejects anything that is not one of them, so a
+  /// crafted URL cannot name a currency the app cannot render.
+  static final Set<String> _currencies = {
+    for (final currency in AppCurrency.all) currency.code,
+  };
+
   /// `look` keys and the settings keys they come from.
   static const lookKeys = <String, String>{
     'f': 'fontFamily',
     'r': 'radiusScale',
     'm': 'themeMode',
+    'cur': 'currency',
+    'lang': 'language',
     'p': 'primaryColor',
     's': 'secondaryColor',
     'c': 'cardColor',
     'b': 'backgroundColor',
     'n': 'name',
+    // Not a look key: the owner's per-feature settings, `catalog.calories:hidden,…`
+    // (see FeatureValues). It rides in the same map because it reaches the
+    // preview the same way, before any feature is built.
+    'fs': 'featureSettings',
   };
 
   /// The look of an app, from its saved settings. Only known keys with a
@@ -111,7 +127,10 @@ class EmbedRoute {
     final out = <String, String>{};
     final n0 = name == null ? null : cleanName(name);
     if (n0 != null) out['n'] = n0;
+    final featureSettings = FeatureValues.fromSettings(settings['featureSettings']);
+    if (featureSettings.isNotEmpty) out['fs'] = featureSettings.toQuery();
     for (final e in lookKeys.entries) {
+      if (e.key == 'fs') continue;
       final raw = settings[e.value];
       if (raw is! String) continue;
       final v = raw.trim().replaceFirst('#', '');
@@ -119,6 +138,15 @@ class EmbedRoute {
         continue;
       } else if (e.key == 'm') {
         if (v == 'light' || v == 'dark') out['m'] = v;
+      } else if (e.key == 'cur') {
+        if (_currencies.contains(v.toUpperCase())) {
+          out['cur'] = v.toUpperCase();
+        }
+      } else if (e.key == 'lang') {
+        final language = AppLanguage.byCode(v);
+        if (language.code.toLowerCase() == v.toLowerCase()) {
+          out['lang'] = language.code;
+        }
       } else if (RegExp(r'^[0-9a-fA-F]{6}$').hasMatch(v)) {
         out[e.key] = v.toUpperCase();
       }
@@ -238,6 +266,13 @@ class EmbedRoute {
           features = validFeatures(templateId, list.split(',').take(60));
         }
         for (final k in lookKeys.keys) {
+          if (k == 'fs') {
+            final raw = query[k];
+            if (raw == null) continue;
+            final values = FeatureValues.fromQuery(raw);
+            if (values.isNotEmpty) look['fs'] = values.toQuery();
+            continue;
+          }
           if (k == 'n') {
             final n = query[k] == null ? null : cleanName(query[k]!);
             if (n != null) look[k] = n;
@@ -247,6 +282,15 @@ class EmbedRoute {
           if (v == null) continue;
           if (k == 'm') {
             if (v == 'light' || v == 'dark') look[k] = v;
+          } else if (k == 'cur') {
+            if (_currencies.contains(v.toUpperCase())) {
+              look[k] = v.toUpperCase();
+            }
+          } else if (k == 'lang') {
+            final language = AppLanguage.byCode(v);
+            if (language.code.toLowerCase() == v.toLowerCase()) {
+              look[k] = language.code;
+            }
           } else if (RegExp(r'^[0-9a-fA-F]{6}$').hasMatch(v)) {
             look[k] = v.toUpperCase();
           }

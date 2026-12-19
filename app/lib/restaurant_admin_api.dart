@@ -45,6 +45,8 @@ class MenuItem {
     required this.imageUrl,
     required this.badge,
     required this.calories,
+    this.oldPrice,
+    this.isNew = false,
   });
 
   final String id;
@@ -56,6 +58,13 @@ class MenuItem {
   final String badge;
   final int? calories;
 
+  /// The price before the discount; null when the dish is not on offer.
+  final double? oldPrice;
+
+  /// The owner marked the dish as newly added, so the app's home shows it in
+  /// its "أضيف حديثًا" shelf.
+  final bool isNew;
+
   static MenuItem fromJson(Map<String, dynamic> j) => MenuItem(
     id: _str(j['id']),
     categoryId: _str(j['categoryId']),
@@ -65,6 +74,8 @@ class MenuItem {
     imageUrl: _str(j['imageUrl']),
     badge: _str(j['badge']),
     calories: j['calories'] is num ? (j['calories'] as num).toInt() : null,
+    oldPrice: _num(j['oldPricePounds']),
+    isNew: j['isNew'] == true,
   );
 }
 

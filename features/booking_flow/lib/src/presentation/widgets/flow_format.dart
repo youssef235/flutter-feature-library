@@ -1,16 +1,14 @@
-/// Western digits -> Arabic-Indic, matching the designs' numbers; a
-/// dot becomes the Arabic decimal separator (٤٫٩).
+import 'package:app_core/app_core.dart';
+
+/// The app's digits; in Arabic a dot becomes the Arabic decimal separator
+/// (٤٫٩), and in English the number keeps its own dot.
 String flowArabicDigits(String value) {
-  const digits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-  return value.split('').map((c) {
-    if (c == '.') return '٫';
-    final i = '0123456789'.indexOf(c);
-    return i < 0 ? c : digits[i];
-  }).join();
+  final text = AppMoney.digits(value);
+  return AppMoney.arabicDigits ? text.replaceAll('.', '٫') : text;
 }
 
-/// ١٢٠ ج style price.
-String flowArabicPrice(int priceEgp) => '${flowArabicDigits('$priceEgp')} ج.م';
+/// A price in the app's own currency.
+String flowArabicPrice(int amount) => AppMoney.price(amount);
 
 /// ٤٥ دقيقة style duration.
 String flowArabicDuration(int durationMin) =>

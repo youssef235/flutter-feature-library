@@ -43,9 +43,10 @@ final class CatalogCubit extends Cubit<CatalogState> {
         state.copyWith(
           status: CatalogStatus.ready,
           menu: menu,
-          selectedCategoryId: menu.categories.isEmpty
-              ? null
-              : menu.categories.first.id,
+          // The home opens on the whole menu, like the store home: the
+          // sections and the shelves are about the restaurant, not about one
+          // section. The tabs below narrow it when the customer asks.
+          clearCategory: true,
         ),
       );
     } on CatalogException catch (e) {
@@ -74,13 +75,12 @@ final class CatalogCubit extends Cubit<CatalogState> {
           .menuOf(restaurantId)
           .timeout(const Duration(seconds: 25));
       final open = state.selectedCategoryId;
-      final keep = menu.categories.any((c) => c.id == open);
+      final keep = open == null || menu.categories.any((c) => c.id == open);
       emit(
         state.copyWith(
           menu: menu,
-          selectedCategoryId: keep
-              ? open
-              : (menu.categories.isEmpty ? null : menu.categories.first.id),
+          clearCategory: open == null || !keep,
+          selectedCategoryId: keep ? open : null,
         ),
       );
     } catch (_) {
@@ -90,6 +90,12 @@ final class CatalogCubit extends Cubit<CatalogState> {
 
   void selectCategory(String categoryId) =>
       emit(state.copyWith(selectedCategoryId: categoryId));
+
+  /// The "الكل" tab: back to the whole menu.
+  void selectAll() => emit(state.copyWith(clearCategory: true));
+
+  /// The order chips (cheapest / dearest / the menu's own order).
+  void setSort(CatalogSort sort) => emit(state.copyWith(sort: sort));
 
   /// The menu screen's search box. An empty [query] hands the list back to
   /// the category tabs.

@@ -16,6 +16,9 @@ done
 if ! python3 "$(dirname "$0")/manifests.py"; then bad=1; fi
 # P2-B: tampered manifest inputs must be rejected (real tree only).
 if [ "$root" = "features" ] && ! bash "$(dirname "$0")/test_manifests.sh" >/dev/null; then echo "manifest negative scenarios FAILED"; bad=1; fi
+# The dashboard's copy of every feature's settings matches the manifests.
+if ! python3 "$(dirname "$0")/gen_feature_settings.py" --check; then bad=1; fi
+if [ "$root" = "features" ] && ! python3 "$(dirname "$0")/test_gen_feature_settings.py" >/dev/null; then echo "feature settings generator tests FAILED"; bad=1; fi
 # Feature dependency map must match the features on disk and the templates.
 if ! python3 "$(dirname "$0")/check_dependencies.py"; then bad=1; fi
 # Multi-platform foundation: per-feature output targets (manifest targets + docs/platform_support.json) are current and consistent.

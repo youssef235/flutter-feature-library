@@ -1,3 +1,5 @@
+import 'package:app_core/app_core.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'store_admin.dart';
@@ -25,10 +27,10 @@ class SalesSummary extends StatelessWidget {
     final items = <(String, String, IconData)>[
       (
         'متوسط الطلب',
-        '${moneyLabel(average)} ج.م',
+        AppMoney.price(average),
         Icons.trending_up_rounded,
       ),
-      ('أكبر طلب', '${moneyLabel(biggest)} ج.م', Icons.bolt_rounded),
+      ('أكبر طلب', AppMoney.price(biggest), Icons.bolt_rounded),
       ('طلبات ملغية', '$canceled', Icons.block_outlined),
     ];
 

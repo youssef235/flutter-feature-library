@@ -16,6 +16,25 @@
   -->
   <base href="$FLUTTER_BASE_HREF">
 
+  <!--
+    The pages.dev host is not a product address: production is the custom
+    domain, and an app opened on the pages.dev origin cannot finish Google
+    sign-in (that origin is not on the OAuth client, so Google answers
+    origin_mismatch). Cloudflare Pages cannot express a domain-level redirect
+    in `_redirects`, so the guard lives here, keyed on the hostname: a request
+    to the custom domain never matches it, and the hash route (#/home) is
+    carried over.
+  -->
+  <script>
+    (function () {
+      var HOST = 'app-builder-demo.pages.dev';
+      var CANONICAL = 'https://www.benaa.site';
+      if (location.hostname === HOST) {
+        location.replace(CANONICAL + location.pathname + location.search + location.hash);
+      }
+    })();
+  </script>
+
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="A new Flutter project.">

@@ -2,9 +2,24 @@ plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
-    // Google services runs last: it reads the Android plugin's variants and the
-    // app's google-services.json, so it cannot be declared before them.
-    id("com.google.gms.google-services")
+}
+
+// Google services runs last: it reads the Android plugin's variants and the
+// app's google-services.json, so it cannot be declared in the plugins block.
+//
+// It is applied only when this build actually has a config. A build the
+// platform sends no config for (its Firebase project was full, or the app is
+// not registered yet) must still produce an APK: without the plugin it simply
+// has no push notifications, instead of failing the whole build at
+// :app:processReleaseGoogleServices with "No matching client found for
+// package name".
+val bannaGoogleServices = file("google-services.json")
+if (bannaGoogleServices.exists()) {
+    apply(plugin = "com.google.gms.google-services")
+} else {
+    logger.lifecycle(
+        "banna: no google-services.json for this build, so push notifications are off"
+    )
 }
 
 // The one place the app's package name lives. It must match the Android app
@@ -15,7 +30,14 @@ val bannaApplicationId =
 android {
     namespace = "com.banna.store"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    // No ndkVersion on purpose. Nothing in a generated app compiles C or C++:
+    // there are no native sources, no externalNativeBuild and no plugin that
+    // ships one. Setting it made the Android Gradle Plugin install a ~700 MB
+    // NDK on every cold build machine, and on 18 Dec 2026 that download came
+    // back corrupt ("Error reading Zip content from a SeekableByteChannel"),
+    // sdkmanager exited 1 and the whole build died before a line of app code
+    // was compiled - a customer's store app failing for a toolchain it never
+    // used. Put it back, pinned, only if a feature ever ships native code.
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

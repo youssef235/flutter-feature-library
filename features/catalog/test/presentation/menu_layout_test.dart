@@ -33,6 +33,9 @@ RestaurantMenu _menuWith(int count) => RestaurantMenu(
         name: 'صنف $i',
         description: '',
         price: 10.0 * i + 10,
+        // The last two are the ones the owner marked as newly added, so the
+        // "أضيف حديثًا" shelf has its cards to lay out.
+        isNew: i >= count - 2,
       ),
   ],
 );
@@ -81,7 +84,7 @@ void main() {
     testWidgets('a shelf card keeps its shape on a wide screen', (tester) async {
       await _pumpMenu(tester, 5);
 
-      // The "newest" shelf holds the last two dishes.
+      // The "newest" shelf holds the dishes the owner marked as new.
       final card = find.byKey(const Key('catalog.new.i4'));
       expect(card, findsOneWidget);
       final size = tester.getSize(card);

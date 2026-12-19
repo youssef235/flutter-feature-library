@@ -1,0 +1,167 @@
+/// How one app writes money and numbers.
+///
+/// The app's currency and language are per-app settings its owner picks in
+/// the dashboard. The platform passes them into the build, so every screen
+/// reads one style instead of each feature hard-coding "ج.م" and
+/// Arabic-Indic digits. Defaults are today's behaviour (EGP, Egyptian
+/// Arabic), so an app built before the setting existed renders exactly as
+/// it did.
+library;
+
+/// One currency as an app shows it: the code the backend stores, the symbol
+/// the screens print, and how many decimals a price really has.
+class AppCurrency {
+  const AppCurrency({
+    required this.code,
+    required this.symbol,
+    required this.decimals,
+    this.symbolBefore = false,
+  });
+
+  /// The stored value, and the one the dashboard sends.
+  final String code;
+
+  /// What a price looks like on screen, in the app's own script.
+  final String symbol;
+
+  /// 0 for currencies whose prices are whole numbers, 2 where cents exist.
+  final int decimals;
+
+  /// "$19.99" reads before the amount; "١٬٤٩٩ ج.م" reads after it.
+  final bool symbolBefore;
+
+  static const egp = AppCurrency(code: 'EGP', symbol: 'ج.م', decimals: 0);
+  static const sar = AppCurrency(code: 'SAR', symbol: 'ر.س', decimals: 0);
+  static const aed = AppCurrency(code: 'AED', symbol: 'د.إ', decimals: 0);
+  static const usd = AppCurrency(
+    code: 'USD',
+    symbol: r'$',
+    decimals: 2,
+    symbolBefore: true,
+  );
+
+  /// Every currency an owner can pick, in the dashboard's order.
+  static const all = <AppCurrency>[egp, sar, aed, usd];
+
+  /// The currency for [code], or EGP when the code is empty or unknown: an
+  /// app never loses its prices because a setting went missing.
+  static AppCurrency byCode(String? code) {
+    final wanted = (code ?? '').trim().toUpperCase();
+    for (final currency in all) {
+      if (currency.code == wanted) return currency;
+    }
+    return egp;
+  }
+}
+
+/// The app's language: which numerals it prints and which way it reads.
+///
+/// A language here is the app's default for every customer. English needs
+/// the screens translated, so the dashboard shows it as coming soon until
+/// the translation is real; the setting already carries it.
+enum AppLanguage {
+  arabicEgypt('ar-EG', 'العربية (مصر)', 'ar', true),
+  arabicStandard('ar', 'العربية (فصحى)', 'ar', true),
+  english('en', 'English', 'en', false);
+
+  const AppLanguage(this.code, this.label, this.locale, this.isArabic);
+
+  /// The stored value, and the one the dashboard sends.
+  final String code;
+
+  /// The name the dashboard shows.
+  final String label;
+
+  /// The Flutter locale this language runs in.
+  final String locale;
+
+  final bool isArabic;
+
+  /// The language for [code], or Egyptian Arabic when it is empty or
+  /// unknown.
+  static AppLanguage byCode(String? code) {
+    final wanted = (code ?? '').trim();
+    for (final language in values) {
+      if (language.code.toLowerCase() == wanted.toLowerCase()) return language;
+    }
+    return arabicEgypt;
+  }
+}
+
+/// The one place that turns a number into what a customer reads.
+///
+/// Configured once at startup (the generated app from its build values, the
+/// platform preview from the app it is previewing) and read by every
+/// feature's own format helper, so a price, a count and a date's digits
+/// agree on every screen.
+abstract final class AppMoney {
+  static AppCurrency currency = AppCurrency.egp;
+  static AppLanguage language = AppLanguage.arabicEgypt;
+
+  /// Applies an app's settings. A null or unknown value keeps the default,
+  /// so the call is safe for a build that predates the setting.
+  static void apply({String? currencyCode, String? languageCode}) {
+    currency = AppCurrency.byCode(currencyCode);
+    language = AppLanguage.byCode(languageCode);
+  }
+
+  /// Back to the defaults, for a test or a preview that has no app.
+  static void reset() {
+    currency = AppCurrency.egp;
+    language = AppLanguage.arabicEgypt;
+  }
+
+  /// Whether numbers print in Arabic-Indic digits (٠١٢) or Latin ones.
+  static bool get arabicDigits => language.isArabic;
+
+  static const _arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+
+  /// Western digits -> the app's digits. Anything that is not a digit
+  /// (a minus sign, a separator, a letter) is left alone.
+  static String digits(String value) {
+    if (!arabicDigits) return value;
+    return value.split('').map((c) {
+      final i = '0123456789'.indexOf(c);
+      return i < 0 ? c : _arabicDigits[i];
+    }).join();
+  }
+
+  /// 1499 -> "١٬٤٩٩": the amount alone, for a styled symbol next to it.
+  static String amount(num value) {
+    final fixed = value.toStringAsFixed(currency.decimals);
+    final dot = fixed.indexOf('.');
+    final whole = dot < 0 ? fixed : fixed.substring(0, dot);
+    final rest = dot < 0 ? '' : fixed.substring(dot);
+    return digits('${_group(whole)}$rest');
+  }
+
+  /// 1499 -> "١٬٤٩٩ ج.م" / "$19.99": the amount with its currency.
+  static String price(num value) {
+    final text = amount(value);
+    return currency.symbolBefore
+        ? '${currency.symbol}$text'
+        : '$text ${currency.symbol}';
+  }
+
+  /// 1240 -> "١٬٢٤٠" (rating counts, sold counts, quantities). A count is
+  /// not money, so it never takes the currency's decimals.
+  static String count(num value) =>
+      digits(_group(value.toStringAsFixed(0)));
+
+  /// Groups a whole number's digits the way the app's script writes them.
+  static String _group(String whole) {
+    var sign = '';
+    var body = whole;
+    if (body.startsWith('-')) {
+      sign = '-';
+      body = body.substring(1);
+    }
+    final separator = arabicDigits ? '٬' : ',';
+    final out = StringBuffer();
+    for (var i = 0; i < body.length; i++) {
+      if (i > 0 && (body.length - i) % 3 == 0) out.write(separator);
+      out.write(body[i]);
+    }
+    return '$sign$out';
+  }
+}

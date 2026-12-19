@@ -21,6 +21,7 @@
 ///  * [ProfileUpdated] - the user saved an edited profile.
 library;
 
+export 'src/profile_config.dart';
 export 'src/profile_events.dart';
 export 'src/profile_feature.dart';
 export 'src/domain/entities/user_identity.dart';

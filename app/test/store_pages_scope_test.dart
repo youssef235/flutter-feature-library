@@ -64,11 +64,15 @@ void main() {
     expect(StorePageKind.loyalty.showsFor(app), isFalse);
   });
 
-  test('a bare app gets no page but the two that are not features', () {
+  test('a bare app gets no page but the three that are not features', () {
     final app = _app('bare', const []);
     for (final kind in StorePageKind.values) {
-      final expected =
-          kind == StorePageKind.overview || kind == StorePageKind.settings;
+      // المتابعة, إعدادات الميزات and إعدادات اللوحة are not feature surfaces:
+      // the settings page shows the settings of whatever features the app has,
+      // so it exists even for an app that has none (and says so).
+      final expected = kind == StorePageKind.overview ||
+          kind == StorePageKind.features ||
+          kind == StorePageKind.settings;
       expect(kind.showsFor(app), expected, reason: kind.segment);
     }
     expect(StoreRoute.parse('/apps/a1/nope'), isNull);

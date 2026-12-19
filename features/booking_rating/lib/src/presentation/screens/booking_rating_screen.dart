@@ -17,10 +17,9 @@ class BookingRatingScreen extends StatelessWidget {
   final BookingRatingConfig config;
   final String userId;
 
-  static String _tipLabel(int egp) {
-    if (egp == 0) return 'لأ';
-    const d = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-    return '${'$egp'.split('').map((c) => d[int.parse(c)]).join()} ج.م';
+  static String _tipLabel(int amount) {
+    if (amount == 0) return 'لأ';
+    return AppMoney.price(amount);
   }
 
   @override

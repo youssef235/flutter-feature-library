@@ -1,16 +1,12 @@
+import 'package:app_core/app_core.dart';
+
 import 'package:material_ui/material_ui.dart';
 
-/// Western digits -> Arabic-Indic, matching the designs' numbers.
-String cartDigits(String value) {
-  const d = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-  return value.split('').map((c) {
-    final i = '0123456789'.indexOf(c);
-    return i < 0 ? c : d[i];
-  }).join();
-}
+/// The app's digits, from its own language setting.
+String cartDigits(String value) => AppMoney.digits(value);
 
-/// 250 -> "٢٥٠ ج".
-String cartPrice(num amount) => '${cartDigits(amount.round().toString())} ج.م';
+/// A price in the app's own currency.
+String cartPrice(num amount) => AppMoney.price(amount);
 
 /// Dish glyph from the item id (Material stand-in for the design art).
 IconData cartItemIcon(String itemId) {

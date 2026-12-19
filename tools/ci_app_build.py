@@ -11,6 +11,7 @@ API_BASE_URL. Output (kept as Codemagic artifacts):
   it cannot be installed on a device until it is signed with an Apple developer identity).
 --dry-run exports and prints the build command, then stops (no Flutter needed)."""
 import base64, json, os, re, shutil, subprocess, sys, tempfile, zipfile
+from urllib.parse import urlparse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -116,7 +117,15 @@ def main():
         ("BANNA_KEYSTORE_B64", "BANNA_KEYSTORE_PASSWORD", "BANNA_KEY_ALIAS",
          "BANNA_KEY_PASSWORD", "SIGNING_URL")), flush=True)
     api = env.get("API_BASE_URL", "")
-    if not api.startswith("https://") or "/api/v1" in api or any(c in api for c in " \"'`$;"):
+    # The platform sends its own API base, and that base ends in /api/v1: the
+    # Android job has always handed exactly this value to the app, and the app
+    # normalises any shape to https://host/api/v1/. This check refused the
+    # /api/v1 form because the old Codemagic job sent a bare host, so every iOS
+    # build died on its first line with "bad API_BASE_URL" before Xcode ran.
+    parsed = urlparse(api)
+    if (parsed.scheme != "https" or not parsed.netloc
+            or parsed.path.rstrip("/") not in ("", "/api/v1")
+            or any(c in api for c in " \"'`$;\n")):
         sys.exit("bad API_BASE_URL")
     feats = [f for f in env.get("BANNA_FEATURES", "").split(",") if f]
     req, err = validate({
@@ -169,6 +178,9 @@ def main():
         "BANNA_FEATURES": ",".join(bp.get("features", [])), "BANNA_THEME_MODE": str(bp.get("themeMode", "light")),
         "BANNA_PRIMARY": str(bp.get("primaryColor", "")), "BANNA_SECONDARY": str(bp.get("secondaryColor", "")),
         "BANNA_CARD": str(bp.get("cardColor", "")), "BANNA_BG": str(bp.get("backgroundColor", "")),
+        # The settings the owner chose for the app's features (JSON). Empty
+        # keeps every feature on the default its manifest declares.
+        "BANNA_FEATURE_SETTINGS": (os.environ.get("BANNA_FEATURE_SETTINGS", "") or "").strip(),
     }
     dp = os.path.join(work, "defines.json")
     json.dump(defines, open(dp, "w", encoding="utf-8"), ensure_ascii=False)
@@ -241,6 +253,50 @@ def main():
         out = os.path.join(ROOT, "ios-app-unsigned")
         shutil.make_archive(out, "zip", os.path.dirname(runner), "Runner.app")
         print("OK ios-app-unsigned.zip (unsigned)")
+    # Last, so the app is ready first and nothing here can fail the build.
+    publish_web_preview(app, flutter, dp)
+
+
+def publish_web_preview(app, flutter, dp):
+    """A browser preview at /s/<appId>/, built after the app itself is ready.
+
+    Never at the app's cost: this runs last, and anything that goes wrong here
+    only means the preview is not available. An app using a plugin the browser
+    cannot run fails this step and keeps its APK, which is the whole point of
+    doing it here instead of in the build."""
+    root = (os.environ.get("BANNA_PREVIEW_ROOT", "") or "").strip()
+    app_id = (os.environ.get("BANNA_APP_ID", "") or "").strip()
+    if not root or not app_id:
+        print("[preview] no preview root configured; skipping the web build")
+        return
+    target = os.path.join(root, app_id)
+    print("[preview] building the web target for " + target)
+    run = subprocess.run(
+        [flutter, "build", "web", "--release", "-t", "lib/main_generated.dart",
+         "--dart-define-from-file=" + dp],
+        cwd=app, capture_output=True, text=True)
+    for line in (run.stdout or "").splitlines():
+        print("[preview] " + line)
+    for line in (run.stderr or "").splitlines():
+        print("[preview] " + line)
+    if run.returncode != 0:
+        print("[preview] NOT AVAILABLE: the web build failed (exit %d). The app "
+              "uses something the browser cannot run; the build above is "
+              "unaffected." % run.returncode)
+        return
+    built = os.path.join(app, "build", "web")
+    if not os.path.isdir(built):
+        print("[preview] NOT AVAILABLE: the web build reported success but "
+              "build/web is missing")
+        return
+    # Copied beside the target and swapped in, so a browser never reads a
+    # half-written preview.
+    staging = target + ".new"
+    shutil.rmtree(staging, ignore_errors=True)
+    shutil.copytree(built, staging)
+    shutil.rmtree(target, ignore_errors=True)
+    os.replace(staging, target)
+    print("[preview] OK published to " + target)
 
 
 if __name__ == "__main__":

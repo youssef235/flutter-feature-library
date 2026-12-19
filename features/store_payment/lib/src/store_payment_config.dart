@@ -9,6 +9,23 @@ final class StorePaymentConfig {
 
   static const StorePaymentConfig defaults = StorePaymentConfig();
 
+  /// The manifest's `installments_enabled` (yes, no), read from an app's
+  /// settings.
+  factory StorePaymentConfig.fromMap(Map<String, String> values) {
+    final raw = values['installments_enabled'];
+    return StorePaymentConfig(
+      installmentsEnabled: switch (raw) {
+        null || 'yes' => true,
+        'no' => false,
+        _ => throw ArgumentError.value(
+          raw,
+          'installments_enabled',
+          'Unknown installments_enabled value.',
+        ),
+      },
+    );
+  }
+
   StorePaymentConfig copyWith({bool? installmentsEnabled}) =>
       StorePaymentConfig(
         installmentsEnabled: installmentsEnabled ?? this.installmentsEnabled,

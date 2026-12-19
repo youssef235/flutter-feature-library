@@ -23,12 +23,18 @@ final class BookingCatalogFeature extends FeatureModule {
   BookingCatalogFeature({
     BookingCatalogRepository? repository,
     this.config = const BookingCatalogConfig(),
+    this.clock,
   }) : _repositoryOverride = repository;
 
   static const String homeRoute = '/booking-home';
 
   /// The mounted configuration; defaults match module.yaml.
   final BookingCatalogConfig config;
+
+  /// The clock the home greeting reads. Null is the device clock, which is
+  /// what the app uses; a test pins it so a golden does not depend on the hour
+  /// the test happened to run at (صباح الخير before noon, مساء الخير after).
+  final DateTime Function()? clock;
 
   /// The signed-in user's display name for the greeting; the host sets it
   /// (rule 11: the feature never imports auth).
@@ -66,7 +72,11 @@ final class BookingCatalogFeature extends FeatureModule {
   Map<String, WidgetBuilder> get routes => {
     homeRoute: (context) => BlocProvider.value(
       value: _cubit,
-      child: BookingHomeScreen(config: config, userName: userName),
+      child: BookingHomeScreen(
+        config: config,
+        userName: userName,
+        clock: clock,
+      ),
     ),
   };
 }

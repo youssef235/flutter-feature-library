@@ -10,6 +10,8 @@ import 'apps_store.dart';
 import 'ui/dash/store_pages.dart';
 import 'ui/dash/app_details_page.dart';
 import 'feature_groups.dart';
+import 'preview_wiring.dart';
+import 'feature_settings_catalog.dart';
 import 'version_guard.dart';
 import 'push/push_service.dart';
 
@@ -141,6 +143,11 @@ Future<void> main() async {
     BuildConfig.applyEmbedLook(embed.look);
     // The preview shows the app's own name, not the template's.
     StoreCatalogFeature.storeNameOverride = embed.look['n'];
+    // The same gate a built app runs: a choice the app's manifests no longer
+    // offer (a stale app, a hand-made URL) is dropped before any feature reads
+    // it, so the preview cannot be taken down by a value it does not know.
+    BuildConfig.embedFeatureSettings = (await FeatureSettingsCatalog.load())
+        .sanitize(BuildConfig.embedFeatureSettings);
   }
   final preferences = await SharedPreferences.getInstance();
 
@@ -194,21 +201,25 @@ Future<void> main() async {
   );
 
   final bookingFlow = BookingFlowFeature(
+      config: BookingFlowConfig.fromMap(BuildConfig.featureSettingsFor('booking_flow')),
     repository: apiClient == null
         ? null
         : SpringBootBookingFlowRepository(apiClient: apiClient),
   )..init(context);
   final myBookings = MyBookingsFeature(
+      config: MyBookingsConfig.fromMap(BuildConfig.featureSettingsFor('my_bookings')),
     repository: apiClient == null
         ? null
         : SpringBootMyBookingsRepository(apiClient: apiClient),
   )..init(context);
   final bookingReminders = BookingRemindersFeature(
+      config: BookingRemindersConfig.fromMap(BuildConfig.featureSettingsFor('booking_reminders')),
     repository: apiClient == null
         ? null
         : SpringBootBookingRemindersRepository(apiClient: apiClient),
   )..init(context);
   final bookingRating = BookingRatingFeature(
+      config: BookingRatingConfig.fromMap(BuildConfig.featureSettingsFor('booking_rating')),
     repository: apiClient == null
         ? null
         : SpringBootBookingRatingRepository(apiClient: apiClient),
@@ -216,16 +227,19 @@ Future<void> main() async {
   // Built before the feature list so the orders cards can ask it whether a
   // delivered order already carries a rating.
   final rating = RatingFeature(
+      config: RatingConfig.fromMap(BuildConfig.featureSettingsFor('rating')),
     repository: apiClient == null
         ? null
         : SpringBootRatingsRepository(apiClient: apiClient),
   )..init(context);
   final bookingSearch = BookingSearchFeature(
+      config: BookingSearchConfig.fromMap(BuildConfig.featureSettingsFor('booking_search')),
     repository: apiClient == null
         ? null
         : SpringBootBookingSearchRepository(apiClient: apiClient),
   )..init(context);
   final bookingBranches = BookingBranchesFeature(
+      config: BookingBranchesConfig.fromMap(BuildConfig.featureSettingsFor('booking_branches')),
     repository: previewRepository(
       preview: previewMode,
       live: apiClient == null
@@ -238,6 +252,7 @@ Future<void> main() async {
     ),
   )..init(context);
   final bookingChat = BookingChatFeature(
+      config: BookingChatConfig.fromMap(BuildConfig.featureSettingsFor('booking_chat')),
     repository: apiClient == null
         ? null
         : SpringBootBookingChatRepository(apiClient: apiClient),
@@ -245,6 +260,7 @@ Future<void> main() async {
   // The menu is built before the list so the support chat can name the
   // business the catalog actually loads, not a build-time title.
   final catalog = CatalogFeature(
+      config: CatalogConfig.fromMap(BuildConfig.featureSettingsFor('catalog')),
     repository: previewRepository(
       preview: previewMode,
       live: apiClient == null
@@ -260,16 +276,24 @@ Future<void> main() async {
   )..init(context);
   final features = <FeatureModule>[
     AuthFeature(
-      config: AuthConfig(
-        socialLogin: !BuildConfig.isGenerated,
-        // The platform's own screens name themselves here; a generated app
-        // passes its own brand and never inherits this one. A preview of an
-        // owner's app is that app: its name travels in the preview's own
-        // look, so the owner reads his app's name and not the platform's.
-        appName: BuildConfig.isGenerated
-            ? (BuildConfig.appName.isEmpty ? null : BuildConfig.appName)
-            : (embed?.look['n'] ?? 'بَنّاء'),
-      ),
+      config: () {
+        final saved = AuthConfig.fromMap(
+          BuildConfig.featureSettingsFor('auth', {
+            'social_login': BuildConfig.isGenerated ? 'disabled' : 'enabled',
+          }),
+        );
+        return AuthConfig(
+          identifierMode: saved.identifierMode,
+          socialLogin: saved.socialLogin,
+          // The platform's own screens name themselves here; a generated app
+          // passes its own brand and never inherits this one. A preview of an
+          // owner's app is that app: its name travels in the preview's own
+          // look, so the owner reads his app's name and not the platform's.
+          appName: BuildConfig.isGenerated
+              ? (BuildConfig.appName.isEmpty ? null : BuildConfig.appName)
+              : (embed?.look['n'] ?? 'بَنّاء'),
+        );
+      }(),
       repository: apiClient == null
           ? null
           // On the sign-in preview the customers are the previewed app's own,
@@ -285,6 +309,7 @@ Future<void> main() async {
                   )),
     )..init(context),
     ProfileFeature(
+      config: ProfileConfig.fromMap(BuildConfig.featureSettingsFor('profile')),
       repository: apiClient == null
           ? null
           : SpringBootProfileRepository(apiClient: apiClient),
@@ -292,36 +317,46 @@ Future<void> main() async {
     SettingsFeature(
       // English is not built yet, so the language section is hidden instead of
       // offering a choice that changes nothing. Reopen with enAr when the
-      // English strings ship.
-      config: const SettingsConfig(languages: LanguageOptions.enOnly),
+      // English strings ship. The app's own settings win when it has them.
+      config: SettingsConfig.fromMap(
+        BuildConfig.featureSettingsFor('settings', const {
+          'languages': 'en_only',
+        }),
+      ),
       repository: apiClient == null
           ? null
           : SpringBootSettingsRepository(apiClient: apiClient),
     )..init(context),
     NotificationsFeature(
+      config: NotificationConfig.fromMap(BuildConfig.featureSettingsFor('notifications')),
       repository: apiClient == null
           ? null
           : SpringBootNotificationsRepository(apiClient: apiClient),
     )..init(context),
     ThemeModeFeature(
-      config: ThemeModeConfig(
-        defaultMode: BuildConfig.isGenerated && BuildConfig.darkByDefault
-            ? AppearanceMode.dark
-            : AppearanceMode.light,
+      config: ThemeModeConfig.fromMap(
+        BuildConfig.featureSettingsFor('theme_mode', {
+          'default_mode': BuildConfig.isGenerated && BuildConfig.darkByDefault
+              ? 'dark'
+              : 'light',
+        }),
       ),
     )..init(context),
     // The home strip the owner fills from the dashboard. It reads the app's
     // own token, fills the home slot of a store, a menu and a bookings home,
     // and shows nothing when the app has no banners. Only composed when the
     // app actually picked it, so no home calls a path it has no right to.
-    if (wantsBanners) BannersFeature()..init(context),
+    if (wantsBanners) BannersFeature(
+      config: BannersConfig.fromMap(BuildConfig.featureSettingsFor('banners')),)..init(context),
     catalog,
     CartFeature(
+      config: CartConfig.fromMap(BuildConfig.featureSettingsFor('cart')),
       repository: apiClient == null
           ? null
           : SpringBootCartRepository(apiClient: apiClient),
     )..init(context),
     OrdersFeature(
+      config: OrdersConfig.fromMap(BuildConfig.featureSettingsFor('orders')),
       repository: apiClient == null
           ? null
           : SpringBootOrdersRepository(apiClient: apiClient),
@@ -332,33 +367,39 @@ Future<void> main() async {
       isRated: (order) => rating.isRated(order.id),
     )..init(context),
     FavoritesFeature(
+      config: FavoritesConfig.fromMap(BuildConfig.featureSettingsFor('favorites')),
       repository: apiClient == null
           ? null
           : SpringBootFavoritesRepository(apiClient: apiClient),
     )..init(context),
     rating,
     AddressesFeature(
+      config: AddressesConfig.fromMap(BuildConfig.featureSettingsFor('addresses')),
       repository: apiClient == null
           ? null
           : SpringBootAddressesRepository(apiClient: apiClient),
     )..init(context),
     CouponsFeature(
+      config: CouponsConfig.fromMap(BuildConfig.featureSettingsFor('coupons')),
       repository: apiClient == null
           ? null
           : SpringBootCouponsRepository(apiClient: apiClient),
     )..init(context),
     LoyaltyFeature(
+      config: LoyaltyConfig.fromMap(BuildConfig.featureSettingsFor('loyalty')),
       repository: apiClient == null
           ? null
           : SpringBootLoyaltyRepository(apiClient: apiClient),
     )..init(context),
     SupportFeature(
+      config: SupportConfig.fromMap(BuildConfig.featureSettingsFor('support')),
       repository: apiClient == null
           ? null
           : SpringBootSupportRepository(apiClient: apiClient),
       nameOf: () => catalog.cubit.state.menu?.restaurant.name ?? '',
     )..init(context),
     StoreCatalogFeature(
+      config: StoreCatalogConfig.fromMap(BuildConfig.featureSettingsFor('store_catalog')),
       cartRoute: StoreCartFeature.homeRoute,
       repository: previewRepository(
         preview: previewMode,
@@ -380,6 +421,7 @@ Future<void> main() async {
           : () => notifyParent(EmbedMessage.openProducts),
     )..init(context),
     StoreCartFeature(
+      config: storeCartConfig,
       // A preview has no signed-in user, so its cart runs on the in-memory
       // fake under a preview id (see the wiring below). A real backend cart
       // would return early on every add and leave the add button decoration.
@@ -389,32 +431,40 @@ Future<void> main() async {
       // cart is the real one: on the fake, «أضف للسلة» was dropped and the
       // cart opened empty while the product page said it was added.
       repository: previewMode && embed.ownerAppId == null
-          ? FakeStoreCartRepository(seeded: false)
+          // The owner's free-shipping threshold, not the fake's default: the
+          // fake prices the cart, so a default here showed 5,000 in the
+          // preview of an app that chose 3,000.
+          ? previewStoreCartRepository(seeded: false)
           : apiClient == null
           ? null
           : SpringBootStoreCartRepository(apiClient: apiClient),
     )..init(context),
     StorePaymentFeature(
+      config: StorePaymentConfig.fromMap(BuildConfig.featureSettingsFor('store_payment')),
       repository: apiClient == null
           ? null
           : SpringBootStorePaymentRepository(apiClient: apiClient),
     )..init(context),
     StoreOrdersFeature(
+      config: StoreOrdersConfig.fromMap(BuildConfig.featureSettingsFor('store_orders')),
       repository: apiClient == null
           ? null
           : SpringBootStoreOrdersRepository(apiClient: apiClient),
     )..init(context),
     StoreFavoritesFeature(
+      config: StoreFavoritesConfig.fromMap(BuildConfig.featureSettingsFor('store_favorites')),
       repository: apiClient == null
           ? null
           : SpringBootStoreFavoritesRepository(apiClient: apiClient),
     )..init(context),
     StoreCouponsFeature(
+      config: StoreCouponsConfig.fromMap(BuildConfig.featureSettingsFor('store_coupons')),
       repository: apiClient == null
           ? null
           : SpringBootStoreCouponsRepository(apiClient: apiClient),
     )..init(context),
     StoreSupportFeature(
+      config: StoreSupportConfig.fromMap(BuildConfig.featureSettingsFor('store_support')),
       repository: apiClient == null
           ? null
           : SpringBootStoreSupportRepository(apiClient: apiClient),

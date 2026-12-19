@@ -28,8 +28,12 @@ apps, websites) must be composition on the same base, not new projects.
    backend for the platform and all generated apps. Auto-deploys to
    SnapDeploy (free tier, containers sleep). Database: Neon Postgres.
 
-Live platform web build: Cloudflare Pages, `app-builder-demo.pages.dev`
-(the only host). Built by the Flutter side, deployed by the backend side.
+Live platform web build: **https://www.benaa.site** - the official address,
+and the only host to name in a document, a share or an OAuth client. It is the
+Cloudflare Pages project `app-builder-demo`; that project's own host,
+`app-builder-demo.pages.dev`, is the underlying address and redirects to the
+custom domain. Built by the Flutter side, deployed by Cloudflare Pages on push
+to `main`.
 
 ## 3. Flutter repo layout
 

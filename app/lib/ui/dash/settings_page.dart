@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../apps_store.dart';
 import '../../dashboard_customizer.dart';
 import '../../pages/design_section.dart';
+import '../../pages/money_section.dart';
 import 'shell.dart';
 
 /// إعدادات اللوحة: the two things the owner can really change today, the look
@@ -42,6 +43,13 @@ class DashSettingsPage extends StatelessWidget {
           title: 'شكل التطبيق',
           note: 'اللون الأساسي والثانوي، لون الكروت والخلفية، والوضع فاتح أو غامق.',
           child: DesignSection(store: store, app: app),
+        ),
+        const SizedBox(height: 16),
+        _Section(
+          t: t,
+          title: 'العملة واللغة',
+          note: 'عملة التطبيق ولغته: كل سعر ورقم في التطبيق بيتكتب بيهم.',
+          child: MoneySection(store: store, app: app),
         ),
         const SizedBox(height: 16),
         _Section(

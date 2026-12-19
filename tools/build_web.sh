@@ -9,9 +9,14 @@ esac
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # The stamp is the sha of THIS checkout (not of whatever directory the caller is in),
 # and a dirty tree cannot be stamped as a commit.
-SHA="$(git -C "$ROOT" rev-parse --short=7 HEAD)"
-if [ -z "${BUILD_ALLOW_DIRTY:-}" ] && [ -n "$(git -C "$ROOT" status --porcelain --untracked-files=no)" ]; then
-  echo "tracked files changed: commit first, so the version stamp is true (or BUILD_ALLOW_DIRTY=1 for a throwaway build)"; exit 1
+# BUILD_SHA lets a host that builds without a .git directory (Cloudflare
+# Pages) pass the commit it is building; everything else stamps its own HEAD.
+SHA="${BUILD_SHA:-}"
+if [ -z "$SHA" ]; then
+  SHA="$(git -C "$ROOT" rev-parse --short=7 HEAD)"
+  if [ -z "${BUILD_ALLOW_DIRTY:-}" ] && [ -n "$(git -C "$ROOT" status --porcelain --untracked-files=no)" ]; then
+    echo "tracked files changed: commit first, so the version stamp is true (or BUILD_ALLOW_DIRTY=1 for a throwaway build)"; exit 1
+  fi
 fi
 cd "$ROOT/app"
 rm -rf build/web

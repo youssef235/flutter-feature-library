@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:feature_auth/feature_auth.dart';
 
 import '../feature_groups.dart';
+import '../feature_settings_values.dart';
 import '../presets/presets.dart';
 import '../restaurant_config.dart';
 import '../shell/preview_shell.dart';
@@ -21,6 +22,32 @@ class GeneratedConfig {
     'BANNA_RESTAURANT_NAME',
   );
   static const _features = String.fromEnvironment('BANNA_FEATURES');
+
+  /// The settings the app's owner chose for its features, as JSON
+  /// (`{"catalog":{"calories":"hidden"}}`), written by the platform into the
+  /// build. Empty in a build that predates them and in the platform app: every
+  /// feature then runs on the default its manifest declares, which is what
+  /// every app did before this define existed.
+  static const _featureSettings = String.fromEnvironment(
+    'BANNA_FEATURE_SETTINGS',
+  );
+
+  /// The choices the build was given. [main_generated] replaces it with
+  /// [FeatureSettingsCatalog.sanitize]'s answer before any feature is built, so
+  /// a value the app's manifests no longer offer is gone before a config reads
+  /// it (see the catalog's `sanitize`). */
+  static FeatureValues featureSettings = FeatureValues.fromJson(
+    _featureSettings,
+  );
+
+  /// One feature's settings: [defaults] under the owner's choices. The
+  /// defaults are the ones the host would otherwise pass by hand (the
+  /// theme_mode default a build asks for), so a saved value wins and an
+  /// unsaved one keeps what the app did before.
+  static Map<String, String> settingsFor(
+    String featureId, [
+    Map<String, String> defaults = const {},
+  ]) => {...defaults, ...featureSettings.of(featureId)};
   static const _themeMode = String.fromEnvironment('BANNA_THEME_MODE');
   static const _primary = String.fromEnvironment('BANNA_PRIMARY');
   static const _secondary = String.fromEnvironment('BANNA_SECONDARY');
@@ -31,6 +58,13 @@ class GeneratedConfig {
   /// the build by the platform's workflows.
   static const _font = String.fromEnvironment('BANNA_FONT');
   static const _radius = String.fromEnvironment('BANNA_RADIUS');
+
+  /// The app's own money and language, chosen by its owner in the dashboard
+  /// and passed into the build by the platform's workflow. Empty in a build
+  /// that predates the setting: [AppMoney]'s defaults (EGP, Egyptian Arabic)
+  /// then render exactly what the app rendered before.
+  static const _currency = String.fromEnvironment('BANNA_CURRENCY');
+  static const _language = String.fromEnvironment('BANNA_LANGUAGE');
 
   /// The families an owner can choose, and the corner rule, live in the theme
   /// layer so the platform preview and the generated app read one list.
@@ -146,7 +180,12 @@ class GeneratedConfig {
 
   /// Applies the app's chosen colours before any feature builds. Generated
   /// apps default to a light, neutral look.
+  /// The app's money style, before the first price is drawn.
+  static void applyMoney() =>
+      AppMoney.apply(currencyCode: _currency, languageCode: _language);
+
   static void applyTheme() {
+    applyMoney();
     applyFont(_font);
     applyRadius(_radius);
     MidnightThemeConfig.apply({

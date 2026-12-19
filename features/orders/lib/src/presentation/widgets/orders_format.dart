@@ -3,18 +3,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/order.dart';
 
-/// Western digits -> Arabic-Indic, matching the designs' numbers.
-String ordersDigits(String value) {
-  const d = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-  return value.split('').map((c) {
-    final i = '0123456789'.indexOf(c);
-    return i < 0 ? c : d[i];
-  }).join();
-}
+/// The app's digits, from its own language setting.
+String ordersDigits(String value) => AppMoney.digits(value);
 
-/// 305 -> "٣٠٥ ج".
-String ordersPrice(num amount) =>
-    '${ordersDigits(amount.round().toString())} ج.م';
+/// A price in the app's own currency.
+String ordersPrice(num amount) => AppMoney.price(amount);
 
 const Color ordersAmber = SemanticColors.warning;
 const Color ordersGreen = SemanticColors.success;

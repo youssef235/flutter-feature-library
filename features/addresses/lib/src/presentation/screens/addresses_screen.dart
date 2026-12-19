@@ -395,7 +395,7 @@ class _AddressFormDialogState extends State<_AddressFormDialog> {
                     DropdownMenuItem(
                       value: c,
                       child: Text(
-                        '${c.name} — ${c.price.toStringAsFixed(0)} ج.م',
+                        '${c.name} — ${AppMoney.price(c.price)}',
                       ),
                     ),
                 ],

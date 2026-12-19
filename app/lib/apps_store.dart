@@ -1079,6 +1079,22 @@ class AppsStore extends ChangeNotifier {
     }
   }
 
+  /// Whether this app can be opened in a browser right now, and where. The
+  /// answer comes from the server, which looks at the folder it serves, so a
+  /// button is only offered when it works.
+  Future<AppPreview> preview(String appId) async {
+    final uid = _userId;
+    final api = this.api;
+    if (uid == null || api == null) {
+      return const AppPreview(available: false, url: '');
+    }
+    try {
+      return await api.preview(uid, appId);
+    } on ApiException {
+      return const AppPreview(available: false, url: '');
+    }
+  }
+
   /// The app's builds, newest first, as the server lists them. Empty when the
   /// platform has no history for it yet.
   Future<List<AppBuild>> buildHistory(String appId) async {
@@ -1190,6 +1206,109 @@ class AppsStore extends ChangeNotifier {
 
   Map<String, dynamic> _settingsWith(AppProject app, List<String> components) =>
       {...app.settings, 'template': app.templateId, 'features': components};
+
+  /// Saves the app's currency and language. They are the app's own: every
+  /// price and every number in the built app is written with them, and the
+  /// build reads them from the app's settings. An empty value clears the key,
+  /// so the app falls back to the platform default (EGP, Egyptian Arabic)
+  /// instead of carrying a setting nobody chose.
+  Future<void> setMoney(
+    String id, {
+    String? currency,
+    String? language,
+  }) async {
+    final app = byId(id);
+    final uid = _userId;
+    final api = this.api;
+    if (app == null || uid == null || api == null) return;
+    final settings = _settingsWith(app, app.components);
+    for (final entry in {'currency': currency, 'language': language}.entries) {
+      final v = entry.value?.trim();
+      if (v == null) continue;
+      if (v.isEmpty) {
+        settings.remove(entry.key);
+      } else {
+        settings[entry.key] = v;
+      }
+    }
+    try {
+      final saved = await api.update(
+        uid,
+        id,
+        name: app.name,
+        settings: settings,
+      );
+      app.settings = saved.settings;
+      _log('اتغيّرت عملة «${app.name}» ولغته', 'edited');
+      notifyListeners();
+    } catch (e) {
+      throw AppsFailure(_messageOf(e));
+    }
+  }
+
+  /// Saves one setting of one feature the app carries: `catalog.calories` =
+  /// `hidden`. The choices live on the app (`settings.featureSettings`), keyed
+  /// by feature id, so the preview reads them at once and the next build bakes
+  /// them in. A null or blank value removes the key, which puts the feature
+  /// back on the default its manifest declares instead of storing a choice
+  /// nobody made.
+  Future<void> setFeatureSetting(
+    String id,
+    String featureId,
+    String key,
+    String? value,
+  ) async {
+    final app = byId(id);
+    if (app == null) return;
+    final uid = _userId;
+    final api = this.api;
+    final settings = _settingsWith(app, app.components);
+    final saved = settings['featureSettings'];
+    final byFeature = <String, dynamic>{
+      if (saved is Map)
+        for (final e in saved.entries)
+          if (e.value is Map) '${e.key}': {...(e.value as Map)},
+    };
+    final existing = byFeature[featureId];
+    final chosen = <String, dynamic>{
+      if (existing is Map)
+        for (final e in existing.entries) '${e.key}': e.value,
+    };
+    final v = value?.trim();
+    if (v == null || v.isEmpty) {
+      chosen.remove(key);
+    } else {
+      chosen[key] = v;
+    }
+    if (chosen.isEmpty) {
+      byFeature.remove(featureId);
+    } else {
+      byFeature[featureId] = chosen;
+    }
+    if (byFeature.isEmpty) {
+      settings.remove('featureSettings');
+    } else {
+      settings['featureSettings'] = byFeature;
+    }
+    if (uid == null || api == null) {
+      app.settings = settings;
+      notifyListeners();
+      return;
+    }
+    try {
+      final updated = await api.update(
+        uid,
+        id,
+        name: app.name,
+        settings: settings,
+      );
+      app.settings = updated.settings;
+      _log('اتغيّر إعداد ميزة في «${app.name}»', 'edited');
+      notifyListeners();
+    } catch (e) {
+      throw AppsFailure(_messageOf(e));
+    }
+  }
 
   /// Saves the app's own dashboard: which pages it shows, in which order, and
   /// what each page is called. The app's settings carry it, so the dashboard
