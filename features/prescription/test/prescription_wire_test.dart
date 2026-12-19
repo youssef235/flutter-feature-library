@@ -129,5 +129,15 @@ void main() {
       await codeFor(const ApiException('bad file', statusCode: 422)),
       'IMAGE_NOT_ALLOWED',
     );
+    expect(
+      await codeFor(
+        const ApiException(
+          'deleted',
+          statusCode: 404,
+          code: 'PRESCRIPTION_DELETED',
+        ),
+      ),
+      'PRESCRIPTION_DELETED',
+    );
   });
 }

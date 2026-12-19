@@ -46,6 +46,12 @@ final class SpringBootPrescriptionRepository implements PrescriptionRepository {
       'PRESCRIPTION_NOT_FOUND',
       'مفيش روشتة على الطلب ده.',
     ),
+    // Sent and then removed: the order is fine, the image is gone, and that
+    // is a different sentence from "never sent".
+    404 when e.code == 'PRESCRIPTION_DELETED' => const PrescriptionException(
+      'PRESCRIPTION_DELETED',
+      'الروشتي اتشالت من الطلب. ارفع صورة تانية.',
+    ),
     404 => const PrescriptionException(
       'ORDER_NOT_FOUND',
       'الطلب مش موجود. حدّث الصفحة وجرّب تاني.',
