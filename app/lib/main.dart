@@ -709,8 +709,7 @@ class _BannaAppState extends State<BannaApp> {
           BlocBuilder<StoreOrdersCubit, StoreOrdersState>(
             bloc: ordersForPrescription.cubit,
             builder: (context, state) {
-              if (state.status == StoreOrdersStatus.idle ||
-                  state.status == StoreOrdersStatus.loading) {
+              if (state.status == StoreOrdersStatus.loading) {
                 return const SizedBox.shrink();
               }
               // The list arrives newest first, so the top order is the one a
@@ -718,6 +717,11 @@ class _BannaAppState extends State<BannaApp> {
               final latest = state.orders.isEmpty ? null : state.orders.first;
               return PrescriptionEntryCard(
                 orderNumber: latest?.number,
+                // Only a loaded list may say "no order yet". A preview with no
+                // session, or a read that failed, says where to go instead.
+                note: state.status == StoreOrdersStatus.ready
+                    ? null
+                    : 'ارفع صورة الروشتة من «طلباتي» بعد ما تعمل طلب.',
                 onUpload: latest == null
                     ? null
                     : () => _openPrescription(latest),
