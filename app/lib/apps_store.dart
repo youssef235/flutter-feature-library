@@ -93,11 +93,12 @@ class AppTemplate {
   /// The server's feature count for this template, or null before it answers.
   int? get serverFeatureCount => serverFeatureCounts[id];
 
-  /// The three types the platform builds today, in the order the carousel
-  /// names them.
-  static const readyOrder = ['store', 'restaurant', 'bookings'];
+  /// The types the platform builds today, in the order the carousel names
+  /// them. A new template joins the end, so the card the wheel opens on does
+  /// not change under the owner's hand.
+  static const readyOrder = ['store', 'restaurant', 'bookings', 'pharmacy'];
 
-  /// The order the carousel shows: the three templates the platform builds,
+  /// The order the carousel shows: the templates the platform builds,
   /// in the order the carousel names them. The blank start is the button under
   /// the carousel, and a type with no preset is not a card in it at all.
   static List<AppTemplate> get carousel {

@@ -1,0 +1,23 @@
+{
+  "id": "pharmacy",
+  "order": 5,
+  "title": "صيدلية وتوصيل",
+  "kind": "صيدلية وتوصيل",
+  "blurb": "منتجات صيدلية، سلة ودفع، توصيل للعنوان، ورفع صورة الروشتة على الطلب.",
+  "screens": 24,
+  "color": "111418",
+  "components": ["auth", "store_catalog", "store_cart", "store_payment", "store_orders", "prescription", "notifications", "profile", "settings"],
+  "previewFeature": "store_catalog",
+  "openComponents": false,
+  "icon": "local_pharmacy",
+  "iconKey": "store",
+  "previewAppId": "tpl-pharmacy",
+  "sampleRestaurant": false,
+  "tabs": [
+    {"label": "الرئيسية", "icon": "home_outlined", "route": "/store"},
+    {"label": "الأقسام", "icon": "grid_view_outlined", "route": "/store-categories"},
+    {"label": "طلباتي", "icon": "receipt_long_rounded", "route": "/store-orders"},
+    {"label": "حسابي", "icon": "person_outline", "route": "/profile"}
+  ],
+  "picker": {"order": 3, "name": "صيدلية", "lines": ["منتجات صيدلية وأقسام", "ارفع صورة الروشتة على الطلب", "توصيل للعنوان أو استلام من الفرع"], "backdrop": "C9E4D2"}
+}
