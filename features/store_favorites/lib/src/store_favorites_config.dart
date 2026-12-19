@@ -8,6 +8,20 @@ final class StoreFavoritesConfig {
 
   static const StoreFavoritesConfig defaults = StoreFavoritesConfig();
 
+  /// The manifest's `grid_columns` (2, 3), read from an app's settings.
+  factory StoreFavoritesConfig.fromMap(Map<String, String> values) {
+    final raw = values['grid_columns'];
+    final parsed = raw == null ? 2 : int.tryParse(raw);
+    if (parsed != 2 && parsed != 3) {
+      throw ArgumentError.value(
+        raw,
+        'grid_columns',
+        'Unknown grid_columns value.',
+      );
+    }
+    return StoreFavoritesConfig(gridColumns: parsed!);
+  }
+
   StoreFavoritesConfig copyWith({int? gridColumns}) =>
       StoreFavoritesConfig(gridColumns: gridColumns ?? this.gridColumns);
 }

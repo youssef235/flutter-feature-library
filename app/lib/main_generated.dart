@@ -8,6 +8,8 @@ import 'fonts.dart';
 import 'generated/registry.g.dart';
 import 'host/generated_app.dart';
 import 'host/feature_hooks.g.dart';
+import 'feature_settings_catalog.dart';
+import 'feature_settings_values.dart';
 import 'host/generated_config.dart';
 import 'host/registry_env.dart';
 
@@ -21,6 +23,19 @@ Future<void> main() async {
   // Screens ask for the newest data when the app comes back to the front.
   AppRefresh.install();
   GeneratedConfig.composedIds = composedFeatureIds;
+  // The owner's choices, with anything the manifests no longer offer dropped:
+  // a value saved before an option was renamed falls back to the default the
+  // manifest declares instead of failing the app at start. A missing or
+  // unreadable asset drops every choice, which is the same as an app that was
+  // built with none.
+  try {
+    final catalog = await FeatureSettingsCatalog.load();
+    GeneratedConfig.featureSettings = catalog.sanitize(
+      GeneratedConfig.featureSettings,
+    );
+  } catch (_) {
+    GeneratedConfig.featureSettings = FeatureValues.empty;
+  }
   final error = GeneratedConfig.error;
   if (error != null) {
     runApp(_ConfigError(message: error));

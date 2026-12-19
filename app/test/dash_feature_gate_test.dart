@@ -142,6 +142,10 @@ void main() {
       'notifications',
       'support',
       'overview',
+      // The feature settings page belongs to the app, not to a feature, so
+      // every app has it: five features still bring five pages, and the
+      // overview and settings pages are the ones no feature brings.
+      'features',
       'settings',
     ]);
     store.dispose();

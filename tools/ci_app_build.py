@@ -178,6 +178,9 @@ def main():
         "BANNA_FEATURES": ",".join(bp.get("features", [])), "BANNA_THEME_MODE": str(bp.get("themeMode", "light")),
         "BANNA_PRIMARY": str(bp.get("primaryColor", "")), "BANNA_SECONDARY": str(bp.get("secondaryColor", "")),
         "BANNA_CARD": str(bp.get("cardColor", "")), "BANNA_BG": str(bp.get("backgroundColor", "")),
+        # The settings the owner chose for the app's features (JSON). Empty
+        # keeps every feature on the default its manifest declares.
+        "BANNA_FEATURE_SETTINGS": (os.environ.get("BANNA_FEATURE_SETTINGS", "") or "").strip(),
     }
     dp = os.path.join(work, "defines.json")
     json.dump(defines, open(dp, "w", encoding="utf-8"), ensure_ascii=False)

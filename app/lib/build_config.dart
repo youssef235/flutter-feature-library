@@ -1,3 +1,4 @@
+import 'feature_settings_values.dart';
 import 'restaurant_config.dart';
 import 'platform_flags.dart';
 
@@ -65,6 +66,21 @@ class BuildConfig {
   static const _card = String.fromEnvironment('BANNA_CARD');
   static const _background = String.fromEnvironment('BANNA_BG');
 
+  /// The settings the previewed app's owner chose, from the embed URL (`fs=`).
+  /// Empty outside a preview and for an app whose owner changed nothing, so
+  /// every feature then runs on the default its manifest declares.
+  static FeatureValues embedFeatureSettings = FeatureValues.empty;
+
+  /// One feature's settings for this build: [defaults] under the owner's
+  /// choices. The defaults are the values the host would otherwise pass by
+  /// hand (a platform screen that offers one language, a build that has no
+  /// notifications), so a saved choice wins and an unsaved one keeps exactly
+  /// what the app did before this existed.
+  static Map<String, String> featureSettingsFor(
+    String featureId, [
+    Map<String, String> defaults = const {},
+  ]) => {...defaults, ...embedFeatureSettings.of(featureId)};
+
   /// The embedded preview (its own page in an iframe) looks the way the
   /// generated app does: light, in the template's colour. It sets this for
   /// its own process only; the platform page never calls it.
@@ -95,6 +111,11 @@ class BuildConfig {
     );
     // Dark mode is hidden (platform_flags.dart): a preview always renders the
     // light look, whatever an older app's saved theme says.
+    // The owner's per-feature choices, so the preview runs the features the
+    // way the next build will.
+    embedFeatureSettings = look['fs'] == null
+        ? FeatureValues.empty
+        : FeatureValues.fromQuery(look['fs']!);
     final mode = darkModeEnabled ? look['m'] : 'light';
     if (mode == 'dark') {
       MidnightThemeConfig.light = false;

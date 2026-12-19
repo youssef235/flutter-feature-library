@@ -15,6 +15,12 @@ final class BannersConfig {
   /// Seconds a banner stays before the next one when [autoPlay] is on.
   final int intervalSeconds;
 
+  /// The manifest's settings, read from an app's stored values. Same as
+  /// [fromSettings]; the name every feature's config shares, so the host can
+  /// feed them all the same way.
+  factory BannersConfig.fromMap(Map<String, String> settings) =>
+      BannersConfig.fromSettings(settings);
+
   /// The same defaults, read from an app's stored settings.
   factory BannersConfig.fromSettings(Map<String, String> settings) =>
       BannersConfig(

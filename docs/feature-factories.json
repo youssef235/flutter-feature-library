@@ -9,7 +9,10 @@
    "repository": "SpringBootAuthRepository",
    "group": "shared",
    "args": {
-    "config": "authConfig"
+    "config": {
+     "settings_with": "AuthConfig",
+     "base": "env.authConfig"
+    }
    },
    "repository_args": {
     "basePath": "authBasePath"
@@ -21,7 +24,11 @@
    "class": "ProfileFeature",
    "repository": "SpringBootProfileRepository",
    "group": "shared",
-   "args": {},
+   "args": {
+    "config": {
+     "settings_config": "ProfileConfig"
+    }
+   },
    "repository_args": {}
   },
   "settings": {
@@ -32,8 +39,11 @@
    "group": "shared",
    "args": {
     "config": {
-     "without": "notifications",
-     "expression": "const SettingsConfig(notificationsToggle: false)"
+     "settings_config": "SettingsConfig",
+     "defaults": {
+      "notifications_toggle": "disabled"
+     },
+     "without": "notifications"
     }
    },
    "repository_args": {}
@@ -44,7 +54,11 @@
    "class": "NotificationsFeature",
    "repository": "SpringBootNotificationsRepository",
    "group": "shared",
-   "args": {},
+   "args": {
+    "config": {
+     "settings_config": "NotificationConfig"
+    }
+   },
    "repository_args": {}
   },
   "theme_mode": {
@@ -55,8 +69,8 @@
    "group": "shared",
    "args": {
     "config": {
-     "env": "themeModeConfig",
-     "cast": "ThemeModeConfig"
+     "settings_config": "ThemeModeConfig",
+     "defaults_dart": "{'default_mode': (env.themeModeConfig as ThemeModeConfig).defaultMode.name}"
     }
    },
    "repository_args": {}
@@ -71,6 +85,9 @@
     "cartRoute": {
      "literal": "/store-cart",
      "only_if": "store_cart"
+    },
+    "config": {
+     "settings_config": "StoreCatalogConfig"
     }
    },
    "repository_args": {}
@@ -81,7 +98,11 @@
    "class": "StoreCartFeature",
    "repository": "SpringBootStoreCartRepository",
    "group": "store",
-   "args": {},
+   "args": {
+    "config": {
+     "settings_config": "StoreCartConfig"
+    }
+   },
    "repository_args": {}
   },
   "store_payment": {
@@ -90,7 +111,11 @@
    "class": "StorePaymentFeature",
    "repository": "SpringBootStorePaymentRepository",
    "group": "store",
-   "args": {},
+   "args": {
+    "config": {
+     "settings_config": "StorePaymentConfig"
+    }
+   },
    "repository_args": {}
   },
   "store_orders": {
@@ -99,7 +124,11 @@
    "class": "StoreOrdersFeature",
    "repository": "SpringBootStoreOrdersRepository",
    "group": "store",
-   "args": {},
+   "args": {
+    "config": {
+     "settings_config": "StoreOrdersConfig"
+    }
+   },
    "repository_args": {}
   },
   "store_favorites": {
@@ -108,7 +137,11 @@
    "class": "StoreFavoritesFeature",
    "repository": "SpringBootStoreFavoritesRepository",
    "group": "store",
-   "args": {},
+   "args": {
+    "config": {
+     "settings_config": "StoreFavoritesConfig"
+    }
+   },
    "repository_args": {}
   },
   "store_coupons": {
@@ -117,7 +150,11 @@
    "class": "StoreCouponsFeature",
    "repository": "SpringBootStoreCouponsRepository",
    "group": "store",
-   "args": {},
+   "args": {
+    "config": {
+     "settings_config": "StoreCouponsConfig"
+    }
+   },
    "repository_args": {}
   },
   "store_support": {
@@ -126,7 +163,11 @@
    "class": "StoreSupportFeature",
    "repository": "SpringBootStoreSupportRepository",
    "group": "store",
-   "args": {},
+   "args": {
+    "config": {
+     "settings_config": "StoreSupportConfig"
+    }
+   },
    "repository_args": {}
   },
   "catalog": {
@@ -135,7 +176,11 @@
    "class": "CatalogFeature",
    "repository": "SpringBootCatalogRepository",
    "group": "restaurant",
-   "args": {},
+   "args": {
+    "config": {
+     "settings_config": "CatalogConfig"
+    }
+   },
    "repository_args": {}
   },
   "cart": {
@@ -144,7 +189,11 @@
    "class": "CartFeature",
    "repository": "SpringBootCartRepository",
    "group": "restaurant",
-   "args": {},
+   "args": {
+    "config": {
+     "settings_config": "CartConfig"
+    }
+   },
    "repository_args": {}
   },
   "orders": {
@@ -157,6 +206,9 @@
     "changeAddressRoute": {
      "literal": "/addresses",
      "only_if": "addresses"
+    },
+    "config": {
+     "settings_config": "OrdersConfig"
     }
    },
    "repository_args": {}
@@ -167,7 +219,11 @@
    "class": "FavoritesFeature",
    "repository": "SpringBootFavoritesRepository",
    "group": "restaurant",
-   "args": {},
+   "args": {
+    "config": {
+     "settings_config": "FavoritesConfig"
+    }
+   },
    "repository_args": {}
   },
   "rating": {
@@ -176,7 +232,11 @@
    "class": "RatingFeature",
    "repository": "SpringBootRatingsRepository",
    "group": "restaurant",
-   "args": {},
+   "args": {
+    "config": {
+     "settings_config": "RatingConfig"
+    }
+   },
    "repository_args": {}
   },
   "addresses": {
@@ -185,7 +245,11 @@
    "class": "AddressesFeature",
    "repository": "SpringBootAddressesRepository",
    "group": "restaurant",
-   "args": {},
+   "args": {
+    "config": {
+     "settings_config": "AddressesConfig"
+    }
+   },
    "repository_args": {}
   },
   "coupons": {
@@ -194,7 +258,11 @@
    "class": "CouponsFeature",
    "repository": "SpringBootCouponsRepository",
    "group": "restaurant",
-   "args": {},
+   "args": {
+    "config": {
+     "settings_config": "CouponsConfig"
+    }
+   },
    "repository_args": {}
   },
   "loyalty": {
@@ -203,7 +271,11 @@
    "class": "LoyaltyFeature",
    "repository": "SpringBootLoyaltyRepository",
    "group": "restaurant",
-   "args": {},
+   "args": {
+    "config": {
+     "settings_config": "LoyaltyConfig"
+    }
+   },
    "repository_args": {}
   },
   "support": {
@@ -212,7 +284,11 @@
    "class": "SupportFeature",
    "repository": "SpringBootSupportRepository",
    "group": "restaurant",
-   "args": {},
+   "args": {
+    "config": {
+     "settings_config": "SupportConfig"
+    }
+   },
    "repository_args": {}
   },
   "booking_catalog": {
@@ -221,7 +297,11 @@
    "class": "BookingCatalogFeature",
    "repository": "SpringBootBookingCatalogRepository",
    "group": "bookings",
-   "args": {},
+   "args": {
+    "config": {
+     "settings_config": "BookingCatalogConfig"
+    }
+   },
    "repository_args": {}
   },
   "booking_flow": {
@@ -230,7 +310,11 @@
    "class": "BookingFlowFeature",
    "repository": "SpringBootBookingFlowRepository",
    "group": "bookings",
-   "args": {},
+   "args": {
+    "config": {
+     "settings_config": "BookingFlowConfig"
+    }
+   },
    "repository_args": {}
   },
   "my_bookings": {
@@ -239,7 +323,11 @@
    "class": "MyBookingsFeature",
    "repository": "SpringBootMyBookingsRepository",
    "group": "bookings",
-   "args": {},
+   "args": {
+    "config": {
+     "settings_config": "MyBookingsConfig"
+    }
+   },
    "repository_args": {}
   },
   "booking_reminders": {
@@ -248,7 +336,11 @@
    "class": "BookingRemindersFeature",
    "repository": "SpringBootBookingRemindersRepository",
    "group": "bookings",
-   "args": {},
+   "args": {
+    "config": {
+     "settings_config": "BookingRemindersConfig"
+    }
+   },
    "repository_args": {}
   },
   "booking_rating": {
@@ -257,7 +349,11 @@
    "class": "BookingRatingFeature",
    "repository": "SpringBootBookingRatingRepository",
    "group": "bookings",
-   "args": {},
+   "args": {
+    "config": {
+     "settings_config": "BookingRatingConfig"
+    }
+   },
    "repository_args": {}
   },
   "booking_search": {
@@ -266,7 +362,11 @@
    "class": "BookingSearchFeature",
    "repository": "SpringBootBookingSearchRepository",
    "group": "bookings",
-   "args": {},
+   "args": {
+    "config": {
+     "settings_config": "BookingSearchConfig"
+    }
+   },
    "repository_args": {}
   },
   "booking_branches": {
@@ -275,7 +375,11 @@
    "class": "BookingBranchesFeature",
    "repository": "SpringBootBookingBranchesRepository",
    "group": "bookings",
-   "args": {},
+   "args": {
+    "config": {
+     "settings_config": "BookingBranchesConfig"
+    }
+   },
    "repository_args": {}
   },
   "booking_chat": {
@@ -284,7 +388,11 @@
    "class": "BookingChatFeature",
    "repository": "SpringBootBookingChatRepository",
    "group": "bookings",
-   "args": {},
+   "args": {
+    "config": {
+     "settings_config": "BookingChatConfig"
+    }
+   },
    "repository_args": {}
   },
   "banners": {
@@ -293,7 +401,11 @@
    "class": "BannersFeature",
    "repository": null,
    "group": "shared",
-   "args": {},
+   "args": {
+    "config": {
+     "settings_config": "BannersConfig"
+    }
+   },
    "repository_args": {}
   }
  },

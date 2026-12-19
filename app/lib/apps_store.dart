@@ -1246,6 +1246,70 @@ class AppsStore extends ChangeNotifier {
     }
   }
 
+  /// Saves one setting of one feature the app carries: `catalog.calories` =
+  /// `hidden`. The choices live on the app (`settings.featureSettings`), keyed
+  /// by feature id, so the preview reads them at once and the next build bakes
+  /// them in. A null or blank value removes the key, which puts the feature
+  /// back on the default its manifest declares instead of storing a choice
+  /// nobody made.
+  Future<void> setFeatureSetting(
+    String id,
+    String featureId,
+    String key,
+    String? value,
+  ) async {
+    final app = byId(id);
+    if (app == null) return;
+    final uid = _userId;
+    final api = this.api;
+    final settings = _settingsWith(app, app.components);
+    final saved = settings['featureSettings'];
+    final byFeature = <String, dynamic>{
+      if (saved is Map)
+        for (final e in saved.entries)
+          if (e.value is Map) '${e.key}': {...(e.value as Map)},
+    };
+    final existing = byFeature[featureId];
+    final chosen = <String, dynamic>{
+      if (existing is Map)
+        for (final e in existing.entries) '${e.key}': e.value,
+    };
+    final v = value?.trim();
+    if (v == null || v.isEmpty) {
+      chosen.remove(key);
+    } else {
+      chosen[key] = v;
+    }
+    if (chosen.isEmpty) {
+      byFeature.remove(featureId);
+    } else {
+      byFeature[featureId] = chosen;
+    }
+    if (byFeature.isEmpty) {
+      settings.remove('featureSettings');
+    } else {
+      settings['featureSettings'] = byFeature;
+    }
+    if (uid == null || api == null) {
+      app.settings = settings;
+      notifyListeners();
+      return;
+    }
+    try {
+      final updated = await api.update(
+        uid,
+        id,
+        name: app.name,
+        settings: settings,
+      );
+      app.settings = updated.settings;
+      _log('اتغيّر إعداد ميزة في «${app.name}»', 'edited');
+      notifyListeners();
+    } catch (e) {
+      throw AppsFailure(_messageOf(e));
+    }
+  }
+
   /// Saves the app's own dashboard: which pages it shows, in which order, and
   /// what each page is called. The app's settings carry it, so the dashboard
   /// config for this app is built from its own words, not a shared default.

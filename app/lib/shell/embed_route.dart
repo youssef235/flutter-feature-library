@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:app_core/app_core.dart';
 
+import '../feature_settings_values.dart';
 import '../presets/presets.dart';
 import 'preview_shell.dart';
 
@@ -111,6 +112,10 @@ class EmbedRoute {
     'c': 'cardColor',
     'b': 'backgroundColor',
     'n': 'name',
+    // Not a look key: the owner's per-feature settings, `catalog.calories:hidden,…`
+    // (see FeatureValues). It rides in the same map because it reaches the
+    // preview the same way, before any feature is built.
+    'fs': 'featureSettings',
   };
 
   /// The look of an app, from its saved settings. Only known keys with a
@@ -122,7 +127,10 @@ class EmbedRoute {
     final out = <String, String>{};
     final n0 = name == null ? null : cleanName(name);
     if (n0 != null) out['n'] = n0;
+    final featureSettings = FeatureValues.fromSettings(settings['featureSettings']);
+    if (featureSettings.isNotEmpty) out['fs'] = featureSettings.toQuery();
     for (final e in lookKeys.entries) {
+      if (e.key == 'fs') continue;
       final raw = settings[e.value];
       if (raw is! String) continue;
       final v = raw.trim().replaceFirst('#', '');
@@ -258,6 +266,13 @@ class EmbedRoute {
           features = validFeatures(templateId, list.split(',').take(60));
         }
         for (final k in lookKeys.keys) {
+          if (k == 'fs') {
+            final raw = query[k];
+            if (raw == null) continue;
+            final values = FeatureValues.fromQuery(raw);
+            if (values.isNotEmpty) look['fs'] = values.toQuery();
+            continue;
+          }
           if (k == 'n') {
             final n = query[k] == null ? null : cleanName(query[k]!);
             if (n != null) look[k] = n;
