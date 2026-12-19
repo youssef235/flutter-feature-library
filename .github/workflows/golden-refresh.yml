@@ -28,12 +28,11 @@ jobs:
           flutter test --update-goldens test/goldens/template_goldens_test.dart
       - name: Keep the old and the new pictures side by side
         run: |
-          mkdir -p /tmp/old
-          git stash list >/dev/null 2>&1 || true
-          git checkout -- app/test/goldens/png || true
-          cp -r app/test/goldens/png /tmp/old/png || true
-          git stash pop >/dev/null 2>&1 || true
-          ls -l app/test/goldens/png | head
+          mkdir -p /tmp/new /tmp/old
+          cp app/test/goldens/png/*.png /tmp/new/
+          git checkout -- app/test/goldens/png
+          cp app/test/goldens/png/*.png /tmp/old/
+          ls /tmp/new | wc -l
       - uses: actions/upload-artifact@v4
         with:
           name: goldens-new
