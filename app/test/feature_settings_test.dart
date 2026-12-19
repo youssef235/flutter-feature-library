@@ -1,4 +1,5 @@
 import 'package:banna_app/feature_settings_catalog.dart';
+import 'package:feature_catalog/feature_catalog.dart';
 import 'package:banna_app/feature_settings_values.dart';
 import 'package:banna_app/shell/embed_route.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -98,6 +99,30 @@ void main() {
       expect(c.forFeatures(const ['catalog', 'cart']).map((g) => g.id),
           ['catalog']);
       expect(c.forFeatures(const ['cart']), isEmpty);
+    });
+
+    test('a stored value the manifest no longer offers opens on the default',
+        () {
+      final catalog = FeatureSettingsCatalog.parse(raw);
+      // What an app saved before `hidden` was renamed, plus one good value.
+      final stale = FeatureValues.fromJson(
+        '{"catalog":{"calories":"gone","ratings":"hidden"},'
+        '"cart":{"coupons":"disabled"}}',
+      );
+      final safe = catalog.sanitize(stale);
+      // The stale value is gone, so the feature reads the manifest default...
+      expect(safe.value('catalog', 'calories'), isNull);
+      // ...and the values around it survive, including the other feature's.
+      expect(safe.value('catalog', 'ratings'), 'hidden');
+      expect(safe.value('cart', 'coupons'), isNull);
+      final config = CatalogConfig.fromMap(safe.of('catalog'));
+      expect(config.showCalories, isTrue);
+      expect(config.showRatings, isFalse);
+      // The typed parser is still strict: composition keeps failing loudly.
+      expect(
+        () => CatalogConfig.fromMap(const {'calories': 'gone'}),
+        throwsArgumentError,
+      );
     });
 
     test('a malformed document is an empty catalog, not a crash', () {

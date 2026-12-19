@@ -10,6 +10,7 @@ import 'apps_store.dart';
 import 'ui/dash/store_pages.dart';
 import 'ui/dash/app_details_page.dart';
 import 'feature_groups.dart';
+import 'feature_settings_catalog.dart';
 import 'version_guard.dart';
 import 'push/push_service.dart';
 
@@ -141,6 +142,11 @@ Future<void> main() async {
     BuildConfig.applyEmbedLook(embed.look);
     // The preview shows the app's own name, not the template's.
     StoreCatalogFeature.storeNameOverride = embed.look['n'];
+    // The same gate a built app runs: a choice the app's manifests no longer
+    // offer (a stale app, a hand-made URL) is dropped before any feature reads
+    // it, so the preview cannot be taken down by a value it does not know.
+    BuildConfig.embedFeatureSettings = (await FeatureSettingsCatalog.load())
+        .sanitize(BuildConfig.embedFeatureSettings);
   }
   final preferences = await SharedPreferences.getInstance();
 

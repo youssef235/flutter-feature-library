@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
+import 'feature_settings_values.dart';
+
 /// One choice an owner can pick for a setting, with the words to show it.
 class FeatureSettingOption {
   const FeatureSettingOption({
@@ -116,6 +118,33 @@ final class FeatureSettingsCatalog {
       if (group != null && group.settings.isNotEmpty) out.add(group);
     }
     return out;
+  }
+
+  /// [values] with every choice this catalog no longer offers removed: a
+  /// feature that is not in the app, a setting the feature no longer declares,
+  /// or a value its options no longer list.
+  ///
+  /// This is the one gate every stored choice passes before a feature reads it.
+  /// A setting's typed config (`fromMap`) stays strict, so a bad manifest still
+  /// fails the build; at runtime a choice left over from an older manifest
+  /// falls back to the default the manifest declares instead of throwing in a
+  /// customer's app. A crafted preview URL lands here too and loses the value
+  /// it made up.
+  FeatureValues sanitize(FeatureValues values) {
+    final out = <String, Map<String, String>>{};
+    for (final entry in values.all.entries) {
+      final group = byId(entry.key);
+      if (group == null) continue;
+      final kept = <String, String>{};
+      for (final e in entry.value.entries) {
+        final setting = group.setting(e.key);
+        if (setting == null) continue;
+        if (setting.option(e.value) == null) continue;
+        kept[e.key] = e.value;
+      }
+      if (kept.isNotEmpty) out[entry.key] = kept;
+    }
+    return FeatureValues(out);
   }
 
   FeatureSettingsGroup? byId(String id) {

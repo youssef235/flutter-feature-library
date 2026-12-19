@@ -32,7 +32,11 @@ class GeneratedConfig {
     'BANNA_FEATURE_SETTINGS',
   );
 
-  static final FeatureValues featureSettings = FeatureValues.fromJson(
+  /// The choices the build was given. [main_generated] replaces it with
+  /// [FeatureSettingsCatalog.sanitize]'s answer before any feature is built, so
+  /// a value the app's manifests no longer offer is gone before a config reads
+  /// it (see the catalog's `sanitize`). */
+  static FeatureValues featureSettings = FeatureValues.fromJson(
     _featureSettings,
   );
 
