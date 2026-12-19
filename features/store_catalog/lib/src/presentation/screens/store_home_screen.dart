@@ -25,6 +25,7 @@ class StoreHomeScreen extends StatefulWidget {
     this.cartCount,
     this.onAddToCart,
     this.onEmptyStoreAction,
+    this.homeEntry,
   });
 
   final StoreCatalogConfig config;
@@ -34,6 +35,10 @@ class StoreHomeScreen extends StatefulWidget {
   /// customer-facing empty state exactly as it is: a customer has no such
   /// page, so the button only exists where it really goes somewhere.
   final VoidCallback? onEmptyStoreAction;
+
+  /// A card the host drops into the home, under the categories: the app's own
+  /// entry (the prescription, for a pharmacy). Null draws nothing.
+  final WidgetBuilder? homeEntry;
 
   /// The host's cart count; null keeps the icon bare.
   final ValueListenable<int>? cartCount;
@@ -212,6 +217,10 @@ class _StoreHomeScreenState extends State<StoreHomeScreen> {
                     onAll: () => _openAll(context),
                     onPick: (c) => _openListing(context, c),
                   ),
+                  if (homeEntry != null) ...[
+                    const SizedBox(height: MidnightSpace.x3),
+                    homeEntry!(context),
+                  ],
                   const SizedBox(height: MidnightSpace.x3),
                   _SortChips(
                     value: _sort,

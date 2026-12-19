@@ -49,6 +49,11 @@ final class StoreCatalogFeature extends FeatureModule {
   /// own preview. Null keeps the customer-facing empty state as it is.
   void Function()? onEmptyStoreAction;
 
+  /// The host's own card on the store home, under the categories: the app's
+  /// entry to something the store itself does not own (the prescription, for
+  /// a pharmacy). Null draws nothing, so a plain store is unchanged.
+  WidgetBuilder? homeEntry;
+
   /// Set by a host that previews the template under another name (the
   /// platform preview shows the owner's app name). Null shows the store's own.
   static String? storeNameOverride;
@@ -114,6 +119,7 @@ final class StoreCatalogFeature extends FeatureModule {
         cartCount: cartCount,
         onAddToCart: onAddToCart,
         onEmptyStoreAction: onEmptyStoreAction,
+        homeEntry: homeEntry,
       ),
     ),
     categoriesRoute: (context) =>
