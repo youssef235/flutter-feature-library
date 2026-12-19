@@ -510,6 +510,10 @@ jobs:
           BANNA_PRIMARY: ${{ inputs.primary_color }}
           BANNA_SECONDARY: ${{ inputs.secondary_color }}
           BANNA_PACKAGE_ID: ${{ inputs.package_id }}
+          # The owner's per-feature choices, the same JSON the Android job
+          # passes: one app has one set of choices, whichever platform it is
+          # built for. Empty keeps every feature on its manifest default.
+          BANNA_FEATURE_SETTINGS: ${{ inputs.feature_settings }}
         run: |
           # The export ships android/ as well as ios/, and the build script
           # writes this app's google-services.json whenever that directory is
