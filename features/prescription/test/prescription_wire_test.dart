@@ -106,7 +106,7 @@ void main() {
     }
 
     expect(
-      await codeFor(const ApiException('forbidden', statusCode: 403)),
+      await codeFor(const ApiException('forbidden', statusCode: 403, code: 'FORBIDDEN')),
       'FORBIDDEN',
     );
     expect(
@@ -126,18 +126,31 @@ void main() {
       'ORDER_NOT_FOUND',
     );
     expect(
-      await codeFor(const ApiException('bad file', statusCode: 422)),
+      await codeFor(const ApiException('bad file', statusCode: 422, code: 'IMAGE_NOT_ALLOWED')),
       'IMAGE_NOT_ALLOWED',
     );
     expect(
+      await codeFor(const ApiException('big', statusCode: 413, code: 'PAYLOAD_TOO_LARGE')),
+      'PAYLOAD_TOO_LARGE',
+    );
+    expect(
+      await codeFor(const ApiException('not owner', statusCode: 403, code: 'NOT_APP_OWNER')),
+      'NOT_APP_OWNER',
+    );
+    expect(
+      await codeFor(const ApiException('token', statusCode: 403, code: 'WRONG_TOKEN_TYPE')),
+      'WRONG_TOKEN_TYPE',
+    );
+    expect(
+      await codeFor(const ApiException('bad', statusCode: 400, code: 'INVALID_INPUT')),
+      'INVALID_INPUT',
+    );
+    // The contract has no deleted state: it answers PRESCRIPTION_NOT_FOUND.
+    expect(
       await codeFor(
-        const ApiException(
-          'deleted',
-          statusCode: 404,
-          code: 'PRESCRIPTION_DELETED',
-        ),
+        const ApiException('gone', statusCode: 404, code: 'PRESCRIPTION_NOT_FOUND'),
       ),
-      'PRESCRIPTION_DELETED',
+      'PRESCRIPTION_NOT_FOUND',
     );
   });
 }

@@ -40,25 +40,41 @@ final class SpringBootPrescriptionRepository implements PrescriptionRepository {
       'store-admin/${Uri.encodeComponent(appId)}/orders/'
       '${Uri.encodeComponent(orderId)}/prescription';
 
-  PrescriptionException _failure(ApiException e) => switch (e.statusCode) {
-    403 => const PrescriptionException('FORBIDDEN', 'الطلب ده مش بتاعك.'),
-    404 when e.code == 'PRESCRIPTION_NOT_FOUND' => const PrescriptionException(
-      'PRESCRIPTION_NOT_FOUND',
-      'مفيش روشتة على الطلب ده.',
-    ),
-    // Sent and then removed: the order is fine, the image is gone, and that
-    // is a different sentence from "never sent".
-    404 when e.code == 'PRESCRIPTION_DELETED' => const PrescriptionException(
-      'PRESCRIPTION_DELETED',
-      'الروشتي اتشالت من الطلب. ارفع صورة تانية.',
-    ),
-    404 => const PrescriptionException(
+  /// The contract's own answers, in the customer's words. "Never uploaded"
+  /// and "deleted" are the same answer: PRESCRIPTION_NOT_FOUND. There is no
+  /// delete route, so nothing here builds one.
+  PrescriptionException _failure(ApiException e) => switch (e.code) {
+    'ORDER_NOT_FOUND' => const PrescriptionException(
       'ORDER_NOT_FOUND',
       'الطلب مش موجود. حدّث الصفحة وجرّب تاني.',
     ),
-    422 => const PrescriptionException(
+    'PRESCRIPTION_NOT_FOUND' => const PrescriptionException(
+      'PRESCRIPTION_NOT_FOUND',
+      'مفيش روشتة على الطلب ده.',
+    ),
+    'FORBIDDEN' => const PrescriptionException(
+      'FORBIDDEN',
+      'الطلب ده مش بتاعك.',
+    ),
+    'NOT_APP_OWNER' => const PrescriptionException(
+      'NOT_APP_OWNER',
+      'مش مسموح لك تشوف الطلبات دي.',
+    ),
+    'WRONG_TOKEN_TYPE' => const PrescriptionException(
+      'WRONG_TOKEN_TYPE',
+      'الجلسة دي مش مناسبة للطلب ده. سجّل دخول تاني.',
+    ),
+    'IMAGE_NOT_ALLOWED' => const PrescriptionException(
       'IMAGE_NOT_ALLOWED',
-      'الملف لازم يكون صورة، وأقل من ١٠ ميجا.',
+      'الملف لازم يكون صورة (JPG أو PNG أو GIF أو WEBP أو HEIC)، وأقل من ١٠ ميجا.',
+    ),
+    'PAYLOAD_TOO_LARGE' => const PrescriptionException(
+      'PAYLOAD_TOO_LARGE',
+      'الصورة كبيرة على الرفع. صوّرها بجودة أقل وجرّب تاني.',
+    ),
+    'INVALID_INPUT' => const PrescriptionException(
+      'INVALID_INPUT',
+      'الطلب ناقص حاجة. حدّث الصفحة وجرّب تاني.',
     ),
     _ => PrescriptionException(
       e.code ?? 'SERVER',

@@ -51,6 +51,7 @@ class PrescriptionCubit extends Cubit<PrescriptionUploadState> {
   static const List<String> allowedTypes = [
     'image/jpeg',
     'image/png',
+    'image/gif',
     'image/webp',
     'image/heic',
   ];
