@@ -693,9 +693,13 @@ class _BannaAppState extends State<BannaApp> {
     final ordersForPrescription = widget.features
         .whereType<StoreOrdersFeature>()
         .firstOrNull;
+    final storeCatalog = widget.features
+        .whereType<StoreCatalogFeature>()
+        .firstOrNull;
     if (ordersForPrescription != null &&
+        storeCatalog != null &&
         widget.features.whereType<PrescriptionFeature>().isNotEmpty) {
-      _catalogFeature?.homeEntry = (context) =>
+      storeCatalog.homeEntry = (context) =>
           BlocBuilder<StoreOrdersCubit, StoreOrdersState>(
             bloc: ordersForPrescription.cubit,
             builder: (context, state) {
