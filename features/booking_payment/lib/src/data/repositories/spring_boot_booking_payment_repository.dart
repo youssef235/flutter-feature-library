@@ -12,11 +12,35 @@ final class SpringBootBookingPaymentRepository
 
   final ApiClient _apiClient;
 
-  BookingPaymentException _failure(ApiException e) => switch (e.statusCode) {
-    404 => const BookingPaymentException('not_found', 'الحجز مش موجود'),
-    403 => const BookingPaymentException('forbidden', 'مش مسموح بالدفع ده'),
-    _ => BookingPaymentException('server', e.message),
-  };
+  /// The backend's own reasons, kept as codes so the screen can act on them:
+  /// 404 BOOKING_NOT_FOUND, 422 REFERENCE_AMBIGUOUS (an order number was sent
+  /// too), 422 AMOUNT_INVALID (a booking whose deposit is zero - the gateway
+  /// must not open at all).
+  BookingPaymentException _failure(ApiException e) {
+    final code = e.code;
+    if (e.statusCode == 404 || code == 'BOOKING_NOT_FOUND') {
+      return const BookingPaymentException(
+        'booking_not_found',
+        'الحجز مش موجود',
+      );
+    }
+    if (code == 'AMOUNT_INVALID') {
+      return const BookingPaymentException(
+        'amount_invalid',
+        'الحجز ده مش عليه عربون، مفيش مبلغ يتدفع',
+      );
+    }
+    if (code == 'REFERENCE_AMBIGUOUS') {
+      return const BookingPaymentException(
+        'reference_ambiguous',
+        'الطلب فيه أكتر من مرجع، مش قادرين نبدأ الدفع',
+      );
+    }
+    if (e.statusCode == 403) {
+      return const BookingPaymentException('forbidden', 'مش مسموح بالدفع ده');
+    }
+    return BookingPaymentException('server', e.message);
+  }
 
   @override
   Future<DepositIntent> createDepositIntent(

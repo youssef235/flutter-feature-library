@@ -102,9 +102,13 @@ final class BookingPaymentCubit extends Cubit<BookingPaymentState> {
       unawaited(_poll(userId));
     } on BookingPaymentException catch (e) {
       if (isClosed) return;
+      // The server says this booking has no deposit (AMOUNT_INVALID): that is
+      // an answer, not a failure, and the gateway is never opened for it.
       emit(
         state.copyWith(
-          status: BookingPaymentStatus.failure,
+          status: e.code == 'amount_invalid'
+              ? BookingPaymentStatus.nothingToPay
+              : BookingPaymentStatus.failure,
           errorMessage: () => e.message,
         ),
       );

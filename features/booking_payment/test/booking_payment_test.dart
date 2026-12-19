@@ -10,6 +10,24 @@ FakeBookingPaymentRepository _server({
   paysAfter: paysAfter,
 );
 
+/// The server's answer for a booking whose deposit is zero (AMOUNT_INVALID).
+final class _NoDepositOnServer implements BookingPaymentRepository {
+  const _NoDepositOnServer();
+
+  @override
+  Future<DepositIntent> createDepositIntent(
+    String userId, {
+    required String bookingNumber,
+  }) async => throw const BookingPaymentException(
+    'amount_invalid',
+    'الحجز ده مش عليه عربون، مفيش مبلغ يتدفع',
+  );
+
+  @override
+  Future<DepositIntent> intent(String userId, String intentId) async =>
+      throw const BookingPaymentException('amount_invalid', 'no deposit');
+}
+
 void main() {
   late EventBus bus;
   setUp(() => bus = EventBus());
@@ -66,5 +84,22 @@ void main() {
     addTearDown(cubit.close);
     await cubit.loadFor('u1', bookingNumber: 'bk-3', payNowEgp: 0);
     expect(cubit.state.status, BookingPaymentStatus.nothingToPay);
+  });
+
+  test('a server that says AMOUNT_INVALID is an answer, not a failure', () async {
+    final cubit = BookingPaymentCubit(
+      repository: const _NoDepositOnServer(),
+      eventBus: bus,
+      pollInterval: const Duration(milliseconds: 5),
+    );
+    addTearDown(cubit.close);
+    var checkout = 0;
+    bus.on<BookingDepositCheckoutRequested>().listen((_) => checkout++);
+
+    await cubit.loadFor('u1', bookingNumber: 'bk-4', payNowEgp: 30);
+    await cubit.pay();
+
+    expect(cubit.state.status, BookingPaymentStatus.nothingToPay);
+    expect(checkout, 0, reason: 'the gateway never opens without a deposit');
   });
 }

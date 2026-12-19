@@ -9,6 +9,7 @@ const Map<String, String> featureGroups = {
   'booking_catalog': 'bookings',
   'booking_chat': 'bookings',
   'booking_flow': 'bookings',
+  'booking_payment': 'bookings',
   'booking_rating': 'bookings',
   'booking_reminders': 'bookings',
   'booking_search': 'bookings',
