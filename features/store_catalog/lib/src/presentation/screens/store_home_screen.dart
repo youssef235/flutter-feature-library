@@ -217,9 +217,9 @@ class _StoreHomeScreenState extends State<StoreHomeScreen> {
                     onAll: () => _openAll(context),
                     onPick: (c) => _openListing(context, c),
                   ),
-                  if (homeEntry != null) ...[
+                  if (widget.homeEntry != null) ...[
                     const SizedBox(height: MidnightSpace.x3),
-                    homeEntry!(context),
+                    widget.homeEntry!(context),
                   ],
                   const SizedBox(height: MidnightSpace.x3),
                   _SortChips(
