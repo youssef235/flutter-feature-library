@@ -686,6 +686,42 @@ class _BannaAppState extends State<BannaApp> {
     for (final f in widget.features.whereType<StoreOrdersFeature>()) {
       f.onPrescriptionTap = _openPrescription;
     }
+    // The pharmacy home's own way into the prescription: the store home takes
+    // one card from the host, and the host is the one that knows the order and
+    // the navigator. While the orders are still idle or loading the card stays
+    // away rather than telling the customer they have no order.
+    final ordersForPrescription = widget.features
+        .whereType<StoreOrdersFeature>()
+        .firstOrNull;
+    final storeCatalog = widget.features
+        .whereType<StoreCatalogFeature>()
+        .firstOrNull;
+    if (ordersForPrescription != null &&
+        storeCatalog != null &&
+        widget.features.whereType<PrescriptionFeature>().isNotEmpty) {
+      storeCatalog.homeEntry = (context) =>
+          BlocBuilder<StoreOrdersCubit, StoreOrdersState>(
+            bloc: ordersForPrescription.cubit,
+            builder: (context, state) {
+              if (state.status == StoreOrdersStatus.idle ||
+                  state.status == StoreOrdersStatus.loading) {
+                return const SizedBox.shrink();
+              }
+              // The list arrives newest first, so the top order is the one a
+              // prescription would go on.
+              final latest = state.orders.isEmpty ? null : state.orders.first;
+              return PrescriptionEntryCard(
+                orderNumber: latest?.number,
+                onUpload: latest == null
+                    ? null
+                    : () => _openPrescription(latest),
+                onOpenOrders: () => Navigator.of(
+                  context,
+                ).pushNamed(StoreOrdersFeature.homeRoute),
+              );
+            },
+          );
+    }
     // The store's payment step: the cart announces a checkout with its
     // total, the host opens the payment screen, and the order is placed
     // only after the payment reads PAID (or straight away when no payment
