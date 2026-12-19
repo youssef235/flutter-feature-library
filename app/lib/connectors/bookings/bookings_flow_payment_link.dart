@@ -1,0 +1,30 @@
+import 'package:feature_booking_flow/feature_booking_flow.dart';
+import 'package:feature_booking_payment/feature_booking_payment.dart';
+
+import '../bookings_part.dart';
+
+/// Joins the flow and the deposit: a confirmed booking that chose the
+/// deposit opens the payment step with the server's own figures.
+///
+/// Nothing is charged here and nothing is recomputed: the numbers come from
+/// the confirmation the server returned.
+final class BookingsFlowPaymentLink extends BookingsPart {
+  const BookingsFlowPaymentLink();
+
+  @override
+  void mount(BookingsWiring w) {
+    w.eventBus.on<BookingConfirmed>().listen((event) {
+      if (event.paymentChoice != 'deposit' || event.payNowEgp <= 0) return;
+      final payment = w.feature<BookingPaymentFeature>();
+      final userId = w.sessionUserId();
+      if (payment == null || userId == null) return;
+      payment.loadFor(
+        userId,
+        bookingNumber: event.bookingId,
+        payNowEgp: event.payNowEgp,
+        remainingEgp: event.remainingEgp,
+      );
+      w.navigator()?.pushNamed(BookingPaymentFeature.homeRoute);
+    });
+  }
+}

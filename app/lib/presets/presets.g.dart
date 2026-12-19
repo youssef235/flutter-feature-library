@@ -24,7 +24,7 @@ const List<Preset> builtInPresets = [
     sampleRestaurant: false,
     sampleStore: false,
     icon: 'event_available',
-    components: ['auth', 'booking_catalog', 'booking_flow', 'my_bookings', 'booking_reminders', 'booking_rating', 'booking_search', 'booking_branches', 'booking_chat'],
+    components: ['auth', 'booking_catalog', 'booking_flow', 'booking_payment', 'my_bookings', 'booking_reminders', 'booking_rating', 'booking_search', 'booking_branches', 'booking_chat'],
     openComponents: false,
     tabs: [
       PresetTab('الرئيسية', 'home_rounded', '/booking-home'),

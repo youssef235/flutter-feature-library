@@ -71,6 +71,7 @@ const AppTemplate bookingsTemplate = AppTemplate(
     'auth',
     'booking_catalog',
     'booking_flow',
+    'booking_payment',
     'my_bookings',
     'booking_reminders',
     'booking_rating',

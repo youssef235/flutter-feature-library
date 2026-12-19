@@ -3,6 +3,7 @@ import 'bookings/bookings_catalog_part.dart';
 import 'bookings/bookings_chat_part.dart';
 import 'bookings/bookings_flow_my_bookings_link.dart';
 import 'bookings/bookings_flow_part.dart';
+import 'bookings/bookings_flow_payment_link.dart';
 import 'bookings/bookings_my_bookings_part.dart';
 import 'bookings/bookings_nav_my_bookings_link.dart';
 import 'bookings/bookings_nav_search_link.dart';
@@ -40,6 +41,7 @@ final class BookingsConnector extends ComposedBookingsConnector {
            BookingsRatingPart(),
            BookingsRemindersLink(),
            BookingsFlowMyBookingsLink(),
+           BookingsFlowPaymentLink(),
            BookingsSlotSelectionLink(),
            BookingsRateLink(),
            BookingsNavMyBookingsLink(),

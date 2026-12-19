@@ -29,11 +29,16 @@ final class BookingConfirmed extends AppEvent {
     required this.bookingId,
     required this.payNowEgp,
     required this.paymentChoice,
+    this.remainingEgp = 0,
   });
 
   final String bookingId;
   final int payNowEgp;
   final String paymentChoice;
+
+  /// What the customer pays on arrival, from the same confirmation. The
+  /// deposit screen shows it; it never derives it from the price.
+  final int remainingEgp;
 }
 
 /// Emitted when the user taps تمام on the confirmation screen. The host
