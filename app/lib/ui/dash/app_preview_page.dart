@@ -12,13 +12,23 @@ import '../../shell/inline_preview.dart';
 /// «افتح» on the delivery grid used to open the app's overview — the page
 /// that manages the app, not the app. This is the destination that word
 /// promised.
-class AppPreviewPage extends StatelessWidget {
+class AppPreviewPage extends StatefulWidget {
   const AppPreviewPage({super.key, required this.app});
 
   final AppProject app;
 
   @override
-  Widget build(BuildContext context) => Directionality(
+  State<AppPreviewPage> createState() => _AppPreviewPageState();
+}
+
+class _AppPreviewPageState extends State<AppPreviewPage> {
+  /// True while the owner is looking at his app's own sign-in screens.
+  bool _login = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final app = widget.app;
+    return Directionality(
     textDirection: TextDirection.rtl,
     child: Material(
       color: Midnight.bg,
@@ -38,6 +48,18 @@ class AppPreviewPage extends StatelessWidget {
                     ),
                   ),
                   TextButton.icon(
+                    // The owner could not see the login his customers get:
+                    // the preview signs a preview customer in. This flips the
+                    // same preview to the app's own sign-in screens.
+                    key: const Key('app_preview.login'),
+                    onPressed: () => setState(() => _login = !_login),
+                    icon: Icon(
+                      _login ? Icons.home_outlined : Icons.login_rounded,
+                      size: 18,
+                    ),
+                    label: Text(_login ? 'ارجع للتطبيق' : 'شوف شاشة الدخول'),
+                  ),
+                  TextButton.icon(
                     key: const Key('app_preview.close'),
                     onPressed: () => Navigator.of(context).maybePop(),
                     icon: const Icon(Icons.close_rounded, size: 18),
@@ -48,12 +70,13 @@ class AppPreviewPage extends StatelessWidget {
             ),
             Expanded(
               child: EmbeddedPreviewPanel(
-                key: const Key('app_preview.panel'),
+                key: ValueKey('app_preview.panel.$_login'),
                 templateId: app.template.id,
                 features: app.components,
                 look: EmbedRoute.lookOf(app.settings, name: app.name),
                 appId: app.id,
                 lazy: false,
+                loginScreens: _login,
               ),
             ),
           ],
@@ -61,4 +84,5 @@ class AppPreviewPage extends StatelessWidget {
       ),
     ),
   );
+  }
 }

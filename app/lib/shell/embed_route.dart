@@ -316,6 +316,7 @@ class EmbedRoute {
     List<String>? features,
     Map<String, String> look = const {},
     String? appId,
+    bool authPreview = false,
   }) {
     final valid = features == null ? null : validFeatures(templateId, features);
     final app = appId != null && _appId.hasMatch(appId) ? appId : null;
@@ -325,6 +326,9 @@ class EmbedRoute {
       for (final k in lookKeys.keys)
         if (look[k] != null)
           '$k=${k == 'n' ? Uri.encodeQueryComponent(look[k]!) : look[k]}',
+      // The app's own sign-in screens instead of a signed-in preview
+      // customer: the owner's way to see the login his customers get.
+      if (authPreview) 'screen=login',
     ];
     return '/#$prefix'
         'tpl-$templateId'

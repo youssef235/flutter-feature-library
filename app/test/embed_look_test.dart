@@ -45,6 +45,23 @@ void main() {
       }
     });
 
+    test('the login screens travel as screen=login, and parse back', () {
+      final u = EmbedRoute.urlForLook('store', appId: id, authPreview: true);
+      expect(u, contains('screen=login'));
+      final r = EmbedRoute.parse(Uri.parse('https://x.test$u'))!;
+      expect(r.authPreview, isTrue);
+      expect(r.ownerAppId, id);
+    });
+
+    test('an ordinary preview never asks for the login screens', () {
+      final u = EmbedRoute.urlForLook('store', appId: id);
+      expect(u, isNot(contains('screen=login')));
+      expect(
+        EmbedRoute.parse(Uri.parse('https://x.test$u'))!.authPreview,
+        isFalse,
+      );
+    });
+
     test('urlForLook drops an id that is not one', () {
       expect(
         EmbedRoute.urlForLook('store', appId: 'no spaces allowed here'),
