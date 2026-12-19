@@ -121,6 +121,7 @@ void main() {
       expect(d['id'], p.id);
       expect(d['previewAppId'], p.previewAppId);
       expect(d['sampleRestaurant'], p.sampleRestaurant);
+      expect(d['sampleStore'], p.sampleStore);
       final tabs = d['tabs'] as List<dynamic>;
       expect(tabs.length, p.tabs.length, reason: p.id);
       for (var j = 0; j < tabs.length; j++) {

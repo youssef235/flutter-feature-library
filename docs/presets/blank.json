@@ -18,6 +18,7 @@
   "iconKey": "blank",
   "previewAppId": null,
   "sampleRestaurant": false,
+  "sampleStore": false,
   "tabs": [
     {
       "label": "الرئيسية",

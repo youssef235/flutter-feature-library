@@ -10,7 +10,8 @@ OUT_PRESETS = os.path.join(ROOT, "app/lib/presets/presets.g.dart")
 OUT_TEMPLATES = os.path.join(ROOT, "app/lib/templates.g.dart")
 NAME = re.compile(r"^[a-z0-9_]+$")
 KEYS = {"id", "order", "title", "kind", "blurb", "screens", "color", "components", "previewFeature",
-        "icon", "iconKey", "openComponents", "previewAppId", "sampleRestaurant", "tabs", "picker"}
+        "icon", "iconKey", "openComponents", "previewAppId", "sampleRestaurant",
+        "sampleStore", "tabs", "picker"}
 
 def q(s):
     return "'" + s.replace("\\", "\\\\").replace("'", "\\'").replace("$", "\\$") + "'"
@@ -39,6 +40,8 @@ def load():
             sys.exit("%s: openComponents must be true or false" % name)
         if not isinstance(d["sampleRestaurant"], bool):
             sys.exit("%s: sampleRestaurant must be true or false" % name)
+        if not isinstance(d["sampleStore"], bool):
+            sys.exit("%s: sampleStore must be true or false" % name)
         if d["previewAppId"] is not None and not isinstance(d["previewAppId"], str):
             sys.exit("%s: previewAppId must be a string or null" % name)
         pk = d["picker"]
@@ -71,6 +74,7 @@ def render_presets(presets):
         out.append("    id: %s," % q(d["id"]))
         out.append("    previewAppId: %s," % ("null" if d["previewAppId"] is None else q(d["previewAppId"])))
         out.append("    sampleRestaurant: %s," % ("true" if d["sampleRestaurant"] else "false"))
+        out.append("    sampleStore: %s," % ("true" if d["sampleStore"] else "false"))
         out.append("    icon: %s," % q(d["icon"]))
         out.append("    components: [%s]," % ", ".join(q(c) for c in d["components"]))
         out.append("    openComponents: %s," % ("true" if d["openComponents"] else "false"))

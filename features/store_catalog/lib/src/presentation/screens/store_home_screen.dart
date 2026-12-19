@@ -717,12 +717,21 @@ class _CategoryItem extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 6),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: MidnightType.meta.copyWith(color: Midnight.ink),
+              // One line, shrunk to fit the tile: «مستلزمات أطفال» and
+              // «فيتامينات ومكملات» read whole at a smaller size instead of
+              // being cut to «مستلزمات أ…». Scaling down keeps the strip's
+              // fixed height, so nothing overflows.
+              SizedBox(
+                width: 54,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    textAlign: TextAlign.center,
+                    style: MidnightType.meta.copyWith(color: Midnight.ink),
+                  ),
+                ),
               ),
             ],
           ),

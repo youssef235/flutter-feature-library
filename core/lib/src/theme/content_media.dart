@@ -84,7 +84,19 @@ class ContentImage extends StatelessWidget {
           ),
         );
     final url = imageUrl;
-    if (url == null || url.isEmpty) return icon;
+    if (url == null || url.isEmpty) {
+      // No picture is a state of its own, not a broken image: the palette's
+      // own tint with the item's glyph centred, so a catalogue that ships
+      // without photos still looks drawn. Translucent, so it reads the same
+      // on a light card and a dark one.
+      return Container(
+        width: width ?? double.infinity,
+        height: height ?? double.infinity,
+        color: color.withValues(alpha: 0.10),
+        alignment: Alignment.center,
+        child: icon,
+      );
+    }
     // A placeholder that ships with the app (demo/preview data): `asset:...`.
     // Everything else stays a backend URL, unchanged.
     if (url.startsWith('asset:')) {

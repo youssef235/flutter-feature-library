@@ -413,6 +413,9 @@ Future<void> main() async {
           // The template gallery shows the sample store; a preview of the
           // owner's own app must show that app's real (even empty) store.
           sampleWhenEmpty: embed?.ownerAppId == null,
+          // The store's sample banner is the store's own marketing. Another
+          // store-type template (the pharmacy) shows its own banner or none.
+          storeSample: Presets.showsStoreSample(embed?.templateId),
         ),
       ),
       // Only a preview of the owner's OWN app: its empty store offers the

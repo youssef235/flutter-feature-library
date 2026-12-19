@@ -13,6 +13,7 @@
   "iconKey": "store",
   "previewAppId": "tpl-store",
   "sampleRestaurant": false,
+  "sampleStore": true,
   "tabs": [
     {"label": "الرئيسية", "icon": "home_outlined", "route": "/store"},
     {"label": "الأقسام", "icon": "grid_view_outlined", "route": "/store-categories"},
