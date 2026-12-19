@@ -1018,12 +1018,12 @@ class _ProductCard extends StatelessWidget {
                     Container(
                       // The palette's own tint, not a grey hole: an item with no
                       // photo still looks drawn, in the template's colour.
-                      color: Midnight.accent.withValues(alpha: 0.06),
+                      color: Midnight.action.withValues(alpha: 0.06),
                       child: ContentImage(
                         imageUrl: product.imageUrl,
                         iconKey: product.iconKey,
                         categoryIconKey: categoryIconKey,
-                        color: Midnight.accent,
+                        color: Midnight.action,
                         iconSize: 22,
                       ),
                     ),
