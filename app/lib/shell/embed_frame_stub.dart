@@ -8,6 +8,7 @@ Widget buildEmbedFrame(
   List<String>? features,
   Map<String, String> look = const {},
   String? appId,
+  bool authPreview = false,
 }) => const Center(
   child: Padding(
     padding: EdgeInsets.all(24),

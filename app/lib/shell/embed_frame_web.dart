@@ -20,6 +20,7 @@ Widget buildEmbedFrame(
   List<String>? features,
   Map<String, String> look = const {},
   String? appId,
+  bool authPreview = false,
 }) {
   // The address is the frame's identity. An iframe reads its address once,
   // when it is created, and changing only the fragment of a live frame never
@@ -32,6 +33,7 @@ Widget buildEmbedFrame(
     features: features,
     look: look,
     appId: appId,
+    authPreview: authPreview,
   );
   return _EmbedFrame(
     key: ValueKey('embed.$url.$attempt'),

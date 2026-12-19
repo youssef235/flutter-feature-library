@@ -55,6 +55,7 @@ class EmbeddedPreviewPanel extends StatefulWidget {
     this.look = const {},
     this.appId,
     this.lazy = false,
+    this.loginScreens = false,
   });
 
   final String templateId;
@@ -75,6 +76,11 @@ class EmbeddedPreviewPanel extends StatefulWidget {
   /// Below the details the page scrolls: the iframe (and its session) only
   /// start once the panel has come into view.
   final bool lazy;
+
+  /// The app's own sign-in screens (`?screen=login`) instead of a signed-in
+  /// preview customer: what the owner's customers see before they sign in.
+  /// A different address is a different frame, so flipping this reloads.
+  final bool loginScreens;
 
   @override
   State<EmbeddedPreviewPanel> createState() => _EmbeddedPreviewPanelState();
@@ -436,6 +442,7 @@ class _EmbeddedPreviewPanelState extends State<EmbeddedPreviewPanel> {
     features: widget.features,
     look: widget.look,
     appId: widget.appId,
+    authPreview: widget.loginScreens,
   );
 }
 
