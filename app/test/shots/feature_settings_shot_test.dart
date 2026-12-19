@@ -79,19 +79,13 @@ void main() {
   if (Platform.environment['SHOTS'] != '1') return;
   setUpAll(_fonts);
 
-  testWidgets('the feature settings page', (tester) async {
-    tester.view.physicalSize = const Size(1180, 880);
+  // The dashboard is phone-first for the owner and desktop for the office, so
+  // the page is shot at both widths: the card must carry its content in each,
+  // with no half-empty card on either.
+  Future<void> shoot(WidgetTester tester, Size size, String name) async {
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-
-    // The dashboard is light (warm paper look); the tokens read this.
-    MidnightThemeConfig.light = true;
-    addTearDown(() => MidnightThemeConfig.light = false);
-
-    FeatureSettingsCatalog.loader = () async =>
-        FeatureSettingsCatalog.parse(_catalog);
-    addTearDown(() => FeatureSettingsCatalog.loader = null);
-
     final app = AppProject(
       id: 'app-1',
       name: 'مطعم الشرق',
@@ -111,7 +105,6 @@ void main() {
         },
       },
     );
-
     await tester.pumpWidget(
       RepaintBoundary(
         key: const Key('shot'),
@@ -120,12 +113,11 @@ void main() {
           theme: ThemeData(useMaterial3: true),
           home: Builder(
             builder: (context) => Material(
-              // The page sits on the dashboard's panel surface in the app.
               color: Dash.of(context).bg,
               child: Directionality(
                 textDirection: TextDirection.rtl,
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(28),
+                  padding: EdgeInsets.all(size.width < 600 ? 16 : 28),
                   child: DashFeatureSettingsPage(
                     t: Dash.of(context),
                     app: app,
@@ -151,9 +143,29 @@ void main() {
     await tester.runAsync(() async {
       final image = await boundary.toImage(pixelRatio: 1);
       final data = await image.toByteData(format: ImageByteFormat.png);
-      await File('/tmp/shots/feature_settings.png').writeAsBytes(
+      await File('/tmp/shots/$name.png').writeAsBytes(
         data!.buffer.asUint8List(),
       );
     });
+  }
+
+  setUp(() async {
+    // The dashboard is light (warm paper look); the tokens read this.
+    MidnightThemeConfig.light = true;
+    FeatureSettingsCatalog.loader = () async =>
+        FeatureSettingsCatalog.parse(_catalog);
+  });
+
+  tearDown(() {
+    MidnightThemeConfig.light = false;
+    FeatureSettingsCatalog.loader = null;
+  });
+
+  testWidgets('desktop width', (tester) async {
+    await shoot(tester, const Size(1180, 900), 'feature_settings_desktop');
+  });
+
+  testWidgets('phone width', (tester) async {
+    await shoot(tester, const Size(390, 1000), 'feature_settings_phone');
   });
 }

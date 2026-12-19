@@ -32,6 +32,8 @@ class DashFeatureSettingsPage extends StatefulWidget {
 }
 
 class _DashFeatureSettingsPageState extends State<DashFeatureSettingsPage> {
+  /// Between the cards, and between the two columns of a wide row.
+  static const _gap = 16.0;
   List<FeatureSettingsGroup>? _groups;
   FeatureValues _values = FeatureValues.empty;
   String? _saving;
@@ -160,16 +162,35 @@ class _DashFeatureSettingsPageState extends State<DashFeatureSettingsPage> {
         else if (groups.isEmpty)
           _Empty(t: t)
         else
-          for (final group in groups) ...[
-            _FeaturePanel(
-              t: t,
-              group: group,
-              valueOf: (s) => _valueOf(group, s),
-              savingKey: _saving,
-              onPick: (s, v) => _pick(group, s, v),
-            ),
-            const SizedBox(height: 14),
-          ],
+          LayoutBuilder(
+            builder: (context, constraints) {
+              // Cards are as wide as their content needs and share the row:
+              // two columns on a wide dashboard, one on a phone. A stack of
+              // full-width cards left a feature with one setting looking like
+              // a mostly empty page.
+              final twoUp = constraints.maxWidth >= 860;
+              final width = twoUp
+                  ? (constraints.maxWidth - _gap) / 2
+                  : constraints.maxWidth;
+              return Wrap(
+                spacing: _gap,
+                runSpacing: _gap,
+                children: [
+                  for (final group in groups)
+                    SizedBox(
+                      width: width,
+                      child: _FeaturePanel(
+                        t: t,
+                        group: group,
+                        valueOf: (s) => _valueOf(group, s),
+                        savingKey: _saving,
+                        onPick: (s, v) => _pick(group, s, v),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
       ],
     );
   }
@@ -213,7 +234,7 @@ class _FeaturePanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     key: Key('featureSettings.group.${group.id}'),
-    padding: const EdgeInsets.fromLTRB(16, 15, 16, 6),
+    padding: const EdgeInsets.fromLTRB(16, 15, 16, 4),
     decoration: BoxDecoration(
       color: t.panel,
       borderRadius: BorderRadius.circular(16),
@@ -222,26 +243,28 @@ class _FeaturePanel extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(child: Text(group.ar, style: t.p(12.5, FontWeight.w700))),
-            Text(group.id, style: t.p(10.5, FontWeight.w500, t.muted)),
-          ],
-        ),
-        const SizedBox(height: 10),
+        // The owner's word for the feature, never the internal id: the id is a
+        // build detail and an owner reading their own dashboard has no use for
+        // "store_catalog".
+        Text(group.ar, style: t.p(13, FontWeight.w700)),
+        const SizedBox(height: 12),
         for (final setting in group.settings)
-          _SettingRow(
-            t: t,
-            group: group.id,
-            setting: setting,
-            value: valueOf(setting),
-            busy: savingKey == '${group.id}.${setting.key}',
-            onPick: (v) => onPick(setting, v),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: _SettingRow(
+              t: t,
+              group: group.id,
+              setting: setting,
+              value: valueOf(setting),
+              busy: savingKey == '${group.id}.${setting.key}',
+              onPick: (v) => onPick(setting, v),
+            ),
           ),
       ],
     ),
   );
 }
+
 
 class _SettingRow extends StatelessWidget {
   const _SettingRow({
@@ -261,41 +284,38 @@ class _SettingRow extends StatelessWidget {
   final void Function(String) onPick;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                setting.ar,
-                style: t.p(11.5, FontWeight.w600),
-              ),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text(setting.ar, style: t.p(11.5, FontWeight.w600)),
+      const SizedBox(height: 7),
+      Wrap(
+        spacing: 7,
+        runSpacing: 7,
+        children: [
+          for (final option in setting.options)
+            _Chip(
+              key: Key('featureSettings.$group.${setting.key}.${option.value}'),
+              t: t,
+              label: option.ar,
+              selected: option.value == value,
+              enabled: setting.customerEditable && !busy,
+              onTap: () => onPick(option.value),
             ),
-            if (!setting.customerEditable)
-              Text('مقفول من المنصة', style: t.p(10, FontWeight.w500, t.muted)),
-          ],
+        ],
+      ),
+      // The note belongs to the row it explains, under its own chips, not
+      // floating at the far end of the card.
+      if (!setting.customerEditable)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(
+            'مقفول من المنصة',
+            style: t.p(10, FontWeight.w500, t.muted),
+          ),
         ),
-        const SizedBox(height: 7),
-        Wrap(
-          spacing: 7,
-          runSpacing: 7,
-          children: [
-            for (final option in setting.options)
-              _Chip(
-                key: Key('featureSettings.$group.${setting.key}.${option.value}'),
-                t: t,
-                label: option.ar,
-                selected: option.value == value,
-                enabled: setting.customerEditable && !busy,
-                onTap: () => onPick(option.value),
-              ),
-          ],
-        ),
-      ],
-    ),
+    ],
   );
 }
 
