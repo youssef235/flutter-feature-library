@@ -51,6 +51,32 @@ void main() {
     expect(buildFailureText(android), contains('Gradle'));
   });
 
+  test('the real iOS refusal reads in Arabic and names the cause', () {
+    // Exactly what the server stored for build ba63dfa5: the platform refused
+    // an iOS build because the app has no Firebase registration yet. The row
+    // code is BUILD_FAILED, so only the resolved reason can tell the screen
+    // what actually happened.
+    final refused = _build({
+      'failureCode': 'BUILD_FAILED',
+      'failureReason': 'NOTIFICATIONS_NOT_REGISTERED',
+      'platform': 'ios',
+      'failureMessage':
+          'The build failed: 2026-12-19T13:20:28.5665760Z no '
+              'BANNA_GOOGLE_SERVICES for package app.a21e145be602d1fc7 '
+              '(the shipped file has: none)',
+    });
+    final text = buildFailureText(refused);
+    expect(containsArabic(text), isTrue);
+    // It names the cause, not a compiler.
+    expect(text, contains('الإشعارات'));
+    expect(text.contains('Xcode'), isFalse);
+    expect(text.contains('Gradle'), isFalse);
+    // And it says whose gap it is, because it is not the owner's.
+    expect(text, contains('عندنا'));
+    // The machine's line stays reachable behind «التفاصيل».
+    expect(buildFailureDetail(refused), contains('BANNA_GOOGLE_SERVICES'));
+  });
+
   test('a reason already written in Arabic is the reason, and has no details',
       () {
     final ours = _build({
