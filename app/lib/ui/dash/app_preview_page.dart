@@ -69,14 +69,20 @@ class _AppPreviewPageState extends State<AppPreviewPage> {
               ),
             ),
             Expanded(
-              child: EmbeddedPreviewPanel(
-                key: ValueKey('app_preview.panel.$_login'),
+              // The stable key is what the page promises («the preview is
+              // here»); the changing one below it is what makes a flipped
+              // login screen a new frame instead of the old app reused.
+              child: KeyedSubtree(
+                key: const Key('app_preview.panel'),
+                child: EmbeddedPreviewPanel(
+                  key: ValueKey('app_preview.panel.$_login'),
                 templateId: app.template.id,
                 features: app.components,
                 look: EmbedRoute.lookOf(app.settings, name: app.name),
                 appId: app.id,
-                lazy: false,
-                loginScreens: _login,
+                  lazy: false,
+                  loginScreens: _login,
+                ),
               ),
             ),
           ],
