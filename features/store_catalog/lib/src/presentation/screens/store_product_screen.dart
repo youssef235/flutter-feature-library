@@ -161,6 +161,16 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
     bool wide,
   ) {
     final favourite = state.favoriteIds.contains(p.id);
+    // The department's glyph, for a product that ships without a picture: the
+    // page should say what kind of thing this is, not show the generic "no
+    // image" mark next to cards that already carry their category icon.
+    String? categoryIcon;
+    for (final c in state.home?.categories ?? const <StoreCategory>[]) {
+      if (c.id == p.categoryId) {
+        categoryIcon = c.iconKey;
+        break;
+      }
+    }
     return [
       Stack(
         children: [
@@ -182,6 +192,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                 child: ContentImage(
                   imageUrl: p.imageUrl,
                   iconKey: p.iconKey,
+                  categoryIconKey: categoryIcon,
                   color: Midnight.action,
                   iconSize: slot * 0.44,
                 ),
