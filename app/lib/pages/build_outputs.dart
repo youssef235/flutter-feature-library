@@ -268,6 +268,10 @@ class _BuildOutputsSectionState extends State<BuildOutputsSection> {
                     'أي حاجة السيرفر مش بيوفّرها مكتوب عليها غير متاح.',
           style: PuiText.mut,
         ),
+        if (build?.notice == 'NOTIFICATIONS_OFF') ...[
+          const SizedBox(height: 12),
+          const _NotificationsOffCard(),
+        ],
         const SizedBox(height: 12),
         Wrap(
           spacing: 12,
@@ -285,6 +289,42 @@ class _BuildOutputsSectionState extends State<BuildOutputsSection> {
       ],
     );
   }
+}
+
+/// The build worked, but this app has no Firebase config yet, so push does
+/// nothing on the installed copy. Saying it here is the point: a silent
+/// half-working build is worse than a missing feature. The server decides
+/// whether the notice applies and drops it by itself once the registration
+/// lands, so this card never needs clearing by hand.
+class _NotificationsOffCard extends StatelessWidget {
+  const _NotificationsOffCard();
+
+  @override
+  Widget build(BuildContext context) => PuiCard(
+    key: const Key('output.notifications_off'),
+    radius: 18,
+    padding: const EdgeInsets.all(14),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Text('الإشعارات', style: PuiText.h3),
+            const SizedBox(width: 8),
+            PuiTag('متوقفة', tone: PuiTone.warn),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'النسخة دي اتبنت من غير إعداد الإشعارات، فالتطبيق هيفتح ويشتغل عادي '
+          'بس مش هيوصله إشعارات. بنسجّل التطبيق عندنا تلقائي ومع كل بناء بنحاول '
+          'تاني، ومش محتاج تعمل حاجة: أول ما التسجيل ينفع، النسخة الجديدة هتطلع '
+          'بإشعارات شغالة والتنبيه ده هيختفي لوحده.',
+          style: PuiText.mut,
+        ),
+      ],
+    ),
+  );
 }
 
 class _Action {
