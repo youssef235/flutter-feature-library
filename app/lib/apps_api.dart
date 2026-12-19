@@ -205,6 +205,7 @@ class AppBuild {
     this.stages = const [],
     this.target = BuildTarget.android,
     this.createdAt,
+    this.notice,
   });
 
   final String buildId;
@@ -234,6 +235,12 @@ class AppBuild {
   /// progress for the build.
   final DateTime? createdAt;
 
+  /// Something the owner must know about a build that otherwise succeeded,
+  /// as a code the screen words itself (NOTIFICATIONS_OFF). Null when there is
+  /// nothing to say. The server works it out on every read, so it disappears
+  /// by itself once the app carries its Firebase config.
+  final String? notice;
+
   factory AppBuild.fromJson(Map<String, dynamic> j) => AppBuild(
     buildId: j['buildId'] as String,
     appId: (j['appId'] as String?) ?? '',
@@ -246,6 +253,9 @@ class AppBuild {
     stages: BuildStage.listFromJson(j['stages']),
     target: BuildTarget.parse(j['platform'] as String?),
     createdAt: DateTime.tryParse('${j['createdAt']}'),
+    notice: (j['notice'] as String?)?.trim().isEmpty ?? true
+        ? null
+        : j['notice'] as String,
   );
 }
 
