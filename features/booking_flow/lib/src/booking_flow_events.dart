@@ -30,9 +30,15 @@ final class BookingConfirmed extends AppEvent {
     required this.payNowEgp,
     required this.paymentChoice,
     this.remainingEgp = 0,
+    this.userId = '',
   });
 
   final String bookingId;
+
+  /// Who the booking was confirmed for. The deposit is opened for this same
+  /// customer, so a preview that runs as its sample customer still pays as
+  /// that customer instead of finding no user at all.
+  final String userId;
   final int payNowEgp;
   final String paymentChoice;
 

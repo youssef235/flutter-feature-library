@@ -16,7 +16,12 @@ final class BookingsFlowPaymentLink extends BookingsPart {
     w.eventBus.on<BookingConfirmed>().listen((event) {
       if (event.paymentChoice != 'deposit' || event.payNowEgp <= 0) return;
       final payment = w.feature<BookingPaymentFeature>();
-      final userId = w.sessionUserId();
+      // The booking's own customer, not the host's session: an embedded
+      // preview confirms as its sample customer with no session at all, and
+      // the deposit has to belong to the same person the booking does.
+      final userId = event.userId.isNotEmpty
+          ? event.userId
+          : w.sessionUserId();
       if (payment == null || userId == null) return;
       payment.loadFor(
         userId,
