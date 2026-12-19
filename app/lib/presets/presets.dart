@@ -21,6 +21,7 @@ class Preset {
     required this.id,
     required this.previewAppId,
     required this.sampleRestaurant,
+    this.sampleStore = false,
     this.icon = 'add_box_outlined',
     this.components = const [],
     this.openComponents = false,
@@ -32,6 +33,11 @@ class Preset {
   /// True when builds of this preset load the sample restaurant (the data of
   /// `RestaurantDefaults`) unless an explicit id is set at build time.
   final bool sampleRestaurant;
+
+  /// True when this template's preview may show the store's own sample content
+  /// (its banner and product photos). Data from `docs/presets/<id>.json`, so
+  /// nothing in the app compares a template name to a literal.
+  final bool sampleStore;
 
   /// Icon name (see [Presets.icons]) the builder shows for this template.
   final String icon;
@@ -67,6 +73,14 @@ class Presets {
   }
 
   static bool has(String id) => byId(id) != null;
+
+  /// Whether the preview of [templateId] may wear the store's sample content.
+  /// An unknown or missing template says no: a template that never asked for
+  /// the store's marketing must not inherit it.
+  static bool showsStoreSample(String? templateId) {
+    if (templateId == null) return false;
+    return byId(templateId)?.sampleStore ?? false;
+  }
 
   /// Preset id -> preview tabs.
   /// A preset with no tabs has no preview and is left out.
