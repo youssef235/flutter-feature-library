@@ -875,7 +875,6 @@ class _Rail extends StatelessWidget {
   final Map<String, String?> categoryIcons;
 
   /// The rest of the catalogue, in order, used only to fill the last row.
-  final List<StoreProduct> fill;
   final void Function(StoreProduct)? onAdd;
   final Set<String> favoriteIds;
   final void Function(StoreProduct) onProduct;
