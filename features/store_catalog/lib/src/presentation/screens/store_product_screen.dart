@@ -176,13 +176,13 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
               return Container(
                 height: slot,
                 decoration: BoxDecoration(
-                  color: Midnight.accent.withValues(alpha: 0.06),
+                  color: Midnight.action.withValues(alpha: 0.06),
                 ),
                 clipBehavior: Clip.hardEdge,
                 child: ContentImage(
                   imageUrl: p.imageUrl,
                   iconKey: p.iconKey,
-                  color: Midnight.accent,
+                  color: Midnight.action,
                   iconSize: slot * 0.44,
                 ),
               );
