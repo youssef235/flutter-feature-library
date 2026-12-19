@@ -1,6 +1,5 @@
 import 'package:app_core/app_core.dart';
 import 'package:feature_my_bookings/src/data/dto/my_booking_dto.dart';
-import 'package:feature_my_bookings/src/domain/repositories/my_bookings_repository.dart';
 import 'package:feature_my_bookings/feature_my_bookings.dart';
 import 'package:flutter_test/flutter_test.dart';
 
