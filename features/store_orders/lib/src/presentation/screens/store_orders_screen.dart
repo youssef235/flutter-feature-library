@@ -48,6 +48,7 @@ class StoreOrdersScreen extends StatelessWidget {
     required this.userId,
     this.showCanceledTab = true,
     this.onOrderTap,
+    this.onPrescriptionTap,
   });
 
   final String userId;
@@ -58,6 +59,12 @@ class StoreOrdersScreen extends StatelessWidget {
   /// Host hook for the card tap (defaults to opening the tracking
   /// timeline inside this feature).
   final void Function(String orderNumber)? onOrderTap;
+
+  /// Host hook for the «ارفع صورة الروشتة» button. The host owns the
+  /// prescription route (another feature), so the card only says which
+  /// order asked; no hook means no button, and an app without the
+  /// prescription feature never shows one.
+  final void Function(StoreOrder order)? onPrescriptionTap;
 
   @override
   Widget build(BuildContext context) {
@@ -151,6 +158,9 @@ class StoreOrdersScreen extends StatelessWidget {
           onTap: () => onOrderTap != null
               ? onOrderTap!(order.number)
               : cubit.openTracking(userId, order.number),
+          onPrescription: onPrescriptionTap == null
+              ? null
+              : () => onPrescriptionTap!(order),
         );
       },
     );
@@ -188,10 +198,17 @@ class _AutoLoadState extends State<_AutoLoad> {
 }
 
 class _OrderCard extends StatelessWidget {
-  const _OrderCard({required this.order, required this.onTap});
+  const _OrderCard({
+    required this.order,
+    required this.onTap,
+    this.onPrescription,
+  });
 
   final StoreOrder order;
   final VoidCallback onTap;
+
+  /// Null when the host has no prescription feature to open.
+  final VoidCallback? onPrescription;
 
   @override
   Widget build(BuildContext context) {
@@ -247,6 +264,26 @@ class _OrderCard extends StatelessWidget {
                 ),
               ],
             ),
+            // A canceled order takes no photo: the pharmacy will not fill it.
+            if (onPrescription != null &&
+                order.status != StoreOrderStatus.canceled) ...[
+              const SizedBox(height: 4),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  key: Key('orders.prescription.upload.${order.number}'),
+                  onPressed: onPrescription,
+                  icon: const Icon(Icons.upload_file, size: 16),
+                  label: Text(
+                    'ارفع صورة الروشتة',
+                    style: MidnightType.label.copyWith(
+                      color: Midnight.action,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),

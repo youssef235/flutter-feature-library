@@ -8,4 +8,5 @@ export 'src/data/repositories/spring_boot_prescription_repository.dart';
 export 'src/domain/entities/prescription.dart';
 export 'src/domain/repositories/prescription_repository.dart';
 export 'src/presentation/cubit/prescription_cubit.dart';
+export 'src/prescription_feature.dart';
 export 'src/presentation/screens/prescription_upload_screen.dart';

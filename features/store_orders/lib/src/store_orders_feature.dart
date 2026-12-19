@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'store_orders_config.dart';
+import 'domain/entities/store_order.dart';
 import 'domain/repositories/store_orders_repository.dart';
 import 'data/repositories/fake_store_orders_repository.dart';
 import 'presentation/cubit/store_orders_cubit.dart';
@@ -22,6 +23,7 @@ final class StoreOrdersFeature extends FeatureModule {
     StoreOrdersRepository? repository,
     this.config = const StoreOrdersConfig(),
     this.userId = 'guest-user',
+    this.onPrescriptionTap,
   }) : _repositoryOverride = repository;
 
   static const String homeRoute = '/store-orders';
@@ -29,6 +31,12 @@ final class StoreOrdersFeature extends FeatureModule {
 
   /// The mounted configuration; defaults match module.yaml.
   final StoreOrdersConfig config;
+
+  /// Host hook: the order whose prescription button was pressed. The
+  /// prescription screen lives in another feature, so the host opens it;
+  /// leaving this null keeps the button off every card. The host sets it
+  /// after [init] when its navigator is the one in the widget tree.
+  void Function(StoreOrder order)? onPrescriptionTap;
 
   /// The account whose orders load; hosts pass the signed-in user's id.
   /// The signed-in user; updated by [loadFor] so routes built later use it.
@@ -72,6 +80,7 @@ final class StoreOrdersFeature extends FeatureModule {
       child: StoreOrdersScreen(
         userId: userId,
         showCanceledTab: config.showCanceledTab,
+        onPrescriptionTap: onPrescriptionTap,
         onOrderTap: (number) {
           _cubit.openTracking(userId, number);
           Navigator.of(context).pushNamed(trackingRoute);

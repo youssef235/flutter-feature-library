@@ -285,6 +285,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  feature_prescription:
+    dependency: "direct main"
+    description:
+      path: "../features/prescription"
+      relative: true
+    source: path
+    version: "0.1.0"
   feature_profile:
     dependency: "direct main"
     description:

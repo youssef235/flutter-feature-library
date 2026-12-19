@@ -22,6 +22,7 @@ final class StoreOrderDto {
       productImageUrls: (json['productImageUrls'] as List<dynamic>? ?? const [])
           .map((e) => e as String?)
           .toList(growable: false),
+      hasPrescription: json['hasPrescription'] == true,
     ),
   );
 }

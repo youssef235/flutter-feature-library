@@ -11,6 +11,7 @@ final class StoreOrder {
     required this.total,
     required this.productIds,
     this.productImageUrls = const [],
+    this.hasPrescription = false,
   });
 
   /// e.g. "SO-2841".
@@ -34,6 +35,11 @@ final class StoreOrder {
 
   /// Optional image per product, same order as [productIds] (null = none).
   final List<String?> productImageUrls;
+
+  /// True when the customer already sent a prescription photo with this
+  /// order. The server sends a flag, never a URL: the image is bytes behind
+  /// an authenticated route.
+  final bool hasPrescription;
 }
 
 enum StoreOrderStatus {
