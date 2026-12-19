@@ -1,0 +1,44 @@
+name: golden-refresh
+
+# Re-records the app's golden images on the CI runner and uploads them as an
+# artifact. Read-only towards the repository: nothing is committed, so the new
+# pictures can be compared with the committed ones before anyone decides.
+on:
+  push:
+    tags: ['golden-refresh-*']
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.1"
+          channel: stable
+          cache: true
+      - name: Re-record the template goldens
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter test --update-goldens test/goldens/template_goldens_test.dart
+      - name: Keep the old and the new pictures side by side
+        run: |
+          mkdir -p /tmp/old
+          git stash list >/dev/null 2>&1 || true
+          git checkout -- app/test/goldens/png || true
+          cp -r app/test/goldens/png /tmp/old/png || true
+          git stash pop >/dev/null 2>&1 || true
+          ls -l app/test/goldens/png | head
+      - uses: actions/upload-artifact@v4
+        with:
+          name: goldens-new
+          path: app/test/goldens/png/*.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: goldens-old
+          path: /tmp/old/png/*.png
