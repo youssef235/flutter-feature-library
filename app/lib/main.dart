@@ -286,10 +286,12 @@ Future<void> main() async {
           identifierMode: saved.identifierMode,
           socialLogin: saved.socialLogin,
           // The platform's own screens name themselves here; a generated app
-          // passes its own brand and never inherits this one.
+          // passes its own brand and never inherits this one. A preview of an
+          // owner's app is that app: its name travels in the preview's own
+          // look, so the owner reads his app's name and not the platform's.
           appName: BuildConfig.isGenerated
               ? (BuildConfig.appName.isEmpty ? null : BuildConfig.appName)
-              : 'بَنّاء',
+              : (embed?.look['n'] ?? 'بَنّاء'),
         );
       }(),
       repository: apiClient == null
