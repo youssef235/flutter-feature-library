@@ -11,6 +11,7 @@ const Map<String, List<String>> featureTargets = {
   'booking_catalog': ['android', 'web'],
   'booking_chat': ['android', 'web'],
   'booking_flow': ['android', 'web'],
+  'booking_payment': ['android', 'web'],
   'booking_rating': ['android', 'web'],
   'booking_reminders': ['android', 'web'],
   'booking_search': ['android', 'web'],
