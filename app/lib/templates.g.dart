@@ -108,10 +108,38 @@ const AppTemplate blankTemplate = AppTemplate(
   pickerLines: [],
 );
 
+const AppTemplate pharmacyTemplate = AppTemplate(
+  id: 'pharmacy',
+  title: 'صيدلية وتوصيل',
+  kind: 'صيدلية وتوصيل',
+  blurb: 'منتجات صيدلية، سلة ودفع، توصيل للعنوان، ورفع صورة الروشتة على الطلب.',
+  screens: 24,
+  iconKey: 'store',
+  colorValue: 0xFF111418,
+  components: [
+    'auth',
+    'store_catalog',
+    'store_cart',
+    'store_payment',
+    'store_orders',
+    'prescription',
+    'notifications',
+    'profile',
+    'settings',
+  ],
+  previewFeature: 'store_catalog',
+  openComponents: false,
+  pickerOrder: 3,
+  pickerName: 'صيدلية',
+  pickerBackdrop: 0xFFC9E4D2,
+  pickerLines: ['منتجات صيدلية وأقسام', 'ارفع صورة الروشتة على الطلب', 'توصيل للعنوان أو استلام من الفرع'],
+);
+
 /// Every template, in the order of `order` in the preset data.
 const List<AppTemplate> builtInTemplates = [
   restaurantTemplate,
   storeTemplate,
   bookingsTemplate,
   blankTemplate,
+  pharmacyTemplate,
 ];

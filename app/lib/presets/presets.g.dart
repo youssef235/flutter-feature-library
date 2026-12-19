@@ -32,6 +32,20 @@ const List<Preset> builtInPresets = [
     ],
   ),
   Preset(
+    id: 'pharmacy',
+    previewAppId: 'tpl-pharmacy',
+    sampleRestaurant: false,
+    icon: 'local_pharmacy',
+    components: ['auth', 'store_catalog', 'store_cart', 'store_payment', 'store_orders', 'prescription', 'notifications', 'profile', 'settings'],
+    openComponents: false,
+    tabs: [
+      PresetTab('الرئيسية', 'home_outlined', '/store'),
+      PresetTab('الأقسام', 'grid_view_outlined', '/store-categories'),
+      PresetTab('طلباتي', 'receipt_long_rounded', '/store-orders'),
+      PresetTab('حسابي', 'person_outline', '/profile'),
+    ],
+  ),
+  Preset(
     id: 'restaurant',
     previewAppId: null,
     sampleRestaurant: true,
