@@ -717,18 +717,20 @@ class _CategoryItem extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 6),
-              Text(
-                label,
-                // Two lines: «مستلزمات أطفال» and «فيتامينات ومكملات» are
-                // whole names, and a category cut to «مستلزمات أ…» is a
-                // category nobody can read.
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: MidnightType.meta.copyWith(
-                  color: Midnight.ink,
-                  fontSize: 10,
-                  height: 1.25,
+              // One line, shrunk to fit the tile: «مستلزمات أطفال» and
+              // «فيتامينات ومكملات» read whole at a smaller size instead of
+              // being cut to «مستلزمات أ…». Scaling down keeps the strip's
+              // fixed height, so nothing overflows.
+              SizedBox(
+                width: 54,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    textAlign: TextAlign.center,
+                    style: MidnightType.meta.copyWith(color: Midnight.ink),
+                  ),
                 ),
               ),
             ],
