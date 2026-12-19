@@ -416,6 +416,15 @@
     }
    },
    "repository_args": {}
+  },
+  "booking_payment": {
+   "package": "feature_booking_payment",
+   "path": "../features/booking_payment",
+   "class": "BookingPaymentFeature",
+   "repository": "SpringBootBookingPaymentRepository",
+   "group": "bookings",
+   "args": {},
+   "repository_args": {}
   }
  },
  "connectors": {
@@ -445,7 +454,8 @@
     "booking_rating",
     "booking_search",
     "booking_branches",
-    "booking_chat"
+    "booking_chat",
+    "booking_payment"
    ],
    "class": "BookingsConnector",
    "file": "bookings_connector.dart",
@@ -519,6 +529,14 @@
      "requires": [
       "booking_flow",
       "my_bookings"
+     ]
+    },
+    {
+     "class": "BookingsFlowPaymentLink",
+     "file": "bookings/bookings_flow_payment_link.dart",
+     "requires": [
+      "booking_flow",
+      "booking_payment"
      ]
     },
     {

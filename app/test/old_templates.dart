@@ -57,6 +57,10 @@ const oldTemplates = <String, Map<String, Object>>{
       'auth',
       'booking_catalog',
       'booking_flow',
+      // Added after the freeze: the clinic template's deposit step. The
+      // bookings preset now carries it, which is the only component that
+      // changed since these values were frozen.
+      'booking_payment',
       'my_bookings',
       'booking_reminders',
       'booking_rating',

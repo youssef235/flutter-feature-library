@@ -6,7 +6,18 @@
   "blurb": "كتالوج خدمات، حجز بخطوات، تذكيرات، فروع ودردشة.",
   "screens": 22,
   "color": "111418",
-  "components": ["auth", "booking_catalog", "booking_flow", "my_bookings", "booking_reminders", "booking_rating", "booking_search", "booking_branches", "booking_chat"],
+  "components": [
+    "auth",
+    "booking_catalog",
+    "booking_flow",
+    "booking_payment",
+    "my_bookings",
+    "booking_reminders",
+    "booking_rating",
+    "booking_search",
+    "booking_branches",
+    "booking_chat"
+  ],
   "previewFeature": "booking_catalog",
   "openComponents": false,
   "icon": "event_available",
@@ -15,10 +26,35 @@
   "sampleRestaurant": false,
   "sampleStore": false,
   "tabs": [
-    {"label": "الرئيسية", "icon": "home_rounded", "route": "/booking-home"},
-    {"label": "حجوزاتي", "icon": "event_note_rounded", "route": "/my-bookings"},
-    {"label": "حسابي", "icon": "person_rounded", "route": "/profile"},
-    {"label": "المزيد", "icon": "grid_view_rounded", "route": "/__more"}
+    {
+      "label": "الرئيسية",
+      "icon": "home_rounded",
+      "route": "/booking-home"
+    },
+    {
+      "label": "حجوزاتي",
+      "icon": "event_note_rounded",
+      "route": "/my-bookings"
+    },
+    {
+      "label": "حسابي",
+      "icon": "person_rounded",
+      "route": "/profile"
+    },
+    {
+      "label": "المزيد",
+      "icon": "grid_view_rounded",
+      "route": "/__more"
+    }
   ],
-  "picker": {"order": 2, "name": "حجوزات", "lines": ["خدمات ومواعيد متاحة", "حجز فوري من التطبيق", "تذكيرات وتقييمات بعد الزيارة"], "backdrop": "B5D3FC"}
+  "picker": {
+    "order": 2,
+    "name": "حجوزات",
+    "lines": [
+      "خدمات ومواعيد متاحة",
+      "حجز فوري من التطبيق",
+      "تذكيرات وتقييمات بعد الزيارة"
+    ],
+    "backdrop": "B5D3FC"
+  }
 }
