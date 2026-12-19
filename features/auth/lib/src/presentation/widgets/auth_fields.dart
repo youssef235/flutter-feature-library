@@ -499,9 +499,12 @@ class _AuthIdentifierFieldState extends State<AuthIdentifierField> {
 
 /// The country's mark: the emoji flag where the platform draws one, and a
 /// small ISO badge in a browser, where emoji flags render as nothing at all.
-Widget _dialFlag(DialCode entry) {
+Widget _dialFlag(DialCode entry, {double size = 16, double? height}) {
   if (!kIsWeb) {
-    return Text(entry.flag, style: const TextStyle(fontSize: 16, height: 1.1));
+    // Size and line height are the caller's, and they stay exactly what the
+    // chip and the list drew before: the goldens are drawn with the emoji
+    // the platform really renders, so a stray height moves pixels.
+    return Text(entry.flag, style: TextStyle(fontSize: size, height: height));
   }
   return DialFlagBadge(entry: entry);
 }
@@ -568,7 +571,7 @@ class _CountryChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _dialFlag(entry),
+            _dialFlag(entry, height: 1.1),
             const SizedBox(width: 6),
             Text(
               entry.code,
@@ -724,7 +727,7 @@ class _CountrySheetState extends State<_CountrySheet> {
                               ),
                               child: Row(
                                 children: [
-                                  _dialFlag(d),
+                                  _dialFlag(d, size: 20),
                                   const SizedBox(width: 10),
                                   Expanded(
                                     child: Text(
