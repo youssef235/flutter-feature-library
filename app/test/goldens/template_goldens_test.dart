@@ -52,9 +52,15 @@ List<FeatureModule> _restaurantFeatures(FeatureContext ctx) => <FeatureModule>[
   ProfileFeature()..init(ctx),
 ];
 
+/// One fixed evening, so a time-of-day greeting cannot move a golden.
+DateTime _fixedEvening() => DateTime(2026, 1, 1, 18, 30);
+
 List<FeatureModule> _bookingsFeatures(FeatureContext ctx) => <FeatureModule>[
   AuthFeature()..init(ctx),
-  BookingCatalogFeature()..init(ctx),
+  // The home greeting follows the clock, so it is pinned here: a golden must
+  // not change because the suite ran in the morning instead of the evening.
+  // 18:30 keeps the recorded reference (مساء الخير) exactly as it is.
+  BookingCatalogFeature(clock: _fixedEvening)..init(ctx),
   BookingFlowFeature()..init(ctx),
   MyBookingsFeature()..init(ctx),
   BookingRemindersFeature()..init(ctx),
