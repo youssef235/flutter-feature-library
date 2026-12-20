@@ -54,12 +54,31 @@ final class BookingPaymentFeature extends FeatureModule {
     required String bookingNumber,
     required int payNowEgp,
     int remainingEgp = 0,
-  }) => _cubit.loadFor(
-    userId,
-    bookingNumber: bookingNumber,
-    payNowEgp: payNowEgp,
-    remainingEgp: remainingEgp,
-  );
+    String serviceName = '',
+    String specialistName = '',
+    String venueName = '',
+    String dateLabel = '',
+    String timeLabel = '',
+  }) {
+    // The fake stands in for the server: it answers with the deposit the
+    // confirmed booking carries, so the preview walks the same screen the
+    // backend will drive. The real repository never receives an amount.
+    final repository = _cubit.repository;
+    if (repository is FakeBookingPaymentRepository) {
+      repository.bindAmount(payNowEgp * 100);
+    }
+    _cubit.loadFor(
+      userId,
+      bookingNumber: bookingNumber,
+      payNowEgp: payNowEgp,
+      remainingEgp: remainingEgp,
+      serviceName: serviceName,
+      specialistName: specialistName,
+      venueName: venueName,
+      dateLabel: dateLabel,
+      timeLabel: timeLabel,
+    );
+  }
 
   @override
   Map<String, WidgetBuilder> get routes => {

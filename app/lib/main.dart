@@ -525,9 +525,13 @@ Future<void> main() async {
     storeCatalog.cartCount = count;
     storeCatalog.onAddToCart = (product) =>
         storeCart.cubit.addProduct(productId: product.id, quantity: 1);
-    // The cart is bound to the signed-in customer in onSessionStarted, never
-    // to a placeholder: the server refuses a write whose user id is not the
-    // token's own subject, so a literal 'preview' id made every add vanish.
+    // A template preview has no signed-in user; without an id every add
+    // returns before touching the cart, so the button would do nothing. The
+    // owner's own app preview is signed in as that app's customer and loads
+    // its real cart through the host wiring instead.
+    if (previewMode && embed.ownerAppId == null) {
+      storeCart.loadFor('preview');
+    }
   }
 
   runApp(
@@ -705,7 +709,8 @@ class _BannaAppState extends State<BannaApp> {
           BlocBuilder<StoreOrdersCubit, StoreOrdersState>(
             bloc: ordersForPrescription.cubit,
             builder: (context, state) {
-              if (state.status == StoreOrdersStatus.loading) {
+              if (state.status == StoreOrdersStatus.idle ||
+                  state.status == StoreOrdersStatus.loading) {
                 return const SizedBox.shrink();
               }
               // The list arrives newest first, so the top order is the one a
@@ -713,11 +718,6 @@ class _BannaAppState extends State<BannaApp> {
               final latest = state.orders.isEmpty ? null : state.orders.first;
               return PrescriptionEntryCard(
                 orderNumber: latest?.number,
-                // Only a loaded list may say "no order yet". A preview with no
-                // session, or a read that failed, says where to go instead.
-                note: state.status == StoreOrdersStatus.ready
-                    ? null
-                    : 'ارفع صورة الروشتة من «طلباتي» بعد ما تعمل طلب.',
                 onUpload: latest == null
                     ? null
                     : () => _openPrescription(latest),
@@ -851,14 +851,6 @@ class _BannaAppState extends State<BannaApp> {
         _sessionUserId = uid;
         _customerName = session.displayName;
         unawaited(PushService.instance.start(uid));
-        // The store's cart and orders belong to this customer: binding them
-        // here is what makes an add persist and the home's prescription card
-        // read a real list instead of guessing.
-        widget.features.whereType<StoreCartFeature>().firstOrNull?.loadFor(uid);
-        widget.features
-            .whereType<StoreOrdersFeature>()
-            .firstOrNull
-            ?.loadFor(uid);
         _loadedGroups.clear();
         _ensureGroup('core');
         _loadServerConfig();

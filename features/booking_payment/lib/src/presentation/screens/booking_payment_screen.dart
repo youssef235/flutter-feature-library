@@ -4,20 +4,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../cubit/booking_payment_cubit.dart';
 
-/// The deposit step: one figure, the rest on arrival, and one action.
+/// The deposit step: the booking it belongs to, one figure, the rest on
+/// arrival, and one action - all in one card, so a money screen reads as a
+/// summary and not as two lines on an empty page.
 ///
 /// The figure is the server's own deposit for the confirmed booking. The
 /// screen never computes it and never says paid before the server does.
 class BookingPaymentScreen extends StatelessWidget {
   const BookingPaymentScreen({super.key});
-
-  static String _egp(int minor) {
-    final whole = minor ~/ 100;
-    final cents = minor % 100;
-    return cents == 0
-        ? '$whole ج.م'
-        : '$whole.${cents.toString().padLeft(2, '0')} ج.م';
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,35 +20,32 @@ class BookingPaymentScreen extends StatelessWidget {
         final cubit = context.read<BookingPaymentCubit>();
         return MidnightScaffold(
           tint: MidnightTint.app,
-          bottom: _Bar(state: state, cubit: cubit),
           child: AppFrame(
-            child: ListView(
-              padding: const EdgeInsets.all(MidnightSpace.x4),
-              children: [
-                const SizedBox(height: MidnightSpace.x4),
-                Text('دفع العربون', style: MidnightType.sectionTitle),
-                const SizedBox(height: MidnightSpace.x2),
-                Text(
-                  'حجز رقم ${state.bookingNumber}',
-                  style: MidnightType.meta.copyWith(color: Midnight.muted),
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: MidnightSpace.x4,
+                  vertical: MidnightSpace.x6,
                 ),
-                const SizedBox(height: MidnightSpace.x6),
-                _Figure(
-                  label: 'العربون المطلوب دلوقتي',
-                  value: _egp(state.payNowEgp * 100),
-                  strong: true,
-                ),
-                if (state.remainingEgp > 0) ...[
-                  const SizedBox(height: MidnightSpace.x3),
-                  _Figure(
-                    label: 'الباقي عند الوصول',
-                    value: _egp(state.remainingEgp * 100),
-                    strong: false,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 560),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text('دفع العربون', style: MidnightType.sectionTitle),
+                      const SizedBox(height: MidnightSpace.x2),
+                      Text(
+                        'حجز رقم ${arabicDigits(state.bookingNumber)}',
+                        style: MidnightType.meta.copyWith(
+                          color: Midnight.muted,
+                        ),
+                      ),
+                      const SizedBox(height: MidnightSpace.x4),
+                      _Card(state: state, cubit: cubit),
+                    ],
                   ),
-                ],
-                const SizedBox(height: MidnightSpace.x6),
-                _Status(state: state),
-              ],
+                ),
+              ),
             ),
           ),
         );
@@ -63,41 +54,152 @@ class BookingPaymentScreen extends StatelessWidget {
   }
 }
 
-final class _Figure extends StatelessWidget {
-  const _Figure({
-    required this.label,
-    required this.value,
-    required this.strong,
-  });
+/// «30» in the app's own digits.
+String arabicDigits(String value) {
+  const western = '0123456789';
+  const eastern = '٠١٢٣٤٥٦٧٨٩';
+  final out = StringBuffer();
+  for (final rune in value.runes) {
+    final ch = String.fromCharCode(rune);
+    final i = western.indexOf(ch);
+    out.write(i == -1 ? ch : eastern[i]);
+  }
+  return out.toString();
+}
 
-  final String label;
-  final String value;
-  final bool strong;
+String egp(int minor) {
+  final whole = minor ~/ 100;
+  final cents = minor % 100;
+  return arabicDigits(
+    cents == 0 ? '$whole' : '$whole.${cents.toString().padLeft(2, '0')}',
+  );
+}
+
+final class _Card extends StatelessWidget {
+  const _Card({required this.state, required this.cubit});
+
+  final BookingPaymentState state;
+  final BookingPaymentCubit cubit;
 
   @override
   Widget build(BuildContext context) {
+    final when = [
+      state.dateLabel,
+      state.timeLabel,
+    ].where((v) => v.isNotEmpty).join(' — ');
+    final rows = <(String, String)>[
+      if (state.serviceName.isNotEmpty) ('الخدمة', state.serviceName),
+      if (state.specialistName.isNotEmpty) ('الأخصائي', state.specialistName),
+      if (state.venueName.isNotEmpty) ('المكان', state.venueName),
+      if (when.isNotEmpty) ('الموعد', when),
+    ];
     return Container(
       padding: const EdgeInsets.all(MidnightSpace.x4),
       decoration: BoxDecoration(
         color: Midnight.surface,
         border: Border.all(color: Midnight.line),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            child: Text(
-              label,
-              style: MidnightType.meta.copyWith(color: Midnight.muted),
+          for (final (label, value) in rows) ...[
+            _Row(label: label, value: value, muted: true),
+            const SizedBox(height: MidnightSpace.x2),
+          ],
+          if (rows.isNotEmpty) ...[
+            const SizedBox(height: MidnightSpace.x2),
+            Divider(color: Midnight.line, height: 1),
+            const SizedBox(height: MidnightSpace.x4),
+          ],
+          _Row(
+            label: 'العربون المطلوب دلوقتي',
+            value: '${egp(state.payNowEgp * 100)} ج.م',
+            strong: true,
+          ),
+          if (state.remainingEgp > 0) ...[
+            const SizedBox(height: MidnightSpace.x3),
+            _Row(
+              label: 'الباقي عند الوصول',
+              value: '${egp(state.remainingEgp * 100)} ج.م',
+              muted: true,
             ),
-          ),
-          Text(
-            value,
-            style: strong
-                ? MidnightType.price.copyWith(color: Midnight.action)
-                : MidnightType.meta.copyWith(color: Midnight.ink),
-          ),
+          ],
+          const SizedBox(height: MidnightSpace.x4),
+          _Status(state: state),
+          const SizedBox(height: MidnightSpace.x4),
+          _Action(state: state, cubit: cubit),
         ],
       ),
+    );
+  }
+}
+
+final class _Row extends StatelessWidget {
+  const _Row({
+    required this.label,
+    required this.value,
+    this.strong = false,
+    this.muted = false,
+  });
+
+  final String label;
+  final String value;
+  final bool strong;
+  final bool muted;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = strong
+        ? MidnightType.price.copyWith(color: Midnight.action)
+        : MidnightType.body.copyWith(
+            color: muted ? Midnight.muted : Midnight.ink,
+          );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            style: MidnightType.meta.copyWith(color: Midnight.muted),
+          ),
+        ),
+        const SizedBox(width: MidnightSpace.x3),
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: style,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+final class _Action extends StatelessWidget {
+  const _Action({required this.state, required this.cubit});
+
+  final BookingPaymentState state;
+  final BookingPaymentCubit cubit;
+
+  @override
+  Widget build(BuildContext context) {
+    if (state.status == BookingPaymentStatus.nothingToPay) {
+      return PrimaryButton(
+        label: 'تمام',
+        onPressed: () => Navigator.of(context).maybePop(),
+      );
+    }
+    if (state.paid) {
+      return PrimaryButton(
+        label: 'تمام',
+        onPressed: () => Navigator.of(context).maybePop(),
+      );
+    }
+    return PrimaryButton(
+      label: state.paying ? 'بندفع…' : 'ادفع العربون أونلاين',
+      loading: state.paying,
+      onPressed: state.paying ? null : cubit.pay,
     );
   }
 }
@@ -136,40 +238,19 @@ final class _Status extends StatelessWidget {
       BookingPaymentStatus.ready => ('', ''),
     };
     if (title.isEmpty) return const SizedBox.shrink();
-    return Text(
-      '$title\n$message',
-      style: MidnightType.body.copyWith(color: Midnight.ink),
-    );
-  }
-}
-
-final class _Bar extends StatelessWidget {
-  const _Bar({required this.state, required this.cubit});
-
-  final BookingPaymentState state;
-  final BookingPaymentCubit cubit;
-
-  @override
-  Widget build(BuildContext context) {
-    if (state.paid) {
-      return Padding(
-        padding: const EdgeInsets.all(MidnightSpace.x4),
-        child: PrimaryButton(
-          label: 'تمام',
-          onPressed: () => Navigator.of(context).maybePop(),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          title,
+          style: MidnightType.body.copyWith(color: Midnight.ink),
         ),
-      );
-    }
-    if (state.status == BookingPaymentStatus.nothingToPay) {
-      return const SizedBox.shrink();
-    }
-    return Padding(
-      padding: const EdgeInsets.all(MidnightSpace.x4),
-      child: PrimaryButton(
-        label: state.paying ? 'بندفع…' : 'ادفع العربون أونلاين',
-        loading: state.paying,
-        onPressed: state.paying ? null : cubit.pay,
-      ),
+        const SizedBox(height: MidnightSpace.x1),
+        Text(
+          message,
+          style: MidnightType.meta.copyWith(color: Midnight.muted),
+        ),
+      ],
     );
   }
 }

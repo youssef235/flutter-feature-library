@@ -11,7 +11,6 @@ class PrescriptionEntryCard extends StatelessWidget {
     this.orderNumber,
     this.onUpload,
     this.onOpenOrders,
-    this.note,
     this.title = 'ارفع روشتة',
   });
 
@@ -25,11 +24,6 @@ class PrescriptionEntryCard extends StatelessWidget {
 
   /// The host's way to «طلباتي», used when there is no order to upload on.
   final VoidCallback? onOpenOrders;
-
-  /// What to say when the host cannot tell whether there is an order (the
-  /// orders never loaded, or the read failed). Null keeps the plain "no order
-  /// yet" line, which is only true once the orders are known.
-  final String? note;
 
   final String title;
 
@@ -78,8 +72,7 @@ class PrescriptionEntryCard extends StatelessWidget {
                     Text(
                       hasOrder
                           ? 'صوّر الروشتة وابعتها على طلبك، والصيدلية تجهّزها.'
-                          : note ??
-                                'لسه مفيش طلب. اعمل طلب من المتجر الأول، وبعدها ارفع الروشتة عليه.',
+                          : 'لسه مفيش طلب. اعمل طلب من المتجر الأول، وبعدها ارفع الروشتة عليه.',
                       style: MidnightType.meta.copyWith(color: Midnight.muted),
                     ),
                   ],

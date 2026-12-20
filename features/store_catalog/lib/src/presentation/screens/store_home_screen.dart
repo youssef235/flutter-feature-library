@@ -240,12 +240,6 @@ class _StoreHomeScreenState extends State<StoreHomeScreen> {
                     },
                     onAdd: onAddToCart,
                     products: _sorted(newest),
-                    // The row never opens half empty: a store with one new
-                    // item shows its other products beside it, not a gap.
-                    fill: [
-                      for (final p in homeProducts.values)
-                        if (!shownIds.contains(p.id)) p,
-                    ],
                     favoriteIds: state.favoriteIds,
                     onProduct: (p) => _openProduct(context, p.id),
                     onFavorite: (p) =>
@@ -873,8 +867,6 @@ class _Rail extends StatelessWidget {
 
   /// Department id -> its glyph key, so a card with no photo can borrow it.
   final Map<String, String?> categoryIcons;
-
-  /// The rest of the catalogue, in order, used only to fill the last row.
   final void Function(StoreProduct)? onAdd;
   final Set<String> favoriteIds;
   final void Function(StoreProduct) onProduct;
@@ -909,7 +901,6 @@ class _Rail extends StatelessWidget {
 class _Grid extends StatelessWidget {
   const _Grid({
     required this.products,
-    required this.fill,
     required this.categoryIcons,
     required this.onAdd,
     required this.favoriteIds,
@@ -921,9 +912,6 @@ class _Grid extends StatelessWidget {
 
   /// Department id -> its glyph key, so a card with no photo can borrow it.
   final Map<String, String?> categoryIcons;
-
-  /// The rest of the catalogue, in order, used only to fill the last row.
-  final List<StoreProduct> fill;
   final void Function(StoreProduct)? onAdd;
   final Set<String> favoriteIds;
   final void Function(StoreProduct) onProduct;
@@ -953,12 +941,6 @@ class _Grid extends StatelessWidget {
             (width - MidnightSpace.x4 * 2 - (columns - 1) * MidnightSpace.x3) /
             columns;
         final textHeight = MediaQuery.textScalerOf(context).scale(106);
-        final shown = [...products];
-        for (final p in fill) {
-          if (shown.length >= columns) break;
-          if (shown.any((x) => x.id == p.id)) continue;
-          shown.add(p);
-        }
         return GridView(
           padding: const EdgeInsets.symmetric(horizontal: MidnightSpace.x4),
           shrinkWrap: true,
@@ -970,7 +952,7 @@ class _Grid extends StatelessWidget {
             mainAxisExtent: cardWidth + textHeight,
           ),
           children: [
-            for (final p in shown)
+            for (final p in products)
               _ProductCard(
                 product: p,
                 categoryIconKey: categoryIcons[p.categoryId],

@@ -28,6 +28,11 @@ final class BookingsFlowPaymentLink extends BookingsPart {
         bookingNumber: event.bookingId,
         payNowEgp: event.payNowEgp,
         remainingEgp: event.remainingEgp,
+        serviceName: event.serviceName,
+        specialistName: event.specialistName,
+        venueName: event.venueName,
+        dateLabel: event.dateLabel,
+        timeLabel: event.timeLabel,
       );
       w.navigator()?.pushNamed(BookingPaymentFeature.homeRoute);
     });
