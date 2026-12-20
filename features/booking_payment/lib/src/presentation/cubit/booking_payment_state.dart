@@ -30,6 +30,11 @@ final class BookingPaymentState {
     this.bookingNumber = '',
     this.payNowEgp = 0,
     this.remainingEgp = 0,
+    this.serviceName = '',
+    this.specialistName = '',
+    this.venueName = '',
+    this.dateLabel = '',
+    this.timeLabel = '',
     this.status = BookingPaymentStatus.ready,
     this.intent,
     this.errorMessage,
@@ -42,6 +47,13 @@ final class BookingPaymentState {
 
   /// What is left to pay on arrival, from the same confirmation.
   final int remainingEgp;
+
+  /// The booking the deposit belongs to, as the confirmation described it.
+  final String serviceName;
+  final String specialistName;
+  final String venueName;
+  final String dateLabel;
+  final String timeLabel;
 
   final BookingPaymentStatus status;
   final DepositIntent? intent;
