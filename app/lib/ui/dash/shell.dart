@@ -913,6 +913,11 @@ class _NavCell extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             label,
+            // The phone's cells are 1/4 of a 390px row: a label that wraps is
+            // a 5px overflow of the whole bar.
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.ellipsis,
             style: t.p(
               11,
               active ? FontWeight.w600 : FontWeight.w400,
