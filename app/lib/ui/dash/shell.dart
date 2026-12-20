@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../apps_store.dart';
@@ -197,6 +198,19 @@ class _Step extends StatelessWidget {
   );
 }
 
+/// «الموقع العام»: the public site, opened in a new tab.
+///
+/// The rail used to navigate the app itself to '/home', which is the public
+/// landing page: a signed-in owner tapping it saw the marketing page and read
+/// it as being signed out. A new tab keeps his session and his place.
+Future<void> openPublicSite() async {
+  await launchUrl(
+    Uri.parse('https://www.benaa.site/'),
+    mode: LaunchMode.externalApplication,
+    webOnlyWindowName: '_blank',
+  );
+}
+
 /// The shell every dashboard screen sits in: the 244 sidebar and the 64 top
 /// bar once, and the screen's own content under them. Nothing here knows about
 /// apps, templates or features.
@@ -211,7 +225,6 @@ class DashShell extends StatelessWidget {
     this.header,
     this.onNewApp,
     this.onSignOut,
-    required this.onHome,
     required this.onApps,
     required this.onAccount,
     this.pad = const EdgeInsets.fromLTRB(40, 34, 40, 40),
@@ -247,10 +260,10 @@ class DashShell extends StatelessWidget {
   /// is no longer where a finished sign-in stops.
   final VoidCallback? onSignOut;
 
-  /// The three rail destinations. Required on purpose: a screen that forgot
+  /// The rail's own destinations. Required on purpose: a screen that forgot
   /// one used to get an empty callback, and the item looked broken instead of
   /// missing. Every dashboard screen has to say where its rail goes.
-  final VoidCallback onHome;
+  /// («الموقع العام» is not one of them: it leaves the app, see openPublicSite.)
   final VoidCallback onApps;
   final VoidCallback onAccount;
   final EdgeInsets pad;
@@ -324,7 +337,6 @@ class DashShell extends StatelessWidget {
                   _BottomBar(
                     t,
                     active: active,
-                    onHome: onHome,
                     onApps: onApps,
                     onAccount: onAccount,
                     onSignOut: onSignOut,
@@ -342,7 +354,6 @@ class DashShell extends StatelessWidget {
                   active: active,
                   onNew: onNewApp,
                   onSignOut: onSignOut,
-                  onHome: onHome,
                   onApps: onApps,
                   onAccount: onAccount,
                 ),
@@ -369,7 +380,6 @@ class _Sidebar extends StatelessWidget {
     this.count,
     this.onNew,
     this.onSignOut,
-    required this.onHome,
     required this.onApps,
     required this.onAccount,
   });
@@ -380,7 +390,6 @@ class _Sidebar extends StatelessWidget {
   final int? count;
   final VoidCallback? onNew;
   final VoidCallback? onSignOut;
-  final VoidCallback onHome;
   final VoidCallback onApps;
   final VoidCallback onAccount;
 
@@ -421,10 +430,10 @@ class _Sidebar extends StatelessWidget {
           const SizedBox(height: 26),
           _SideItem(
             t,
-            label: 'الرئيسية',
+            label: 'الموقع العام',
             iconKey: 'home',
-            active: active == 'home',
-            onTap: onHome,
+            active: false,
+            onTap: openPublicSite,
           ),
           _SideItem(
             t,
@@ -475,7 +484,7 @@ class _Sidebar extends StatelessWidget {
           ),
           if (onSignOut != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
               child: Material(
                 color: Colors.transparent,
                 child: InkWell(
@@ -485,7 +494,7 @@ class _Sidebar extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 8,
-                      vertical: 8,
+                      vertical: 4,
                     ),
                     child: Row(
                       children: [
@@ -539,6 +548,12 @@ class _SideItem extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
+                // One line, always: «الموقع العام» is longer than the labels
+                // this rail was measured with, and a second line pushes the
+                // column past its height.
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
                 style: t.p(
                   12.5,
                   active ? FontWeight.w600 : FontWeight.w400,
@@ -816,7 +831,6 @@ class _BottomBar extends StatelessWidget {
   const _BottomBar(
     this.t, {
     required this.active,
-    this.onHome,
     this.onApps,
     this.onAccount,
     this.onSignOut,
@@ -824,7 +838,6 @@ class _BottomBar extends StatelessWidget {
 
   final Dash t;
   final String active;
-  final VoidCallback? onHome;
   final VoidCallback? onApps;
   final VoidCallback? onAccount;
   final VoidCallback? onSignOut;
@@ -840,10 +853,10 @@ class _BottomBar extends StatelessWidget {
       children: [
         _NavCell(
           t,
-          label: 'الرئيسية',
-          icon: Icons.home_outlined,
-          active: active == 'home',
-          onTap: onHome,
+          label: 'الموقع العام',
+          icon: Icons.public,
+          active: false,
+          onTap: openPublicSite,
         ),
         _NavCell(
           t,
@@ -900,6 +913,11 @@ class _NavCell extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             label,
+            // The phone's cells are 1/4 of a 390px row: a label that wraps is
+            // a 5px overflow of the whole bar.
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.ellipsis,
             style: t.p(
               11,
               active ? FontWeight.w600 : FontWeight.w400,
