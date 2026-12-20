@@ -535,7 +535,13 @@ Future<void> main() async {
       final auth = features.whereType<AuthFeature>().firstOrNull;
       final state = auth?.cubit.state;
       final signedIn = state is AuthSignedIn ? state.session.userId : null;
-      return signedIn ?? PreviewSession.userId;
+      // A template preview's cart is the in-memory fake (see the feature
+      // wiring above), so the sample customer the other preview features use
+      // is the right id here: without one the cubit returns before it ever
+      // touches the cart and «أضف للسلة» does nothing.
+      return signedIn ??
+          PreviewSession.userId ??
+          (embed != null ? 'preview-customer' : null);
     };
     storeCatalog.onAddToCart = (product) =>
         storeCart.cubit.addProduct(productId: product.id, quantity: 1);
