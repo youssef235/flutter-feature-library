@@ -7,6 +7,7 @@ import '../../apps_store.dart';
 import '../../pages/account_page.dart';
 import 'shell.dart';
 import 'template_page.dart';
+import 'dash_nav.dart';
 
 /// The dashboard frame for a page that has not been redrawn yet: the sidebar,
 /// the top bar and the crumbs come from [DashShell], while the page keeps its

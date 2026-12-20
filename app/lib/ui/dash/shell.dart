@@ -820,6 +820,7 @@ class _BottomBar extends StatelessWidget {
   const _BottomBar(
     this.t, {
     required this.active,
+    this.onHome,
     this.onApps,
     this.onAccount,
     this.onSignOut,

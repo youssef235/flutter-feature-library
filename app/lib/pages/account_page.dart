@@ -7,6 +7,7 @@ import '../apps_store.dart';
 import '../payments_setup.dart';
 import '../ui/dash/shell.dart';
 import '../ui/dash/template_page.dart';
+import '../ui/dash/dash_nav.dart';
 
 /// The owner's own account: the details that belong to the person, not to one
 /// app. The Paymob keys live here because the server keys them by user id.
