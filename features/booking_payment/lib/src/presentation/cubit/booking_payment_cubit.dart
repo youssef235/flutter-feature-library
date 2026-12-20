@@ -69,6 +69,11 @@ final class BookingPaymentCubit extends Cubit<BookingPaymentState> {
     );
   }
 
+  /// «شوف حجوزاتي»: the booking exists, so hand the customer to the list the
+  /// host owns.
+  void done() =>
+      _eventBus.emit(BookingDepositDone(bookingNumber: state.bookingNumber));
+
   /// The pay tap: create the intent and start reading it back. Nothing is
   /// claimed as paid until the server says PAID.
   Future<void> pay() async {

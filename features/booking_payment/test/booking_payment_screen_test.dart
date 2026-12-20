@@ -47,4 +47,70 @@ void main() {
     expect(find.text('٩٠ ج.م'), findsOneWidget);
     expect(find.text('ادفع العربون أونلاين'), findsOneWidget);
   });
+
+  testWidgets('the screen carries a way back', (tester) async {
+    final bus = EventBus();
+    addTearDown(bus.dispose);
+    final feature = BookingPaymentFeature()
+      ..init(FeatureContext(eventBus: bus, storage: InMemoryKeyValueStore()));
+    feature.loadFor('u1', bookingNumber: 'bk-1', payNowEgp: 30);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => BlocProvider.value(
+                      value: feature.cubit,
+                      child: const BookingPaymentScreen(),
+                    ),
+                  ),
+                ),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.chevron_right));
+    await tester.pumpAndSettle();
+    expect(find.text('open'), findsOneWidget);
+  });
+
+  testWidgets('a paid deposit offers the list of bookings', (tester) async {
+    final bus = EventBus();
+    addTearDown(bus.dispose);
+    final done = <BookingDepositDone>[];
+    bus.on<BookingDepositDone>().listen(done.add);
+    final feature = BookingPaymentFeature(
+      repository: FakeBookingPaymentRepository(
+        amountMinor: 3000,
+        paysAfter: Duration.zero,
+      ),
+    )..init(FeatureContext(eventBus: bus, storage: InMemoryKeyValueStore()));
+    feature.cubit.loadFor('u1', bookingNumber: 'bk-1', payNowEgp: 30);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: feature.cubit,
+          child: const BookingPaymentScreen(),
+        ),
+      ),
+    );
+    await tester.tap(find.text('ادفع العربون أونلاين'));
+    await tester.pump();
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(seconds: 3));
+    }
+    expect(find.text('شوف حجوزاتي'), findsOneWidget);
+    await tester.tap(find.text('شوف حجوزاتي'));
+    await tester.pump();
+    expect(done.single.bookingNumber, 'bk-1');
+  });
 }
