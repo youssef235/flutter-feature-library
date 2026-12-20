@@ -360,4 +360,38 @@ void main() {
       expect(seen, ['Bearer app-token']);
     });
   });
+
+  test('a read that hangs is cut short and tried once more', () async {
+    var calls = 0;
+    final client = HttpApiClient(
+      baseUrl: 'https://api.example.com/v1/',
+      // A read gives up after the short budget, so the retry lands in
+      // milliseconds instead of after the browser's own half minute.
+      readTimeout: const Duration(milliseconds: 30),
+      client: MockClient((request) async {
+        calls++;
+        if (calls == 1) await Future<void>.delayed(const Duration(seconds: 1));
+        return http.Response('{"ok":true}', 200);
+      }),
+    );
+    final body = await client.getJson('x');
+    expect(body['ok'], isTrue);
+    expect(calls, 2, reason: 'one hung read, one retry, no more');
+  });
+
+  test('a write keeps the long budget and is not retried on a hang', () async {
+    var calls = 0;
+    final client = HttpApiClient(
+      baseUrl: 'https://api.example.com/v1/',
+      readTimeout: const Duration(milliseconds: 20),
+      writeTimeout: const Duration(milliseconds: 20),
+      client: MockClient((request) async {
+        calls++;
+        await Future<void>.delayed(const Duration(seconds: 1));
+        return http.Response('{"ok":true}', 200);
+      }),
+    );
+    await expectLater(client.postJson('x', body: {}), throwsA(isA<ApiException>()));
+    expect(calls, 1);
+  });
 }
