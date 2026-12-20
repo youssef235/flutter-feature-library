@@ -41,9 +41,6 @@ class AccountPage extends StatelessWidget {
                   DashTemplatePage(features: features, store: store),
             ),
           ),
-          onHome: () => Navigator.of(
-            context,
-          ).pushNamedAndRemoveUntil('/home', (_) => false),
           onApps: () => Navigator.of(
             context,
           ).pushNamedAndRemoveUntil('/apps', (_) => false),

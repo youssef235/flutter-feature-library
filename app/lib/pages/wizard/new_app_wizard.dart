@@ -360,7 +360,6 @@ class _NewAppWizardState extends State<NewAppWizard> {
         store: widget.store,
         // Leaving the wizard is a real choice: the rail goes where it says,
         // and the create is guarded on the page itself.
-        onHome: () => dashGoHome(context),
         onApps: () => dashGoApps(context),
         onAccount: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
