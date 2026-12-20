@@ -20,3 +20,10 @@
 /fallback/notosanssymbols/* /fallback/pack/NotoSansSymbols-Regular.woff2 200
 /fallback/notosans/*       /fallback/pack/NotoSans-Regular.woff2        200
 /fallback/*                /fallback/pack/NotoSansArabic.woff2          200
+
+# Google sends the browser back to exactly the address registered on the OAuth
+# client: /auth-callback.html. Pages' clean-URL rule answers that with a 308 to
+# /auth-callback, and a redirect between Google and the token is one more thing
+# that can drop the fragment on the browser we are fixing (iOS Safari). This
+# rewrite serves the file at the registered address, with no redirect.
+/auth-callback.html        /auth-callback.html     200
