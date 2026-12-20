@@ -523,6 +523,26 @@ Future<void> main() async {
       (state) => count.value = state.cart?.itemCount ?? 0,
     );
     storeCatalog.cartCount = count;
+    // The add resolves its user through this hook, so a first add before the
+    // cart screen ever opened lands on the signed-in customer instead of being
+    // dropped. The preview customer comes from PreviewSession; a preview that
+    // signed in through the auth feature (the template's own demo customer)
+    // answers from that session, which is the one the app is really using.
+    storeCart.userIdProvider = () {
+      // The customer the app is signed in as comes first: in a template
+      // preview that is the app's own session, which is the id every other
+      // route already writes with. PreviewSession is the owner-app path.
+      final auth = features.whereType<AuthFeature>().firstOrNull;
+      final state = auth?.cubit.state;
+      final signedIn = state is AuthSignedIn ? state.session.userId : null;
+      // A template preview's cart is the in-memory fake (see the feature
+      // wiring above), so the sample customer the other preview features use
+      // is the right id here: without one the cubit returns before it ever
+      // touches the cart and «أضف للسلة» does nothing.
+      return signedIn ??
+          PreviewSession.userId ??
+          (embed != null ? 'preview-customer' : null);
+    };
     storeCatalog.onAddToCart = (product) =>
         storeCart.cubit.addProduct(productId: product.id, quantity: 1);
     // The product page's own button gets an answer, not a guess: the toast
@@ -538,13 +558,6 @@ Future<void> main() async {
       sizeLabel: sizeLabel,
       colorLabel: colorLabel,
     );
-    // A template preview has no signed-in user; without an id every add
-    // returns before touching the cart, so the button would do nothing. The
-    // owner's own app preview is signed in as that app's customer and loads
-    // its real cart through the host wiring instead.
-    if (previewMode && embed.ownerAppId == null) {
-      storeCart.loadFor('preview');
-    }
   }
 
   runApp(
