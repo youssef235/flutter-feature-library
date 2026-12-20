@@ -548,6 +548,12 @@ class _SideItem extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
+                // One line, always: «الموقع العام» is longer than the labels
+                // this rail was measured with, and a second line pushes the
+                // column past its height.
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
                 style: t.p(
                   12.5,
                   active ? FontWeight.w600 : FontWeight.w400,
