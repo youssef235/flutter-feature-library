@@ -328,14 +328,38 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
     }
   }
 
-  /// The أضف للسلة tap: the cart module (later) picks the event up.
-  void addToCart({
+  /// The host's answering add-to-cart, when it offers one.
+  Future<bool> Function(
+    StoreProduct product, {
     required String sizeLabel,
     required String colorLabel,
     required int quantity,
-  }) {
+  })?
+  addRequest;
+
+  /// The أضف للسلة tap: the cart module (later) picks the event up.
+  ///
+  /// True only when the add really happened, false when it did not, null
+  /// when this feature cannot know: with the host's own answering hook the
+  /// answer is the cart's; otherwise the event goes out to the host's link
+  /// and nothing here can see the cart (rule 11), so the screen must not
+  /// claim either way.
+  Future<bool?> addToCart({
+    required String sizeLabel,
+    required String colorLabel,
+    required int quantity,
+  }) async {
     final product = state.selectedProduct;
-    if (product == null) return;
+    if (product == null) return false;
+    final hook = addRequest;
+    if (hook != null) {
+      return hook(
+        product,
+        sizeLabel: sizeLabel,
+        colorLabel: colorLabel,
+        quantity: quantity,
+      );
+    }
     _eventBus.emit(
       StoreProductAddedToCart(
         productId: product.id,
@@ -346,6 +370,7 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
         unitPrice: product.price,
       ),
     );
+    return null;
   }
 
   /// Host entry: the ids the signed-in user has hearted (the truth from

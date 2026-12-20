@@ -45,6 +45,37 @@ final class StoreCatalogFeature extends FeatureModule {
   /// button that does nothing is worse than no button.
   void Function(StoreProduct product)? onAddToCart;
 
+  /// The host's add-to-cart that answers: true when the line really landed.
+  /// The product page shows the truth and nothing else. Null keeps the
+  /// event path, which the host's own link listens to.
+  Future<bool> Function(
+    StoreProduct product, {
+    required String sizeLabel,
+    required String colorLabel,
+    required int quantity,
+  })?
+  get onAddRequest => _addRequest;
+  set onAddRequest(
+    Future<bool> Function(
+      StoreProduct product, {
+      required String sizeLabel,
+      required String colorLabel,
+      required int quantity,
+    })?
+    value,
+  ) {
+    _addRequest = value;
+    _cubit.addRequest = value;
+  }
+
+  Future<bool> Function(
+    StoreProduct product, {
+    required String sizeLabel,
+    required String colorLabel,
+    required int quantity,
+  })?
+  _addRequest;
+
   /// The host's way to the products page, for an empty store in the owner's
   /// own preview. Null keeps the customer-facing empty state as it is.
   void Function()? onEmptyStoreAction;

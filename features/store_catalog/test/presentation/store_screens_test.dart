@@ -187,7 +187,46 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
 
     await added;
-    expect(find.text('اتضاف للسلة'), findsOneWidget);
+    // No answering hook here, so the screen claims nothing: the old toast
+    // said «اتضاف للسلة» even when the add was dropped.
+    expect(find.text('اتضاف للسلة'), findsNothing);
+  });
+
+  testWidgets('a refused add says so instead of claiming success', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    cubit.addRequest =
+        (
+          product, {
+          required String sizeLabel,
+          required String colorLabel,
+          required int quantity,
+        }) async => false;
+    addTearDown(() => cubit.addRequest = null);
+    await tester.runAsync(() => cubit.openProduct('sp-air-runner'));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StoreProductScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.scrollUntilVisible(
+      find.textContaining('أضف للسلة'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.textContaining('أضف للسلة'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('مقدرناش نضيف للسلة، جرّب تاني'), findsOneWidget);
+    expect(find.text('اتضاف للسلة'), findsNothing);
   });
 
   testWidgets('the search screen shows trends, then matching results', (
