@@ -17,6 +17,7 @@ import 'count.dart';
 import 'app_details_page.dart';
 import 'shell.dart';
 import 'template_page.dart';
+import '../../ui/dash/dash_nav.dart';
 
 /// Where one app stands, from its own data only: the last build the server
 /// reported. There is no publish state in the platform, so there is none here.
@@ -109,6 +110,7 @@ class _DashAppsPageState extends State<DashAppsPage> {
             store: widget.store,
             onNewApp: _newApp,
             onSignOut: auth?.cubit.signOut,
+            onHome: () => dashGoHome(context),
             onApps: () {},
             onAccount: () => _open(
               AccountPage(store: widget.store, features: widget.features),

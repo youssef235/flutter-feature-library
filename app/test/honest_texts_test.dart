@@ -21,12 +21,6 @@ void main() {
     expect(s.contains('٤٫٨ م.ب'), isFalse);
   });
 
-  test('welcome page does not say the preview follows each choice', () {
-    final s = read('lib/ui/welcome_page.dart');
-    expect(s.contains('ويتحدث مع كل اختيار'), isFalse);
-    expect(s.contains('ببيانات تجريبية'), isTrue);
-  });
-
   test('the preview takes the selected features (limit lifted by #55)', () {
     final s = read('lib/shell/embed_route.dart');
     expect(

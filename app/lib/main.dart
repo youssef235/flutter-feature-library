@@ -81,7 +81,6 @@ import 'ui/pui.dart';
 import 'ui/platform_login_page.dart';
 import 'ui/not_found_page.dart';
 import 'ui/platform_register_page.dart';
-import 'ui/welcome_page.dart';
 
 /// Backend base URL, injected at build time:
 /// `flutter build web --dart-define API_BASE_URL=https://host`.
@@ -1078,11 +1077,9 @@ class _BannaAppState extends State<BannaApp> {
     if (name == AuthFeature.loginRoute || name == AuthFeature.registerRoute) {
       return null;
     }
-    // The landing page is a real destination while signed in: «الموقع العام»
-    // in the dashboard opens it in a new tab. Ignoring it here sent a
-    // signed-in visitor straight back to the dashboard, so the link opened a
-    // second copy of the same screen.
-    if (name == '/welcome') return '/welcome';
+    // The onboarding screen is not a destination any more: an old link to it
+    // goes to the home screen, and nothing opens it by itself.
+    if (name == '/welcome') return '/home';
     return name;
   }
 
@@ -1411,7 +1408,6 @@ class _BannaAppState extends State<BannaApp> {
         ...f.routes.keys,
       AuthFeature.loginRoute,
       AuthFeature.registerRoute,
-      '/welcome',
     };
     final auth = widget.features.whereType<AuthFeature>().firstOrNull;
     return {
@@ -1545,8 +1541,8 @@ class _BannaAppState extends State<BannaApp> {
       ),
       // The front door is the sign-in page for everyone: a signed-out visitor
       // signs in, and a saved session still jumps to the home
-      // (restoreSavedSession). The landing page stays reachable at '/welcome'
-      // but nothing lands on it by default.
+      // (restoreSavedSession). The onboarding screen is gone: an old /welcome
+      // link goes to the home screen and nothing opens it by itself.
       initialRoute: AuthFeature.loginRoute,
       // Builder only: an unknown address gets a real not-found page.
       // MaterialApp tries the routes table first; only an address that is in
@@ -1620,15 +1616,17 @@ class _BannaAppState extends State<BannaApp> {
           AuthFeature.registerRoute: (_) => PlatformRegisterPage(
             auth: widget.features.whereType<AuthFeature>().first,
           ),
-        if (!BuildConfig.isGenerated)
-          '/welcome': (ctx) => WelcomePage(
-            onStart: () => Navigator.of(ctx).pushNamed(AuthFeature.loginRoute),
-          ),
         ..._guarded({
           '/home': (_) => BuildConfig.isGenerated
               ? ComponentsScreen(features: _enabled, appName: BuildConfig.title)
               : PlatformHomePage(features: widget.features),
           // The client's apps (the former home page, unchanged).
+          // The onboarding screen is gone (his decision, 20 Dec). An old link
+          // to it opens the home screen, and a signed-out visitor meets the
+          // sign-in page there like on any other platform screen.
+          '/welcome': (_) => BuildConfig.isGenerated
+              ? ComponentsScreen(features: _enabled, appName: BuildConfig.title)
+              : PlatformHomePage(features: widget.features),
           '/apps': (_) => BuildConfig.isGenerated
               ? ComponentsScreen(features: _enabled, appName: BuildConfig.title)
               : DashAppsPage(

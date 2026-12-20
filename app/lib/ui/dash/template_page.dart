@@ -83,6 +83,7 @@ class _DashTemplatePageState extends State<DashTemplatePage> {
             active: 'apps',
             store: widget.store,
             onNewApp: () => setState(() => _tab = 0),
+            onHome: () => dashGoHome(context),
             onApps: () => dashGoApps(context),
             onAccount: _account,
             child: Column(

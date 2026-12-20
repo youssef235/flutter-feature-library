@@ -83,7 +83,8 @@ class _DashAppDetailsPageState extends State<DashAppDetailsPage> {
                 crumbs: const ['تطبيقاتي', 'تفاصيل التطبيق'],
                 active: 'apps',
                 store: store,
-                onApps: () => dashGoApps(context),
+                onHome: () => dashGoHome(context),
+            onApps: () => dashGoApps(context),
                 onAccount: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) =>
@@ -109,6 +110,7 @@ class _DashAppDetailsPageState extends State<DashAppDetailsPage> {
               crumbs: ['تطبيقاتي', app.name],
               active: 'apps',
               store: store,
+              onHome: () => dashGoHome(context),
               onApps: () => dashGoApps(context),
               onAccount: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
