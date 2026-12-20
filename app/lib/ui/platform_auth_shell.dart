@@ -54,7 +54,7 @@ class AuthCopy {
   /// iOS (see [GoogleContinueButton]). The look has to be Google's, so the
   /// words are Google's too.
   String get googleContinueWith =>
-      _s('متابعة باستخدام Google', 'Continue with Google');
+      _s('المواصلة باستخدام Google', 'Continue with Google');
   String get orEmail => _s('أو بالبريد الإلكتروني', 'or with your email');
   String get orSeparator => _s('أو', 'or');
   String get email => _s('البريد الإلكتروني', 'Email');
