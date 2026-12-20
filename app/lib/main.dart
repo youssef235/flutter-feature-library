@@ -978,6 +978,18 @@ class _BannaAppState extends State<BannaApp> {
   /// in, the sample customer when it is a bare template preview. With the
   /// sample id the server answers 403 «مش مسموح لك بالإجراء ده», so an owner
   /// app's preview could not even open the profile screen.
+  /// A preview signs in an anonymous customer of the template app by swapping
+  /// the client token. That is not the auth feature's session callback, so the
+  /// store's cart and orders were never bound to the customer the preview is
+  /// signed in as: an add wrote against no user and the cart stayed empty, and
+  /// the prescription card had no order list to read.
+  void _bindPreviewCustomer() {
+    final uid = PreviewSession.userId;
+    if (uid == null) return;
+    widget.features.whereType<StoreCartFeature>().firstOrNull?.loadFor(uid);
+    widget.features.whereType<StoreOrdersFeature>().firstOrNull?.loadFor(uid);
+  }
+
   void _enterProfilePreview() {
     final uid = PreviewSession.userId;
     widget.features.whereType<ProfileFeature>().firstOrNull?.enterPreview(
@@ -1219,12 +1231,14 @@ class _BannaAppState extends State<BannaApp> {
                   }
                   client.bearerToken = own;
                   await PreviewSession.start(api: client, appId: ownerAppId);
+                  _bindPreviewCustomer();
                   return;
                 }
                 final appId = PreviewSession.appIds[id];
                 if (appId == null || client == null) return;
                 if (widget.embed?.authPreview ?? false) return;
                 await PreviewSession.start(api: client, appId: appId);
+                _bindPreviewCustomer();
               },
               builder: (_) {
                 // `?screen=login`: the app's own sign-in screens, signed out,
