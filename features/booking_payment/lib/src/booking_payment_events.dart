@@ -21,3 +21,11 @@ final class BookingDepositPaid extends AppEvent {
   final int amountMinor;
   final String intentId;
 }
+
+/// The customer asked to see the booking from the deposit screen. The host
+/// owns the list; this feature only says where they want to go (rule 11).
+final class BookingDepositDone extends AppEvent {
+  const BookingDepositDone({required this.bookingNumber});
+
+  final String bookingNumber;
+}

@@ -21,30 +21,39 @@ class BookingPaymentScreen extends StatelessWidget {
         return MidnightScaffold(
           tint: MidnightTint.app,
           child: AppFrame(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: MidnightSpace.x4,
-                  vertical: MidnightSpace.x6,
-                ),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 560),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text('دفع العربون', style: MidnightType.sectionTitle),
-                      const SizedBox(height: MidnightSpace.x2),
-                      Text(
-                        'حجز رقم ${arabicDigits(state.bookingNumber)}',
-                        style: MidnightType.meta.copyWith(
-                          color: Midnight.muted,
+            child: SafeArea(
+              child: Column(
+                children: [
+                  // A money screen still has to let the customer change
+                  // their mind: the bar carries the way back.
+                  const MidnightAppBar(title: 'دفع العربون'),
+                  Expanded(
+                    child: Center(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: MidnightSpace.x4,
+                          vertical: MidnightSpace.x4,
+                        ),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 560),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                'حجز رقم ${arabicDigits(state.bookingNumber)}',
+                                style: MidnightType.meta.copyWith(
+                                  color: Midnight.muted,
+                                ),
+                              ),
+                              const SizedBox(height: MidnightSpace.x4),
+                              _Card(state: state, cubit: cubit),
+                            ],
+                          ),
                         ),
                       ),
-                      const SizedBox(height: MidnightSpace.x4),
-                      _Card(state: state, cubit: cubit),
-                    ],
+                    ),
                   ),
-                ),
+                ],
               ),
             ),
           ),
@@ -191,9 +200,22 @@ final class _Action extends StatelessWidget {
       );
     }
     if (state.paid) {
-      return PrimaryButton(
-        label: 'تمام',
-        onPressed: () => Navigator.of(context).maybePop(),
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PrimaryButton(
+            label: 'تمام',
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
+          const SizedBox(height: MidnightSpace.x2),
+          TextButton(
+            onPressed: cubit.done,
+            child: Text(
+              'شوف حجوزاتي',
+              style: MidnightType.meta.copyWith(color: Midnight.action),
+            ),
+          ),
+        ],
       );
     }
     return PrimaryButton(
