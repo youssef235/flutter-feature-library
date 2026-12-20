@@ -44,15 +44,23 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
     return const Color(0xFF64748B);
   }
 
-  void _addToCart(StoreProduct p) {
-    context.read<StoreCatalogCubit>().addToCart(
+  /// The add button tells the truth: the toast waits for the answer and only
+  /// says «اتضاف للسلة» when the line really landed.
+  Future<void> _addToCart(StoreProduct p) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final added = await context.read<StoreCatalogCubit>().addToCart(
       sizeLabel: _size ?? '',
       colorLabel: _color ?? '',
       quantity: _quantity,
     );
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('اتضاف للسلة')));
+    if (!mounted || added == null) return;
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          added ? 'اتضاف للسلة' : 'مقدرناش نضيف للسلة، جرّب تاني',
+        ),
+      ),
+    );
   }
 
   @override

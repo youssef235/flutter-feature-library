@@ -262,13 +262,16 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
 
   /// The host calls this when a catalog feature emits its add-to-cart
   /// event (rule 11 wiring lives in the host).
-  Future<void> addProduct({
+  /// True only when the line really landed in the cart. A null user or a
+  /// server refusal comes back as false, so the screen can stop claiming an
+  /// add that never happened.
+  Future<bool> addProduct({
     required String productId,
     required int quantity,
     String? sizeLabel,
     String? colorLabel,
   }) {
-    final next = (_addQueue ?? Future<void>.value()).then(
+    final next = (_addQueue ?? Future<void>.value()).then<bool>(
       (_) => _addProductNow(
         productId: productId,
         quantity: quantity,
@@ -276,18 +279,18 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
         colorLabel: colorLabel,
       ),
     );
-    _addQueue = next.catchError((Object _) {});
+    _addQueue = next.catchError((Object _) => false);
     return next;
   }
 
-  Future<void> _addProductNow({
+  Future<bool> _addProductNow({
     required String productId,
     required int quantity,
     String? sizeLabel,
     String? colorLabel,
   }) async {
     final userId = state.userId ?? userIdProvider?.call();
-    if (userId == null) return;
+    if (userId == null) return false;
     if (state.userId == null) {
       // An add before the first load adopts the host's user, so the cart
       // screen that opens next is that user's cart and holds this line.
@@ -306,7 +309,7 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
     if (existing != null && existing.isNotEmpty) {
       final line = existing.first;
       await changeQuantity(line.id, line.quantity + quantity);
-      return;
+      return true;
     }
     try {
       final cart = await _repository.add(
@@ -319,8 +322,10 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
         cityId: state.selectedCity?.id,
       );
       emit(state.copyWith(status: StoreCartStatus.ready, cart: cart));
+      return true;
     } on StoreCartException catch (e) {
       emit(state.copyWith(errorMessage: () => e.message));
+      return false;
     }
   }
 
