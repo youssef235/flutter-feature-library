@@ -11,5 +11,12 @@ import 'package:material_ui/material_ui.dart';
 /// Replacing the stack up to its root is deliberate: the rail is a top-level
 /// destination, so pressing it from inside an app or after a deep link must
 /// land on that page and leave no stale app screen above it.
+/// The rail's way to the platform home screen: the hero, «ابنِ تطبيقك مجانًا»
+/// and the signed-in name. Replacing the stack up to its root is deliberate: it
+/// is a top-level destination, so pressing it from inside an app must land there
+/// and leave no stale app screen above it.
+void dashGoHome(BuildContext context) =>
+    Navigator.of(context).pushNamedAndRemoveUntil('/home', (_) => false);
+
 void dashGoApps(BuildContext context) =>
     Navigator.of(context).pushNamedAndRemoveUntil('/apps', (_) => false);

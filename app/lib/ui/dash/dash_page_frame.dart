@@ -50,6 +50,7 @@ class DashPageFrame extends StatelessWidget {
           crumbs: crumbs,
           active: active,
           store: store,
+          onHome: () => dashGoHome(context),
           onNewApp: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) =>

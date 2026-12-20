@@ -35,6 +35,7 @@ class AccountPage extends StatelessWidget {
           crumbs: const ['لوحة التحكم', 'حسابي'],
           active: 'account',
           store: store,
+          onHome: () => dashGoHome(context),
           onNewApp: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) =>

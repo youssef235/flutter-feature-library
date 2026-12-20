@@ -109,6 +109,7 @@ class _DashAppsPageState extends State<DashAppsPage> {
             store: widget.store,
             onNewApp: _newApp,
             onSignOut: auth?.cubit.signOut,
+            onHome: () => dashGoHome(context),
             onApps: () {},
             onAccount: () => _open(
               AccountPage(store: widget.store, features: widget.features),
