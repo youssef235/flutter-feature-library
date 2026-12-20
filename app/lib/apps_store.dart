@@ -1630,7 +1630,7 @@ class AppsStore extends ChangeNotifier {
       );
       if (tail != null) {
         _logTails[buildId] = tail;
-        notifyListeners();
+        if (!_disposed) notifyListeners();
       } else {
         _noLogBuilds.add(buildId);
       }
@@ -1682,6 +1682,9 @@ class AppsStore extends ChangeNotifier {
 
   bool _polling = false;
 
+  /// Set by [dispose]: a poll already in flight must not touch a dead store.
+  bool _disposed = false;
+
   Future<void> _poll() async {
     if (_polling) return;
     _polling = true;
@@ -1689,6 +1692,7 @@ class AppsStore extends ChangeNotifier {
       await Future.wait([
         for (final a in _apps.where((a) => a.building)) _refreshBuild(a),
       ]);
+      if (_disposed) return;
       notifyListeners();
       // The build that just turned terminal stops the timer here instead of
       // leaving it to ask a question whose answer cannot change.
@@ -2000,6 +2004,10 @@ class AppsStore extends ChangeNotifier {
 
   @override
   void dispose() {
+    // A poll that was already in flight when the screen went away must not
+    // notify a store that is gone: that is a red screen in release and a
+    // "used after being disposed" crash in tests.
+    _disposed = true;
     _poller?.cancel();
     super.dispose();
   }
