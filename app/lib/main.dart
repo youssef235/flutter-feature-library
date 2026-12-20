@@ -1621,6 +1621,12 @@ class _BannaAppState extends State<BannaApp> {
               ? ComponentsScreen(features: _enabled, appName: BuildConfig.title)
               : PlatformHomePage(features: widget.features),
           // The client's apps (the former home page, unchanged).
+          // The onboarding screen is gone (his decision, 20 Dec). An old link
+          // to it opens the home screen, and a signed-out visitor meets the
+          // sign-in page there like on any other platform screen.
+          '/welcome': (_) => BuildConfig.isGenerated
+              ? ComponentsScreen(features: _enabled, appName: BuildConfig.title)
+              : PlatformHomePage(features: widget.features),
           '/apps': (_) => BuildConfig.isGenerated
               ? ComponentsScreen(features: _enabled, appName: BuildConfig.title)
               : DashAppsPage(
