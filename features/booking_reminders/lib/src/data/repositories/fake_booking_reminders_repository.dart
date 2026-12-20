@@ -1,14 +1,51 @@
+import 'dart:convert';
+
+import 'package:app_core/app_core.dart';
+
 import '../../domain/entities/reminders.dart';
 import '../../domain/repositories/booking_reminders_repository.dart';
 
 /// Offline reminders with the backend defaults (all switches on).
+///
+/// The switches are kept in the host's own store, so a preview that reloads
+/// the page shows what the customer left behind, exactly as the backend
+/// would answer after a reload.
 final class FakeBookingRemindersRepository
     implements BookingRemindersRepository {
+  FakeBookingRemindersRepository({KeyValueStore? storage}) : _storage = storage;
+
   static const _delay = Duration(milliseconds: 50);
+  static const _key = 'booking_reminders.settings.v1';
+
+  final KeyValueStore? _storage;
 
   bool _dayBefore = true;
   bool _twoHours = true;
   bool _travel = true;
+
+  void _readStored() {
+    final raw = _storage?.read(_key);
+    if (raw == null || raw.isEmpty) return;
+    try {
+      final json = jsonDecode(raw) as Map<String, dynamic>;
+      _dayBefore = (json['dayBefore'] as bool?) ?? _dayBefore;
+      _twoHours = (json['twoHours'] as bool?) ?? _twoHours;
+      _travel = (json['travelAlert'] as bool?) ?? _travel;
+    } catch (_) {
+      // A store that no longer parses is not worth failing the screen over.
+    }
+  }
+
+  Future<void> _writeStored() async {
+    await _storage?.write(
+      _key,
+      jsonEncode({
+        'dayBefore': _dayBefore,
+        'twoHours': _twoHours,
+        'travelAlert': _travel,
+      }),
+    );
+  }
 
   RemindersView _view() => RemindersView(
     enabledCount:
@@ -41,6 +78,7 @@ final class FakeBookingRemindersRepository
   @override
   Future<RemindersView> load(String userId) async {
     await Future<void>.delayed(_delay);
+    _readStored();
     return _view();
   }
 
@@ -55,6 +93,7 @@ final class FakeBookingRemindersRepository
     _dayBefore = dayBefore;
     _twoHours = twoHours;
     _travel = travelAlert;
+    await _writeStored();
     return _view();
   }
 }

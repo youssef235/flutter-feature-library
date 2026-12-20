@@ -520,7 +520,8 @@
      "file": "bookings/bookings_reminders_link.dart",
      "requires": [
       "booking_reminders",
-      "my_bookings"
+      "my_bookings",
+      "booking_payment"
      ]
     },
     {

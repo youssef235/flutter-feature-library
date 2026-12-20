@@ -215,6 +215,13 @@ final class _Action extends StatelessWidget {
               style: MidnightType.meta.copyWith(color: Midnight.action),
             ),
           ),
+          TextButton(
+            onPressed: cubit.reminders,
+            child: Text(
+              'ضبط التذكير',
+              style: MidnightType.meta.copyWith(color: Midnight.action),
+            ),
+          ),
         ],
       );
     }

@@ -27,6 +27,7 @@ final class BookingRemindersFeature extends FeatureModule {
   String userId;
 
   final BookingRemindersRepository? _repositoryOverride;
+  late final KeyValueStore _storage;
   late final BookingRemindersCubit _cubit;
 
   BookingRemindersCubit get cubit => _cubit;
@@ -42,11 +43,17 @@ final class BookingRemindersFeature extends FeatureModule {
 
   @override
   void init(FeatureContext context) {
+    _storage = context.storage;
     _cubit = BookingRemindersCubit(
-      repository: _repositoryOverride ?? FakeBookingRemindersRepository(),
+      repository:
+          _repositoryOverride ??
+          FakeBookingRemindersRepository(storage: context.storage),
       eventBus: context.eventBus,
     );
   }
+
+  /// Where the preview keeps the switches between reloads.
+  KeyValueStore get storage => _storage;
 
   void loadFor(String userId) {
     this.userId = userId;

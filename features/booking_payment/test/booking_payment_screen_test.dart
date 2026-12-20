@@ -115,6 +115,7 @@ void main() {
       await tester.pump(const Duration(seconds: 3));
     }
     expect(find.text('شوف حجوزاتي'), findsOneWidget);
+    expect(find.text('ضبط التذكير'), findsOneWidget);
     // Paying must not wipe the booking the screen is about.
     expect(find.text('حلاقة + ذقن'), findsOneWidget);
     expect(find.text('صالون إنجانس'), findsOneWidget);
