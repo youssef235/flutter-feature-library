@@ -1078,7 +1078,11 @@ class _BannaAppState extends State<BannaApp> {
     if (name == AuthFeature.loginRoute || name == AuthFeature.registerRoute) {
       return null;
     }
-    if (name == '/welcome') return null;
+    // The landing page is a real destination while signed in: «الموقع العام»
+    // in the dashboard opens it in a new tab. Ignoring it here sent a
+    // signed-in visitor straight back to the dashboard, so the link opened a
+    // second copy of the same screen.
+    if (name == '/welcome') return '/welcome';
     return name;
   }
 
