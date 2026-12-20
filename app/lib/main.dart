@@ -525,8 +525,16 @@ Future<void> main() async {
     storeCatalog.cartCount = count;
     // The add resolves its user through this hook, so a first add before the
     // cart screen ever opened lands on the signed-in customer instead of being
-    // dropped. In a preview that customer is the one PreviewSession signed in.
-    storeCart.userIdProvider = () => PreviewSession.userId;
+    // dropped. The preview customer comes from PreviewSession; a preview that
+    // signed in through the auth feature (the template's own demo customer)
+    // answers from that session, which is the one the app is really using.
+    storeCart.userIdProvider = () {
+      final preview = PreviewSession.userId;
+      if (preview != null) return preview;
+      final auth = features.whereType<AuthFeature>().firstOrNull;
+      final state = auth?.cubit.state;
+      return state is AuthSignedIn ? state.session.userId : null;
+    };
     storeCatalog.onAddToCart = (product) =>
         storeCart.cubit.addProduct(productId: product.id, quantity: 1);
     // The cart is bound to the signed-in customer in onSessionStarted, never
