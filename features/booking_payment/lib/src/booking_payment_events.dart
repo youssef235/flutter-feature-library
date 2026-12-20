@@ -29,3 +29,11 @@ final class BookingDepositDone extends AppEvent {
 
   final String bookingNumber;
 }
+
+/// The customer asked for the reminder settings from a paid deposit. The
+/// host owns that screen; this feature only asks (rule 11).
+final class BookingDepositRemindersRequested extends AppEvent {
+  const BookingDepositRemindersRequested({required this.bookingNumber});
+
+  final String bookingNumber;
+}

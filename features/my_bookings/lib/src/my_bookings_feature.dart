@@ -26,6 +26,10 @@ final class MyBookingsFeature extends FeatureModule {
   /// The signed-in user; updated by [loadFor] so routes built later use it.
   String userId;
 
+  /// The host's way into تذكيرات المواعيد: the list draws the bell only when
+  /// a host set this (rule 11 - the list never imports the reminders).
+  VoidCallback? onReminders;
+
   final MyBookingsRepository? _repositoryOverride;
   late final MyBookingsRepository _repository;
   late final MyBookingsCubit _cubit;
@@ -60,7 +64,11 @@ final class MyBookingsFeature extends FeatureModule {
   Map<String, WidgetBuilder> get routes => {
     homeRoute: (_) => BlocProvider.value(
       value: _cubit,
-      child: MyBookingsScreen(config: config, userId: userId),
+      child: MyBookingsScreen(
+        config: config,
+        userId: userId,
+        onReminders: () => onReminders?.call(),
+      ),
     ),
   };
 

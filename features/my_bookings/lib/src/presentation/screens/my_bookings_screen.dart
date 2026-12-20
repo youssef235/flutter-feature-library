@@ -14,10 +14,14 @@ class MyBookingsScreen extends StatelessWidget {
     super.key,
     required this.config,
     required this.userId,
+    this.onReminders,
   });
 
   final MyBookingsConfig config;
   final String userId;
+
+  /// Draws the bell in the bar when a host offers تذكيرات المواعيد.
+  final VoidCallback? onReminders;
 
   static const _tabs = [
     (MyBookingsTab.upcoming, 'قادمة'),
@@ -49,7 +53,20 @@ class MyBookingsScreen extends StatelessWidget {
         child: SafeArea(
           child: Column(
             children: [
-              const MidnightAppBar(title: 'حجوزاتي'),
+              MidnightAppBar(
+                title: 'حجوزاتي',
+                trailing: onReminders == null
+                    ? null
+                    : IconButton(
+                        key: const Key('bookings.reminders'),
+                        tooltip: 'تذكيرات المواعيد',
+                        onPressed: onReminders,
+                        icon: Icon(
+                          Icons.notifications_none,
+                          color: Midnight.ink,
+                        ),
+                      ),
+              ),
               Expanded(
                 child: BlocBuilder<MyBookingsCubit, MyBookingsState>(
                   builder: (context, state) {

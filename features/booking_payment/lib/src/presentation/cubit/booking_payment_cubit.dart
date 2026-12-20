@@ -74,6 +74,11 @@ final class BookingPaymentCubit extends Cubit<BookingPaymentState> {
   void done() =>
       _eventBus.emit(BookingDepositDone(bookingNumber: state.bookingNumber));
 
+  /// «ضبط التذكير»: the booking is paid, the host owns the reminder screen.
+  void reminders() => _eventBus.emit(
+    BookingDepositRemindersRequested(bookingNumber: state.bookingNumber),
+  );
+
   /// The pay tap: create the intent and start reading it back. Nothing is
   /// claimed as paid until the server says PAID.
   Future<void> pay() async {
