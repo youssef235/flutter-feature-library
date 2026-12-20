@@ -21,9 +21,11 @@
 /fallback/notosans/*       /fallback/pack/NotoSans-Regular.woff2        200
 /fallback/*                /fallback/pack/NotoSansArabic.woff2          200
 
-# Google sends the browser back to exactly the address registered on the OAuth
-# client: /auth-callback.html. Pages' clean-URL rule answers that with a 308 to
-# /auth-callback, and a redirect between Google and the token is one more thing
-# that can drop the fragment on the browser we are fixing (iOS Safari). This
-# rewrite serves the file at the registered address, with no redirect.
-/auth-callback.html        /auth-callback.html     200
+# Google returns the browser to the exact address registered on the OAuth
+# client, /auth-callback.html, and Pages' clean-URL rule answers that with a
+# 308 to /auth-callback. That is left alone on purpose: a 200 rewrite of the
+# same path is ignored here (tried, still 308), and the redirect is harmless
+# because a 308 carries the request's fragment to the target, which is where
+# Google puts the ID token. Measured, not assumed: opening
+# /auth-callback.html#id_token=…&state=… with the 308 in place stored the
+# token and landed on #/apps.
