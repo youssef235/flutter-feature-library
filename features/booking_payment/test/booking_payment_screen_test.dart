@@ -94,7 +94,13 @@ void main() {
         paysAfter: Duration.zero,
       ),
     )..init(FeatureContext(eventBus: bus, storage: InMemoryKeyValueStore()));
-    feature.cubit.loadFor('u1', bookingNumber: 'bk-1', payNowEgp: 30);
+    feature.cubit.loadFor(
+      'u1',
+      bookingNumber: 'bk-1',
+      payNowEgp: 30,
+      serviceName: 'حلاقة + ذقن',
+      venueName: 'صالون إنجانس',
+    );
     await tester.pumpWidget(
       MaterialApp(
         home: BlocProvider.value(
@@ -109,6 +115,9 @@ void main() {
       await tester.pump(const Duration(seconds: 3));
     }
     expect(find.text('شوف حجوزاتي'), findsOneWidget);
+    // Paying must not wipe the booking the screen is about.
+    expect(find.text('حلاقة + ذقن'), findsOneWidget);
+    expect(find.text('صالون إنجانس'), findsOneWidget);
     await tester.tap(find.text('شوف حجوزاتي'));
     await tester.pump();
     expect(done.single.bookingNumber, 'bk-1');
