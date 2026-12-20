@@ -13,13 +13,11 @@ const String _stateKey = 'banna.google.state';
 /// Chrome on iOS is WebKit too, so the user agent is what decides, not the
 /// brand on the icon.
 bool googleRedirectPreferred() {
-  final ua = web.window.navigator.userAgent;
-  final ios = RegExp(r'iPhone|iPad|iPod').hasMatch(ua);
-  final android = RegExp(r'Android').hasMatch(ua);
-  final webkitOnly = ua.contains('AppleWebKit') &&
-      !RegExp(r'Chrome|CriOS|Chromium|Edg|OPR|Firefox|FxiOS').hasMatch(ua);
-  // Android's Chrome completes the popup, so it keeps the SDK button.
-  return ios || (!android && webkitOnly);
+  // iOS and iPadOS only: every browser there is WebKit under the hood, so
+  // Chrome on an iPhone has the same dead popup. Desktop Safari keeps Google's
+  // own button, because the popup does come back there and a whole-page
+  // navigation is the bigger change of the two.
+  return RegExp(r'iPhone|iPad|iPod').hasMatch(web.window.navigator.userAgent);
 }
 
 String _random(int bytes) {
