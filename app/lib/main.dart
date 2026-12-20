@@ -523,6 +523,10 @@ Future<void> main() async {
       (state) => count.value = state.cart?.itemCount ?? 0,
     );
     storeCatalog.cartCount = count;
+    // The add resolves its user through this hook, so a first add before the
+    // cart screen ever opened lands on the signed-in customer instead of being
+    // dropped. In a preview that customer is the one PreviewSession signed in.
+    storeCart.userIdProvider = () => PreviewSession.userId;
     storeCatalog.onAddToCart = (product) =>
         storeCart.cubit.addProduct(productId: product.id, quantity: 1);
     // The cart is bound to the signed-in customer in onSessionStarted, never
