@@ -23,7 +23,7 @@ import 'build_config.dart';
 ///
 /// So this file has one entry per fake that duplicates a setting, and nothing
 /// else: a new one belongs here, not inline in main.dart.
-StoreCartRepository previewStoreCartRepository({required bool seeded}) =>
+FakeStoreCartRepository previewStoreCartRepository({required bool seeded}) =>
     FakeStoreCartRepository(
       seeded: seeded,
       freeShippingThreshold: storeCartConfig.freeShippingThreshold,

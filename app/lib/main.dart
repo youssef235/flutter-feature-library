@@ -277,6 +277,13 @@ Future<void> main() async {
       ),
     ),
   )..init(context);
+  // The preview's cart is the in-memory fake, which knows only the store
+  // demo's eight products. It is priced from the app's own catalog once that
+  // feature is built (see the wiring below): a pharmacy's sunscreen was
+  // refused with «المنتج ده مش موجود» and the add said it failed.
+  final previewCartRepo = previewMode && embed.ownerAppId == null
+      ? previewStoreCartRepository(seeded: false)
+      : null;
   final features = <FeatureModule>[
     AuthFeature(
       config: () {
@@ -437,10 +444,7 @@ Future<void> main() async {
       // cart is the real one: on the fake, «أضف للسلة» was dropped and the
       // cart opened empty while the product page said it was added.
       repository: previewMode && embed.ownerAppId == null
-          // The owner's free-shipping threshold, not the fake's default: the
-          // fake prices the cart, so a default here showed 5,000 in the
-          // preview of an app that chose 3,000.
-          ? previewStoreCartRepository(seeded: false)
+          ? previewCartRepo
           : apiClient == null
           ? null
           : SpringBootStoreCartRepository(apiClient: apiClient),
@@ -523,6 +527,18 @@ Future<void> main() async {
       (state) => count.value = state.cart?.itemCount ?? 0,
     );
     storeCatalog.cartCount = count;
+    // A preview cart prices its lines from the app's own catalog: the fake
+    // only carries the store demo's products, so every pharmacy or clinic
+    // product was refused before this.
+    previewCartRepo?.productLookup = (productId) {
+      final product = storeCatalog.cubit.productById(productId);
+      if (product == null) return null;
+      return (
+        name: product.name,
+        price: product.price,
+        old: product.oldPrice,
+      );
+    };
     // The add resolves its user through this hook, so a first add before the
     // cart screen ever opened lands on the signed-in customer instead of being
     // dropped. The preview customer comes from PreviewSession; a preview that

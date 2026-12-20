@@ -1,14 +1,26 @@
 import '../../domain/entities/store_cart.dart';
 import '../../domain/repositories/store_cart_repository.dart';
 
+/// A price for a product this fake does not carry: the app's own catalog, in
+/// the shape the cart prices a line from (name, price, and the old price the
+/// season discount is computed from).
+typedef FakeProductLookup =
+    ({String name, double price, double? old})? Function(String productId);
+
 /// Offline store cart seeded with the design s6's exact lines. Mirrors the
 /// backend's pricing: season discount from old prices, free shipping over
 /// the threshold, prices resolved from the catalog, never the client.
+///
+/// The catalog it prices from is the store demo's eight products. A template
+/// preview shows another app's catalog (a pharmacy's sunscreen, a clinic's
+/// service), so the host can pass [FakeProductLookup] and a line it does not
+/// know is priced from that app's own catalog instead of being refused.
 final class FakeStoreCartRepository implements StoreCartRepository {
   FakeStoreCartRepository({
     double freeShippingThreshold = 5000,
     bool seeded = true,
     List<StoreShippingCity>? cities,
+    this.productLookup,
   }) : _threshold = freeShippingThreshold,
        _seeded = seeded,
        _cities = cities ?? _seedCities;
@@ -19,6 +31,10 @@ final class FakeStoreCartRepository implements StoreCartRepository {
   ];
 
   final List<StoreShippingCity> _cities;
+
+  /// Prices the products this fake's own demo catalog does not hold. The host
+  /// sets it once it has the app's catalog in hand.
+  FakeProductLookup? productLookup;
 
   final List<StoreAddress> _addresses = [];
 
@@ -184,7 +200,7 @@ final class FakeStoreCartRepository implements StoreCartRepository {
     String? cityId,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 50));
-    final product = _catalog[productId];
+    final product = _catalog[productId] ?? productLookup?.call(productId);
     if (product == null) {
       throw const StoreCartException('product_not_found', 'المنتج ده مش موجود');
     }
