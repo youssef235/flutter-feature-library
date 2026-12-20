@@ -51,6 +51,18 @@ for gs in (n for n in names if n.endswith("google-services.json")):
 readme = z.read(pre + "README-EXPORT.md").decode()
 if "android/app/google-services.json" not in readme:
     print("FAIL README does not say where google-services.json goes"); sys.exit(1)
+# The first file the recipient opens answers his five questions in his own
+# language, not "A new Flutter project".
+short = z.read(pre + "README.md").decode()
+for needle in ("flutter run -t lib/main_generated.dart", "packages/features/",
+               "packages/core/lib/src/theme/", "API_BASE_URL",
+               "google-services.json", "lib/host/generated_app.dart"):
+    if needle not in short:
+        print("FAIL README.md is missing", needle); sys.exit(1)
+if "A new Flutter project" in short:
+    print("FAIL README.md is still the Flutter boilerplate"); sys.exit(1)
+if not any("\u0600" <= c <= "\u06ff" for c in short):
+    print("FAIL README.md is not in the recipient's language"); sys.exit(1)
 PY
 # blank is the open template: it exports, and one app may hold the features of
 # two groups (a store that also takes table bookings).
