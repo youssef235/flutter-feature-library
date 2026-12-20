@@ -136,7 +136,6 @@ class WelcomePage extends StatelessWidget {
             padding: EdgeInsets.fromLTRB(pad / 2, 10, pad / 2, 0),
             children: [
               _hero(wide),
-              _logos(),
               _about(pad, wide),
               _bento(pad, wide),
               _steps(pad, wide),
@@ -335,41 +334,6 @@ class WelcomePage extends StatelessWidget {
       ),
     );
   }
-
-  Widget _logos() => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 26),
-    child: Column(
-      children: [
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 28,
-          runSpacing: 10,
-          children: [
-            for (var i = 1; i <= 5; i++)
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.hexagon_outlined, color: Color(0xFFB0B5BF)),
-                  const SizedBox(width: 6),
-                  Text(
-                    'شعار مثال $i',
-                    style: const TextStyle(
-                      color: Color(0xFFB0B5BF),
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ],
-              ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        const Text(
-          'أمثلة للتصميم فقط، مش عملاء حقيقيين',
-          style: TextStyle(color: _W.body, fontSize: 11),
-        ),
-      ],
-    ),
-  );
 
   Widget _about(double pad, bool wide) => Padding(
     padding: EdgeInsets.fromLTRB(pad, 20, pad, 30),
