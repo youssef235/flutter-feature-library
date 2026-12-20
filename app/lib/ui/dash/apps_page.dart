@@ -108,6 +108,7 @@ class _DashAppsPageState extends State<DashAppsPage> {
             active: 'apps',
             store: widget.store,
             onNewApp: _newApp,
+            onSignOut: auth?.cubit.signOut,
             onHome: () =>
                 Navigator.of(context)
                     .pushNamedAndRemoveUntil('/home', (_) => false),

@@ -210,6 +210,7 @@ class DashShell extends StatelessWidget {
     this.store,
     this.header,
     this.onNewApp,
+    this.onSignOut,
     required this.onHome,
     required this.onApps,
     required this.onAccount,
@@ -240,6 +241,11 @@ class DashShell extends StatelessWidget {
   /// A bar pinned under the top bar that does not scroll with the screen.
   final Widget? header;
   final VoidCallback? onNewApp;
+
+  /// Signs the owner out of the dashboard. Signing in now lands on تطبيقاتي,
+  /// so the way out has to live here: the landing page that used to carry it
+  /// is no longer where a finished sign-in stops.
+  final VoidCallback? onSignOut;
 
   /// The three rail destinations. Required on purpose: a screen that forgot
   /// one used to get an empty callback, and the item looked broken instead of
@@ -321,6 +327,7 @@ class DashShell extends StatelessWidget {
                     onHome: onHome,
                     onApps: onApps,
                     onAccount: onAccount,
+                    onSignOut: onSignOut,
                   ),
               ],
             );
@@ -334,6 +341,7 @@ class DashShell extends StatelessWidget {
                   count: count,
                   active: active,
                   onNew: onNewApp,
+                  onSignOut: onSignOut,
                   onHome: onHome,
                   onApps: onApps,
                   onAccount: onAccount,
@@ -360,6 +368,7 @@ class _Sidebar extends StatelessWidget {
     required this.active,
     this.count,
     this.onNew,
+    this.onSignOut,
     required this.onHome,
     required this.onApps,
     required this.onAccount,
@@ -370,6 +379,7 @@ class _Sidebar extends StatelessWidget {
   final String active;
   final int? count;
   final VoidCallback? onNew;
+  final VoidCallback? onSignOut;
   final VoidCallback onHome;
   final VoidCallback onApps;
   final VoidCallback onAccount;
@@ -463,6 +473,34 @@ class _Sidebar extends StatelessWidget {
               ],
             ),
           ),
+          if (onSignOut != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  key: const Key('dash.signOut'),
+                  onTap: onSignOut,
+                  borderRadius: BorderRadius.circular(8),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 8,
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(Icons.logout, size: 15, color: t.muted),
+                        const SizedBox(width: 8),
+                        Text(
+                          'تسجيل الخروج',
+                          style: t.p(11.5, FontWeight.w500, t.muted),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -781,6 +819,7 @@ class _BottomBar extends StatelessWidget {
     this.onHome,
     this.onApps,
     this.onAccount,
+    this.onSignOut,
   });
 
   final Dash t;
@@ -788,6 +827,7 @@ class _BottomBar extends StatelessWidget {
   final VoidCallback? onHome;
   final VoidCallback? onApps;
   final VoidCallback? onAccount;
+  final VoidCallback? onSignOut;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -819,6 +859,15 @@ class _BottomBar extends StatelessWidget {
           active: active == 'account',
           onTap: onAccount,
         ),
+        if (onSignOut != null)
+          _NavCell(
+            t,
+            key: const Key('dash.signOut'),
+            label: 'خروج',
+            icon: Icons.logout,
+            active: false,
+            onTap: onSignOut,
+          ),
       ],
     ),
   );
@@ -827,6 +876,7 @@ class _BottomBar extends StatelessWidget {
 class _NavCell extends StatelessWidget {
   const _NavCell(
     this.t, {
+    super.key,
     required this.label,
     required this.icon,
     required this.active,

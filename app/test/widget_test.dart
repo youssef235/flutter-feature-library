@@ -38,13 +38,15 @@ void main() {
     await tester.tap(find.byKey(const Key('auth.submit')));
     await tester.pumpAndSettle();
 
-    // The host reacted to UserSignedIn and swapped in its Arabic home screen.
+    // The host reacted to UserSignedIn and swapped in the person's own apps
+    // (تطبيقاتي), not the marketing landing page: a finished sign-in has to
+    // look like one.
     expect(find.text('تطبيقاتي'), findsWidgets);
-    expect(find.byKey(const Key('home.signOut')), findsOneWidget);
+    expect(find.byKey(const Key('dash.signOut')), findsOneWidget);
   });
 
   testWidgets(
-    'regression: registering lands on home, and the account can sign in '
+    'regression: registering lands on تطبيقاتي, and the account can sign in '
     'after signing out',
     (tester) async {
       tester.view.physicalSize = const Size(1400, 1800);
@@ -69,12 +71,13 @@ void main() {
       await tester.tap(find.byKey(const Key('auth.submit')));
       await tester.pumpAndSettle();
 
-      // Regression check: success must land on home, never back on login.
+      // Regression check: success must land on the person's apps, never back
+      // on login and never on the public landing page.
       expect(find.text('تطبيقاتي'), findsWidgets);
       expect(find.text('أهلًا بعودتك'), findsNothing);
 
       // Sign out, then sign in with the account created moments ago.
-      await tester.tap(find.byKey(const Key('home.signOut')));
+      await tester.tap(find.byKey(const Key('dash.signOut')));
       await tester.pumpAndSettle();
       expect(find.text('أهلًا بعودتك'), findsOneWidget);
 

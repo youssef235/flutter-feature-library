@@ -911,11 +911,17 @@ class _BannaAppState extends State<BannaApp> {
             .firstOrNull
             ?.onUserSignedIn(uid);
         // A signed-out visitor who opened an app link lands on it after
-        // signing in; anyone else goes home.
+        // signing in; anyone else lands on his own apps.
+        //
+        // It used to be '/home', and that was right while '/home' was the
+        // dashboard. '/home' is the public landing page now, so finishing a
+        // sign-in dropped the person back on the marketing page with no sign
+        // that he was signed in at all — reported on 20 Dec as "a white page
+        // and no login". The dashboard is '/apps'.
         final pending = _pendingLink;
         _pendingLink = null;
         _navigatorKey.currentState?.pushNamedAndRemoveUntil(
-          pending ?? '/home',
+          afterSignInRoute(pending),
           (_) => false,
         );
       },
@@ -1633,6 +1639,11 @@ class _BannaAppState extends State<BannaApp> {
     );
   }
 }
+
+/// Where a finished sign-in lands: the app the person was opening, or his own
+/// apps. Never '/home': that is the public landing page, and landing there
+/// after signing in is what made a completed sign-in look like no sign-in.
+String afterSignInRoute(String? pending) => pending ?? '/apps';
 
 /// Sends the app to [target] without drawing anything in between. Used for an
 /// address the generated app does not contain: no text, no error, just home.

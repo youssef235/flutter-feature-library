@@ -13,6 +13,8 @@
   Cache-Control: no-cache
 /flutter_service_worker.js
   Cache-Control: no-cache
+/service_worker.js
+  Cache-Control: no-cache
 /version.txt
   Cache-Control: no-cache
 /version.json
