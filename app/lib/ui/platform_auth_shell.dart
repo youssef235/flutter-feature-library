@@ -563,8 +563,11 @@ class GoogleContinueButton extends StatelessWidget {
                     letterSpacing: 0.25,
                   ),
                 ),
-              const PositionedDirectional(
-                start: 12,
+              // Left, not start: Google draws its G on the left in every
+              // locale, including Arabic, and the button has to look like
+              // Google's.
+              const Positioned(
+                left: 12,
                 child: SizedBox(
                   width: 18,
                   height: 18,
