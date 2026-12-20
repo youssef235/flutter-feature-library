@@ -482,11 +482,14 @@ class _PlatformLoginPageState extends State<PlatformLoginPage> {
       // Google's own button cannot be told to do a redirect, so on iOS the
       // same button is drawn here and the page navigates instead.
       return LayoutBuilder(
-        builder: (context, box) => GoogleContinueButton(
-          copy: copy,
-          busy: _googleBusy,
-          width: math.min(box.maxWidth, 400.0),
-          onPressed: _googleRedirect,
+        builder: (context, box) => Align(
+          alignment: Alignment.center,
+          child: GoogleContinueButton(
+            copy: copy,
+            busy: _googleBusy,
+            width: math.min(box.maxWidth, 400.0),
+            onPressed: _googleRedirect,
+          ),
         ),
       );
     }
