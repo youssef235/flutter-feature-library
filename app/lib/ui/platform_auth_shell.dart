@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../auth/google_sign_in.dart';
@@ -47,6 +49,12 @@ class AuthCopy {
     'One minute and you start building your first app — no credit card.',
   );
   String get google => _s('المتابعة بحساب Google', 'Continue with Google');
+
+  /// The wording Google's own rendered button uses, for the button we draw on
+  /// iOS (see [GoogleContinueButton]). The look has to be Google's, so the
+  /// words are Google's too.
+  String get googleContinueWith =>
+      _s('متابعة باستخدام Google', 'Continue with Google');
   String get orEmail => _s('أو بالبريد الإلكتروني', 'or with your email');
   String get orSeparator => _s('أو', 'or');
   String get email => _s('البريد الإلكتروني', 'Email');
@@ -493,6 +501,135 @@ InputDecoration authFieldDecoration(String label, {Widget? suffix}) =>
 /// [onPressed] is the page's Google sign-in; without one the button says so
 /// honestly instead of pretending, which is what a build without the client id
 /// shows.
+/// Google's own button, drawn by us.
+///
+/// On iOS Safari Google's rendered button opens a popup that never comes back,
+/// so that button navigates the whole page instead — and it has to keep looking
+/// exactly like Google's: 40px tall, 20px radius, #DADCE0 border, the
+/// four-colour G on the left, the label centred, 14/w500 in #3C4043. Anything
+/// else is a visible change to a screen he approved.
+class GoogleContinueButton extends StatelessWidget {
+  const GoogleContinueButton({
+    super.key,
+    required this.copy,
+    this.onPressed,
+    this.busy = false,
+    this.width,
+  });
+
+  final AuthCopy copy;
+  final VoidCallback? onPressed;
+  final bool busy;
+  final double? width;
+
+  static const Color _ink = Color(0xFF3C4043);
+  static const Color _border = Color(0xFFDADCE0);
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 40,
+      width: width ?? double.infinity,
+      child: Material(
+        color: Colors.white,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: _border),
+        ),
+        child: InkWell(
+          key: const Key('auth.social.google.redirect'),
+          onTap: busy ? null : onPressed,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              if (busy)
+                Text(
+                  copy.googleWorking,
+                  style: const TextStyle(
+                    color: _ink,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                  ),
+                )
+              else
+                Text(
+                  copy.googleContinueWith,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: _ink,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    letterSpacing: 0.25,
+                  ),
+                ),
+              const PositionedDirectional(
+                start: 12,
+                child: SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CustomPaint(painter: GoogleGMark()),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The four-colour G, drawn: red over the top-left, yellow under it, green
+/// along the bottom-right and blue from the bar up to the top-right, with the
+/// blue crossbar that makes it a G and not an O.
+class GoogleGMark extends CustomPainter {
+  const GoogleGMark();
+
+  static const Color _blue = Color(0xFF4285F4);
+  static const Color _red = Color(0xFFEA4335);
+  static const Color _yellow = Color(0xFFFBBC05);
+  static const Color _green = Color(0xFF34A853);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final side = size.shortestSide;
+    final stroke = side * 0.22;
+    final rect = Rect.fromLTWH(0, 0, side, side).deflate(stroke / 2);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.butt;
+    void arc(Color c, double from, double to) {
+      canvas.drawArc(
+        rect,
+        from * math.pi / 180,
+        (to - from) * math.pi / 180,
+        false,
+        paint..color = c,
+      );
+    }
+
+    arc(_green, 2, 72);
+    arc(_yellow, 72, 190);
+    arc(_red, 190, 281);
+    arc(_blue, 281, 360);
+    // The crossbar: from the middle to the outer edge, the thickness of the
+    // ring, so the G closes on the right instead of reading as an O.
+    canvas.drawRect(
+      Rect.fromLTRB(
+        side / 2,
+        side / 2 - stroke / 2,
+        side,
+        side / 2 + stroke / 2,
+      ),
+      Paint()..color = _blue,
+    );
+  }
+
+  @override
+  bool shouldRepaint(GoogleGMark oldDelegate) => false;
+}
+
 class GoogleSignInButton extends StatelessWidget {
   const GoogleSignInButton({
     super.key,

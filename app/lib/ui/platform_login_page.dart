@@ -479,10 +479,15 @@ class _PlatformLoginPageState extends State<PlatformLoginPage> {
   /// it from the press until the session exists.
   Widget _googleSlot(AuthCopy copy) {
     if (_redirectGoogle) {
-      return GoogleSignInButton(
-        copy: copy,
-        busy: _googleBusy,
-        onPressed: _googleRedirect,
+      // Google's own button cannot be told to do a redirect, so on iOS the
+      // same button is drawn here and the page navigates instead.
+      return LayoutBuilder(
+        builder: (context, box) => GoogleContinueButton(
+          copy: copy,
+          busy: _googleBusy,
+          width: math.min(box.maxWidth, 400.0),
+          onPressed: _googleRedirect,
+        ),
       );
     }
     if (!_googleAuth.usesSdkButton) {
