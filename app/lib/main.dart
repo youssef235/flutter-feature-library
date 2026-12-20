@@ -523,25 +523,28 @@ Future<void> main() async {
       (state) => count.value = state.cart?.itemCount ?? 0,
     );
     storeCatalog.cartCount = count;
-    // The add resolves its user through this hook, so a first add before the
-    // cart screen ever opened lands on the signed-in customer instead of being
-    // dropped. The preview customer comes from PreviewSession; a preview that
-    // signed in through the auth feature (the template's own demo customer)
-    // answers from that session, which is the one the app is really using.
-    storeCart.userIdProvider = () {
-      // The customer the app is signed in as comes first: in a template
-      // preview that is the app's own session, which is the id every other
-      // route already writes with. PreviewSession is the owner-app path.
-      final auth = features.whereType<AuthFeature>().firstOrNull;
-      final state = auth?.cubit.state;
-      final signedIn = state is AuthSignedIn ? state.session.userId : null;
-      return signedIn ?? PreviewSession.userId;
-    };
     storeCatalog.onAddToCart = (product) =>
         storeCart.cubit.addProduct(productId: product.id, quantity: 1);
-    // The cart is bound to the signed-in customer in onSessionStarted, never
-    // to a placeholder: the server refuses a write whose user id is not the
-    // token's own subject, so a literal 'preview' id made every add vanish.
+    // The product page's own button gets an answer, not a guess: the toast
+    // says «اتضاف» only when the cart really took the line.
+    storeCatalog.onAddRequest = (
+      product, {
+      required String sizeLabel,
+      required String colorLabel,
+      required int quantity,
+    }) => storeCart.cubit.addProduct(
+      productId: product.id,
+      quantity: quantity,
+      sizeLabel: sizeLabel,
+      colorLabel: colorLabel,
+    );
+    // A template preview has no signed-in user; without an id every add
+    // returns before touching the cart, so the button would do nothing. The
+    // owner's own app preview is signed in as that app's customer and loads
+    // its real cart through the host wiring instead.
+    if (previewMode && embed.ownerAppId == null) {
+      storeCart.loadFor('preview');
+    }
   }
 
   runApp(
@@ -719,7 +722,8 @@ class _BannaAppState extends State<BannaApp> {
           BlocBuilder<StoreOrdersCubit, StoreOrdersState>(
             bloc: ordersForPrescription.cubit,
             builder: (context, state) {
-              if (state.status == StoreOrdersStatus.loading) {
+              if (state.status == StoreOrdersStatus.idle ||
+                  state.status == StoreOrdersStatus.loading) {
                 return const SizedBox.shrink();
               }
               // The list arrives newest first, so the top order is the one a
@@ -727,11 +731,6 @@ class _BannaAppState extends State<BannaApp> {
               final latest = state.orders.isEmpty ? null : state.orders.first;
               return PrescriptionEntryCard(
                 orderNumber: latest?.number,
-                // Only a loaded list may say "no order yet". A preview with no
-                // session, or a read that failed, says where to go instead.
-                note: state.status == StoreOrdersStatus.ready
-                    ? null
-                    : 'ارفع صورة الروشتة من «طلباتي» بعد ما تعمل طلب.',
                 onUpload: latest == null
                     ? null
                     : () => _openPrescription(latest),
@@ -865,14 +864,6 @@ class _BannaAppState extends State<BannaApp> {
         _sessionUserId = uid;
         _customerName = session.displayName;
         unawaited(PushService.instance.start(uid));
-        // The store's cart and orders belong to this customer: binding them
-        // here is what makes an add persist and the home's prescription card
-        // read a real list instead of guessing.
-        widget.features.whereType<StoreCartFeature>().firstOrNull?.loadFor(uid);
-        widget.features
-            .whereType<StoreOrdersFeature>()
-            .firstOrNull
-            ?.loadFor(uid);
         _loadedGroups.clear();
         _ensureGroup('core');
         _loadServerConfig();
@@ -992,21 +983,6 @@ class _BannaAppState extends State<BannaApp> {
   /// in, the sample customer when it is a bare template preview. With the
   /// sample id the server answers 403 «مش مسموح لك بالإجراء ده», so an owner
   /// app's preview could not even open the profile screen.
-  /// A preview signs in an anonymous customer of the template app by swapping
-  /// the client token. That is not the auth feature's session callback, so the
-  /// store's cart and orders were never bound to the customer the preview is
-  /// signed in as: an add wrote against no user and the cart stayed empty, and
-  /// the prescription card had no order list to read.
-  void _bindPreviewCustomer() {
-    final auth = widget.features.whereType<AuthFeature>().firstOrNull;
-    final state = auth?.cubit.state;
-    final uid = (state is AuthSignedIn ? state.session.userId : null) ??
-        PreviewSession.userId;
-    if (uid == null) return;
-    widget.features.whereType<StoreCartFeature>().firstOrNull?.loadFor(uid);
-    widget.features.whereType<StoreOrdersFeature>().firstOrNull?.loadFor(uid);
-  }
-
   void _enterProfilePreview() {
     final uid = PreviewSession.userId;
     widget.features.whereType<ProfileFeature>().firstOrNull?.enterPreview(
@@ -1248,14 +1224,12 @@ class _BannaAppState extends State<BannaApp> {
                   }
                   client.bearerToken = own;
                   await PreviewSession.start(api: client, appId: ownerAppId);
-                  _bindPreviewCustomer();
                   return;
                 }
                 final appId = PreviewSession.appIds[id];
                 if (appId == null || client == null) return;
                 if (widget.embed?.authPreview ?? false) return;
                 await PreviewSession.start(api: client, appId: appId);
-                _bindPreviewCustomer();
               },
               builder: (_) {
                 // `?screen=login`: the app's own sign-in screens, signed out,
