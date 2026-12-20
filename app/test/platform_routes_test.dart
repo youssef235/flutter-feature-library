@@ -46,10 +46,14 @@ void main() {
     expect(find.text('تطبيقاتي'), findsNothing);
   });
 
-  testWidgets('the landing page and the auth screens stay public', (
+  testWidgets('the onboarding screen is gone: an old /welcome link goes home', (
     tester,
   ) async {
     await openAt(tester, '/welcome');
-    expect(find.byKey(const Key('welcome.start')), findsOneWidget);
+    // His decision (20 Dec): the onboarding screen must not appear anywhere.
+    // The old address resolves to the home screen, and a signed-out visitor
+    // meets the sign-in page there.
+    expect(find.byKey(const Key('welcome.start')), findsNothing);
+    expect(find.text('أهلًا بعودتك'), findsOneWidget);
   });
 }
