@@ -328,6 +328,27 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
     }
   }
 
+  /// The product with this id, wherever it is already loaded: the screen that
+  /// opened it, the listing, the newest list, the search results or the home's
+  /// own sections. A preview cart prices a line from here, because the fake
+  /// cart only knows the store demo's eight products.
+  StoreProduct? productById(String id) {
+    final s = state;
+    final loaded = <StoreProduct?>[
+      s.selectedProduct,
+      ...s.listingProducts,
+      ...s.latestProducts,
+      ...s.searchResults,
+      ...?s.home?.flashProducts,
+      ...?s.home?.newProducts,
+      ...?s.home?.featuredProducts,
+    ];
+    for (final product in loaded) {
+      if (product != null && product.id == id) return product;
+    }
+    return null;
+  }
+
   /// The host's answering add-to-cart, when it offers one.
   Future<bool> Function(
     StoreProduct product, {

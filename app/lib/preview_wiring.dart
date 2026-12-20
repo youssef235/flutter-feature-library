@@ -1,6 +1,7 @@
 import 'package:feature_store_cart/feature_store_cart.dart';
 
 import 'build_config.dart';
+import 'preview_cart_storage.dart';
 
 /// The repositories the embedded preview builds by hand, in one place, so a
 /// choice the owner made cannot be dropped on the way to the screen.
@@ -23,10 +24,14 @@ import 'build_config.dart';
 ///
 /// So this file has one entry per fake that duplicates a setting, and nothing
 /// else: a new one belongs here, not inline in main.dart.
-StoreCartRepository previewStoreCartRepository({required bool seeded}) =>
+FakeStoreCartRepository previewStoreCartRepository({required bool seeded}) =>
     FakeStoreCartRepository(
       seeded: seeded,
       freeShippingThreshold: storeCartConfig.freeShippingThreshold,
+      // A cart the customer built must still be there after a refresh: the
+      // lines live in the host's own store, not in the page's memory.
+      readCartJson: readPreviewCart,
+      writeCartJson: writePreviewCart,
     );
 
 /// The cart's own config, read from the app's sanitized settings (see
