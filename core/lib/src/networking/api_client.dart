@@ -89,9 +89,17 @@ abstract interface class BinaryApiClient {
 /// implementation the host configures; they never construct their own.
 final class HttpApiClient
     implements ApiClient, MultipartApiClient, BinaryApiClient {
-  HttpApiClient({required String baseUrl, http.Client? client})
-    : _baseUri = Uri.parse(baseUrl),
-      _client = _GuardedClient(client ?? http.Client());
+  HttpApiClient({
+    required String baseUrl,
+    http.Client? client,
+    Duration? readTimeout,
+    Duration? writeTimeout,
+  }) : _baseUri = Uri.parse(baseUrl),
+       _client = _GuardedClient(
+         client ?? http.Client(),
+         readTimeout: readTimeout,
+         writeTimeout: writeTimeout,
+       );
 
   final Uri _baseUri;
   final http.Client _client;
@@ -474,16 +482,32 @@ const _unreadableMessage = 'السيرفر رد برد غير مفهوم. جرّ
 /// [ApiException] so every repository and cubit shows an error with a
 /// retry instead of waiting forever. Status code stays null.
 final class _GuardedClient extends http.BaseClient {
-  _GuardedClient(this._inner);
+  _GuardedClient(this._inner, {Duration? readTimeout, Duration? writeTimeout})
+    : _readTimeout = readTimeout ?? defaultReadTimeout,
+      _writeTimeout = writeTimeout ?? defaultWriteTimeout;
 
   final http.Client _inner;
+  final Duration _readTimeout;
+  final Duration _writeTimeout;
 
-  static const _timeout = Duration(seconds: 30);
+  /// A read that hangs is worse than one that fails: the screen stays empty
+  /// and the person cannot tell whether to wait. A read gives up after this
+  /// and [_withRetry] tries it once more, so a dropped connection costs a few
+  /// seconds instead of the half minute a browser takes to give up on its own.
+  static const Duration defaultReadTimeout = Duration(seconds: 6);
+
+  /// A write keeps the longer budget: an upload or a build request can
+  /// legitimately take it, and cutting it short would fail work that was
+  /// about to finish.
+  static const Duration defaultWriteTimeout = Duration(seconds: 30);
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    final read = request.method == 'GET' || request.method == 'HEAD';
     try {
-      return await _inner.send(request).timeout(_timeout);
+      return await _inner
+          .send(request)
+          .timeout(read ? _readTimeout : _writeTimeout);
     } on ApiException {
       rethrow;
     } on Object {
