@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../auth/chooser_watch.dart';
 import '../auth/google_identity.dart';
+import '../auth/google_redirect.dart';
 import '../auth/google_sign_in.dart';
 import 'platform_auth_shell.dart';
 
@@ -135,8 +136,44 @@ class _PlatformLoginPageState extends State<PlatformLoginPage> {
   @override
   void initState() {
     super.initState();
-    _startGoogle();
+    // A redirect that just came back: the callback page stored the token (or
+    // the reason it failed) before sending the browser here.
+    final pendingToken = takeGoogleRedirectToken();
+    final pendingError = takeGoogleRedirectError();
+    if (pendingError != null) {
+      _googleReady = true;
+      _googleError = AuthCopy(!platformAuthEnglish.value).googleFailureDetail(
+        GoogleSignInFailure(
+          GoogleSignInProblem.dismissed,
+          'redirect/$pendingError',
+        ),
+      );
+    }
+    if (_redirectGoogle) {
+      // Google's popup does not come back on this browser (iOS Safari parks on
+      // accounts.google.com/gsi/transform), so the SDK is not started at all:
+      // the button below navigates the whole page instead.
+      _googleReady = true;
+    } else {
+      _startGoogle();
+    }
+    if (pendingToken != null) _completeGoogle(pendingToken);
     _chooserWatch = (widget.chooserFocus ?? chooserFocus)().listen(_onChooser);
+  }
+
+  /// True when this page's Google button is a plain navigation to Google's
+  /// consent screen rather than Google's own rendered button.
+  bool get _redirectGoogle =>
+      googleRedirectConfigured && googleRedirectPreferred;
+
+  /// Leaves the page for Google. The browser comes back to /auth-callback.html,
+  /// which hands the token over and returns to the app.
+  void _googleRedirect() {
+    setState(() {
+      _exchanging = true;
+      _googleError = null;
+    });
+    startGoogleRedirect(googleWebClientId);
   }
 
   @override
@@ -441,6 +478,13 @@ class _PlatformLoginPageState extends State<PlatformLoginPage> {
   /// Google's button, as wide as the sign-in button, with the busy cover over
   /// it from the press until the session exists.
   Widget _googleSlot(AuthCopy copy) {
+    if (_redirectGoogle) {
+      return GoogleSignInButton(
+        copy: copy,
+        busy: _googleBusy,
+        onPressed: _googleRedirect,
+      );
+    }
     if (!_googleAuth.usesSdkButton) {
       return GoogleSignInButton(
         copy: copy,

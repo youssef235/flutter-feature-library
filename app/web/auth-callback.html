@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>بَنّاء — تسجيل الدخول</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #f3f7ff; }
+    body {
+      display: flex; align-items: center; justify-content: center;
+      font-family: -apple-system, "Segoe UI", Tahoma, sans-serif;
+      color: #0f172a;
+    }
+    .box { text-align: center; padding: 24px; max-width: 340px; }
+    .title { font-size: 17px; font-weight: 700; margin: 0 0 8px; }
+    .note { font-size: 13px; color: #46506a; margin: 0 0 18px; line-height: 1.6; }
+    a.button {
+      display: inline-block; padding: 12px 22px; border-radius: 10px;
+      background: #2f6bff; color: #fff; text-decoration: none;
+      font-weight: 700; font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <p class="title" id="title">بنكمّل تسجيل الدخول…</p>
+    <p class="note" id="note">لو الصفحة ما رجعتش لوحدها، اضغط الزر.</p>
+    <a class="button" id="back" href="/#/auth/login">رجوع لتسجيل الدخول</a>
+  </div>
+  <script>
+    // Google sends the ID token back in the fragment of this page:
+    //   /auth-callback.html#id_token=...&state=...
+    // or an error: #error=access_denied&state=...
+    // This page stores what it got where the app looks for it, then returns to
+    // the sign-in page, which turns the token into a session.
+    (function () {
+      var TOKEN = 'banna.google.id_token';
+      var ERROR = 'banna.google.error';
+      var STATE = 'banna.google.state';
+      var params = {};
+      var raw = (location.hash || '').replace(/^#/, '');
+      if (raw) {
+        raw.split('&').forEach(function (pair) {
+          var i = pair.indexOf('=');
+          if (i > 0) {
+            params[decodeURIComponent(pair.slice(0, i))] =
+              decodeURIComponent(pair.slice(i + 1).replace(/\+/g, ' '));
+          }
+        });
+      }
+      function done(target) {
+        location.replace(target);
+      }
+      try {
+        var expected = localStorage.getItem(STATE);
+        if (expected && params.state && params.state !== expected) {
+          localStorage.setItem(ERROR, 'state_mismatch');
+          return done('/#/auth/login');
+        }
+        if (params.id_token) {
+          localStorage.setItem(TOKEN, params.id_token);
+          localStorage.removeItem(STATE);
+          return done('/#/apps');
+        }
+        if (params.error) {
+          localStorage.setItem(ERROR, params.error);
+          localStorage.removeItem(STATE);
+          return done('/#/auth/login');
+        }
+      } catch (e) {
+        // A browser that blocks storage still gets a page with a way back.
+      }
+      // Nothing usable in the fragment: say so instead of waiting forever.
+      document.getElementById('title').textContent = 'ما وصلناش رد من جوجل';
+      document.getElementById('note').textContent =
+        'ارجع لتسجيل الدخول وجرب تاني، أو استخدم البريد وكلمة المرور.';
+    })();
+  </script>
+</body>
+</html>
