@@ -324,6 +324,7 @@ class DashShell extends StatelessWidget {
                   _BottomBar(
                     t,
                     active: active,
+                    onHome: onHome,
                     onApps: onApps,
                     onAccount: onAccount,
                     onSignOut: onSignOut,
