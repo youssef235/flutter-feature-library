@@ -406,6 +406,8 @@ def main():
         # the README says exactly where to get the app's file.
         for k in [k for k in files if k.endswith("google-services.json")]:
             del files[k]
+        files["README.md"] = (README_SHORT % {
+            "name": a.app_name, "folder": folder}).encode()
         files["blueprint.json"] = bp.encode()
         files["README-EXPORT.md"] = readme.encode()
         # The customer edits this project, so it ships with a map of where
@@ -537,6 +539,53 @@ GUIDE = """# دليل التعديل والتشغيل: %(name)s
 2. `flutter analyze` نضيف.
 3. بناء APK وتجربة: تسجيل حساب، إضافة صنف/خدمة، إتمام طلب أو حجز، وتسجيل خروج.
 4. ملف `google-services.json` بتاع التطبيق في `android/app/`.
+"""
+
+# The first file the recipient opens. The template's own README says "a new
+# Flutter project", which tells a customer nothing: this one answers the five
+# questions he actually asked (where to open it, where the screens are, where
+# the colours are, how to build, how to point it at another backend) in one
+# page, and sends him to GUIDE.md for the rest.
+README_SHORT = """# %(name)s — سورس التطبيق
+
+المشروع ده كامل: تطبيق Flutter وكل الحزم اللي بيستخدمها تحت `packages/`.
+الصفحة دي بتقولك تبدأ منين، والتفاصيل الأعمق في `GUIDE.md`.
+
+## ١. افتح المشروع
+- فك الضغط وافتح مجلد `%(folder)s` في VS Code.
+- اضغط Run: ملف `.vscode/launch.json` جاهز، بيشغّل `lib/main_generated.dart` ومعاه قيم التطبيق.
+- أو من التيرمنال:
+
+      flutter pub get
+      flutter run -t lib/main_generated.dart
+
+- محتاج Flutter نسخة stable.
+
+## ٢. تعدّل الشاشات
+- شاشات أي ميزة: `packages/features/<اسم الميزة>/lib/src/presentation/screens/`
+- شكل التطبيق نفسه (التابات والمسارات وبداية التشغيل): `lib/host/generated_app.dart`
+- المزايا المركّبة في التطبيق: `lib/generated/registry.g.dart`
+
+## ٣. الألوان والهوية
+- الثيم كله في مكان واحد: `packages/core/lib/src/theme/` — تغييره بيغيّر كل الشاشات مرة واحدة.
+- اسم التطبيق واللون الأساسي والثانوي والوضع فاتح/غامق: في `.vscode/launch.json`
+  (`BANNA_APP_NAME` و`BANNA_PRIMARY` و`BANNA_SECONDARY` و`BANNA_THEME_MODE`).
+- الأيقونة والصور: `android/app/src/main/res/` و`assets/design/`.
+
+## ٤. تبني وتشغّل
+- للتجربة: `flutter run -t lib/main_generated.dart`
+- نسخة للتوزيع: `flutter build apk --release -t lib/main_generated.dart`
+- لازم تحط `google-services.json` بتاع تطبيقك في `android/app/` قبل البناء. الملف مش
+  موجود هنا لأنه بيخص تطبيقك، وبتجيبه من مشروع Firebase بتاعك (Project settings ← تطبيق أندرويد).
+- الأوامر كاملة بقيمها: `README-EXPORT.md`.
+
+## ٥. تغيّر الباك إند
+- عنوان السيرفر: `API_BASE_URL` في `.vscode/launch.json`، والافتراضي في `lib/api_base.dart`.
+- نداءات كل ميزة للسيرفر: `packages/features/<اسم الميزة>/lib/src/data/repositories/`
+  (ملف `spring_boot_...` للسيرفر، و`fake_...` بيانات تجريبية تشغّل التطبيق من غيره).
+
+## خريطة كاملة
+`GUIDE.md` فيه جدول بكل ملف وأمثلة لكل تعديل.
 """
 
 README = """# %(name)s: source export

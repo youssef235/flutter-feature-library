@@ -356,13 +356,32 @@ jobs:
           pub = open('app/pubspec.yaml').read()
           roots = ['app'] + sorted(set(re.findall(r'path:\s*\.\./([A-Za-z0-9_/.-]+)', pub)))
           skip_dirs = {'.dart_tool', 'build', '.git', '.idea'}
+          # The first file the recipient opens, in his own language: where to
+          # open the project, where the screens and the colours are, how to
+          # build, and how to point it at another backend. The detailed map is
+          # GUIDE.md, written by the exporter for composed templates.
           readme = (
-              'Banna generated app source.\n'
-              'Open this folder in your Flutter SDK (stable), then:\n'
-              '  flutter pub get\n'
-              '  flutter run        # or: flutter build apk --release -t lib/main_generated.dart\n'
-              'Composed apps: entry point is app/lib/main_generated.dart;\n'
-              'legacy templates: app/lib/main.dart.\n')
+              '# التطبيق: سورس كامل\n\n'
+              'المشروع ده تطبيق Flutter كامل.\n\n'
+              '## ١. افتح المشروع\n'
+              '- افتح مجلد `app/` في VS Code أو Android Studio.\n'
+              '- من التيرمنال:\n\n'
+              '      flutter pub get\n'
+              '      flutter run -t lib/main_generated.dart\n\n'
+              'محتاج Flutter نسخة stable.\n\n'
+              '## ٢. تعدّل الشاشات\n'
+              '- الشاشات: `lib/` (وكل ميزة في حزمة تحت `packages/features/`).\n'
+              '- شكل التطبيق والمسارات: `lib/main_generated.dart`.\n\n'
+              '## ٣. الألوان والهوية\n'
+              '- الثيم في مكان واحد تحت `lib/design/` و`packages/core/lib/src/theme/`.\n'
+              '- اسم التطبيق والألوان: قيم البناء (`BANNA_APP_NAME` و`BANNA_PRIMARY` '
+              'و`BANNA_SECONDARY`).\n\n'
+              '## ٤. تبني وتشغّل\n'
+              '- نسخة للتوزيع: `flutter build apk --release -t lib/main_generated.dart`\n'
+              '- لازم تحط `google-services.json` بتاع تطبيقك في `android/app/` قبل البناء.\n\n'
+              '## ٥. تغيّر الباك إند\n'
+              '- عنوان السيرفر: `API_BASE_URL` وقت البناء (dart-define).\n'
+              '- نداءات السيرفر: `packages/features/<اسم الميزة>/lib/src/data/repositories/`.\n')
           with zipfile.ZipFile('app-%s-source.zip' % os.environ['APP_ID'], 'w', zipfile.ZIP_DEFLATED) as zf:
               for root in roots:
                   for dp, dn, fn in os.walk(root):
@@ -371,7 +390,7 @@ jobs:
                           if f.endswith('.iml') or f == '.packages':
                               continue
                           zf.write(os.path.join(dp, f))
-              zf.writestr('README_BUILD.txt', readme)
+              zf.writestr('README.md', readme)
           print('source zip roots:', roots)
           PYZIP
       - name: Upload build output to the platform
