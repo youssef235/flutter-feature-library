@@ -253,7 +253,18 @@
   <script>
     {{flutter_js}}
     {{flutter_build_config}}
-    _flutter.loader.load({ config: { fontFallbackBaseUrl: '/fallback/' } });
+    // serviceWorkerVersion: null turns off Flutter's own worker, which caches
+    // the shell and can therefore serve a stale index.html against a new
+    // hashed bundle (the white canvas). /service_worker.js below replaces it:
+    // it takes over immediately and asks the network first for the shell.
+    _flutter.loader.load({
+      config: { fontFallbackBaseUrl: '/fallback/' },
+      serviceWorkerSettings: { serviceWorkerVersion: null }
+    });
+    if ('serviceWorker' in navigator) {
+      var v = window.__BUILD || 'dev';
+      navigator.serviceWorker.register('/service_worker.js?v=' + encodeURIComponent(v)).catch(function () {});
+    }
   </script>
 </body>
 </html>

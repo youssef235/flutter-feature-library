@@ -210,6 +210,7 @@ class DashShell extends StatelessWidget {
     this.store,
     this.header,
     this.onNewApp,
+    this.onSignOut,
     required this.onHome,
     required this.onApps,
     required this.onAccount,
@@ -240,6 +241,11 @@ class DashShell extends StatelessWidget {
   /// A bar pinned under the top bar that does not scroll with the screen.
   final Widget? header;
   final VoidCallback? onNewApp;
+
+  /// Signs the owner out of the dashboard. Signing in now lands on تطبيقاتي,
+  /// so the way out has to live here: the landing page that used to carry it
+  /// is no longer where a finished sign-in stops.
+  final VoidCallback? onSignOut;
 
   /// The three rail destinations. Required on purpose: a screen that forgot
   /// one used to get an empty callback, and the item looked broken instead of
@@ -463,6 +469,34 @@ class _Sidebar extends StatelessWidget {
               ],
             ),
           ),
+          if (onSignOut != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  key: const Key('dash.signOut'),
+                  onTap: onSignOut,
+                  borderRadius: BorderRadius.circular(8),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 8,
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(Icons.logout, size: 15, color: t.muted),
+                        const SizedBox(width: 8),
+                        Text(
+                          'تسجيل الخروج',
+                          style: t.p(11.5, FontWeight.w500, t.muted),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );
