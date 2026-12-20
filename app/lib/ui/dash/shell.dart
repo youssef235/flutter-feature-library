@@ -205,7 +205,10 @@ class _Step extends StatelessWidget {
 /// it as being signed out. A new tab keeps his session and his place.
 Future<void> openPublicSite() async {
   await launchUrl(
-    Uri.parse('https://www.benaa.site/'),
+    // '/#/welcome', not '/': the app remembers a session, so the bare address
+    // reopens the dashboard in the new tab and the person sees the same screen
+    // twice instead of the public site.
+    Uri.parse('https://www.benaa.site/#/welcome'),
     mode: LaunchMode.externalApplication,
     webOnlyWindowName: '_blank',
   );
