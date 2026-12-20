@@ -26,6 +26,10 @@ final class BookingPaymentCubit extends Cubit<BookingPaymentState> {
        super(const BookingPaymentState());
 
   final BookingPaymentRepository _repository;
+
+  /// The repository this screen talks to; the host inspects it to point the
+  /// preview fake at the booking's own deposit.
+  BookingPaymentRepository get repository => _repository;
   final EventBus _eventBus;
   final Duration _pollInterval;
   final Duration _pollTimeout;
@@ -40,6 +44,11 @@ final class BookingPaymentCubit extends Cubit<BookingPaymentState> {
     required String bookingNumber,
     required int payNowEgp,
     int remainingEgp = 0,
+    String serviceName = '',
+    String specialistName = '',
+    String venueName = '',
+    String dateLabel = '',
+    String timeLabel = '',
   }) async {
     _userId = userId;
     _stopPolling = true;
@@ -48,6 +57,11 @@ final class BookingPaymentCubit extends Cubit<BookingPaymentState> {
         bookingNumber: bookingNumber,
         payNowEgp: payNowEgp,
         remainingEgp: remainingEgp,
+        serviceName: serviceName,
+        specialistName: specialistName,
+        venueName: venueName,
+        dateLabel: dateLabel,
+        timeLabel: timeLabel,
         status: payNowEgp > 0
             ? BookingPaymentStatus.ready
             : BookingPaymentStatus.nothingToPay,

@@ -31,6 +31,11 @@ final class BookingConfirmed extends AppEvent {
     required this.paymentChoice,
     this.remainingEgp = 0,
     this.userId = '',
+    this.serviceName = '',
+    this.specialistName = '',
+    this.venueName = '',
+    this.dateLabel = '',
+    this.timeLabel = '',
   });
 
   final String bookingId;
@@ -39,6 +44,14 @@ final class BookingConfirmed extends AppEvent {
   /// customer, so a preview that runs as its sample customer still pays as
   /// that customer instead of finding no user at all.
   final String userId;
+
+  /// What the booking is for, so the deposit screen can show the summary
+  /// without asking the server again.
+  final String serviceName;
+  final String specialistName;
+  final String venueName;
+  final String dateLabel;
+  final String timeLabel;
   final int payNowEgp;
   final String paymentChoice;
 

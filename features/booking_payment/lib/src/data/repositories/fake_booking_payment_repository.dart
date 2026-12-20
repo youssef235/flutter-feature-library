@@ -14,9 +14,12 @@ final class FakeBookingPaymentRepository implements BookingPaymentRepository {
     this.currency = 'EGP',
   });
 
-  final int amountMinor;
+  int amountMinor;
   final Duration paysAfter;
   final String currency;
+
+  /// Points the fake at the deposit the booking was confirmed with.
+  void bindAmount(int minor) => amountMinor = minor;
 
   final Map<String, DateTime> _created = {};
   var _next = 0;

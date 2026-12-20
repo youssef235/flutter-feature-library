@@ -296,6 +296,11 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
           paymentChoice: booking.paymentChoice,
           remainingEgp: booking.remainingEgp,
           userId: userId,
+          serviceName: booking.serviceName,
+          specialistName: booking.specialistName,
+          venueName: booking.venueName,
+          dateLabel: booking.dateLabel,
+          timeLabel: booking.timeLabel,
         ),
       );
     } on BookingFlowException catch (e) {
