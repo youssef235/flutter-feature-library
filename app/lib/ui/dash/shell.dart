@@ -484,7 +484,7 @@ class _Sidebar extends StatelessWidget {
           ),
           if (onSignOut != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
               child: Material(
                 color: Colors.transparent,
                 child: InkWell(
@@ -494,7 +494,7 @@ class _Sidebar extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 8,
-                      vertical: 8,
+                      vertical: 4,
                     ),
                     child: Row(
                       children: [
