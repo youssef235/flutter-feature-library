@@ -529,11 +529,13 @@ Future<void> main() async {
     // signed in through the auth feature (the template's own demo customer)
     // answers from that session, which is the one the app is really using.
     storeCart.userIdProvider = () {
-      final preview = PreviewSession.userId;
-      if (preview != null) return preview;
+      // The customer the app is signed in as comes first: in a template
+      // preview that is the app's own session, which is the id every other
+      // route already writes with. PreviewSession is the owner-app path.
       final auth = features.whereType<AuthFeature>().firstOrNull;
       final state = auth?.cubit.state;
-      return state is AuthSignedIn ? state.session.userId : null;
+      final signedIn = state is AuthSignedIn ? state.session.userId : null;
+      return signedIn ?? PreviewSession.userId;
     };
     storeCatalog.onAddToCart = (product) =>
         storeCart.cubit.addProduct(productId: product.id, quantity: 1);
@@ -996,7 +998,10 @@ class _BannaAppState extends State<BannaApp> {
   /// signed in as: an add wrote against no user and the cart stayed empty, and
   /// the prescription card had no order list to read.
   void _bindPreviewCustomer() {
-    final uid = PreviewSession.userId;
+    final auth = widget.features.whereType<AuthFeature>().firstOrNull;
+    final state = auth?.cubit.state;
+    final uid = (state is AuthSignedIn ? state.session.userId : null) ??
+        PreviewSession.userId;
     if (uid == null) return;
     widget.features.whereType<StoreCartFeature>().firstOrNull?.loadFor(uid);
     widget.features.whereType<StoreOrdersFeature>().firstOrNull?.loadFor(uid);
