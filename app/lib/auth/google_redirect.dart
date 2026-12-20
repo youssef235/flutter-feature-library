@@ -15,7 +15,9 @@ import 'google_redirect_stub.dart'
 /// Google's own button.
 const String googleRedirectUri = String.fromEnvironment(
   'GOOGLE_REDIRECT_URI',
-  defaultValue: '',
+  // Registered in the OAuth client on 20 Dec 2026 under Authorized redirect
+  // URIs. A build can still point it elsewhere with --dart-define.
+  defaultValue: 'https://www.benaa.site/auth-callback.html',
 );
 
 /// True when this build carries a redirect URI to come back to.
