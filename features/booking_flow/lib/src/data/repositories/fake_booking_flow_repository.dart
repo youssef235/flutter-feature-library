@@ -142,6 +142,7 @@ final class FakeBookingFlowRepository implements BookingFlowRepository {
     required int durationMin,
     required int priceEgp,
     required String paymentChoice,
+    String? startsAt,
   }) async {
     await Future<void>.delayed(_delay);
     final availability = await this.availability(serviceId);

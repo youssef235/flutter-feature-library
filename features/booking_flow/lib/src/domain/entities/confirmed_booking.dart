@@ -18,6 +18,7 @@ final class ConfirmedBooking {
     required this.payNowEgp,
     required this.remainingEgp,
     required this.status,
+    this.startsAt,
   });
 
   final String id;
@@ -40,6 +41,11 @@ final class ConfirmedBooking {
   final int payNowEgp;
   final int remainingEgp;
   final String status;
+
+  /// The instant the booking starts, as the server reports it. Null when the
+  /// server has none (bookings made before the field existed, or a slot whose
+  /// time the app could not read).
+  final DateTime? startsAt;
 
   @override
   bool operator ==(Object other) =>

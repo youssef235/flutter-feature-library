@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../domain/booking_start_time.dart';
 import '../../domain/entities/booking_availability.dart';
 import '../../domain/entities/booking_settings.dart';
 import '../../domain/entities/confirmed_booking.dart';
@@ -281,6 +282,15 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
         durationMin: state.durationMin,
         priceEgp: state.priceEgp,
         paymentChoice: state.paymentChoice,
+        startsAt: bookingStartsAtIso(
+          dateId: day.dateId,
+          timeLabel: timeLabel,
+          period: day.slots
+              .where((s) => s.timeLabel == timeLabel)
+              .map((s) => s.period)
+              .firstOrNull ??
+              '',
+        ),
       );
       emit(
         state.copyWith(

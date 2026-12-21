@@ -90,6 +90,7 @@ final class SpringBootBookingFlowRepository implements BookingFlowRepository {
     required int durationMin,
     required int priceEgp,
     required String paymentChoice,
+    String? startsAt,
   }) async {
     try {
       final json = await _apiClient.postJson(
@@ -105,6 +106,7 @@ final class SpringBootBookingFlowRepository implements BookingFlowRepository {
           durationMin: durationMin,
           priceEgp: priceEgp,
           paymentChoice: paymentChoice,
+          startsAt: startsAt,
         ),
       );
       return ConfirmedBookingDto.fromJson(json).booking;

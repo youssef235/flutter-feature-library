@@ -70,6 +70,7 @@ final class ConfirmedBookingDto {
         payNowEgp: (json['payNowEgp'] as num).toInt(),
         remainingEgp: (json['remainingEgp'] as num).toInt(),
         status: json['status'] as String,
+        startsAt: DateTime.tryParse(json['startsAt'] as String? ?? ''),
       ),
     );
   }
@@ -86,6 +87,7 @@ final class ConfirmedBookingDto {
     required int durationMin,
     required int priceEgp,
     required String paymentChoice,
+    String? startsAt,
   }) => {
     'serviceId': serviceId,
     'packageName': packageName,
@@ -97,5 +99,8 @@ final class ConfirmedBookingDto {
     'durationMin': durationMin,
     'priceEgp': priceEgp,
     'paymentChoice': paymentChoice,
+    // Absent when the slot's time could not be read exactly: the booking is
+    // saved and simply gets no reminders.
+    if (startsAt != null) 'startsAt': startsAt,
   };
 }

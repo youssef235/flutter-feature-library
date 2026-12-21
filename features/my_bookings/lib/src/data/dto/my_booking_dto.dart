@@ -44,6 +44,7 @@ final class MyBookingDto {
         note: status == 'canceled' ? 'تم إلغاء الحجز' : null,
         customerName: customerField('name'),
         customerPhone: customerField('phone'),
+        startsAt: DateTime.tryParse(json['startsAt'] as String? ?? ''),
       ),
     );
   }
