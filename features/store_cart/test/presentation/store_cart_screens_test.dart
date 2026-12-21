@@ -73,6 +73,31 @@ void main() {
     expect(find.byIcon(Icons.shopping_bag_outlined), findsOneWidget);
   });
 
+  testWidgets('a screen reader can change a line: the steps are labelled', (
+    tester,
+  ) async {
+    // Measured on the live store app: the cart's accessibility tree held
+    // the totals and none of the lines - the steps are bare icons, so a
+    // reader had no way to change a quantity or remove a line.
+    final handle = tester.ensureSemantics();
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() => cubit.loadFor('u1'));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(value: cubit, child: const StoreCartScreen()),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.bySemanticsLabel(RegExp('زوّد كمية')), findsWidgets);
+    expect(find.bySemanticsLabel(RegExp('قلّل كمية')), findsWidgets);
+    expect(find.bySemanticsLabel(RegExp('احذف')), findsWidgets);
+    handle.dispose();
+  });
+
   testWidgets('the checkout screen confirms and shows the order number', (
     tester,
   ) async {
