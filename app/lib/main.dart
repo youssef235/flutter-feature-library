@@ -42,6 +42,7 @@ import 'package:feature_booking_payment/feature_booking_payment.dart';
 import 'package:feature_prescription/feature_prescription.dart';
 import 'package:feature_store_orders/feature_store_orders.dart';
 import 'package:feature_store_payment/feature_store_payment.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:feature_support/feature_support.dart';
 import 'package:feature_favorites/feature_favorites.dart';
 import 'package:feature_notifications/feature_notifications.dart';
@@ -768,10 +769,78 @@ class _BannaAppState extends State<BannaApp> {
             },
           );
     }
-    // The cart -> payment -> order handoff lives in the store connectors
-    // (StoreCheckoutLink, mounted by _connectorHost below). It used to be
-    // wired here as well, so every checkout was handled twice: the payment
-    // screen read its methods and its config twice and was pushed twice.
+    // The store's payment step: the cart announces a checkout with its
+    // total, the host opens the payment screen, and the order is placed
+    // only after the payment reads PAID (or straight away when no payment
+    // feature is composed). Features never import each other (rule 11).
+    // True while an online payment is being started: the order is registered
+    // with the server so the intent has an amount, but it is NOT announced, so
+    // nothing reads as confirmed before the gateway answers.
+    var orderRegisteredForPayment = false;
+    _storeFlow.add(
+      widget.eventBus.on<StoreCheckoutStarted>().listen((event) {
+        final cart = widget.features.whereType<StoreCartFeature>().firstOrNull;
+        final payment = widget.features
+            .whereType<StorePaymentFeature>()
+            .firstOrNull;
+        final uid = PreviewSession.userId ?? _sessionUserId;
+        if (cart == null) return;
+        if (payment == null || uid == null || event.total <= 0) {
+          cart.cubit.confirmOrder();
+          return;
+        }
+        payment.orderCreator = () async {
+          // The order exists before the intent: the server reads the amount
+          // from it. Cash on delivery carries its own label, a card pays now.
+          cart.cubit.selectPayment(
+            payment.cubit.state.choice == StorePaymentChoice.cashOnDelivery
+                ? 'الدفع عند الاستلام'
+                : 'card',
+          );
+          orderRegisteredForPayment = true;
+          await cart.cubit.confirmOrder(announce: false);
+          return cart.cubit.state.lastOrder?.orderNumber;
+        };
+        payment.loadFor(uid, total: event.total);
+        _navigatorKey.currentState?.pushNamed(StorePaymentFeature.homeRoute);
+      }),
+    );
+    // A card payment only counts when the gateway's own page was really shown:
+    // the intent carries its URL, so the host opens it.
+    _storeFlow.add(
+      widget.eventBus.on<PaymentCheckoutRequested>().listen((event) {
+        final url = Uri.tryParse(event.checkoutUrl);
+        if (url == null || !url.hasScheme) return;
+        unawaited(() async {
+          try {
+            await launchUrl(url, mode: LaunchMode.externalApplication);
+          } catch (_) {
+            // No browser to hand the page to (a test, a shell without one):
+            // the intent's own state stays the source of truth.
+          }
+        }());
+      }),
+    );
+    _storeFlow.add(
+      widget.eventBus.on<StorePaymentCompleted>().listen((event) {
+        final cart = widget.features.whereType<StoreCartFeature>().firstOrNull;
+        if (orderRegisteredForPayment) {
+          // The order already exists: announcing it is the confirmation after a
+          // real payment. Placing it again would create a second order.
+          orderRegisteredForPayment = false;
+          cart?.cubit.announceLastOrder();
+        } else {
+          // The method the user actually chose is the one the order carries.
+          cart?.cubit.selectPayment(event.methodLabel);
+          cart?.cubit.confirmOrder();
+        }
+        // Leave the payment screen: the checkout behind it shows the order
+        // confirmation, exactly as it did before a payment step existed.
+        _navigatorKey.currentState?.popUntil(
+          (route) => route.settings.name != StorePaymentFeature.homeRoute,
+        );
+      }),
+    );
     // Push: the notification permission, the device token and its refresh
     // follow the signed-in user, so the backend can actually reach a phone.
     final notifications = widget.features
