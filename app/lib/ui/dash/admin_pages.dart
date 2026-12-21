@@ -456,11 +456,48 @@ class _DashOrdersAdminPageState extends State<DashOrdersAdminPage> {
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
+              child: Row(
+                children: [
+                  TextButton(
+                    key: const Key('prescription.delete'),
+                    onPressed: () async {
+                      Navigator.of(ctx).pop();
+                      await _deletePrescription(order);
+                    },
+                    child: const Text('حذف الصورة'),
+                  ),
+                  const Spacer(),
+                  TextButton(
+                    onPressed: () => Navigator.of(ctx).pop(),
+                    child: const Text('تمام'),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 4),
           ],
         ),
       ),
     );
+  }
+
+  /// Deletes the photo once the pharmacy is done with it, then reloads the
+  /// row so the action disappears with the image. A refusal is shown, not
+  /// swallowed: the row still says a photo is there.
+  Future<void> _deletePrescription(OwnerOrder order) async {
+    final api = _api;
+    if (api == null) return;
+    try {
+      await api.deleteOrderPrescription(widget.app.id, order.id);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _error = friendlyApiMessage(e));
+      return;
+    }
+    if (!mounted) return;
+    await _load(_page);
   }
 
   /// The row's action: the states the server accepts from where this order

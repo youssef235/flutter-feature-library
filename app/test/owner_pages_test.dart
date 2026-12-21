@@ -120,6 +120,11 @@ class _FakeApi implements OwnerAdminApi {
   List<OwnerRole> rolesList = const [];
 
   @override
+
+  Future<void> deleteOrderPrescription(String appId, String orderId) async {}
+
+
+  @override
   Future<OwnerOrder> setOrderStatus(
     String appId,
     String orderId,

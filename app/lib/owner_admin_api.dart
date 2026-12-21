@@ -41,6 +41,12 @@ abstract interface class OwnerAdminApi {
   /// and never an image.
   Future<Uint8List> orderPrescription(String appId, String orderId);
 
+  /// `DELETE /api/v1/store-admin/{appId}/orders/{orderId}/prescription` — the
+  /// owner removes the photo once the pharmacy is done with it. A prescription
+  /// is health data: it does not sit on the server after it was used, and the
+  /// server also deletes anything past its retention window.
+  Future<void> deleteOrderPrescription(String appId, String orderId);
+
   /// `GET /api/v1/owner-admin/{appId}/customers` —
   /// `{items:[{userId, displayName, email}], page, size, total}`.
   Future<Paged<OwnerCustomer>> customers(
@@ -367,7 +373,11 @@ class OwnerOrder {
 
   static OwnerOrder fromJson(Map<String, dynamic> j) => OwnerOrder(
     source: _str(j, 'source'),
-    id: _str(j, 'id'),
+    // The prescription route takes the composite id (userId:number), and the
+    // lists do not all spell it the same way: `orderId` on the store-admin
+    // list, `id` on the owner-admin one. Read whichever is there, never the
+    // number the customer sees.
+    id: _str(j, 'orderId').isNotEmpty ? _str(j, 'orderId') : _str(j, 'id'),
     number: _str(j, 'number'),
     status: _str(j, 'status'),
     total: _num(j, 'total'),
@@ -764,6 +774,13 @@ final class HttpOwnerAdminApi implements OwnerAdminApi {
   @override
   Future<Uint8List> orderPrescription(String appId, String orderId) =>
       _client.getBytes(
+        '${_base('store-admin', appId)}/orders/'
+        '${Uri.encodeComponent(orderId)}/prescription',
+      );
+
+  @override
+  Future<void> deleteOrderPrescription(String appId, String orderId) =>
+      _client.deleteVoid(
         '${_base('store-admin', appId)}/orders/'
         '${Uri.encodeComponent(orderId)}/prescription',
       );
