@@ -59,6 +59,37 @@ void main() {
     expect(tried, ['store-admin', 'booking-admin']);
   });
 
+  test('a family gated off by the features (FEATURE_NOT_ENABLED) is skipped '
+      'too, so the next family answers', () async {
+    final tried = <String>[];
+    final answer = await onAdminFamily(
+      const ['store-admin', 'booking-admin'],
+      (family) async {
+        tried.add(family);
+        if (family == 'store-admin') {
+          throw const ApiException('feature off', statusCode: 403,
+              code: 'FEATURE_NOT_ENABLED');
+        }
+        return 'ok';
+      },
+    );
+    expect(answer, 'ok');
+    expect(tried, ['store-admin', 'booking-admin']);
+  });
+
+  test('when every family is gated off, the feature message is what surfaces',
+      () async {
+    await expectLater(
+      onAdminFamily(const ['store-admin', 'booking-admin'], (family) async {
+        throw const ApiException('feature off', statusCode: 403,
+            code: 'FEATURE_NOT_ENABLED');
+      }),
+      throwsA(
+        isA<ApiException>().having((e) => e.code, 'code', 'FEATURE_NOT_ENABLED'),
+      ),
+    );
+  });
+
   test('any other failure is thrown as it came, never retried elsewhere',
       () async {
     final tried = <String>[];

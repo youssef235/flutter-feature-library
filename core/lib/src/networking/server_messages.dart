@@ -16,7 +16,10 @@ const Map<String, String> serverErrorMessages = {
   'AMOUNT_INVALID': 'المبلغ غير صحيح.',
   'CURRENCY_INVALID': 'العملة غير صحيحة.',
   'DESCRIPTION_TOO_LONG': 'الوصف أطول من المسموح.',
-  'FEATURE_NOT_ENABLED': 'الخاصية دي مش مفعّلة في التطبيق ده.',
+  // The server gates every admin route by the app's features (the old
+  // NOT_APP_FAMILY answer is gone), so this is the line an owner meets when he
+  // opens a page his app does not carry. It has to say what to do about it.
+  'FEATURE_NOT_ENABLED': 'الميزة دي مش مفعّلة على التطبيق ده. فعّلها من إعدادات التطبيق.',
   'NOT_FOUND': 'الحاجة دي مش موجودة.',
   'FORBIDDEN': 'مش مسموح لك بالإجراء ده.',
   'VALIDATION_FAILED': 'في بيانات ناقصة أو غير صحيحة.',

@@ -293,7 +293,7 @@ class _DashStorePageState extends State<DashStorePage> {
             child: Center(
               child: StoreMessage(
                 t: t,
-                text: 'الميزة دي مش مفعّلة في التطبيق، فالصفحة دي مش موجودة فيه.',
+                text: 'الميزة دي مش مفعّلة على التطبيق ده، فالصفحة دي مش موجودة فيه. فعّلها من إعدادات التطبيق.',
                 action: 'رجوع للتطبيق',
                 onAction: () => _back(app),
               ),
