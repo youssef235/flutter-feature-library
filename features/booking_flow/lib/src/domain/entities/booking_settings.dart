@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show debugPrint;
+
 /// What the business owner allows at the payment step. The server sends it
 /// inside `booking-catalog/home` as `settings:{depositEnabled,depositPercent}`.
 final class BookingSettings {
@@ -15,12 +17,27 @@ final class BookingSettings {
 
   static const BookingSettings defaults = BookingSettings();
 
+  /// What the app falls back to when the server did not price a deposit.
+  static const BookingSettings noDeposit = BookingSettings(
+    depositEnabled: false,
+  );
+
   factory BookingSettings.fromJson(Map<String, dynamic>? json) {
-    if (json == null) return defaults;
+    if (json == null) return noDeposit;
     final pct = json['depositPercent'];
+    if (pct is! num) {
+      // The server did not price a deposit. A percentage the app makes up is a
+      // number the owner never set, so the only honest choice is «ادفع في
+      // المكان» alone.
+      debugPrint(
+        '[booking] the server sent no settings.depositPercent; '
+        'the deposit option is hidden rather than guessed',
+      );
+      return noDeposit;
+    }
     return BookingSettings(
       depositEnabled: (json['depositEnabled'] as bool?) ?? true,
-      depositPercent: pct is num ? pct.round().clamp(0, 100) : 25,
+      depositPercent: pct.round().clamp(0, 100),
     );
   }
 
