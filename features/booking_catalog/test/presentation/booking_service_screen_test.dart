@@ -36,4 +36,11 @@ void main() {
     expect(find.bySemanticsLabel('رجوع'), findsOneWidget);
     handle.dispose();
   });
+
+  testWidgets('the hero carries no heart that does nothing', (tester) async {
+    await pump(tester, 'bsvc-haircut');
+
+    expect(find.byIcon(Icons.favorite_border), findsNothing);
+    expect(find.byIcon(Icons.favorite), findsNothing);
+  });
 }

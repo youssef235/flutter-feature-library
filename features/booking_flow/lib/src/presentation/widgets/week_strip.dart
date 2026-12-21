@@ -144,17 +144,23 @@ class _WeekArrow extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-    behavior: HitTestBehavior.opaque,
-    onTap: enabled ? onTap : null,
-    child: Container(
-      width: 26,
-      height: 52,
-      decoration: BoxDecoration(border: Border.all(color: Midnight.line)),
-      child: CustomPaint(
-        painter: _ChevronPainter(
-          tipRight: tipRight,
-          color: enabled ? Midnight.ink : Midnight.label,
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    enabled: enabled,
+    label: tipRight ? 'الأسبوع اللي فات' : 'الأسبوع اللي جاي',
+    excludeSemantics: true,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: enabled ? onTap : null,
+      child: Container(
+        width: 26,
+        height: 52,
+        decoration: BoxDecoration(border: Border.all(color: Midnight.line)),
+        child: CustomPaint(
+          painter: _ChevronPainter(
+            tipRight: tipRight,
+            color: enabled ? Midnight.ink : Midnight.label,
+          ),
         ),
       ),
     ),
