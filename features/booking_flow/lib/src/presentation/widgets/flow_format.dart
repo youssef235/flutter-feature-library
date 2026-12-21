@@ -31,6 +31,23 @@ String flowArabicSlot(
   String periodLabel = '',
 }) {
   final label = periodLabel.trim();
-  final word = label.isEmpty ? flowArabicPeriod(period) : label;
+  final word = label.isEmpty ? _flowFallbackPeriod(timeLabel, period) : label;
   return word.isEmpty ? '$dateLabel — $timeLabel' : '$dateLabel — $timeLabel $word';
+}
+
+final _flowClock = RegExp(r'([0-9\u0660-\u0669]{1,2})\s*:');
+
+/// The word to write when the server sent no `periodLabel` of its own.
+///
+/// A slot labelled ١٢ with a morning period is noon, not midnight: the app
+/// already reads it that way when it builds the booking's start instant, so
+/// writing «صباحًا» next to ١٢ would name a different hour than the one the
+/// reminder fires at.
+String _flowFallbackPeriod(String timeLabel, String period) {
+  final word = flowArabicPeriod(period);
+  if (word != 'صباحًا') return word;
+  final clock = _flowClock.firstMatch(timeLabel);
+  if (clock == null) return word;
+  final hour = clock.group(1);
+  return hour == '12' || hour == '١٢' ? 'ظهرًا' : word;
 }
