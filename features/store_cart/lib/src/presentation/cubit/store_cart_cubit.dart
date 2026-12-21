@@ -99,6 +99,12 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
         ? null
         : cities.where((c) => c.id == selected.id).firstOrNull;
     emit(state.copyWith(cities: cities, selectedCity: () => stillThere));
+    // An owner who added no delivery city leaves the customer no delivery to
+    // choose. The order is collected from the branch instead of dead-ending
+    // on a city list that has nothing in it.
+    if (cities.isEmpty && _shipping == ShippingMethod.delivery) {
+      await selectShipping(ShippingMethod.pickup);
+    }
   }
 
   /// The addresses the server already holds. A failure leaves the list empty:

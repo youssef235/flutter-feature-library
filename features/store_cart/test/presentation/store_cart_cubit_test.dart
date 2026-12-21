@@ -44,6 +44,22 @@ void main() {
     expect(cart.total, 4127);
   });
 
+  test('a store with no delivery city collects from the branch', () async {
+    final noCity = StoreCartCubit(
+      repository: FakeStoreCartRepository(cities: const []),
+      eventBus: bus,
+    );
+    addTearDown(noCity.close);
+    await noCity.loadFor('u1');
+
+    expect(noCity.state.cities, isEmpty);
+    // No city to pick is not a dead end: the order is a pickup, the
+    // shipping costs nothing, and the total is final.
+    expect(noCity.state.cart!.shippingMethod, ShippingMethod.pickup);
+    expect(noCity.state.cart!.needsCity, isFalse);
+    expect(noCity.state.cart!.shippingCost, 0);
+  });
+
   test('an add before the first load adopts the host user', () async {
     final early = StoreCartCubit(
       repository: repository,
@@ -67,17 +83,20 @@ void main() {
     expect(cubit.state.cart!.entries, hasLength(2));
   });
 
-  test('selectShipping switches to pickup and drops the delivery price', () async {
-    await cubit.loadFor('u1');
-    await cubit.selectCity(
-      const StoreShippingCity(id: 'cty-giza', name: 'الجيزة', price: 30),
-    );
-    expect(cubit.state.cart!.shippingCost, 30);
-    expect(cubit.state.cart!.needsCity, isFalse);
-    await cubit.selectShipping(ShippingMethod.pickup);
-    expect(cubit.state.cart!.shippingCost, 0);
-    expect(cubit.state.cart!.total, 4097);
-  });
+  test(
+    'selectShipping switches to pickup and drops the delivery price',
+    () async {
+      await cubit.loadFor('u1');
+      await cubit.selectCity(
+        const StoreShippingCity(id: 'cty-giza', name: 'الجيزة', price: 30),
+      );
+      expect(cubit.state.cart!.shippingCost, 30);
+      expect(cubit.state.cart!.needsCity, isFalse);
+      await cubit.selectShipping(ShippingMethod.pickup);
+      expect(cubit.state.cart!.shippingCost, 0);
+      expect(cubit.state.cart!.total, 4097);
+    },
+  );
 
   test('clear empties the cart', () async {
     await cubit.loadFor('u1');
@@ -182,25 +201,31 @@ void main() {
     },
   );
 
-  test('a typed address is saved with the city and becomes the order one', () async {
-    await cubit.loadFor('u1');
-    await cubit.selectCity(
-      const StoreShippingCity(id: 'cty-giza', name: 'الجيزة', price: 30),
-    );
-    await cubit.saveAddress('١٢ شارع الهرم');
-    expect(cubit.state.addressLabel, '١٢ شارع الهرم');
-    expect(cubit.state.addresses.single.cityId, 'cty-giza');
-    expect(cubit.state.addresses.single.cityName, 'الجيزة');
-  });
+  test(
+    'a typed address is saved with the city and becomes the order one',
+    () async {
+      await cubit.loadFor('u1');
+      await cubit.selectCity(
+        const StoreShippingCity(id: 'cty-giza', name: 'الجيزة', price: 30),
+      );
+      await cubit.saveAddress('١٢ شارع الهرم');
+      expect(cubit.state.addressLabel, '١٢ شارع الهرم');
+      expect(cubit.state.addresses.single.cityId, 'cty-giza');
+      expect(cubit.state.addresses.single.cityName, 'الجيزة');
+    },
+  );
 
-  test('an app without saved addresses still takes the typed address', () async {
-    repository.failAddressSave = true;
-    await cubit.loadFor('u1');
-    await cubit.saveAddress('١٢ شارع الهرم');
-    expect(cubit.state.addressLabel, '١٢ شارع الهرم');
-    expect(cubit.state.addresses, isEmpty);
-    expect(cubit.state.errorMessage, contains('قايمة العناوين'));
-  });
+  test(
+    'an app without saved addresses still takes the typed address',
+    () async {
+      repository.failAddressSave = true;
+      await cubit.loadFor('u1');
+      await cubit.saveAddress('١٢ شارع الهرم');
+      expect(cubit.state.addressLabel, '١٢ شارع الهرم');
+      expect(cubit.state.addresses, isEmpty);
+      expect(cubit.state.errorMessage, contains('قايمة العناوين'));
+    },
+  );
 
   test('picking a saved address brings its city with it', () async {
     await cubit.loadFor('u1');
@@ -217,33 +242,46 @@ void main() {
     expect(cubit.state.cart!.shippingCost, 30);
   });
 
-  test('a saved address is the order one without the customer picking it', () async {
-    // The account already holds an address: the checkout must show it and
-    // its city instead of «مفيش عنوان لسه», or the customer cannot buy.
-    final repo = FakeStoreCartRepository();
-    await repo.saveAddress('u1', details: '٥ شارع التحرير', cityId: 'cty-giza');
-    final c = StoreCartCubit(repository: repo, eventBus: EventBus());
-    await c.loadFor('u1');
-    expect(c.state.addressLabel, '٥ شارع التحرير');
-    expect(c.state.selectedCity?.name, 'الجيزة');
-  });
+  test(
+    'a saved address is the order one without the customer picking it',
+    () async {
+      // The account already holds an address: the checkout must show it and
+      // its city instead of «مفيش عنوان لسه», or the customer cannot buy.
+      final repo = FakeStoreCartRepository();
+      await repo.saveAddress(
+        'u1',
+        details: '٥ شارع التحرير',
+        cityId: 'cty-giza',
+      );
+      final c = StoreCartCubit(repository: repo, eventBus: EventBus());
+      await c.loadFor('u1');
+      expect(c.state.addressLabel, '٥ شارع التحرير');
+      expect(c.state.selectedCity?.name, 'الجيزة');
+    },
+  );
 
-  test('a confirm tap without a user says why instead of doing nothing', () async {
-    // The store app has not restored a session: the tap must still answer.
-    await cubit.confirmOrder();
-    expect(cubit.state.checkingOut, isFalse);
-    expect(cubit.state.errorMessage, isNotNull);
-    expect(cubit.state.errorMessage, isNot(''));
-  });
+  test(
+    'a confirm tap without a user says why instead of doing nothing',
+    () async {
+      // The store app has not restored a session: the tap must still answer.
+      await cubit.confirmOrder();
+      expect(cubit.state.checkingOut, isFalse);
+      expect(cubit.state.errorMessage, isNotNull);
+      expect(cubit.state.errorMessage, isNot(''));
+    },
+  );
 
-  test('a failure that is not a cart error never leaves the button stuck', () async {
-    final repo = _ThrowingRepository();
-    final c = StoreCartCubit(repository: repo, eventBus: EventBus());
-    await c.loadFor('u1');
-    await c.confirmOrder();
-    expect(c.state.checkingOut, isFalse);
-    expect(c.state.errorMessage, isNotNull);
-  });
+  test(
+    'a failure that is not a cart error never leaves the button stuck',
+    () async {
+      final repo = _ThrowingRepository();
+      final c = StoreCartCubit(repository: repo, eventBus: EventBus());
+      await c.loadFor('u1');
+      await c.confirmOrder();
+      expect(c.state.checkingOut, isFalse);
+      expect(c.state.errorMessage, isNotNull);
+    },
+  );
 
   test('confirmOrder on an empty cart surfaces a friendly error', () async {
     await cubit.loadFor('u1');
@@ -279,30 +317,33 @@ void main() {
     expect(cubit.state.lastOrder, isNull);
     expect(cubit.state.errorMessage, contains('عنوان الشحن'));
   });
-  test('an online-payment order is registered but never announced early', () async {
-    // A card order exists only so the payment intent has an amount to read:
-    // the customer must never see a confirmation before the gateway answers.
-    // Seen live: choosing «بطاقة» and paying produced «طلبك اتأكد» with no
-    // payment at all.
-    await cubit.loadFor('u1');
-    cubit.selectAddress('١٢ شارع ٩، المعادي، القاهرة');
-    await cubit.selectCity(
-      const StoreShippingCity(id: 'cty-giza', name: 'الجيزة', price: 45),
-    );
-    final placed = <String>[];
-    final sub = bus.on<StoreOrderPlaced>().listen(
-      (e) => placed.add(e.orderNumber),
-    );
-    await cubit.confirmOrder(announce: false);
-    await Future<void>.delayed(Duration.zero);
-    expect(cubit.state.lastOrder, isNotNull);
-    expect(placed, isEmpty);
-    // The gateway read PAID: the same order is announced, and only then.
-    cubit.announceLastOrder();
-    await Future<void>.delayed(Duration.zero);
-    expect(placed, [cubit.state.lastOrder!.orderNumber]);
-    await sub.cancel();
-  });
+  test(
+    'an online-payment order is registered but never announced early',
+    () async {
+      // A card order exists only so the payment intent has an amount to read:
+      // the customer must never see a confirmation before the gateway answers.
+      // Seen live: choosing «بطاقة» and paying produced «طلبك اتأكد» with no
+      // payment at all.
+      await cubit.loadFor('u1');
+      cubit.selectAddress('١٢ شارع ٩، المعادي، القاهرة');
+      await cubit.selectCity(
+        const StoreShippingCity(id: 'cty-giza', name: 'الجيزة', price: 45),
+      );
+      final placed = <String>[];
+      final sub = bus.on<StoreOrderPlaced>().listen(
+        (e) => placed.add(e.orderNumber),
+      );
+      await cubit.confirmOrder(announce: false);
+      await Future<void>.delayed(Duration.zero);
+      expect(cubit.state.lastOrder, isNotNull);
+      expect(placed, isEmpty);
+      // The gateway read PAID: the same order is announced, and only then.
+      cubit.announceLastOrder();
+      await Future<void>.delayed(Duration.zero);
+      expect(placed, [cubit.state.lastOrder!.orderNumber]);
+      await sub.cancel();
+    },
+  );
 
   test('a cash order is still announced by confirmOrder itself', () async {
     await cubit.loadFor('u1');
@@ -319,7 +360,6 @@ void main() {
     expect(placed, hasLength(1));
     await sub.cancel();
   });
-
 }
 
 final class _ThrowingRepository implements StoreCartRepository {
@@ -375,5 +415,4 @@ void retryTests() {
     expect(cubit.state.status, StoreCartStatus.ready);
     expect(cubit.state.cart!.entries, isNotEmpty);
   });
-
 }

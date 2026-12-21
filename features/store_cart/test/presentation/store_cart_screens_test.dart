@@ -131,6 +131,41 @@ void main() {
     expect(find.textContaining('SO-'), findsOneWidget);
   });
 
+  testWidgets(
+    'a store with no delivery city offers pickup, not an empty list',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final noCity = StoreCartCubit(
+        repository: FakeStoreCartRepository(cities: const []),
+        eventBus: eventBus,
+      );
+      addTearDown(noCity.close);
+      await tester.runAsync(() => noCity.loadFor('u1'));
+      noCity.selectAddress('شارع الهرم ٢٥');
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BlocProvider.value(
+            value: noCity,
+            child: const StoreCheckoutScreen(),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+
+      // The checkout says how the order arrives instead of asking for a
+      // city the owner never added.
+      expect(find.text('طريقة الاستلام'), findsOneWidget);
+      expect(find.text('استلام من الفرع'), findsWidgets);
+      // Nothing to choose from is not a button: no «اختار», so no sheet.
+      expect(find.byKey(const Key('checkout.change-city')), findsNothing);
+      expect(find.text('اختار'), findsNothing);
+      expect(find.textContaining('تأكيد الطلب'), findsOneWidget);
+    },
+  );
+
   testWidgets('back to home after an order stays inside the preview', (
     tester,
   ) async {
