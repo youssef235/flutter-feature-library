@@ -544,21 +544,26 @@ class _CouponRowState extends State<_CouponRow> {
         Row(
           children: [
             Expanded(
-              child: TextField(
-                key: const Key('cart.coupon.field'),
+              child: Semantics(
+                container: true,
+                child: TextField(
+                  key: const Key('cart.coupon.field'),
                 controller: _controller,
                 textInputAction: TextInputAction.done,
                 onSubmitted: widget.cubit.applyCoupon,
                 style: MidnightType.body.copyWith(color: Midnight.ink),
-                decoration: InputDecoration(
-                  hintText: 'كود الخصم',
-                  hintStyle: MidnightType.body.copyWith(color: Midnight.muted),
-                  isDense: true,
-                  enabledBorder: OutlineInputBorder(
-                    borderSide: BorderSide(color: Midnight.line),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderSide: BorderSide(color: Midnight.accent),
+                  decoration: InputDecoration(
+                    hintText: 'كود الخصم',
+                    hintStyle: MidnightType.body.copyWith(
+                      color: Midnight.muted,
+                    ),
+                    isDense: true,
+                    enabledBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: Midnight.line),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: Midnight.accent),
+                    ),
                   ),
                 ),
               ),
@@ -577,12 +582,18 @@ class _CouponRowState extends State<_CouponRow> {
           ],
         ),
         if (error.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Text(
-              error,
-              key: const Key('cart.coupon.error'),
-              style: MidnightType.label.copyWith(color: Midnight.ink),
+          // Its own node: merged into the field it used to rename the textbox
+          // to «الكود ده مش موجود», so a reader lost the field's own name.
+          Semantics(
+            container: true,
+            liveRegion: true,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                error,
+                key: const Key('cart.coupon.error'),
+                style: MidnightType.label.copyWith(color: Midnight.ink),
+              ),
             ),
           ),
       ],

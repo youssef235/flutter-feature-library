@@ -18,6 +18,41 @@ void main() {
 
   tearDown(() => eventBus.dispose());
 
+  testWidgets('a rejected coupon is its own node, the field keeps its name', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() => cubit.loadFor('u1'));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(value: cubit, child: const StoreCartScreen()),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    await tester.enterText(
+      find.byKey(const Key('cart.coupon.field')),
+      'TEST123',
+    );
+    await tester.tap(find.byKey(const Key('cart.coupon.apply')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    // The error used to merge into the textbox and rename it to the error, so
+    // a reader heard «الكود ده مش موجود» as the field's own name.
+    final field = tester.getSemantics(
+      find.byKey(const Key('cart.coupon.field')),
+    );
+    expect(field.label, isNot(contains('مش موجود')));
+    expect(field.value, 'TEST123');
+    expect(find.bySemanticsLabel('الكود ده مش موجود'), findsOneWidget);
+    handle.dispose();
+  });
+
   testWidgets('the cart screen renders lines, progress and the total', (
     tester,
   ) async {
