@@ -367,13 +367,19 @@ class _SummaryRow extends StatelessWidget {
                 ? MidnightType.bodyStrong.copyWith(color: Midnight.ink)
                 : MidnightType.label.copyWith(color: Midnight.muted),
           ),
-          Text(
-            value,
-            style: bold
-                ? MidnightType.bodyStrong.copyWith(color: Midnight.ink)
-                : MidnightType.body.copyWith(
-                    color: accent ? Midnight.action : Midnight.ink,
-                  ),
+          const SizedBox(width: 12),
+          // A value can be a sentence («هيتحدد بعد اختيار المدينة»), not only
+          // a price: it wraps at the end of the row instead of overflowing it.
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: bold
+                  ? MidnightType.bodyStrong.copyWith(color: Midnight.ink)
+                  : MidnightType.body.copyWith(
+                      color: accent ? Midnight.action : Midnight.ink,
+                    ),
+            ),
           ),
         ],
       ),
