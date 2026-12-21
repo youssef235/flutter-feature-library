@@ -91,18 +91,7 @@ class _DashAppDetailsPageState extends State<DashAppDetailsPage> {
                         AccountPage(store: store, features: features),
                   ),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('التطبيق مش موجود', style: Dash.of(context).a(17)),
-                    const SizedBox(height: 8),
-                    Text(
-                      'يمكن اتحذف، أو الرابط قديم.',
-                      style: Dash.of(context)
-                          .p(12, FontWeight.w400, Dash.of(context).muted),
-                    ),
-                  ],
-                ),
+                child: _MissingApp(t: Dash.of(context), store: store),
               );
             }
             return DashShell(
@@ -1848,6 +1837,56 @@ class _DashboardPagesState extends State<_DashboardPages> {
               );
             },
           ),
+      ],
+    );
+  }
+}
+
+
+/// What the app's page shows when the id is not in the list: nothing yet,
+/// gone, or unreadable.
+///
+/// A cold link (`#/apps/<id>` — the dashboard's «فتح» and every notification
+/// point at it) opens this page before the app list has arrived. The page used
+/// to say «التطبيق مش موجود — يمكن اتحذف» in that window, so a correct app read
+/// as a deleted one for the seconds the list took. It now waits, and only says
+/// the app is not there when the list is here and the app is not in it. A load
+/// that failed says that instead, and offers the retry the apps page has.
+class _MissingApp extends StatelessWidget {
+  const _MissingApp({required this.t, required this.store});
+
+  final Dash t;
+  final AppsStore store;
+
+  @override
+  Widget build(BuildContext context) {
+    final error = store.loadError;
+    // A failed read leaves `loaded` false forever, so asking only about
+    // `loaded` would show the spinner for good instead of saying what
+    // happened: the wait is only while nothing is known yet.
+    if (store.loading || (!store.loaded && error == null)) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          error == null ? 'التطبيق مش موجود' : 'مش قادرين نجيب تطبيقاتك',
+          style: t.a(17),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          error ?? 'يمكن اتحذف، أو الرابط قديم.',
+          style: t.p(12, FontWeight.w400, t.muted),
+        ),
+        if (error != null) ...[
+          const SizedBox(height: 12),
+          TextButton(
+            key: const Key('app_details.retry'),
+            onPressed: () => store.reload(),
+            child: const Text('جرّب تاني'),
+          ),
+        ],
       ],
     );
   }
