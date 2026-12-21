@@ -34,6 +34,12 @@ final class FakePrescriptionRepository implements PrescriptionRepository {
   @override
   Future<Uint8List> customerImage(String userId, String number) async {
     calls.add('customerImage:$number');
+    if (!hasPrescription) {
+      throw const PrescriptionException(
+        'PRESCRIPTION_NOT_FOUND',
+        'مفيش روشتة على الطلب ده.',
+      );
+    }
     return image;
   }
 

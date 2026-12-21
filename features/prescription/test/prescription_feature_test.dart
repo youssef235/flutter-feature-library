@@ -12,10 +12,10 @@ void main() {
   setUp(() => eventBus = EventBus());
   tearDown(() => eventBus.dispose());
 
-  PrescriptionFeature feature() {
+  PrescriptionFeature feature({FakePrescriptionRepository? repository}) {
     final f = PrescriptionFeature(
       pick: () async => null,
-      repository: FakePrescriptionRepository(),
+      repository: repository ?? FakePrescriptionRepository(),
     );
     f.init(
       FeatureContext(eventBus: eventBus, storage: InMemoryKeyValueStore()),
@@ -23,8 +23,12 @@ void main() {
     return f;
   }
 
-  Future<void> pumpAt(WidgetTester tester, Object? args) async {
-    final f = feature();
+  Future<void> pumpAt(
+    WidgetTester tester,
+    Object? args, {
+    FakePrescriptionRepository? repository,
+  }) async {
+    final f = feature(repository: repository);
     tester.view.physicalSize = const Size(390, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -45,9 +49,7 @@ void main() {
     expect(feature().routes.keys, contains('/order-prescription'));
   });
 
-  testWidgets('with an order it is that order’s upload screen', (
-    tester,
-  ) async {
+  testWidgets('with an order it is that order’s upload screen', (tester) async {
     await pumpAt(
       tester,
       const PrescriptionUploadArgs(userId: 'u1', number: 'SO-2841'),
@@ -67,6 +69,7 @@ void main() {
         number: 'SO-2841',
         alreadySent: true,
       ),
+      repository: FakePrescriptionRepository(hasPrescription: true),
     );
     expect(find.byKey(const Key('prescription.sent')), findsOneWidget);
   });

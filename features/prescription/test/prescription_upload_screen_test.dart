@@ -25,10 +25,14 @@ void main() {
         ),
       ),
     );
+    // The screen reads the order's prescription before it offers the picker.
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('prescription.pick')));
     await tester.pumpAndSettle();
 
-    expect(repo.calls, ['upload:SO-1043']);
+    // The screen asks the route first: an order that already carries a
+    // prescription opens on «وصلت», not on a blank invitation.
+    expect(repo.calls, ['customerImage:SO-1043', 'upload:SO-1043']);
     expect(find.byKey(const Key('prescription.sent')), findsOneWidget);
   });
 
@@ -50,10 +54,12 @@ void main() {
         ),
       ),
     );
+    // The screen reads the order's prescription before it offers the picker.
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('prescription.pick')));
     await tester.pumpAndSettle();
 
-    expect(repo.calls, isEmpty);
+    expect(repo.calls.where((c) => c.startsWith('upload')), isEmpty);
     expect(find.byKey(const Key('prescription.error')), findsOneWidget);
   });
 

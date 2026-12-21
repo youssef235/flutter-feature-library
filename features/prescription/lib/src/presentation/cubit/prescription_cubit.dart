@@ -62,7 +62,8 @@ class PrescriptionCubit extends Cubit<PrescriptionUploadState> {
       return 'الملف لازم يكون صورة (JPG أو PNG أو WEBP).';
     }
     if (bytes.isEmpty) return 'الملف فاضي.';
-    if (bytes.length > maxBytes) return 'الصورة أكبر من ١٠ ميجا. صوّرها أوضح وأصغر.';
+    if (bytes.length > maxBytes)
+      return 'الصورة أكبر من ١٠ ميجا. صوّرها أوضح وأصغر.';
     return null;
   }
 
@@ -95,6 +96,29 @@ class PrescriptionCubit extends Cubit<PrescriptionUploadState> {
     } on PrescriptionException catch (e) {
       emit(state.copyWith(busy: false, error: e.message));
       return false;
+    }
+  }
+
+  /// Reads whether this order already has a prescription.
+  ///
+  /// The screen trusted a flag on the order, and the orders route does not
+  /// set it, so a customer who had just sent a photo reopened the screen and
+  /// read the same invitation, with no sign the photo had arrived. The
+  /// prescription route is the source of truth: an image means sent, and
+  /// PRESCRIPTION_NOT_FOUND means the prompt, not a complaint.
+  Future<void> loadSent() async {
+    if (state.busy) return;
+    emit(state.copyWith(busy: true, clearError: true));
+    try {
+      final bytes = await _repository.customerImage(userId, number);
+      emit(PrescriptionUploadState(hasPrescription: bytes.isNotEmpty));
+    } on PrescriptionException catch (e) {
+      emit(
+        PrescriptionUploadState(
+          hasPrescription: false,
+          error: e.code == 'PRESCRIPTION_NOT_FOUND' ? null : e.message,
+        ),
+      );
     }
   }
 
