@@ -134,7 +134,9 @@ class StoreCheckoutScreen extends StatelessWidget {
                                 child: FittedBox(
                                   fit: BoxFit.scaleDown,
                                   child: Text(
-                                    'تأكيد الطلب — ${cartFormatPrice(cart.total)}',
+                                    !cart.shippingPriced
+                                        ? 'تأكيد الطلب'
+                                        : 'تأكيد الطلب — ${cartFormatPrice(cart.total)}',
                                     maxLines: 1,
                                     style: MidnightType.bodyStrong.copyWith(
                                       color: Midnight.bg,
@@ -344,7 +346,7 @@ class StoreCheckoutScreen extends StatelessWidget {
                             ],
                           ),
                         _SectionTitle(
-                          'المنتجات (${cartArabicDigits('${cart.entries.length}')})',
+                          'المنتجات (${cartArabicDigits('${cart.itemCount}')})',
                         ),
                         for (final entry in cart.entries)
                           Padding(
@@ -397,7 +399,12 @@ class StoreCheckoutScreen extends StatelessWidget {
                           ),
                         _row(
                           'الشحن',
-                          cart.shippingCost == 0
+                          // A delivery cart with no city yet has no shipping
+                          // price: the server's 0 there is "not priced", not
+                          // "free".
+                          !cart.shippingPriced
+                              ? 'هيتحدد بعد اختيار المدينة'
+                              : cart.shippingCost == 0
                               ? 'مجاني'
                               : cartFormatPrice(cart.shippingCost),
                         ),
@@ -406,7 +413,9 @@ class StoreCheckoutScreen extends StatelessWidget {
                         const SizedBox(height: 4),
                         _row(
                           'الإجمالي',
-                          cartFormatPrice(cart.total),
+                          !cart.shippingPriced
+                              ? 'هيتحدد بعد اختيار المدينة'
+                              : cartFormatPrice(cart.total),
                           bold: true,
                         ),
                       ],
@@ -438,13 +447,19 @@ class StoreCheckoutScreen extends StatelessWidget {
                 ? MidnightType.bodyStrong.copyWith(color: Midnight.ink)
                 : MidnightType.label.copyWith(color: Midnight.muted),
           ),
-          Text(
-            value,
-            style: bold
-                ? MidnightType.bodyStrong.copyWith(color: Midnight.ink)
-                : MidnightType.body.copyWith(
-                    color: accent ? Midnight.action : Midnight.ink,
-                  ),
+          const SizedBox(width: 12),
+          // A value can be a sentence («هيتحدد بعد اختيار المدينة»), not only
+          // a price: it wraps at the end of the row instead of overflowing it.
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: bold
+                  ? MidnightType.bodyStrong.copyWith(color: Midnight.ink)
+                  : MidnightType.body.copyWith(
+                      color: accent ? Midnight.action : Midnight.ink,
+                    ),
+            ),
           ),
         ],
       ),

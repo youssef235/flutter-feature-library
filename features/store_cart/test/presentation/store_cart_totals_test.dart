@@ -116,4 +116,26 @@ void main() {
     expect(find.text(shown), findsWidgets, reason: 'pinned total shows $shown');
     expect(find.text('إتمام الشراء'), findsOneWidget);
   });
+
+  test('a delivery cart with no city is not priced as free', () {
+    // The server answers a delivery cart with no city with shippingCost 0 and
+    // needsCity: true. That 0 means "not priced yet", so the screens must not
+    // call it «مجاني» and must not show a final total.
+    StoreCartView view({required double remaining}) => StoreCartView(
+      entries: const [],
+      subtotal: 70,
+      seasonDiscount: 0,
+      shippingMethod: ShippingMethod.delivery,
+      shippingCost: 0,
+      total: 70,
+      freeShippingThreshold: 5000,
+      remainingForFreeShipping: remaining,
+      needsCity: true,
+    );
+
+    expect(view(remaining: 4930).shippingPriced, isFalse);
+    // Over the threshold delivery really is free, city or no city: the figure
+    // is the truth and the total stands.
+    expect(view(remaining: 0).shippingPriced, isTrue);
+  });
 }

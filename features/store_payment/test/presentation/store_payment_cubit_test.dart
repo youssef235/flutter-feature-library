@@ -93,4 +93,93 @@ void main() {
       throwsA(isA<StorePaymentException>()),
     );
   });
+
+  test('a first read that times out is retried before the customer sees it',
+      () async {
+    // The live pharmacy preview showed «تعذّر الاتصال بالسيرفر» on the first
+    // open of the payment step and loaded on the second tap. That tap is the
+    // last place a customer should have to make: the screen retries once by
+    // itself, and only a second failure reaches the screen.
+    final flaky = _FlakyOnce(FakeStorePaymentRepository());
+    final cubit = StorePaymentCubit(repository: flaky, eventBus: bus);
+    addTearDown(cubit.close);
+
+    await cubit.loadFor('u1', total: 100, orderNumber: 'SO-1');
+
+    expect(flaky.failures, 1, reason: 'the first read failed and was retried');
+    expect(cubit.state.status, StorePaymentStatus.ready);
+    expect(cubit.state.methods, isNotEmpty);
+  });
+
+  test('a refusal the server meant is not retried', () async {
+    final flaky = _FlakyOnce(FakeStorePaymentRepository(), code: 'not_found');
+    final cubit = StorePaymentCubit(repository: flaky, eventBus: bus);
+    addTearDown(cubit.close);
+
+    await cubit.loadFor('u1', total: 100, orderNumber: 'SO-1');
+
+    expect(flaky.calls, 1, reason: 'a 404 is the answer, not a hiccup');
+    expect(cubit.state.status, StorePaymentStatus.failure);
+  });
+}
+
+/// A repository whose first read fails, the way a cold backend or a slow
+/// proxy fails: one exception, then the real repository answers.
+class _FlakyOnce implements StorePaymentRepository {
+  _FlakyOnce(this._inner, {this.code = 'server'});
+
+  final StorePaymentRepository _inner;
+  final String code;
+  var failures = 0;
+  var calls = 0;
+
+  @override
+  Future<List<StorePaymentMethod>> methods(String userId) async {
+    calls++;
+    if (failures == 0) {
+      failures++;
+      throw StorePaymentException(code, 'تعذّر الاتصال بالسيرفر. جرّب مرة تانية.');
+    }
+    return _inner.methods(userId);
+  }
+
+  @override
+  Future<bool> cardOnline(String userId) => _inner.cardOnline(userId);
+
+  @override
+  Future<StorePaymentMethod> addCard(
+    String userId, {
+    required String brand,
+    required String last4,
+    required String expiry,
+  }) => _inner.addCard(userId, brand: brand, last4: last4, expiry: expiry);
+
+  @override
+  Future<StorePaymentMethod> addWallet(String userId, {required String brand}) =>
+      _inner.addWallet(userId, brand: brand);
+
+  @override
+  Future<void> remove(String userId, int methodId) =>
+      _inner.remove(userId, methodId);
+
+  @override
+  Future<List<InstallmentPlan>> installments(double total) =>
+      _inner.installments(total);
+
+  @override
+  Future<PaymentIntent> createIntent(
+    String userId, {
+    required String orderNumber,
+    int? amountMinor,
+    String? description,
+  }) => _inner.createIntent(
+    userId,
+    orderNumber: orderNumber,
+    amountMinor: amountMinor,
+    description: description,
+  );
+
+  @override
+  Future<PaymentIntent> intent(String userId, String intentId) =>
+      _inner.intent(userId, intentId);
 }
