@@ -167,7 +167,7 @@ class BookingSlotsScreen extends StatelessWidget {
                             ),
                             const Spacer(),
                             Text(
-                              'الخطوة ٣ من ٣',
+                              'الخطوة ٢ من ٣',
                               style: MidnightType.label.copyWith(
                                 color: Midnight.muted,
                               ),
@@ -181,6 +181,18 @@ class BookingSlotsScreen extends StatelessWidget {
                         onSelect: (dateId) =>
                             context.read<BookingFlowCubit>().selectDay(dateId),
                       ),
+                      if (_closedNote(availability).isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                          child: Text(
+                            _closedNote(availability),
+                            style: MidnightType.body.copyWith(
+                              fontSize: 11,
+                              color: Midnight.muted,
+                              height: 1.6,
+                            ),
+                          ),
+                        ),
                       const SizedBox(height: 18),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -221,6 +233,15 @@ class BookingSlotsScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The weekly closed-day note, derived from the same days the strip draws so
+/// the two can never disagree.
+String _closedNote(BookingAvailability availability) {
+  final closed = availability.days.where((d) => d.closed).toList();
+  if (closed.isEmpty) return '';
+  final first = closed.first;
+  return 'يوم ${first.weekdayLabel} ${first.dayNum} الصالون مقفول — إجازة أسبوعية';
 }
 
 /// A slot label ("١٠:٣٠") as minutes from midnight, so the cells read in

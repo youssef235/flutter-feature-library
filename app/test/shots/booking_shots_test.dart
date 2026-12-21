@@ -146,14 +146,6 @@ void main() {
   }
 
   const flowCfg = BookingFlowConfig();
-  testWidgets('b4 calendar', (tester) async {
-    await flowShot(
-      tester,
-      const BookingCalendarScreen(config: flowCfg, userId: 'u1'),
-      '/tmp/shots/b4.png',
-      (c) async {},
-    );
-  });
   testWidgets('b5 slots', (tester) async {
     await flowShot(
       tester,

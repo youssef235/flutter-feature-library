@@ -78,26 +78,6 @@ void main() {
     ),
   );
 
-  testWidgets('b4 calendar shows the month and the CTA', (tester) async {
-    await start(tester);
-    await tester.pumpWidget(
-      host(
-        const BookingCalendarScreen(config: BookingFlowConfig(), userId: 'u1'),
-      ),
-    );
-    await tester.pump();
-    expect(find.text('نوفمبر ٢٠٢٦'), findsOneWidget);
-    await tester.drag(find.byType(ListView), const Offset(0, -800));
-    await tester.pumpAndSettle();
-    expect(find.text('اليوم المختار'), findsOneWidget);
-    expect(find.text('٦ فترات'), findsOneWidget);
-    expect(find.textContaining('اختار الفترة'), findsOneWidget);
-    expect(
-      find.text('يوم اثنين ٣٠ الصالون مقفول — إجازة أسبوعية'),
-      findsOneWidget,
-    );
-  });
-
   testWidgets('b5 slots disables محجوز and selects a slot', (tester) async {
     await start(tester);
     await tester.pumpWidget(
