@@ -241,7 +241,7 @@ String _closedNote(BookingAvailability availability) {
   final closed = availability.days.where((d) => d.closed).toList();
   if (closed.isEmpty) return '';
   final first = closed.first;
-  return 'يوم ${first.weekdayLabel} ${first.dayNum} الصالون مقفول — إجازة أسبوعية';
+  return 'يوم ${first.weekdayLabel} ${first.dayNum} المكان مقفول — إجازة أسبوعية';
 }
 
 /// A slot label ("١٠:٣٠") as minutes from midnight, so the cells read in
@@ -326,7 +326,7 @@ class _NoSlotsNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final title = closed
-        ? 'الصالون مقفول في اليوم ده'
+        ? 'المكان مقفول في اليوم ده'
         : allBooked
         ? 'كل المواعيد في اليوم ده محجوزة'
         : 'مفيش مواعيد متاحة في اليوم ده';

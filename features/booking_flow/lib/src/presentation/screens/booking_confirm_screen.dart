@@ -312,7 +312,7 @@ class _PaymentChoice extends StatelessWidget {
             selected: state.paymentChoice == 'deposit',
             title: 'عربون ${flowArabicPrice(deposit)}',
             subtitle:
-                'والباقي ${flowArabicPrice(state.priceEgp - deposit)} كاش في الصالون — بيثبت ميعادك',
+                'والباقي ${flowArabicPrice(state.priceEgp - deposit)} كاش في المكان — بيثبت ميعادك',
             amount: '',
             onTap: () => cubit.choosePayment('deposit'),
           ),
@@ -320,7 +320,7 @@ class _PaymentChoice extends StatelessWidget {
           _PaymentOption(
             selected: state.paymentChoice == 'full',
             title: 'المبلغ كامل ${flowArabicPrice(state.priceEgp)}',
-            subtitle: 'ومفيش حاجة مطلوبة في الصالون',
+            subtitle: 'ومفيش حاجة مطلوبة في المكان',
             amount: '',
             onTap: () => cubit.choosePayment('full'),
           ),
@@ -329,7 +329,7 @@ class _PaymentChoice extends StatelessWidget {
         _PaymentOption(
           selected: state.paymentChoice == 'onsite',
           title: 'ادفع في المكان',
-          subtitle: 'الحجز بيتأكد من غير دفع — بتدفع في الصالون',
+          subtitle: 'الحجز بيتأكد من غير دفع — بتدفع في المكان',
           amount: '',
           onTap: () => cubit.choosePayment('onsite'),
         ),
@@ -491,7 +491,7 @@ class _ConfirmedPane extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           'العربون المطلوب ${flowArabicPrice(booking.payNowEgp)}'
-          '${booking.remainingEgp > 0 ? ' والباقي ${flowArabicPrice(booking.remainingEgp)} في الصالون' : ''}',
+          '${booking.remainingEgp > 0 ? ' والباقي ${flowArabicPrice(booking.remainingEgp)} في المكان' : ''}',
           style: MidnightType.body.copyWith(color: Midnight.muted),
         ),
         const SizedBox(height: 26),
