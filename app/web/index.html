@@ -275,9 +275,7 @@
             .then(function (e) { return e.replace(/[^0-9a-z]/gi, '').slice(0, 16) || 'dev'; })
             .catch(function () { return 'dev'; });
       version.then(function (v) {
-        navigator.serviceWorker
-          .register('/service_worker.js?v=' + encodeURIComponent(v))
-          .catch(function () {});
+        navigator.serviceWorker.register('/service_worker.js?v=' + encodeURIComponent(v)).catch(function () {});
       });
     }
   </script>
