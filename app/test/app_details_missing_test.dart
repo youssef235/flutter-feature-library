@@ -30,7 +30,7 @@ Future<List<FeatureModule>> _features() async {
   return <FeatureModule>[auth];
 }
 
-/// A cold link to an app's page (#/apps/<id>) used to say «التطبيق مش موجود —
+/// A cold link to an app's page (`#/apps/<id>`) used to say «التطبيق مش موجود —
 /// يمكن اتحذف» while the app list was still on its way, so a correct app read
 /// as a deleted one. These pin the three states the page can be in.
 void main() {
