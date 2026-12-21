@@ -244,24 +244,32 @@ class _InfoRow extends StatelessWidget {
           Icon(icon, size: 19, color: Midnight.muted),
           const SizedBox(width: 12),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: MidnightType.label.copyWith(color: Midnight.muted),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  value ?? emptyHint,
-                  style: MidnightType.body.copyWith(
-                    color: value == null ? Midnight.muted : Midnight.ink,
-                    fontWeight: value == null
-                        ? FontWeight.w400
-                        : FontWeight.w600,
+            // One node per row. On the live app the whole block was read as a
+            // single button with every row glued together, so a screen reader
+            // could not tell the phone row from the bio row.
+            child: Semantics(
+              container: true,
+              label: '$label: ${value ?? emptyHint}',
+              excludeSemantics: true,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: MidnightType.label.copyWith(color: Midnight.muted),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 4),
+                  Text(
+                    value ?? emptyHint,
+                    style: MidnightType.body.copyWith(
+                      color: value == null ? Midnight.muted : Midnight.ink,
+                      fontWeight: value == null
+                          ? FontWeight.w400
+                          : FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           if (value == null)
