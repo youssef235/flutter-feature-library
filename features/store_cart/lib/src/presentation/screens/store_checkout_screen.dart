@@ -34,7 +34,11 @@ class StoreCheckoutScreen extends StatelessWidget {
                       decoration: BoxDecoration(
                         border: Border.all(color: Midnight.action),
                       ),
-                      child: Icon(Icons.check, size: 30, color: Midnight.action),
+                      child: Icon(
+                        Icons.check,
+                        size: 30,
+                        color: Midnight.action,
+                      ),
                     ),
                     const SizedBox(height: 18),
                     Text(
@@ -227,70 +231,85 @@ class StoreCheckoutScreen extends StatelessWidget {
                           ],
                         ),
                         Divider(height: 1, thickness: 1, color: Midnight.line),
-                        const _SectionTitle('مدينة التوصيل'),
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.location_city_outlined,
-                              size: 18,
-                              color: Midnight.muted,
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    state.selectedCity?.name ??
-                                        'مفيش مدينة مختارة',
-                                    style: MidnightType.bodyStrong.copyWith(
-                                      color: Midnight.ink,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    state.cities.isEmpty
-                                        ? 'المالك لسه مضيفش مدن توصيل، '
-                                              'والتوصيل مش هيشتغل من غير مدينة.'
-                                        : state.cart?.needsCity == true
-                                        ? 'اختار المدينة عشان نحسب سعر التوصيل.'
-                                        : state.cart?.shippingMethod ==
-                                              ShippingMethod.pickup
-                                        ? 'الاستلام من الفرع مش محتاج مدينة.'
-                                        : 'سعر التوصيل '
-                                              '${cartFormatPrice(state.selectedCity?.price ?? 0)}',
-                                    style: MidnightType.label.copyWith(
-                                      color: Midnight.muted,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            TextButton(
-                              key: const Key('checkout.change-city'),
-                              onPressed: () => _pickCity(context, cubit, state),
-                              style: TextButton.styleFrom(
-                                minimumSize: const Size(44, 36),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                ),
-                              ),
-                              child: Text(
-                                'اختار',
-                                style: MidnightType.link.copyWith(
-                                  color: Midnight.action,
-                                ),
-                              ),
-                            ),
-                          ],
+                        _SectionTitle(
+                          state.cities.isEmpty
+                              ? 'طريقة الاستلام'
+                              : 'مدينة التوصيل',
                         ),
+                        if (state.cities.isEmpty)
+                          const _PickupRow(
+                            message:
+                                'المالك لسه مضيفش مدن توصيل، فالأوردر '
+                                'هيبقى استلام من الفرع.',
+                          )
+                        else
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.location_city_outlined,
+                                size: 18,
+                                color: Midnight.muted,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      state.selectedCity?.name ??
+                                          'مفيش مدينة مختارة',
+                                      style: MidnightType.bodyStrong.copyWith(
+                                        color: Midnight.ink,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      state.cities.isEmpty
+                                          ? 'المالك لسه مضيفش مدن توصيل، '
+                                                'والتوصيل مش هيشتغل من غير مدينة.'
+                                          : state.cart?.needsCity == true
+                                          ? 'اختار المدينة عشان نحسب سعر التوصيل.'
+                                          : state.cart?.shippingMethod ==
+                                                ShippingMethod.pickup
+                                          ? 'الاستلام من الفرع مش محتاج مدينة.'
+                                          : 'سعر التوصيل '
+                                                '${cartFormatPrice(state.selectedCity?.price ?? 0)}',
+                                      style: MidnightType.label.copyWith(
+                                        color: Midnight.muted,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              TextButton(
+                                key: const Key('checkout.change-city'),
+                                onPressed: () =>
+                                    _pickCity(context, cubit, state),
+                                style: TextButton.styleFrom(
+                                  minimumSize: const Size(44, 36),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                  ),
+                                ),
+                                child: Text(
+                                  state.selectedCity == null
+                                      ? 'اختار'
+                                      : 'تغيير',
+                                  style: MidnightType.link.copyWith(
+                                    color: Midnight.action,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         Divider(height: 1, thickness: 1, color: Midnight.line),
                         const _SectionTitle('طريقة الدفع'),
                         // The methods the server offers this user, never an
                         // invented card. No methods keeps cash on delivery.
-                        for (final method in state.paymentMethods.isEmpty
-                            ? const ['الدفع عند الاستلام']
-                            : state.paymentMethods)
+                        for (final method
+                            in state.paymentMethods.isEmpty
+                                ? const ['الدفع عند الاستلام']
+                                : state.paymentMethods)
                           Column(
                             children: [
                               InkWell(
@@ -482,7 +501,6 @@ class _SectionTitle extends StatelessWidget {
   );
 }
 
-
 /// The city the delivery is priced for. The list is the owner's, in the order
 /// they added it, and a city carries the price the server will charge.
 Future<void> _pickCity(
@@ -490,12 +508,51 @@ Future<void> _pickCity(
   StoreCartCubit cubit,
   StoreCartState state,
 ) async {
+  // A list with nothing in it is not a dialog: a button that opens a sheet of
+  // no choices asks the customer to pick from nothing.
+  if (state.cities.isEmpty) return;
   final picked = await showDialog<StoreShippingCity>(
     context: context,
     builder: (_) =>
         _CityDialog(cities: state.cities, current: state.selectedCity),
   );
   if (picked != null) await cubit.selectCity(picked);
+}
+
+/// The shipping line for a store that delivers nowhere yet: the order is
+/// collected from the branch, so there is nothing to pick and no button that
+/// would open an empty list.
+class _PickupRow extends StatelessWidget {
+  const _PickupRow({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 12),
+    child: Row(
+      children: [
+        Icon(Icons.storefront_outlined, size: 18, color: Midnight.muted),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'استلام من الفرع',
+                style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                message,
+                style: MidnightType.label.copyWith(color: Midnight.muted),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class _CityDialog extends StatelessWidget {
@@ -574,9 +631,7 @@ Future<void> _editAddress(BuildContext context, StoreCartCubit cubit) async {
   if (answer == null) return;
   final (kind, value) = answer;
   if (kind == 'saved') {
-    final match = cubit.state.addresses
-        .where((a) => a.id == value)
-        .firstOrNull;
+    final match = cubit.state.addresses.where((a) => a.id == value).firstOrNull;
     if (match != null) await cubit.selectSavedAddress(match);
   } else {
     await cubit.saveAddress(value);
@@ -643,9 +698,7 @@ class _AddressDialogState extends State<_AddressDialog> {
                       address.cityName.isEmpty
                           ? address.details
                           : '${address.details} · ${address.cityName}',
-                      style: MidnightType.label.copyWith(
-                        color: Midnight.muted,
-                      ),
+                      style: MidnightType.label.copyWith(color: Midnight.muted),
                     ),
                   ],
                 ),
