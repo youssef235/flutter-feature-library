@@ -77,10 +77,11 @@ dependencies:
     path: ../features/booking_payment
   # END FEATURES
   # Platform-only for now: the prescription screen is wired by hand in
-  # main.dart until the feature is in the catalogue. booking_payment used to
-  # sit here too, before it became a catalogue feature: a hand-written entry
-  # outside the markers plus the composed one inside them is a duplicate YAML
-  # key, and every build that composes booking_payment failed at pub get.
+  # main.dart until the feature is in the catalogue. booking_payment is wired
+  # by hand too (main.dart and the booking connectors import it), so it stays
+  # declared here; compose skips a package the pubspec already declares.
+  feature_booking_payment:
+    path: ../features/booking_payment
   feature_prescription:
     path: ../features/prescription
   # Builder-only screens (store owner admin). Not a composed feature.

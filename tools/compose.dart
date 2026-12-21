@@ -204,9 +204,27 @@ String applyPubspec(String pubspec, String block) {
       'pubspec is missing the $beginMarker / $endMarker markers',
     );
   }
+  // A package the pubspec already declares outside the markers (a feature the
+  // host imports by hand, like booking_payment) must not be written again: two
+  // YAML keys with the same name make the whole pubspec unparseable, and every
+  // composed build that included that feature died at `flutter pub get`.
+  final outside = [
+    ...lines.sublist(0, b),
+    ...lines.sublist(e),
+  ].join('\n');
+  final kept = <String>[];
+  final blockLines = block.trimRight().split('\n');
+  for (var i = 0; i < blockLines.length; i++) {
+    final key = RegExp(r'^  ([A-Za-z0-9_]+):\s*$').firstMatch(blockLines[i]);
+    if (key != null && outside.contains('  ${key.group(1)}:')) {
+      i++; // skip this entry's `path:` line too
+      continue;
+    }
+    kept.add(blockLines[i]);
+  }
   return [
     ...lines.sublist(0, b + 1),
-    ...block.trimRight().split('\n'),
+    ...kept,
     ...lines.sublist(e),
   ].join('\n');
 }
