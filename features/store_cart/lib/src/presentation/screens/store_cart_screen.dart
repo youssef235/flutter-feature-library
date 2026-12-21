@@ -239,7 +239,12 @@ class StoreCartScreen extends StatelessWidget {
                   ),
                 _SummaryRow(
                   label: 'الشحن',
-                  value: cart.shippingCost == 0
+                  // Delivery with no city chosen is not free: it has no price
+                  // yet. «مجاني» here was the 0 the server sends when it
+                  // cannot price delivery, and it made the total a lie.
+                  value: !cart.shippingPriced
+                      ? 'هيتحدد بعد اختيار المدينة'
+                      : cart.shippingCost == 0
                       ? 'مجاني'
                       : cartFormatPrice(cart.shippingCost),
                 ),
@@ -248,7 +253,9 @@ class StoreCartScreen extends StatelessWidget {
                 const SizedBox(height: 6),
                 _SummaryRow(
                   label: 'الإجمالي',
-                  value: cartFormatPrice(cart.total),
+                  value: !cart.shippingPriced
+                      ? 'هيتحدد بعد اختيار المدينة'
+                      : cartFormatPrice(cart.total),
                   bold: true,
                 ),
                 const SizedBox(height: 10),
@@ -295,7 +302,9 @@ class StoreCartScreen extends StatelessWidget {
                   cart != null &&
                   cart.entries.isNotEmpty)
                 _CheckoutBar(
-                  total: cart.total,
+                  total: !cart.shippingPriced
+                      ? 'هيتحدد بعد اختيار المدينة'
+                      : cartFormatPrice(cart.total),
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => BlocProvider.value(
@@ -376,7 +385,9 @@ class _SummaryRow extends StatelessWidget {
 class _CheckoutBar extends StatelessWidget {
   const _CheckoutBar({required this.total, required this.onPressed});
 
-  final double total;
+  /// The figure beside «الإجمالي», already formatted: a delivery cart with no
+  /// city chosen has no final total to show.
+  final String total;
   final VoidCallback onPressed;
 
   @override
@@ -408,7 +419,7 @@ class _CheckoutBar extends StatelessWidget {
                       fit: BoxFit.scaleDown,
                       alignment: AlignmentDirectional.centerStart,
                       child: Text(
-                        cartFormatPrice(total),
+                        total,
                         maxLines: 1,
                         style: MidnightType.bodyStrong.copyWith(
                           color: Midnight.ink,

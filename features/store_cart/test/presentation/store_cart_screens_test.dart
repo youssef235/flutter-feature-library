@@ -103,8 +103,9 @@ void main() {
     // The courier is the app's one method, shown in the summary with the
     // cost the server returned.
     expect(find.text('الشحن'), findsOneWidget);
-    // The count is lines, not pieces: four pieces in three lines.
-    expect(find.text('المنتجات (٣)'), findsOneWidget);
+    // The count is pieces, not lines: four pieces in three lines, and the
+    // customer reads the number of things they are buying.
+    expect(find.text('المنتجات (٤)'), findsOneWidget);
     // A store with no payment setup shows no card row at all: no dead
     // option, and nothing about the owner's keys on the customer's screen.
     expect(find.byKey(const Key('checkout.card.unavailable')), findsNothing);

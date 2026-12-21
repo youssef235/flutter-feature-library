@@ -163,6 +163,15 @@ final class StoreCartView {
   final double couponDiscount;
 
   int get itemCount => entries.fold(0, (sum, e) => sum + e.quantity);
+
+  /// Whether delivery has a price to show. A delivery cart with no city
+  /// chosen has none: [shippingCost] is 0 because the server could not price
+  /// it, not because delivery is free, and [total] is the subtotal without
+  /// delivery. The screens say «هيتحدد بعد اختيار المدينة» instead of
+  /// printing «مجاني» and a total nobody can pay. Once the order is over the
+  /// free-shipping threshold delivery costs nothing whatever the city, so the
+  /// figure is real and the total stands.
+  bool get shippingPriced => !needsCity || remainingForFreeShipping <= 0;
 }
 
 /// The s7 confirm outcome.
