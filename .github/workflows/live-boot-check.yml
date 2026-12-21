@@ -1,0 +1,60 @@
+name: live-boot-check
+
+# After every push to main, prove that www.benaa.site actually boots.
+#
+# 21 Dec 2026: the site answered 200 on every file, main.dart.js was the whole
+# 5.6 MB bundle, and the page sat on the splash for eighteen minutes. A service
+# worker cache had served the previous build's files to returning visitors.
+# Nothing in the pipeline noticed, because a 200 is not a boot. This workflow is
+# that missing check: a real headless browser, a clean context, and a screen
+# that has to draw.
+#
+# Read-only: it fetches the live site and nothing else. No secrets, no deploy.
+
+on:
+  push:
+    branches: [main]
+  # After every recorded deploy, not only after a push: record-live-web is the
+  # workflow that fingerprints what www.benaa.site is actually serving, so its
+  # completion is the moment there is something new to check.
+  workflow_run:
+    workflows: [record-live-web]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-boot-check
+  cancel-in-progress: true
+
+jobs:
+  boot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install the browser the check drives
+        run: |
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+
+      - name: Does the site boot for a visitor with no cache?
+        env:
+          SHOT_PATH: live-boot-failure.png
+          EXPECT_COMMIT: ${{ github.sha }}
+        run: node tools/live_boot_check.mjs https://www.benaa.site/
+
+      - name: Keep the evidence when it did not
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-boot-failure
+          path: live-boot-failure.png
+          if-no-files-found: ignore
