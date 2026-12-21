@@ -11,5 +11,19 @@ features given, `build_web_generated.sh` uses the blueprint's list, else the pre
 components. Old calls with a preset id keep working. Lookups: `tools/preset_info.py`.
 Test: `tools/test_gen_scripts.sh` (part of `check_rules.sh`).
 
-Not done yet: `compose.dart` and `host/generated_app.dart` still pick the store preset
-(`previewTabs['store']!`); that is steps 8-9 / P2-H.
+Done (steps 8-9 / P2-H), as measured 2026-12-21: `compose.dart` composes the
+blueprint's own feature list and `host/generated_app.dart` takes the tabs from
+`GeneratedConfig.tabsFor(widget.template)`, so a generated app shows its own
+template's tabs, never the store's.
+
+Still refused by design: mixing features from two templates in one app. With a
+concrete template, `compose.dart --template store` stops with "features
+booking_catalog, ... do not belong to template \"store\"" (the check is
+`templateMismatch`); only an open template (`blank`) composes an arbitrary mix.
+Composing the same mix without `--template` resolves and `flutter analyze` is
+clean, so the refusal is the rule, not a broken build.
+
+`previewAppId` decides whether a preset's preview signs in to a real template app
+(`tpl-store`, `tpl-pharmacy`, `tpl-bookings`) or runs on the in-memory fakes
+(null). A preset with an app id whose app does not exist on the server fails the
+preview with 403 PREVIEW_NOT_ALLOWED.

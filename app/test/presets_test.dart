@@ -97,12 +97,17 @@ void main() {
           expect(got[i].route, e.value[i][2], reason: '${e.key}[$i]');
         }
       }
-      expect(PreviewSession.appIds,
-          {'store': 'tpl-store', 'pharmacy': 'tpl-pharmacy'});
+      expect(PreviewSession.appIds, {
+        'store': 'tpl-store',
+        'pharmacy': 'tpl-pharmacy',
+        'bookings': 'tpl-bookings',
+      });
       expect(PreviewSession.needsSession('store'), isTrue);
       expect(PreviewSession.needsSession('pharmacy'), isTrue);
+      // The clinic template has its own app on the server, so its preview runs
+      // against that app's data instead of the in-memory fakes.
+      expect(PreviewSession.needsSession('bookings'), isTrue);
       expect(PreviewSession.needsSession('restaurant'), isFalse);
-      expect(PreviewSession.needsSession('bookings'), isFalse);
     },
   );
 

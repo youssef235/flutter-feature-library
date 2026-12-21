@@ -20,7 +20,7 @@ const List<Preset> builtInPresets = [
   ),
   Preset(
     id: 'bookings',
-    previewAppId: null,
+    previewAppId: 'tpl-bookings',
     sampleRestaurant: false,
     sampleStore: false,
     icon: 'event_available',
