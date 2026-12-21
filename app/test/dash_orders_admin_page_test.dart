@@ -251,4 +251,51 @@ void main() {
     expect(find.byKey(const Key('prescription.dialog')), findsOneWidget);
     expect(find.textContaining('روشتة الطلب #1001'), findsOneWidget);
   });
+
+  testWidgets('the owner deletes the photo and the row stops offering it', (
+    tester,
+  ) async {
+    final api = FakeOwnerAdminApi()
+      ..ordersPage = Paged(
+        items: [_order('#1001', hasPrescription: true)],
+        page: 0,
+        size: 20,
+        total: 1,
+      );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: DashOrdersAdminPage(
+              t: Dash.of(context),
+              app: _app(),
+              store: AppsStore.memory(api: MemoryAppsApi()),
+              api: api,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('orders.prescription.o-#1001')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('prescription.delete')), findsOneWidget);
+
+    // After the delete the reload answers with no photo on the order.
+    api.ordersPage = Paged(
+      items: [_order('#1001')],
+      page: 0,
+      size: 20,
+      total: 1,
+    );
+    await tester.tap(find.byKey(const Key('prescription.delete')));
+    await tester.pumpAndSettle();
+
+    expect(api.calls, contains('deleteOrderPrescription:o-#1001'));
+    expect(find.byKey(const Key('prescription.dialog')), findsNothing);
+    expect(
+      find.byKey(const Key('orders.prescription.o-#1001')),
+      findsNothing,
+    );
+  });
 }

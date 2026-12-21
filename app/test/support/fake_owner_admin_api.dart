@@ -85,6 +85,16 @@ class FakeOwnerAdminApi implements OwnerAdminApi {
   }
 
   @override
+  Future<void> deleteOrderPrescription(String appId, String orderId) async {
+    calls.add('deleteOrderPrescription:$orderId');
+    _maybeThrow();
+    deletedPrescriptions.add(orderId);
+  }
+
+  /// The orders whose photo a test deleted, so a reload can drop the flag.
+  final Set<String> deletedPrescriptions = <String>{};
+
+  @override
   Future<OwnerOrder> setOrderStatus(
     String appId,
     String orderId,
