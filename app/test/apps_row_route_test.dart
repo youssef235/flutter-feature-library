@@ -27,18 +27,25 @@ void main() {
     addTearDown(tester.view.reset);
 
     final store = AppsStore.memory(api: MemoryAppsApi());
-    store.bindUser('user-a');
-    final app = await store.create(
-      name: 'تطبيقي',
-      template: AppTemplate.store,
-      components: AppTemplate.store.components,
-    );
-
     final features = <FeatureModule>[
       AuthFeature()..init(
         FeatureContext(eventBus: EventBus(), storage: InMemoryKeyValueStore()),
       ),
     ];
+    // The page binds the store to the signed-in user's id, so the app has to
+    // belong to that user: sign in first, then create.
+    final auth = features.whereType<AuthFeature>().first;
+    await tester.runAsync(() async {
+      await auth.cubit.signIn('user@banna.app', 'password123');
+    });
+    await tester.pump(const Duration(milliseconds: 100));
+    final session = auth.cubit.state as AuthSignedIn;
+    store.bindUser(session.session.userId);
+    final app = await store.create(
+      name: 'تطبيقي',
+      template: AppTemplate.store,
+      components: AppTemplate.store.components,
+    );
     final routes = _RouteNames();
     await tester.pumpWidget(
       MaterialApp(
