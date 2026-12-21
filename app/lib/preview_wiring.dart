@@ -1,7 +1,7 @@
+import 'package:app_core/app_core.dart';
 import 'package:feature_store_cart/feature_store_cart.dart';
 
 import 'build_config.dart';
-import 'preview_cart_storage.dart';
 
 /// The repositories the embedded preview builds by hand, in one place, so a
 /// choice the owner made cannot be dropped on the way to the screen.
@@ -24,15 +24,22 @@ import 'preview_cart_storage.dart';
 ///
 /// So this file has one entry per fake that duplicates a setting, and nothing
 /// else: a new one belongs here, not inline in main.dart.
-FakeStoreCartRepository previewStoreCartRepository({required bool seeded}) =>
-    FakeStoreCartRepository(
-      seeded: seeded,
-      freeShippingThreshold: storeCartConfig.freeShippingThreshold,
-      // A cart the customer built must still be there after a refresh: the
-      // lines live in the host's own store, not in the page's memory.
-      readCartJson: readPreviewCart,
-      writeCartJson: writePreviewCart,
-    );
+/// [storage] is the preview's own slice of the device preferences: the cart
+/// a visitor builds survives a reload, the way the real app's cart does.
+/// [lookup] prices a product the sample catalog does not know from the app's
+/// own catalog, so a previewed pharmacy's products land in the cart instead
+/// of being refused as unknown.
+StoreCartRepository previewStoreCartRepository({
+  required bool seeded,
+  KeyValueStore? storage,
+  ({String name, double price, double? old})? Function(String productId)?
+  lookup,
+}) => FakeStoreCartRepository(
+  seeded: seeded,
+  freeShippingThreshold: storeCartConfig.freeShippingThreshold,
+  storage: storage,
+  lookup: lookup,
+);
 
 /// The cart's own config, read from the app's sanitized settings (see
 /// `BuildConfig.featureSettingsFor`): the same value the screen draws with and

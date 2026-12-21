@@ -1,33 +1,95 @@
 import 'dart:convert';
 
+import 'package:app_core/app_core.dart';
+
 import '../../domain/entities/store_cart.dart';
 import '../../domain/repositories/store_cart_repository.dart';
-
-/// A price for a product this fake does not carry: the app's own catalog, in
-/// the shape the cart prices a line from (name, price, and the old price the
-/// season discount is computed from).
-typedef FakeProductLookup =
-    ({String name, double price, double? old})? Function(String productId);
 
 /// Offline store cart seeded with the design s6's exact lines. Mirrors the
 /// backend's pricing: season discount from old prices, free shipping over
 /// the threshold, prices resolved from the catalog, never the client.
-///
-/// The catalog it prices from is the store demo's eight products. A template
-/// preview shows another app's catalog (a pharmacy's sunscreen, a clinic's
-/// service), so the host can pass [FakeProductLookup] and a line it does not
-/// know is priced from that app's own catalog instead of being refused.
 final class FakeStoreCartRepository implements StoreCartRepository {
   FakeStoreCartRepository({
     double freeShippingThreshold = 5000,
     bool seeded = true,
     List<StoreShippingCity>? cities,
-    this.productLookup,
-    this.readCartJson,
-    this.writeCartJson,
+    this.storage,
+    this.lookup,
+    this.storageKey = 'store_cart.lines.v1',
   }) : _threshold = freeShippingThreshold,
        _seeded = seeded,
        _cities = cities ?? _seedCities;
+
+  /// Where a preview keeps the cart between reloads: the host's own store,
+  /// the way the deposit and the reminders keep theirs. Null keeps the cart
+  /// in memory, which is what the tests use.
+  final KeyValueStore? storage;
+  final String storageKey;
+
+  /// A product the sample catalog below does not know, resolved from the
+  /// app's real catalog: a previewed pharmacy's products are not the design's
+  /// sneakers, and the price still comes from the catalog, never the screen.
+  final ({String name, double price, double? old})? Function(String productId)?
+  lookup;
+
+  var _hydrated = false;
+
+  void _hydrate() {
+    if (_hydrated) return;
+    _hydrated = true;
+    final raw = storage?.read(storageKey);
+    if (raw == null || raw.isEmpty) return;
+    try {
+      final list = (jsonDecode(raw) as List).cast<Map<String, dynamic>>();
+      _entries
+        ..clear()
+        ..addAll(
+          list.map(
+            (m) => StoreCartEntry(
+              id: m['id'] as String,
+              productId: m['productId'] as String,
+              name: m['name'] as String,
+              sizeLabel: (m['size'] as String?) ?? '',
+              colorLabel: (m['color'] as String?) ?? '',
+              unitPrice: (m['price'] as num).toDouble(),
+              oldUnitPrice: (m['old'] as num?)?.toDouble(),
+              quantity: (m['qty'] as num).toInt(),
+            ),
+          ),
+        );
+      var maxId = 3;
+      for (final m in list) {
+        final id = m['id'] as String;
+        if (!id.startsWith('sce-')) continue;
+        final n = int.tryParse(id.substring(4)) ?? 0;
+        if (n > maxId) maxId = n;
+      }
+      _nextId = maxId + 1;
+    } catch (_) {
+      // A store that no longer parses starts empty rather than crashing.
+    }
+  }
+
+  Future<void> _persist() async {
+    final store = storage;
+    if (store == null) return;
+    await store.write(
+      storageKey,
+      jsonEncode([
+        for (final e in _entries)
+          {
+            'id': e.id,
+            'productId': e.productId,
+            'name': e.name,
+            'size': e.sizeLabel,
+            'color': e.colorLabel,
+            'price': e.unitPrice,
+            'old': e.oldUnitPrice,
+            'qty': e.quantity,
+          },
+      ]),
+    );
+  }
 
   static const List<StoreShippingCity> _seedCities = [
     StoreShippingCity(id: 'cty-giza', name: 'الجيزة', price: 30),
@@ -35,16 +97,6 @@ final class FakeStoreCartRepository implements StoreCartRepository {
   ];
 
   final List<StoreShippingCity> _cities;
-
-  /// Prices the products this fake's own demo catalog does not hold. The host
-  /// sets it once it has the app's catalog in hand.
-  FakeProductLookup? productLookup;
-
-  /// A preview's cart must survive a refresh. The host hands these two in: the
-  /// lines are read back when the fake is built and written after every
-  /// change. Null (tests, a plain in-memory cart) keeps it purely in memory.
-  String? Function()? readCartJson;
-  void Function(String json)? writeCartJson;
 
   final List<StoreAddress> _addresses = [];
 
@@ -96,70 +148,8 @@ final class FakeStoreCartRepository implements StoreCartRepository {
   /// fresh screen looks like a bug, not a demo.
   final bool _seeded;
 
-  late final List<StoreCartEntry> _entries = _restore();
-
-  /// The lines the host saved last time, or the demo seed on a first visit.
-  /// A saved empty list is a cart the customer emptied, not a fresh one.
-  List<StoreCartEntry> _restore() {
-    final saved = readCartJson?.call();
-    if (saved == null || saved.isEmpty) {
-      return _seeded ? [..._seed] : <StoreCartEntry>[];
-    }
-    try {
-      final decoded = jsonDecode(saved);
-      if (decoded is! List) return _seeded ? [..._seed] : <StoreCartEntry>[];
-      final restored = <StoreCartEntry>[];
-      for (final row in decoded) {
-        if (row is! Map) continue;
-        restored.add(
-          StoreCartEntry(
-            id: '${row['id']}',
-            productId: '${row['productId']}',
-            name: '${row['name']}',
-            sizeLabel: '${row['sizeLabel'] ?? ''}',
-            colorLabel: '${row['colorLabel'] ?? ''}',
-            unitPrice: (row['unitPrice'] as num).toDouble(),
-            oldUnitPrice: (row['oldUnitPrice'] as num?)?.toDouble(),
-            quantity: (row['quantity'] as num).toInt(),
-            iconKey: row['iconKey'] as String?,
-            imageUrl: row['imageUrl'] as String?,
-          ),
-        );
-      }
-      // A new line must not collide with a restored one.
-      for (final e in restored) {
-        final n = int.tryParse(e.id.replaceFirst('sce-', ''));
-        if (n != null && n >= _nextId) _nextId = n + 1;
-      }
-      return restored;
-    } catch (_) {
-      // Unreadable saved state is not worth a broken cart: start clean.
-      return _seeded ? [..._seed] : <StoreCartEntry>[];
-    }
-  }
-
-  /// Writes the lines the host keeps, after every change that touches them.
-  void _save() {
-    final write = writeCartJson;
-    if (write == null) return;
-    write(
-      jsonEncode([
-        for (final e in _entries)
-          {
-            'id': e.id,
-            'productId': e.productId,
-            'name': e.name,
-            'sizeLabel': e.sizeLabel,
-            'colorLabel': e.colorLabel,
-            'unitPrice': e.unitPrice,
-            'oldUnitPrice': e.oldUnitPrice,
-            'quantity': e.quantity,
-            'iconKey': e.iconKey,
-            'imageUrl': e.imageUrl,
-          },
-      ]),
-    );
-  }
+  late final List<StoreCartEntry> _entries =
+      _seeded ? [..._seed] : <StoreCartEntry>[];
 
   static const List<StoreCartEntry> _seed = [
     const StoreCartEntry(
@@ -258,6 +248,7 @@ final class FakeStoreCartRepository implements StoreCartRepository {
     String? cityId,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 50));
+    _hydrate();
     return _view(shipping, cityId: cityId);
   }
 
@@ -272,7 +263,8 @@ final class FakeStoreCartRepository implements StoreCartRepository {
     String? cityId,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 50));
-    final product = _catalog[productId] ?? productLookup?.call(productId);
+    _hydrate();
+    final product = _catalog[productId] ?? lookup?.call(productId);
     if (product == null) {
       throw const StoreCartException('product_not_found', 'المنتج ده مش موجود');
     }
@@ -288,7 +280,7 @@ final class FakeStoreCartRepository implements StoreCartRepository {
         quantity: quantity,
       ),
     );
-    _save();
+    await _persist();
     return _view(shipping, cityId: cityId);
   }
 
@@ -301,6 +293,7 @@ final class FakeStoreCartRepository implements StoreCartRepository {
     String? cityId,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 50));
+    _hydrate();
     final index = _entries.indexWhere((e) => e.id == entryId);
     if (index < 0) {
       throw const StoreCartException(
@@ -313,7 +306,7 @@ final class FakeStoreCartRepository implements StoreCartRepository {
     } else {
       _entries[index] = _entries[index].copyWith(quantity: quantity);
     }
-    _save();
+    await _persist();
     return _view(shipping, cityId: cityId);
   }
 
@@ -325,8 +318,9 @@ final class FakeStoreCartRepository implements StoreCartRepository {
     String? cityId,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 50));
+    _hydrate();
     _entries.removeWhere((e) => e.id == entryId);
-    _save();
+    await _persist();
     return _view(shipping, cityId: cityId);
   }
 
@@ -363,8 +357,9 @@ final class FakeStoreCartRepository implements StoreCartRepository {
     String? cityId,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 50));
+    _hydrate();
     _entries.clear();
-    _save();
+    await _persist();
     return _view(shipping, cityId: cityId);
   }
 

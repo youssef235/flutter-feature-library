@@ -81,6 +81,7 @@ import 'ui/pui.dart';
 import 'ui/platform_login_page.dart';
 import 'ui/not_found_page.dart';
 import 'ui/platform_register_page.dart';
+import 'ui/welcome_page.dart';
 
 /// Backend base URL, injected at build time:
 /// `flutter build web --dart-define API_BASE_URL=https://host`.
@@ -276,13 +277,9 @@ Future<void> main() async {
       ),
     ),
   )..init(context);
-  // The preview's cart is the in-memory fake, which knows only the store
-  // demo's eight products. It is priced from the app's own catalog once that
-  // feature is built (see the wiring below): a pharmacy's sunscreen was
-  // refused with «المنتج ده مش موجود» and the add said it failed.
-  final previewCartRepo = previewMode && embed.ownerAppId == null
-      ? previewStoreCartRepository(seeded: false)
-      : null;
+  // Declared before the list so the cart's price lookup can read the same
+  // catalog the screens show.
+  late final StoreCatalogFeature storeCatalogFeature;
   final features = <FeatureModule>[
     AuthFeature(
       config: () {
@@ -407,7 +404,7 @@ Future<void> main() async {
           : SpringBootSupportRepository(apiClient: apiClient),
       nameOf: () => catalog.cubit.state.menu?.restaurant.name ?? '',
     )..init(context),
-    StoreCatalogFeature(
+    storeCatalogFeature = StoreCatalogFeature(
       config: StoreCatalogConfig.fromMap(BuildConfig.featureSettingsFor('store_catalog')),
       cartRoute: StoreCartFeature.homeRoute,
       repository: previewRepository(
@@ -443,7 +440,36 @@ Future<void> main() async {
       // cart is the real one: on the fake, «أضف للسلة» was dropped and the
       // cart opened empty while the product page said it was added.
       repository: previewMode && embed.ownerAppId == null
-          ? previewCartRepo
+          // The owner's free-shipping threshold, not the fake's default: the
+          // fake prices the cart, so a default here showed 5,000 in the
+          // preview of an app that chose 3,000.
+          ? previewStoreCartRepository(
+              seeded: false,
+              storage: context.storage,
+              lookup: (id) {
+                final catalog = storeCatalogFeature.cubit.state;
+                final home = catalog.home;
+                final all = <StoreProduct>[
+                  ?catalog.selectedProduct,
+                  ...catalog.latestProducts,
+                  ...catalog.listingProducts,
+                  ...catalog.searchResults,
+                  ...?home?.flashProducts,
+                  ...?home?.newProducts,
+                  ...?home?.featuredProducts,
+                ];
+                for (final p in all) {
+                  if (p.id == id) {
+                    return (
+                      name: p.name,
+                      price: p.price,
+                      old: p.oldPrice,
+                    );
+                  }
+                }
+                return null;
+              },
+            )
           : apiClient == null
           ? null
           : SpringBootStoreCartRepository(apiClient: apiClient),
@@ -526,38 +552,6 @@ Future<void> main() async {
       (state) => count.value = state.cart?.itemCount ?? 0,
     );
     storeCatalog.cartCount = count;
-    // A preview cart prices its lines from the app's own catalog: the fake
-    // only carries the store demo's products, so every pharmacy or clinic
-    // product was refused before this.
-    previewCartRepo?.productLookup = (productId) {
-      final product = storeCatalog.cubit.productById(productId);
-      if (product == null) return null;
-      return (
-        name: product.name,
-        price: product.price,
-        old: product.oldPrice,
-      );
-    };
-    // The add resolves its user through this hook, so a first add before the
-    // cart screen ever opened lands on the signed-in customer instead of being
-    // dropped. The preview customer comes from PreviewSession; a preview that
-    // signed in through the auth feature (the template's own demo customer)
-    // answers from that session, which is the one the app is really using.
-    storeCart.userIdProvider = () {
-      // The customer the app is signed in as comes first: in a template
-      // preview that is the app's own session, which is the id every other
-      // route already writes with. PreviewSession is the owner-app path.
-      final auth = features.whereType<AuthFeature>().firstOrNull;
-      final state = auth?.cubit.state;
-      final signedIn = state is AuthSignedIn ? state.session.userId : null;
-      // A template preview's cart is the in-memory fake (see the feature
-      // wiring above), so the sample customer the other preview features use
-      // is the right id here: without one the cubit returns before it ever
-      // touches the cart and «أضف للسلة» does nothing.
-      return signedIn ??
-          PreviewSession.userId ??
-          (embed != null ? 'preview-customer' : null);
-    };
     storeCatalog.onAddToCart = (product) =>
         storeCart.cubit.addProduct(productId: product.id, quantity: 1);
     // The product page's own button gets an answer, not a guess: the toast
@@ -573,6 +567,13 @@ Future<void> main() async {
       sizeLabel: sizeLabel,
       colorLabel: colorLabel,
     );
+    // A template preview has no signed-in user; without an id every add
+    // returns before touching the cart, so the button would do nothing. The
+    // owner's own app preview is signed in as that app's customer and loads
+    // its real cart through the host wiring instead.
+    if (previewMode && embed.ownerAppId == null) {
+      storeCart.loadFor('preview');
+    }
   }
 
   runApp(
@@ -910,17 +911,11 @@ class _BannaAppState extends State<BannaApp> {
             .firstOrNull
             ?.onUserSignedIn(uid);
         // A signed-out visitor who opened an app link lands on it after
-        // signing in; anyone else lands on his own apps.
-        //
-        // It used to be '/home', and that was right while '/home' was the
-        // dashboard. '/home' is the public landing page now, so finishing a
-        // sign-in dropped the person back on the marketing page with no sign
-        // that he was signed in at all — reported on 20 Dec as "a white page
-        // and no login". The dashboard is '/apps'.
+        // signing in; anyone else goes home.
         final pending = _pendingLink;
         _pendingLink = null;
         _navigatorKey.currentState?.pushNamedAndRemoveUntil(
-          afterSignInRoute(pending),
+          pending ?? '/home',
           (_) => false,
         );
       },
@@ -1077,9 +1072,7 @@ class _BannaAppState extends State<BannaApp> {
     if (name == AuthFeature.loginRoute || name == AuthFeature.registerRoute) {
       return null;
     }
-    // The onboarding screen is not a destination any more: an old link to it
-    // goes to the home screen, and nothing opens it by itself.
-    if (name == '/welcome') return '/home';
+    if (name == '/welcome') return null;
     return name;
   }
 
@@ -1408,6 +1401,7 @@ class _BannaAppState extends State<BannaApp> {
         ...f.routes.keys,
       AuthFeature.loginRoute,
       AuthFeature.registerRoute,
+      '/welcome',
     };
     final auth = widget.features.whereType<AuthFeature>().firstOrNull;
     return {
@@ -1541,8 +1535,8 @@ class _BannaAppState extends State<BannaApp> {
       ),
       // The front door is the sign-in page for everyone: a signed-out visitor
       // signs in, and a saved session still jumps to the home
-      // (restoreSavedSession). The onboarding screen is gone: an old /welcome
-      // link goes to the home screen and nothing opens it by itself.
+      // (restoreSavedSession). The landing page stays reachable at '/welcome'
+      // but nothing lands on it by default.
       initialRoute: AuthFeature.loginRoute,
       // Builder only: an unknown address gets a real not-found page.
       // MaterialApp tries the routes table first; only an address that is in
@@ -1616,17 +1610,15 @@ class _BannaAppState extends State<BannaApp> {
           AuthFeature.registerRoute: (_) => PlatformRegisterPage(
             auth: widget.features.whereType<AuthFeature>().first,
           ),
+        if (!BuildConfig.isGenerated)
+          '/welcome': (ctx) => WelcomePage(
+            onStart: () => Navigator.of(ctx).pushNamed(AuthFeature.loginRoute),
+          ),
         ..._guarded({
           '/home': (_) => BuildConfig.isGenerated
               ? ComponentsScreen(features: _enabled, appName: BuildConfig.title)
               : PlatformHomePage(features: widget.features),
           // The client's apps (the former home page, unchanged).
-          // The onboarding screen is gone (his decision, 20 Dec). An old link
-          // to it opens the home screen, and a signed-out visitor meets the
-          // sign-in page there like on any other platform screen.
-          '/welcome': (_) => BuildConfig.isGenerated
-              ? ComponentsScreen(features: _enabled, appName: BuildConfig.title)
-              : PlatformHomePage(features: widget.features),
           '/apps': (_) => BuildConfig.isGenerated
               ? ComponentsScreen(features: _enabled, appName: BuildConfig.title)
               : DashAppsPage(
@@ -1641,11 +1633,6 @@ class _BannaAppState extends State<BannaApp> {
     );
   }
 }
-
-/// Where a finished sign-in lands: the app the person was opening, or his own
-/// apps. Never '/home': that is the public landing page, and landing there
-/// after signing in is what made a completed sign-in look like no sign-in.
-String afterSignInRoute(String? pending) => pending ?? '/apps';
 
 /// Sends the app to [target] without drawing anything in between. Used for an
 /// address the generated app does not contain: no text, no error, just home.
