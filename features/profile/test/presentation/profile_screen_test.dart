@@ -63,6 +63,13 @@ void main() {
 
     expect(find.bySemanticsLabel('أضف رقم موبايل'), findsOneWidget);
     expect(find.bySemanticsLabel('أضف نبذة'), findsOneWidget);
+    // Each row is its own node too: on the live app the whole block was one
+    // button with every row glued together.
+    expect(
+      find.bySemanticsLabel('رقم الهاتف: لم تضف رقم هاتف بعد'),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel('نبذة: لم تكتب نبذة بعد'), findsOneWidget);
     handle.dispose();
   });
 
