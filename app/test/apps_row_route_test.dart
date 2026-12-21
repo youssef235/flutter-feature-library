@@ -22,7 +22,7 @@ class _RouteNames extends NavigatorObserver {
 void main() {
   testWidgets('a row opens the app under /apps/<id>, so the address keeps a '
       'hash the router can open', (tester) async {
-    tester.view.physicalSize = const Size(1200, 2000);
+    tester.view.physicalSize = const Size(1600, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
