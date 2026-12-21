@@ -146,6 +146,30 @@ void main() {
     expect(find.text('وصل حديثًا'), findsOneWidget);
   });
 
+  testWidgets('the quantity steps say what they do', (tester) async {
+    final handle = tester.ensureSemantics();
+    tester.view.physicalSize = const Size(800, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() => cubit.openProduct('sp-air-runner'));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StoreProductScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    // Measured live: the two steps are bare icons, and the minus one (disabled
+    // at quantity 1) was not in the accessibility tree at all.
+    expect(find.bySemanticsLabel('زوّد الكمية'), findsOneWidget);
+    expect(find.bySemanticsLabel('قلّل الكمية'), findsOneWidget);
+    handle.dispose();
+  });
+
   testWidgets('the product screen selects size and adds to cart, emitting '
       'the bus event', (tester) async {
     // A tall phone: the product body is a lazy list, so the color section only

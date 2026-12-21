@@ -562,7 +562,7 @@ class _BuyBar extends StatelessWidget {
                 child: Row(
                   textDirection: TextDirection.ltr,
                   children: [
-                    _Step(Icons.remove, onMinus),
+                    _Step(Icons.remove, onMinus, label: 'قلّل الكمية'),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       child: Text(
@@ -572,7 +572,7 @@ class _BuyBar extends StatelessWidget {
                         ),
                       ),
                     ),
-                    _Step(Icons.add, onPlus),
+                    _Step(Icons.add, onPlus, label: 'زوّد الكمية'),
                   ],
                 ),
               ),
@@ -769,22 +769,33 @@ class _SideSection extends StatelessWidget {
 }
 
 class _Step extends StatelessWidget {
-  const _Step(this.icon, this.onTap);
+  const _Step(this.icon, this.onTap, {required this.label});
 
   final IconData icon;
   final VoidCallback? onTap;
 
+  /// What the step says it does: the two steps are bare icons otherwise, so a
+  /// reader heard nothing for them (the disabled one was not in the tree at
+  /// all).
+  final String label;
+
   @override
-  Widget build(BuildContext context) => GestureDetector(
-    onTap: onTap,
-    behavior: HitTestBehavior.opaque,
-    child: Container(
-      width: 36,
-      height: 36,
-      child: Icon(
-        icon,
-        size: 16,
-        color: onTap == null ? Midnight.line : Midnight.ink,
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    enabled: onTap != null,
+    label: label,
+    excludeSemantics: true,
+    child: GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        width: 36,
+        height: 36,
+        child: Icon(
+          icon,
+          size: 16,
+          color: onTap == null ? Midnight.line : Midnight.ink,
+        ),
       ),
     ),
   );
