@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:app_core/app_core.dart';
 
 import '../../domain/entities/booking_availability.dart';
@@ -73,7 +74,13 @@ final class SpringBootBookingFlowRepository implements BookingFlowRepository {
       return BookingSettings.fromJson(raw is Map<String, dynamic> ? raw : null);
     } on ApiException {
       // A settings read must never block the flow.
-      return BookingSettings.defaults;
+      // Settings the server did not send are not settings the app may invent:
+      // a guessed deposit is a number the owner never set.
+      debugPrint(
+        '[booking] booking settings could not be read; '
+        'the deposit option is hidden rather than guessed',
+      );
+      return BookingSettings.noDeposit;
     }
   }
 
