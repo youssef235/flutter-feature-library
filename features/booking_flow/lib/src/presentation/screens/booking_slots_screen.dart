@@ -70,11 +70,17 @@ class BookingSlotsScreen extends StatelessWidget {
           final day = state.availability?.days
               .where((d) => d.dateId == state.selectedDateId)
               .firstOrNull;
-          final period = day?.slots
+          final slot = day?.slots
               .where((s) => s.timeLabel == timeLabel)
-              .firstOrNull
-              ?.period;
-          final periodLabel = period == 'morning' ? 'صباحًا' : 'مساءً';
+              .firstOrNull;
+          // The server's own word for the half of the day wins; the app only
+          // words it when the server sent none.
+          final when = flowArabicSlot(
+            dateLabel,
+            timeLabel,
+            slot?.period ?? '',
+            periodLabel: slot?.periodLabel ?? '',
+          );
           return SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
@@ -97,7 +103,7 @@ class BookingSlotsScreen extends StatelessWidget {
                     flowArabicPrice(state.priceEgp),
                   ),
                   _SummaryRow(
-                    '$dateLabel — $timeLabel $periodLabel',
+                    when,
                     state.durationMin > 0
                         ? flowArabicDuration(state.durationMin)
                         : '',
