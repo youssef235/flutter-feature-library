@@ -56,10 +56,17 @@ try {
   //    path changes.
   const versionRes = await context.request.get(new URL('/version.txt', SITE).href);
   const versionBody = (await versionRes.text()).slice(0, 200);
-  if (versionBody.trimStart().startsWith('<!DOCTYPE html') || versionBody.trimStart().startsWith('<html')) {
+  const expected = (process.env.EXPECT_COMMIT || '').slice(0, 7);
+  const liveVersion = versionBody.trim();
+  if (liveVersion.startsWith('<!DOCTYPE html') || liveVersion.startsWith('<html')) {
     notes.push('version.txt is the SPA fallback: this deploy did not come from tools/deploy_pages.sh (known open item)');
+  } else if (expected && !liveVersion.startsWith(expected)) {
+    // 21 Dec 2026: the live version.txt said 9d769fe, a commit from six days
+    // earlier, while the bundle being served was today's. A version file that
+    // does not follow the deploy is worse than none: it names the wrong build.
+    notes.push(`version.txt is STALE: it says ${liveVersion.slice(0, 20)}, the deploy under test is ${expected}`);
   } else {
-    notes.push(`version.txt says ${versionBody.trim().slice(0, 40)}`);
+    notes.push(`version.txt says ${liveVersion.slice(0, 40)}`);
   }
 
   // 3. Boot it for real.
