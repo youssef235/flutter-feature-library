@@ -120,16 +120,20 @@ class StoreCartScreen extends StatelessWidget {
                                     ),
                                   ),
                                   const SizedBox(width: 6),
-                                  GestureDetector(
-                                    key: Key('cart.item.remove.${entry.id}'),
-                                    behavior: HitTestBehavior.opaque,
-                                    onTap: () => cubit.remove(entry.id),
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(4),
-                                      child: Icon(
-                                        Icons.delete_outline,
-                                        size: 18,
-                                        color: Midnight.muted,
+                                  Semantics(
+                                    button: true,
+                                    label: 'احذف ${entry.name}',
+                                    child: GestureDetector(
+                                      key: Key('cart.item.remove.${entry.id}'),
+                                      behavior: HitTestBehavior.opaque,
+                                      onTap: () => cubit.remove(entry.id),
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(4),
+                                        child: Icon(
+                                          Icons.delete_outline,
+                                          size: 18,
+                                          color: Midnight.muted,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -178,6 +182,7 @@ class StoreCartScreen extends StatelessWidget {
                                       children: [
                                         _Step(
                                           Icons.remove,
+                                          'قلّل كمية ${entry.name}',
                                           () => cubit.changeQuantity(
                                             entry.id,
                                             entry.quantity - 1,
@@ -192,13 +197,12 @@ class StoreCartScreen extends StatelessWidget {
                                               '${entry.quantity}',
                                             ),
                                             style: MidnightType.bodyStrong
-                                                .copyWith(
-                                                  color: Midnight.ink,
-                                                ),
+                                                .copyWith(color: Midnight.ink),
                                           ),
                                         ),
                                         _Step(
                                           Icons.add,
+                                          'زوّد كمية ${entry.name}',
                                           () => cubit.changeQuantity(
                                             entry.id,
                                             entry.quantity + 1,
@@ -324,18 +328,27 @@ class StoreCartScreen extends StatelessWidget {
 
 /// A stepper step: a hairline square with an ink glyph, never a filled block.
 class _Step extends StatelessWidget {
-  const _Step(this.icon, this.onTap);
+  const _Step(this.icon, this.label, this.onTap);
   final IconData icon;
+
+  /// What a screen reader says. The step is a bare icon, so without this the
+  /// cart is a list of totals with no way to change a quantity.
+  final String label;
+
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-    onTap: onTap,
-    behavior: HitTestBehavior.opaque,
-    child: SizedBox(
-      width: 30,
-      height: 30,
-      child: Icon(icon, size: 15, color: Midnight.ink),
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: label,
+    child: GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: SizedBox(
+        width: 30,
+        height: 30,
+        child: Icon(icon, size: 15, color: Midnight.ink),
+      ),
     ),
   );
 }
@@ -513,7 +526,9 @@ class _CouponRowState extends State<_CouponRow> {
           ),
           TextButton(
             key: const Key('cart.coupon.remove'),
-            onPressed: widget.state.couponBusy ? null : widget.cubit.removeCoupon,
+            onPressed: widget.state.couponBusy
+                ? null
+                : widget.cubit.removeCoupon,
             child: Text(
               'إزالة',
               style: MidnightType.link.copyWith(color: Midnight.accent),
