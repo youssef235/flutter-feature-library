@@ -33,71 +33,54 @@ dependencies:
   app_core:
     path: ../core
   # BEGIN FEATURES
-  feature_auth:
-    path: ../features/auth
-  feature_profile:
-    path: ../features/profile
-  feature_cart:
-    path: ../features/cart
-  feature_orders:
-    path: ../features/orders
-  feature_favorites:
-    path: ../features/favorites
-  feature_rating:
-    path: ../features/rating
   feature_addresses:
     path: ../features/addresses
-  feature_coupons:
-    path: ../features/coupons
-  feature_loyalty:
-    path: ../features/loyalty
-  feature_support:
-    path: ../features/support
-  feature_store_catalog:
-    path: ../features/store_catalog
-  feature_store_cart:
-    path: ../features/store_cart
-  feature_store_payment:
-    path: ../features/store_payment
-  feature_store_orders:
-    path: ../features/store_orders
-  feature_store_favorites:
-    path: ../features/store_favorites
-  feature_store_coupons:
-    path: ../features/store_coupons
-  feature_store_support:
-    path: ../features/store_support
-  feature_booking_catalog:
-    path: ../features/booking_catalog
-  feature_booking_flow:
-    path: ../features/booking_flow
-  feature_my_bookings:
-    path: ../features/my_bookings
-  feature_booking_reminders:
-    path: ../features/booking_reminders
-  feature_booking_rating:
-    path: ../features/booking_rating
-  feature_booking_search:
-    path: ../features/booking_search
+  feature_auth:
+    path: ../features/auth
   feature_booking_branches:
     path: ../features/booking_branches
+  feature_booking_catalog:
+    path: ../features/booking_catalog
   feature_booking_chat:
     path: ../features/booking_chat
-  feature_catalog:
-    path: ../features/catalog
+  feature_booking_flow:
+    path: ../features/booking_flow
+  feature_booking_rating:
+    path: ../features/booking_rating
+  feature_booking_reminders:
+    path: ../features/booking_reminders
+  feature_booking_search:
+    path: ../features/booking_search
+  feature_my_bookings:
+    path: ../features/my_bookings
   feature_notifications:
     path: ../features/notifications
+  feature_profile:
+    path: ../features/profile
   feature_settings:
     path: ../features/settings
-  feature_theme_mode:
-    path: ../features/theme_mode
-  feature_banners:
-    path: ../features/banners
-  # END FEATURES
-  # Platform-only for now: the prescription screen is wired by hand in
-  # main.dart until the feature is in the catalogue.
+  feature_store_cart:
+    path: ../features/store_cart
+  feature_store_catalog:
+    path: ../features/store_catalog
+  feature_store_coupons:
+    path: ../features/store_coupons
+  feature_store_favorites:
+    path: ../features/store_favorites
+  feature_store_orders:
+    path: ../features/store_orders
+  feature_store_payment:
+    path: ../features/store_payment
+  feature_store_support:
+    path: ../features/store_support
   feature_booking_payment:
     path: ../features/booking_payment
+  # END FEATURES
+  # Platform-only for now: the prescription screen is wired by hand in
+  # main.dart until the feature is in the catalogue. booking_payment used to
+  # sit here too, before it became a catalogue feature: a hand-written entry
+  # outside the markers plus the composed one inside them is a duplicate YAML
+  # key, and every build that composes booking_payment failed at pub get.
   feature_prescription:
     path: ../features/prescription
   # Builder-only screens (store owner admin). Not a composed feature.

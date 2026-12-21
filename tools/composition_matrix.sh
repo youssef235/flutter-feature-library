@@ -20,7 +20,14 @@ read -r -a all <<<"$store"
 restore() { git restore app/pubspec.yaml app/lib/generated app/lib/connectors/connectors.g.dart app/lib/connectors/core_choice.g.dart app/lib/host/feature_hooks.g.dart app/pubspec.lock 2>/dev/null; }
 trap restore EXIT
 
+# A mixed build: this template's features plus another template's, which
+# compose only with --allow-mixed. It is here so a change that breaks mixing
+# (a shared route, a connector that needs a feature the other template does
+# not carry) fails in CI instead of in an owner's app.
+mixed=$(MATRIX_TEMPLATE="${MATRIX_TEMPLATE:-store}" python3 tools/mixed_features.py)
+
 combos=("PRESET|$(IFS=,; echo "${all[*]}")")
+[ -n "$mixed" ] && combos+=("MIXED|$mixed")
 for ((i = 1; i <= n; i++)); do
   pick=()
   while [ ${#pick[@]} -eq 0 ]; do
@@ -35,7 +42,9 @@ rows=()
 for c in "${combos[@]}"; do
   name="${c%%|*}"; feats="${c#*|}"
   restore
-  if ! out=$(dart run tools/compose.dart --features "$feats" 2>&1); then
+  flags=()
+  case "$name" in MIXED) flags+=(--allow-mixed) ;; esac
+  if ! out=$(dart run tools/compose.dart --features "$feats" "${flags[@]}" 2>&1); then
     rows+=("FAIL compose   $name [$feats] :: $(echo "$out" | tail -1)"); fail=1; continue
   fi
   ids=$(echo "$out" | sed 's/.*: //')
