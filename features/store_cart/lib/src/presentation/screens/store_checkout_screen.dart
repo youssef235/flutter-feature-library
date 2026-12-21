@@ -170,276 +170,257 @@ class StoreCheckoutScreen extends StatelessWidget {
             children: [
               const MidnightAppBar(title: 'إتمام الشراء'),
               Expanded(
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 640),
-                    child: ListView(
-                      padding: EdgeInsets.fromLTRB(
-                        AppFrameInsets.of(context),
-                        0,
-                        AppFrameInsets.of(context),
-                        20,
-                      ),
+                child: _CheckoutBody(
+                  sections: [
+                    const _SectionTitle('عنوان الشحن'),
+                    Row(
                       children: [
-                        const _SectionTitle('عنوان الشحن'),
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.home_outlined,
-                              size: 18,
-                              color: Midnight.muted,
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'المنزل',
-                                    style: MidnightType.bodyStrong.copyWith(
-                                      color: Midnight.ink,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    state.addressLabel.isEmpty
-                                        ? 'مفيش عنوان لسه — دوس تغيير'
-                                        : state.addressLabel,
-                                    style: MidnightType.label.copyWith(
-                                      color: Midnight.muted,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            TextButton(
-                              key: const Key('checkout.change-address'),
-                              onPressed: () => _editAddress(context, cubit),
-                              style: TextButton.styleFrom(
-                                minimumSize: const Size(44, 36),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                ),
-                              ),
-                              child: Text(
-                                'تغيير',
-                                style: MidnightType.link.copyWith(
-                                  color: Midnight.action,
-                                ),
-                              ),
-                            ),
-                          ],
+                        Icon(
+                          Icons.home_outlined,
+                          size: 18,
+                          color: Midnight.muted,
                         ),
-                        Divider(height: 1, thickness: 1, color: Midnight.line),
-                        _SectionTitle(
-                          state.cities.isEmpty
-                              ? 'طريقة الاستلام'
-                              : 'مدينة التوصيل',
-                        ),
-                        if (state.cities.isEmpty)
-                          const _PickupRow(
-                            message:
-                                'المالك لسه مضيفش مدن توصيل، فالأوردر '
-                                'هيبقى استلام من الفرع.',
-                          )
-                        else
-                          Row(
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Icon(
-                                Icons.location_city_outlined,
-                                size: 18,
-                                color: Midnight.muted,
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      state.selectedCity?.name ??
-                                          'مفيش مدينة مختارة',
-                                      style: MidnightType.bodyStrong.copyWith(
-                                        color: Midnight.ink,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      state.cities.isEmpty
-                                          ? 'المالك لسه مضيفش مدن توصيل، '
-                                                'والتوصيل مش هيشتغل من غير مدينة.'
-                                          : state.cart?.needsCity == true
-                                          ? 'اختار المدينة عشان نحسب سعر التوصيل.'
-                                          : state.cart?.shippingMethod ==
-                                                ShippingMethod.pickup
-                                          ? 'الاستلام من الفرع مش محتاج مدينة.'
-                                          : 'سعر التوصيل '
-                                                '${cartFormatPrice(state.selectedCity?.price ?? 0)}',
-                                      style: MidnightType.label.copyWith(
-                                        color: Midnight.muted,
-                                      ),
-                                    ),
-                                  ],
+                              Text(
+                                'المنزل',
+                                style: MidnightType.bodyStrong.copyWith(
+                                  color: Midnight.ink,
                                 ),
                               ),
-                              TextButton(
-                                key: const Key('checkout.change-city'),
-                                onPressed: () =>
-                                    _pickCity(context, cubit, state),
-                                style: TextButton.styleFrom(
-                                  minimumSize: const Size(44, 36),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                  ),
-                                ),
-                                child: Text(
-                                  state.selectedCity == null
-                                      ? 'اختار'
-                                      : 'تغيير',
-                                  style: MidnightType.link.copyWith(
-                                    color: Midnight.action,
-                                  ),
+                              const SizedBox(height: 4),
+                              Text(
+                                state.addressLabel.isEmpty
+                                    ? 'مفيش عنوان لسه — دوس تغيير'
+                                    : state.addressLabel,
+                                style: MidnightType.label.copyWith(
+                                  color: Midnight.muted,
                                 ),
                               ),
                             ],
                           ),
-                        Divider(height: 1, thickness: 1, color: Midnight.line),
-                        const _SectionTitle('طريقة الدفع'),
-                        // The methods the server offers this user, never an
-                        // invented card. No methods keeps cash on delivery.
-                        for (final method
-                            in state.paymentMethods.isEmpty
-                                ? const ['الدفع عند الاستلام']
-                                : state.paymentMethods)
-                          Column(
-                            children: [
-                              InkWell(
-                                key: Key('checkout.payment.$method'),
-                                onTap: () => cubit.selectPayment(method),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 12,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      // A square selector: the atelier
-                                      // language has no circles but the
-                                      // colour swatches.
-                                      Container(
-                                        width: 18,
-                                        height: 18,
-                                        decoration: BoxDecoration(
-                                          border: Border.all(
-                                            color: state.paymentLabel == method
-                                                ? Midnight.action
-                                                : Midnight.line,
-                                          ),
-                                        ),
-                                        child: state.paymentLabel == method
-                                            ? Center(
-                                                child: Container(
-                                                  width: 8,
-                                                  height: 8,
-                                                  color: Midnight.action,
-                                                ),
-                                              )
-                                            : null,
-                                      ),
-                                      const SizedBox(width: 10),
-                                      Expanded(
-                                        child: Text(
-                                          method,
-                                          style: MidnightType.body.copyWith(
-                                            color: Midnight.ink,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              Divider(
-                                height: 1,
-                                thickness: 1,
-                                color: Midnight.line,
-                              ),
-                            ],
-                          ),
-                        _SectionTitle(
-                          'المنتجات (${cartArabicDigits('${cart.itemCount}')})',
                         ),
-                        for (final entry in cart.entries)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 8),
-                            child: Row(
+                        TextButton(
+                          key: const Key('checkout.change-address'),
+                          onPressed: () => _editAddress(context, cubit),
+                          style: TextButton.styleFrom(
+                            minimumSize: const Size(44, 36),
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                          ),
+                          child: Text(
+                            'تغيير',
+                            style: MidnightType.link.copyWith(
+                              color: Midnight.action,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Divider(height: 1, thickness: 1, color: Midnight.line),
+                    _SectionTitle(
+                      state.cities.isEmpty ? 'طريقة الاستلام' : 'مدينة التوصيل',
+                    ),
+                    if (state.cities.isEmpty)
+                      const _PickupRow(
+                        message:
+                            'المالك لسه مضيفش مدن توصيل، فالأوردر '
+                            'هيبقى استلام من الفرع.',
+                      )
+                    else
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.location_city_outlined,
+                            size: 18,
+                            color: Midnight.muted,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        entry.name,
-                                        style: MidnightType.body.copyWith(
-                                          color: Midnight.muted,
-                                        ),
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                      // The line price is the line total, so
-                                      // the unit price is spelled out: a
-                                      // reader adding the rows up is never
-                                      // off by a quantity.
-                                      if (entry.quantity > 1)
-                                        Text(
-                                          '${cartArabicDigits('${entry.quantity}')} قطع · ${cartFormatPrice(entry.unitPrice)} للقطعة',
-                                          style: MidnightType.micro.copyWith(
-                                            color: Midnight.muted,
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                ),
                                 Text(
-                                  cartFormatPrice(entry.lineTotal),
+                                  state.selectedCity?.name ??
+                                      'مفيش مدينة مختارة',
                                   style: MidnightType.bodyStrong.copyWith(
                                     color: Midnight.ink,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  state.cities.isEmpty
+                                      ? 'المالك لسه مضيفش مدن توصيل، '
+                                            'والتوصيل مش هيشتغل من غير مدينة.'
+                                      : state.cart?.needsCity == true
+                                      ? 'اختار المدينة عشان نحسب سعر التوصيل.'
+                                      : state.cart?.shippingMethod ==
+                                            ShippingMethod.pickup
+                                      ? 'الاستلام من الفرع مش محتاج مدينة.'
+                                      : 'سعر التوصيل '
+                                            '${cartFormatPrice(state.selectedCity?.price ?? 0)}',
+                                  style: MidnightType.label.copyWith(
+                                    color: Midnight.muted,
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                        Divider(height: 1, thickness: 1, color: Midnight.line),
-                        const SizedBox(height: 10),
-                        _row('المجموع الفرعي', cartFormatPrice(cart.subtotal)),
-                        if (cart.seasonDiscount > 0)
-                          _row(
-                            'خصم تخفيضات الموسم',
-                            '${cartFormatPrice(cart.seasonDiscount)}',
-                            accent: true,
+                          TextButton(
+                            key: const Key('checkout.change-city'),
+                            onPressed: () => _pickCity(context, cubit, state),
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size(44, 36),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                              ),
+                            ),
+                            child: Text(
+                              state.selectedCity == null ? 'اختار' : 'تغيير',
+                              style: MidnightType.link.copyWith(
+                                color: Midnight.action,
+                              ),
+                            ),
                           ),
-                        _row(
-                          'الشحن',
-                          // A delivery cart with no city yet has no shipping
-                          // price: the server's 0 there is "not priced", not
-                          // "free".
-                          !cart.shippingPriced
-                              ? 'هيتحدد بعد اختيار المدينة'
-                              : cart.shippingCost == 0
-                              ? 'مجاني'
-                              : cartFormatPrice(cart.shippingCost),
-                        ),
-                        const SizedBox(height: 4),
-                        Divider(height: 1, thickness: 1, color: Midnight.line),
-                        const SizedBox(height: 4),
-                        _row(
-                          'الإجمالي',
-                          !cart.shippingPriced
-                              ? 'هيتحدد بعد اختيار المدينة'
-                              : cartFormatPrice(cart.total),
-                          bold: true,
-                        ),
-                      ],
+                        ],
+                      ),
+                    Divider(height: 1, thickness: 1, color: Midnight.line),
+                    const _SectionTitle('طريقة الدفع'),
+                    // The methods the server offers this user, never an
+                    // invented card. No methods keeps cash on delivery.
+                    for (final method
+                        in state.paymentMethods.isEmpty
+                            ? const ['الدفع عند الاستلام']
+                            : state.paymentMethods)
+                      Column(
+                        children: [
+                          InkWell(
+                            key: Key('checkout.payment.$method'),
+                            onTap: () => cubit.selectPayment(method),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              child: Row(
+                                children: [
+                                  // A square selector: the atelier
+                                  // language has no circles but the
+                                  // colour swatches.
+                                  Container(
+                                    width: 18,
+                                    height: 18,
+                                    decoration: BoxDecoration(
+                                      border: Border.all(
+                                        color: state.paymentLabel == method
+                                            ? Midnight.action
+                                            : Midnight.line,
+                                      ),
+                                    ),
+                                    child: state.paymentLabel == method
+                                        ? Center(
+                                            child: Container(
+                                              width: 8,
+                                              height: 8,
+                                              color: Midnight.action,
+                                            ),
+                                          )
+                                        : null,
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      method,
+                                      style: MidnightType.body.copyWith(
+                                        color: Midnight.ink,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          Divider(
+                            height: 1,
+                            thickness: 1,
+                            color: Midnight.line,
+                          ),
+                        ],
+                      ),
+                    _SectionTitle(
+                      'المنتجات (${cartArabicDigits('${cart.itemCount}')})',
                     ),
-                  ),
+                    for (final entry in cart.entries)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    entry.name,
+                                    style: MidnightType.body.copyWith(
+                                      color: Midnight.muted,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  // The line price is the line total, so
+                                  // the unit price is spelled out: a
+                                  // reader adding the rows up is never
+                                  // off by a quantity.
+                                  if (entry.quantity > 1)
+                                    Text(
+                                      '${cartArabicDigits('${entry.quantity}')} قطع · ${cartFormatPrice(entry.unitPrice)} للقطعة',
+                                      style: MidnightType.micro.copyWith(
+                                        color: Midnight.muted,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            Text(
+                              cartFormatPrice(entry.lineTotal),
+                              style: MidnightType.bodyStrong.copyWith(
+                                color: Midnight.ink,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                  summary: [
+                    Divider(height: 1, thickness: 1, color: Midnight.line),
+                    const SizedBox(height: 10),
+                    _row('المجموع الفرعي', cartFormatPrice(cart.subtotal)),
+                    if (cart.seasonDiscount > 0)
+                      _row(
+                        'خصم تخفيضات الموسم',
+                        '${cartFormatPrice(cart.seasonDiscount)}',
+                        accent: true,
+                      ),
+                    _row(
+                      'الشحن',
+                      // A delivery cart with no city yet has no shipping
+                      // price: the server's 0 there is "not priced", not
+                      // "free".
+                      !cart.shippingPriced
+                          ? 'هيتحدد بعد اختيار المدينة'
+                          : cart.shippingCost == 0
+                          ? 'مجاني'
+                          : cartFormatPrice(cart.shippingCost),
+                    ),
+                    const SizedBox(height: 4),
+                    Divider(height: 1, thickness: 1, color: Midnight.line),
+                    const SizedBox(height: 4),
+                    _row(
+                      'الإجمالي',
+                      !cart.shippingPriced
+                          ? 'هيتحدد بعد اختيار المدينة'
+                          : cartFormatPrice(cart.total),
+                      bold: true,
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -497,6 +478,53 @@ class _SectionTitle extends StatelessWidget {
     child: Text(
       text,
       style: MidnightType.section.copyWith(color: Midnight.ink),
+    ),
+  );
+}
+
+/// The checkout's two blocks: what the customer chooses, and the summary they
+/// read while choosing it.
+///
+/// A phone stacks them in one column. A wide screen puts the summary beside
+/// the choices: the same column centred in 1280 left most of the window empty,
+/// and the summary sat under a strip the customer had to scroll past to read
+/// what they were paying.
+class _CheckoutBody extends StatelessWidget {
+  const _CheckoutBody({required this.sections, required this.summary});
+
+  final List<Widget> sections;
+  final List<Widget> summary;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 1120),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final wide = box.maxWidth >= 900;
+          // The side inset belongs to this column, not to the window. Padding
+          // a 640-wide column with the window's inset left 120px of text on a
+          // 1280 screen, and «مفيش مدينة مختارة» read one word per line.
+          final side = wide ? 32.0 : 20.0;
+          final pad = EdgeInsets.fromLTRB(side, 0, side, 20);
+          if (!wide) {
+            return ListView(padding: pad, children: [...sections, ...summary]);
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: ListView(padding: pad, children: sections),
+              ),
+              const SizedBox(width: 32),
+              SizedBox(
+                width: 360,
+                child: ListView(padding: pad, children: summary),
+              ),
+            ],
+          );
+        },
+      ),
     ),
   );
 }

@@ -166,6 +166,35 @@ void main() {
     },
   );
 
+  testWidgets('a wide screen puts the summary beside the choices', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() => cubit.loadFor('u1'));
+    cubit.selectAddress('١٢ شارع التحرير، القاهرة');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StoreCheckoutScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    // The summary is its own column beside the choices, not a strip under
+    // them: in RTL that puts the total to the left of the shipping section
+    // and on the same screen as it, with no scrolling between the two.
+    final total = tester.getTopLeft(find.text('الإجمالي'));
+    final shipping = tester.getTopLeft(find.text('عنوان الشحن'));
+    expect(total.dx, lessThan(shipping.dx));
+    expect(total.dy, lessThan(shipping.dy + 200));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('back to home after an order stays inside the preview', (
     tester,
   ) async {
