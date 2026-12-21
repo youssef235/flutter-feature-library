@@ -229,6 +229,45 @@ void main() {
     expect(find.text('اتضاف للسلة'), findsNothing);
   });
 
+  testWidgets('a landed add says so above the buy bar, not behind it', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    cubit.addRequest =
+        (
+          product, {
+          required String sizeLabel,
+          required String colorLabel,
+          required int quantity,
+        }) async => true;
+    addTearDown(() => cubit.addRequest = null);
+    await tester.runAsync(() => cubit.openProduct('sp-air-runner'));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StoreProductScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.tap(find.textContaining('أضف للسلة'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.text('اتضاف للسلة'), findsOneWidget);
+    final toast = tester.widget<SnackBar>(find.byType(SnackBar));
+    // Floating, with room under it for the bar: pinned to the bottom the
+    // sentence was drawn behind the bar and read as a black strip.
+    expect(toast.behavior, SnackBarBehavior.floating);
+    final margin = toast.margin;
+    expect(margin, isA<EdgeInsets>());
+    expect((margin! as EdgeInsets).bottom, greaterThanOrEqualTo(72));
+  });
+
   testWidgets('the search screen shows trends, then matching results', (
     tester,
   ) async {

@@ -8,6 +8,12 @@ import '../cubit/store_catalog_cubit.dart';
 import '../widgets/store_badge.dart';
 import '../widgets/store_format.dart';
 
+/// The product page's bottom bar: 12 + 12 of padding around a 48 button.
+/// The toast floats above it, so both numbers come from here and cannot
+/// drift apart.
+const double _buyBarButtonHeight = 48;
+const double _buyBarHeight = _buyBarButtonHeight + 24;
+
 /// The product detail in the Atelier language: a square photo, type that
 /// carries the page, hairlines instead of cards, one accent on the action.
 /// Size and colour chips are square, colour swatches are the only circles.
@@ -56,6 +62,11 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
     if (!mounted || added == null) return;
     messenger.showSnackBar(
       SnackBar(
+        // Above the buy bar, not under it: pinned to the bottom the sentence
+        // was drawn behind the bar, so on a 390 phone the customer saw a black
+        // strip and never read «اتضاف للسلة».
+        behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, _buyBarHeight + 12),
         content: Text(
           added ? 'اتضاف للسلة' : 'مقدرناش نضيف للسلة، جرّب تاني',
         ),
@@ -578,7 +589,7 @@ class _BuyBar extends StatelessWidget {
                         borderRadius: BorderRadius.circular(2),
                         onTap: onAdd,
                         child: SizedBox(
-                          height: 48,
+                          height: _buyBarButtonHeight,
                           child: Center(
                             child: Text(
                               'أضف للسلة — $total',
