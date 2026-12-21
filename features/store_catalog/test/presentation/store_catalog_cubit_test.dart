@@ -4,14 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   late EventBus eventBus;
+  late FakeStoreCatalogRepository repository;
   late StoreCatalogCubit cubit;
 
   setUp(() {
     eventBus = EventBus();
-    cubit = StoreCatalogCubit(
-      repository: FakeStoreCatalogRepository(),
-      eventBus: eventBus,
-    );
+    repository = FakeStoreCatalogRepository();
+    cubit = StoreCatalogCubit(repository: repository, eventBus: eventBus);
   });
 
   tearDown(() => eventBus.dispose());
@@ -75,6 +74,31 @@ void main() {
     );
     await cubit.search('سنيكرز', sort: StoreSort.priceDesc);
     expect(cubit.state.searchResults.first.price, 2999);
+  });
+
+  test('typing waits for a pause instead of one search per letter', () async {
+    cubit.searchTyping('س');
+    cubit.searchTyping('سن');
+    cubit.searchTyping('سنيكرز');
+    // Nothing goes out while the fingers are still moving.
+    expect(cubit.state.searchQuery, '');
+    await Future<void>.delayed(
+      StoreCatalogCubit.searchTypingDelay + const Duration(milliseconds: 200),
+    );
+    expect(cubit.state.searchQuery, 'سنيكرز');
+    expect(cubit.state.searchResults, hasLength(4));
+  });
+
+  test('a slower earlier query never replaces a newer one', () async {
+    repository.searchDelaysMs.addAll([300, 0]);
+    final slow = cubit.search('سنيكرز');
+    final fast = cubit.search('ساعة');
+    await Future.wait([slow, fast]);
+    expect(cubit.state.searchQuery, 'ساعة');
+    expect(
+      cubit.state.searchResults.every((p) => p.name.contains('ساعة')),
+      isTrue,
+    );
   });
 
   test('a blank search clears the results', () async {
