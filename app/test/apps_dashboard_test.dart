@@ -3,6 +3,7 @@ import 'package:banna_app/apps_store.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:banna_app/home_screen.dart';
 import 'package:banna_app/ui/dash/app_details_page.dart';
+import 'package:banna_app/ui/dash/apps_page.dart';
 import 'package:banna_app/ui/dash/template_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -76,7 +77,7 @@ void main() {
     // is the app's own address. An unnamed push drops the fragment from the
     // browser's URL (`?d1=1#/apps` became `?d1=1`), and reloading that address
     // showed the platform's 404 page.
-    await tester.tap(find.text('تطبيقي الجديد'));
+    await tester.tap(find.byType(DashAppRow));
     await tester.pumpAndSettle();
     expect(find.byType(DashAppDetailsPage), findsOneWidget);
     expect(routeNames.pushed.last, '/apps/${store.apps.first.id}');
