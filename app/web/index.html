@@ -261,9 +261,24 @@
       config: { fontFallbackBaseUrl: '/fallback/' },
       serviceWorkerSettings: { serviceWorkerVersion: null }
     });
+    // The worker's cache is named after this string, so it has to change on
+    // every deploy or a returning visitor keeps the previous build's files
+    // (21 Dec 2026: the live index.html carried no window.__BUILD, so every
+    // browser registered `?v=dev` and the cache never rotated). The build
+    // stamp is the first answer; when the deployer did not write one, the
+    // bundle's own ETag is the same fingerprint from the other side.
     if ('serviceWorker' in navigator) {
-      var v = window.__BUILD || 'dev';
-      navigator.serviceWorker.register('/service_worker.js?v=' + encodeURIComponent(v)).catch(function () {});
+      var version = window.__BUILD
+        ? Promise.resolve(window.__BUILD)
+        : fetch('/main.dart.js', { method: 'HEAD' })
+            .then(function (r) { return r.headers.get('etag') || ''; })
+            .then(function (e) { return e.replace(/[^0-9a-z]/gi, '').slice(0, 16) || 'dev'; })
+            .catch(function () { return 'dev'; });
+      version.then(function (v) {
+        navigator.serviceWorker
+          .register('/service_worker.js?v=' + encodeURIComponent(v))
+          .catch(function () {});
+      });
     }
   </script>
 </body>

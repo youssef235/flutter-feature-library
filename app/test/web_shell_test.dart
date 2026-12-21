@@ -24,6 +24,12 @@ void main() {
     expect(html, contains("navigator.serviceWorker.register('/service_worker.js"));
     // The cache name is the build, so a deploy starts from an empty cache.
     expect(html, contains('window.__BUILD'));
+    // And when the deployer wrote no stamp (21 Dec 2026: Cloudflare's own build
+    // published an index.html without one), the bundle's ETag is the same
+    // fingerprint: the version must still change per deploy.
+    expect(html, contains("fetch('/main.dart.js', { method: 'HEAD' })"));
+    expect(html, contains("r.headers.get('etag')"));
+    expect(html, contains("'/service_worker.js?v=' + encodeURIComponent(v)"));
   });
 
   test('the worker takes over at once and asks the network for the shell', () {
@@ -34,8 +40,31 @@ void main() {
     expect(js, contains("const CACHE = 'banna-' + VERSION;"));
     // The shell is network-first: a cached index.html must never win over a
     // reachable network.
-    expect(js, contains("fetch(req, { cache: 'no-store' })"));
+    expect(js, contains("{ cache: 'no-store' }"));
     expect(js, contains("req.mode === 'navigate'"));
+    // 21 Dec 2026: the cache-first branch answered with the previous build's
+    // files and the app did not boot for a returning visitor. Every same-origin
+    // GET is network-first now, and nothing may put `caches.match` in front of
+    // `fetch` again.
+    expect(
+      js,
+      isNot(contains('const networkFirst')),
+      reason: 'a per-path cache-first branch is what served the stale bundle',
+    );
+    final fetchAt = js.indexOf('self.addEventListener(\'fetch\'');
+    expect(fetchAt, greaterThan(0));
+    final body = js.substring(fetchAt);
+    expect(
+      body.indexOf('await fetch('),
+      lessThan(body.indexOf('caches.match(')),
+      reason: 'the network must be asked before the cache is consulted',
+    );
+  });
+
+  test('activate throws away every cache that is not this build', () {
+    final js = worker.readAsStringSync();
+    expect(js, contains("k.startsWith('banna-') && k !== CACHE"));
+    expect(js, contains('caches.delete(k)'));
   });
 
   test('the worker itself is never cached by the CDN', () {
