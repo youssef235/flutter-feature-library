@@ -1,4 +1,5 @@
 import 'package:banna_app/apps_store.dart';
+import 'package:banna_app/templates.g.dart';
 import 'package:banna_app/owner_admin_api.dart';
 import 'package:banna_app/ui/dash/admin_pages.dart';
 import 'package:banna_app/ui/dash/shell.dart';
@@ -34,6 +35,32 @@ Future<AppProject> _create(
 }
 
 void main() {
+  testWidgets('a pharmacy app gets the product and category pages too', (
+    tester,
+  ) async {
+    // The server gates the admin family by features, not by template, so a
+    // pharmacy app answers on store-admin for its catalog: the dashboard must
+    // offer the same pages a store gets, or the owner can never reach the
+    // products his app sells.
+    final store = AppsStore.memory(api: MemoryAppsApi());
+    final app = await _create(
+      tester,
+      store,
+      name: 'صيدلية',
+      template: pharmacyTemplate,
+      components: const [
+        'auth',
+        'store_catalog',
+        'store_cart',
+        'store_orders',
+        'store_payment',
+        'prescription',
+      ],
+    );
+    final nav = navOf(app);
+    expect(nav, containsAll(['products', 'categories', 'orders-admin']));
+  });
+
   testWidgets('a store app with no coupons has no coupon page, anywhere', (
     tester,
   ) async {
@@ -70,7 +97,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 120));
     expect(
-      find.text('الميزة دي مش مفعّلة في التطبيق، فالصفحة دي مش موجودة فيه.'),
+      find.text('الميزة دي مش مفعّلة على التطبيق ده، فالصفحة دي مش موجودة فيه. فعّلها من إعدادات التطبيق.'),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);

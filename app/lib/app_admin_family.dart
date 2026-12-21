@@ -2,10 +2,10 @@
 ///
 /// The server keeps a family's routes apart: a store app's data answers on
 /// `store-admin`, a restaurant's on `restaurant-admin`, a bookings app's on
-/// `booking-admin`, and a path from another family is refused with
-/// `403 NOT_APP_FAMILY`. Routes that exist on every family (notifications,
-/// password resets) still have to name the app's own family, or the server
-/// answers `403 FEATURE_NOT_ENABLED` for a store feature the app never had.
+/// `booking-admin`. Since 21 Dec the server gates those routes by the app's
+/// features alone and refuses with `403 FEATURE_NOT_ENABLED`; the older
+/// `403 NOT_APP_FAMILY` answer is gone from it (an older build still sends it,
+/// so both are handled the same way here).
 library;
 
 import 'package:app_core/app_core.dart';
@@ -52,9 +52,10 @@ List<String> adminFamiliesFor(
 
 /// Runs [call] on the first family the server accepts.
 ///
-/// A family the app's features do not reach answers `403 NOT_APP_FAMILY`, so
-/// trying them in order is safe: the next one is used and no call is made
-/// twice. Any other failure is thrown as it came.
+/// A family the app's features do not reach answers `403 FEATURE_NOT_ENABLED`
+/// (or `403 NOT_APP_FAMILY` from an older server), so trying them in order is
+/// safe: the next one is used and no call is made twice. Any other failure is
+/// thrown as it came.
 Future<T> onAdminFamily<T>(
   List<String> families,
   Future<T> Function(String family) call,
@@ -65,7 +66,13 @@ Future<T> onAdminFamily<T>(
     try {
       return await call(family);
     } on ApiException catch (e) {
-      if (e.code != 'NOT_APP_FAMILY') rethrow;
+      // The server gates an admin family by the app's features, so the family
+      // this app does not reach answers FEATURE_NOT_ENABLED (NOT_APP_FAMILY
+      // before 21 Dec). Both mean "ask the next family"; anything else is a
+      // real answer and is thrown as it came.
+      if (e.code != 'FEATURE_NOT_ENABLED' && e.code != 'NOT_APP_FAMILY') {
+        rethrow;
+      }
       refused = e;
     }
   }
