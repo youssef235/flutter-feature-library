@@ -14,4 +14,5 @@ export 'src/data/repositories/spring_boot_booking_flow_repository.dart';
 export 'src/presentation/cubit/booking_flow_cubit.dart';
 export 'src/presentation/screens/booking_slots_screen.dart';
 export 'src/presentation/screens/booking_confirm_screen.dart';
+export 'src/presentation/widgets/flow_format.dart';
 export 'src/presentation/widgets/week_strip.dart';
