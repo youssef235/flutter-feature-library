@@ -656,9 +656,25 @@ class AppsStore extends ChangeNotifier {
       final local = await _readLocal();
       final server = await api.list(uid);
       if (uid != _userId) return;
+      // Keep what the list already knows about each app's build. Without
+      // this the rows are rebuilt with build == null and the table paints
+      // «مسودة» for a ready app until _refreshBuild answers - an owner looking
+      // at his finished app saw it flip to draft, and «كمل» next to it opens
+      // the wizard instead of the app.
+      final known = {for (final a in _apps) a.id: a};
       _apps
         ..clear()
-        ..addAll(server.map(AppProject.fromServer));
+        ..addAll(server.map((s) {
+          final fresh = AppProject.fromServer(s);
+          final old = known[s.id];
+          if (old != null) {
+            fresh.build = old.build;
+            fresh.lastSuccess = old.lastSuccess;
+            fresh.buildUnknown = old.buildUnknown;
+            fresh.buildTarget = old.buildTarget;
+          }
+          return fresh;
+        }));
       _activity
         ..clear()
         ..addAll(local.activity);
