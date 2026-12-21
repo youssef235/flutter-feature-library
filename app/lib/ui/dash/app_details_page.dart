@@ -1860,6 +1860,29 @@ class _MissingApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Signed out, there is no list to wait for: a link opened without a
+    // session would spin for good, because the store is never asked. Send the
+    // person to sign in and bring them back to this app afterwards.
+    if (store.userId == null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('سجّل الدخول الأول', style: t.a(17)),
+          const SizedBox(height: 8),
+          Text(
+            'الصفحة دي بتفتح على حسابك، والتطبيق هيفضل هنا بعد الدخول.',
+            style: t.p(12, FontWeight.w400, t.muted),
+          ),
+          const SizedBox(height: 12),
+          TextButton(
+            key: const Key('app_details.signin'),
+            onPressed: () => Navigator.of(context)
+                .pushNamedAndRemoveUntil(AuthFeature.loginRoute, (_) => false),
+            child: const Text('تسجيل الدخول'),
+          ),
+        ],
+      );
+    }
     final error = store.loadError;
     // A failed read leaves `loaded` false forever, so asking only about
     // `loaded` would show the spinner for good instead of saying what

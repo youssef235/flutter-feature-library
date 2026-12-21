@@ -30,6 +30,14 @@ Future<List<FeatureModule>> _features() async {
   return <FeatureModule>[auth];
 }
 
+/// The same app with nobody signed in: no saved session to restore.
+Future<List<FeatureModule>> _signedOutFeatures() async {
+  final kv = InMemoryKeyValueStore();
+  final auth = AuthFeature()
+    ..init(FeatureContext(eventBus: EventBus(), storage: kv));
+  return <FeatureModule>[auth];
+}
+
 /// A cold link to an app's page (`#/apps/<id>`) used to say «التطبيق مش موجود —
 /// يمكن اتحذف» while the app list was still on its way, so a correct app read
 /// as a deleted one. These pin the three states the page can be in.
@@ -37,12 +45,13 @@ void main() {
   Future<void> pumpPage(
     WidgetTester tester,
     AppsStore store,
-    String appId,
-  ) async {
+    String appId, {
+    bool signedIn = true,
+  }) async {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final features = await _features();
+    final features = signedIn ? await _features() : await _signedOutFeatures();
     await tester.pumpWidget(
       MaterialApp(
         home: DashAppDetailsPage(
@@ -106,5 +115,28 @@ void main() {
     await tester.tap(find.byKey(const Key('app_details.retry')));
     await settle(tester);
     expect(api.listCalls, before + 1, reason: 'the retry is a new request');
+  });
+
+  testWidgets('a link opened signed out asks for a sign-in instead of spinning',
+      (tester) async {
+    final api = MemoryAppsApi();
+    final store = AppsStore.memory(api: api);
+    addTearDown(store.dispose);
+
+    await pumpPage(tester, store, 'unknown-app', signedIn: false);
+    await settle(tester);
+
+    expect(find.text('سجّل الدخول الأول'), findsOneWidget);
+    expect(find.byKey(const Key('app_details.signin')), findsOneWidget);
+    expect(
+      find.byType(CircularProgressIndicator),
+      findsNothing,
+      reason: 'no session means there is no list to wait for',
+    );
+    expect(
+      api.listCalls,
+      0,
+      reason: 'nothing is asked of the server without a session',
+    );
   });
 }
