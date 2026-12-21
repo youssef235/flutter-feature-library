@@ -261,6 +261,6 @@ void main() {
       ),
     );
     expect(find.byKey(const Key('no_slots_state')), findsOneWidget);
-    expect(find.textContaining('الصالون مقفول في اليوم ده'), findsOneWidget);
+    expect(find.textContaining('المكان مقفول في اليوم ده'), findsOneWidget);
   });
 }

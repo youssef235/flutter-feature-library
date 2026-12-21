@@ -156,7 +156,7 @@ class MyBookingDetailScreen extends StatelessWidget {
                           ],
                           _Line('العربون المطلوب', myBookingsPrice(b.payNowEgp)),
                           _Line(
-                            'الباقي في الصالون',
+                            'الباقي في المكان',
                             myBookingsPrice(b.remainingEgp),
                           ),
                           if (b.address.isNotEmpty) _Line('العنوان', b.address),
