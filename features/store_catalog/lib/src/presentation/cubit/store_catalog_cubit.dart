@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -33,6 +35,12 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
   final EventBus _eventBus;
 
   Future<void> Function()? _retryLoad;
+
+  /// How long the search field waits after the last keystroke before it
+  /// asks the server.
+  static const Duration searchTypingDelay = Duration(milliseconds: 300);
+
+  Timer? _searchTyping;
 
   /// Re-runs the last load that was started; the screen's retry button.
   Future<void> retry() async => _retryLoad?.call();
@@ -285,6 +293,23 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
     return out;
   }
 
+  /// A keystroke in the search field.
+  ///
+  /// Measured on the live store app: typing «سنيكرز» sent six requests, one
+  /// per letter, each about a second - and an early answer that landed late
+  /// could replace the results of a newer query. The field now waits for a
+  /// pause; a submitted query or a sort tap still goes at once.
+  void searchTyping(String query, {StoreSort sort = StoreSort.bestSelling}) {
+    _searchTyping?.cancel();
+    _searchTyping = Timer(searchTypingDelay, () => search(query, sort: sort));
+  }
+
+  @override
+  Future<void> close() {
+    _searchTyping?.cancel();
+    return super.close();
+  }
+
   /// Runs a search (design s5); a blank query clears the results.
   Future<void> search(
     String query, {
@@ -312,6 +337,8 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
     );
     try {
       final results = await _repository.search(needle, sort);
+      // A slower earlier query must not replace a newer one's results.
+      if (state.searchQuery != needle) return;
       emit(
         state.copyWith(
           searchStatus: StoreCatalogStatus.ready,

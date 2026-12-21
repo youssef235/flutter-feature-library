@@ -40,177 +40,176 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
       color: Midnight.action,
       backgroundColor: Midnight.surface,
       child: MidnightScaffold(
-      tint: MidnightTint.app,
-      child: Column(
-        children: [
-          const MidnightAppBar(title: 'البحث'),
-          Expanded(
-            child: BlocBuilder<StoreCatalogCubit, StoreCatalogState>(
-              builder: (context, state) {
-                final cubit = context.read<StoreCatalogCubit>();
-                final width = MediaQuery.sizeOf(context).width;
-                final columns = storeGridColumns(width);
-                final inset = AppFrameInsets.forWidth(width, maxWidth: 1120);
-                return ListView(
-                  padding: EdgeInsets.fromLTRB(inset, 4, inset, 20),
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(vertical: 6),
-                      decoration: BoxDecoration(
-                        border: Border(
-                          bottom: BorderSide(color: Midnight.line),
+        tint: MidnightTint.app,
+        child: Column(
+          children: [
+            const MidnightAppBar(title: 'البحث'),
+            Expanded(
+              child: BlocBuilder<StoreCatalogCubit, StoreCatalogState>(
+                builder: (context, state) {
+                  final cubit = context.read<StoreCatalogCubit>();
+                  final width = MediaQuery.sizeOf(context).width;
+                  final columns = storeGridColumns(width);
+                  final inset = AppFrameInsets.forWidth(width, maxWidth: 1120);
+                  return ListView(
+                    padding: EdgeInsets.fromLTRB(inset, 4, inset, 20),
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        decoration: BoxDecoration(
+                          border: Border(
+                            bottom: BorderSide(color: Midnight.line),
+                          ),
                         ),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(Icons.search, size: 18, color: Midnight.muted),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: TextField(
-                              controller: _controller,
-                              textInputAction: TextInputAction.search,
-                              style: MidnightType.body.copyWith(
-                                color: Midnight.ink,
-                              ),
-                              decoration: InputDecoration(
-                                border: InputBorder.none,
-                                enabledBorder: InputBorder.none,
-                                focusedBorder: InputBorder.none,
-                                filled: false,
-                                isDense: true,
-                                contentPadding: const EdgeInsets.symmetric(
-                                  vertical: 10,
+                        child: Row(
+                          children: [
+                            Icon(Icons.search, size: 18, color: Midnight.muted),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: TextField(
+                                controller: _controller,
+                                textInputAction: TextInputAction.search,
+                                style: MidnightType.body.copyWith(
+                                  color: Midnight.ink,
                                 ),
-                                hintText: 'دوّر على منتج…',
-                                hintStyle: MidnightType.body.copyWith(
-                                  color: Midnight.muted.withValues(
-                                    alpha: 0.62,
+                                decoration: InputDecoration(
+                                  border: InputBorder.none,
+                                  enabledBorder: InputBorder.none,
+                                  focusedBorder: InputBorder.none,
+                                  filled: false,
+                                  isDense: true,
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    vertical: 10,
+                                  ),
+                                  hintText: 'دوّر على منتج…',
+                                  hintStyle: MidnightType.body.copyWith(
+                                    color: Midnight.muted.withValues(
+                                      alpha: 0.62,
+                                    ),
                                   ),
                                 ),
+                                onSubmitted: (q) => cubit.search(q),
+                                onChanged: (q) => cubit.searchTyping(q),
                               ),
-                              onSubmitted: (q) => cubit.search(q),
-                              onChanged: (q) => cubit.search(q),
                             ),
-                          ),
-
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final sort in StoreSort.values)
-                          GestureDetector(
-                            onTap: () =>
-                                cubit.search(state.searchQuery, sort: sort),
-                            child: _Chip(
-                              sort.arabicLabel,
-                              on: state.searchSort == sort,
-                            ),
-                          ),
-                      ],
-                    ),
-                    if (state.searchQuery.isEmpty &&
-                        state.searchTrends.isNotEmpty) ...[
-                      const SizedBox(height: 20),
-                      Text(
-                        'ترند دلوقتي',
-                        style: MidnightType.section.copyWith(
-                          color: Midnight.ink,
+                          ],
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 14),
                       Wrap(
-                        spacing: 9,
-                        runSpacing: 9,
+                        spacing: 8,
+                        runSpacing: 8,
                         children: [
-                          for (final trend in state.searchTrends)
+                          for (final sort in StoreSort.values)
                             GestureDetector(
-                              onTap: () {
-                                _controller.text = trend;
-                                cubit.search(trend);
-                              },
-                              child: _Chip(trend, on: false, big: true),
+                              onTap: () =>
+                                  cubit.search(state.searchQuery, sort: sort),
+                              child: _Chip(
+                                sort.arabicLabel,
+                                on: state.searchSort == sort,
+                              ),
                             ),
                         ],
                       ),
-                    ],
-                    const SizedBox(height: 18),
-                    if (state.searchStatus == StoreCatalogStatus.loading)
-                      const Center(child: CircularProgressIndicator())
-                    else if (state.searchStatus == StoreCatalogStatus.failure)
-                      ErrorRetry(
-                        message: state.errorMessage ?? 'حصل خطأ',
-                        onRetry: context.read<StoreCatalogCubit>().retry,
-                      )
-                    else if (state.searchQuery.isNotEmpty) ...[
-                      // The count belongs with the results it counts, not
-                      // stranded in the search field's corner.
-                      Row(
-                        children: [
-                          Text(
-                            'نتائج البحث',
-                            style: MidnightType.section.copyWith(
-                              color: Midnight.ink,
-                            ),
+                      if (state.searchQuery.isEmpty &&
+                          state.searchTrends.isNotEmpty) ...[
+                        const SizedBox(height: 20),
+                        Text(
+                          'ترند دلوقتي',
+                          style: MidnightType.section.copyWith(
+                            color: Midnight.ink,
                           ),
-                          const Spacer(),
-                          Text(
-                            '${formatCount(state.searchResults.length)} نتيجة',
-                            style: MidnightType.label.copyWith(
-                              color: Midnight.muted,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      if (state.searchResults.isEmpty)
-                        const EmptyState(
-                          keyName: 'search.empty',
-                          icon: Icons.search_off_rounded,
-                          title: 'مفيش نتائج مطابقة',
-                          message: 'جرّب كلمة أقصر أو اسم ماركة.',
-                          hint: 'أو اتفرج على الأقسام وترند دلوقتي فوق.',
-                        )
-                      else
-                        GridView.count(
-                          crossAxisCount: columns,
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          mainAxisSpacing: 12,
-                          crossAxisSpacing: 12,
-                          childAspectRatio: storeGridRatio(columns),
+                        ),
+                        const SizedBox(height: 12),
+                        Wrap(
+                          spacing: 9,
+                          runSpacing: 9,
                           children: [
-                            for (final p in state.searchResults)
-                              StoreProductCard(
-                                product: p,
-                                isFavorite: state.favoriteIds.contains(p.id),
-                                onFavorite: () => cubit.toggleFavorite(p),
+                            for (final trend in state.searchTrends)
+                              GestureDetector(
                                 onTap: () {
-                                  cubit.openProduct(p.id);
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute<void>(
-                                      builder: (_) => BlocProvider.value(
-                                        value: cubit,
-                                        child: const StoreProductScreen(),
-                                      ),
-                                    ),
-                                  );
+                                  _controller.text = trend;
+                                  cubit.search(trend);
                                 },
+                                child: _Chip(trend, on: false, big: true),
                               ),
                           ],
                         ),
+                      ],
+                      const SizedBox(height: 18),
+                      if (state.searchStatus == StoreCatalogStatus.loading)
+                        const Center(child: CircularProgressIndicator())
+                      else if (state.searchStatus == StoreCatalogStatus.failure)
+                        ErrorRetry(
+                          message: state.errorMessage ?? 'حصل خطأ',
+                          onRetry: context.read<StoreCatalogCubit>().retry,
+                        )
+                      else if (state.searchQuery.isNotEmpty) ...[
+                        // The count belongs with the results it counts, not
+                        // stranded in the search field's corner.
+                        Row(
+                          children: [
+                            Text(
+                              'نتائج البحث',
+                              style: MidnightType.section.copyWith(
+                                color: Midnight.ink,
+                              ),
+                            ),
+                            const Spacer(),
+                            Text(
+                              '${formatCount(state.searchResults.length)} نتيجة',
+                              style: MidnightType.label.copyWith(
+                                color: Midnight.muted,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        if (state.searchResults.isEmpty)
+                          const EmptyState(
+                            keyName: 'search.empty',
+                            icon: Icons.search_off_rounded,
+                            title: 'مفيش نتائج مطابقة',
+                            message: 'جرّب كلمة أقصر أو اسم ماركة.',
+                            hint: 'أو اتفرج على الأقسام وترند دلوقتي فوق.',
+                          )
+                        else
+                          GridView.count(
+                            crossAxisCount: columns,
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            mainAxisSpacing: 12,
+                            crossAxisSpacing: 12,
+                            childAspectRatio: storeGridRatio(columns),
+                            children: [
+                              for (final p in state.searchResults)
+                                StoreProductCard(
+                                  product: p,
+                                  isFavorite: state.favoriteIds.contains(p.id),
+                                  onFavorite: () => cubit.toggleFavorite(p),
+                                  onTap: () {
+                                    cubit.openProduct(p.id);
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute<void>(
+                                        builder: (_) => BlocProvider.value(
+                                          value: cubit,
+                                          child: const StoreProductScreen(),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                            ],
+                          ),
+                      ],
                     ],
-                  ],
-                );
-              },
+                  );
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
     );
   }
 }

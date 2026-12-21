@@ -237,9 +237,15 @@ final class FakeStoreCatalogRepository implements StoreCatalogRepository {
     return List.unmodifiable(list);
   }
 
+  /// Per-call delays for [search], consumed in order, so a test can make an
+  /// early query answer after a later one. Empty means every call waits the
+  /// usual 50ms.
+  final List<int> searchDelaysMs = [];
+
   @override
   Future<List<StoreProduct>> search(String query, StoreSort sort) async {
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    final delay = searchDelaysMs.isEmpty ? 50 : searchDelaysMs.removeAt(0);
+    await Future<void>.delayed(Duration(milliseconds: delay));
     final needle = query.trim();
     if (needle.isEmpty) return const [];
     final list = sampleProducts
