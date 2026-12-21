@@ -9,10 +9,12 @@ import 'dart:io';
 import 'package:app_core/app_core.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:feature_theme_mode/feature_theme_mode.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../tools/compose.dart';
 import '../lib/generated/registry.g.dart';
+import '../lib/host/generated_app.dart';
 import '../lib/host/generated_config.dart';
 import '../lib/host/registry_env.dart';
 
@@ -20,6 +22,32 @@ Map<String, dynamic> _json(String p) =>
     jsonDecode(File('../docs/$p').readAsStringSync()) as Map<String, dynamic>;
 
 void main() {
+  group('mixed builds', () {
+    // Mixing two templates' features is opt-in; this is the guard that keeps
+    // it honest. A spread map silently let the last feature win, so a route
+    // registered by both templates sent the user to whichever loaded last.
+    test('two features on the same route stop the build, naming both', () {
+      final a = _RouteFeature('store_catalog', {'/store': (_) => const SizedBox()});
+      final b = _RouteFeature('booking_flow', {'/store': (_) => const SizedBox()});
+      expect(
+        () => mergeFeatureRoutes([a, b]),
+        throwsA(
+          isA<StateError>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('/store'), contains('store_catalog'), contains('booking_flow')),
+          ),
+        ),
+      );
+    });
+
+    test('different routes from two templates merge into one table', () {
+      final a = _RouteFeature('store_catalog', {'/store': (_) => const SizedBox()});
+      final b = _RouteFeature('booking_flow', {'/booking-home': (_) => const SizedBox()});
+      expect(mergeFeatureRoutes([a, b]).keys, ['/store', '/booking-home']);
+    });
+  });
+
   final deps = _json('feature-dependencies.json');
   final factories = _json('feature-factories.json');
 
@@ -271,4 +299,19 @@ void main() {
     );
     expect({for (final f in features) f.id}.length, composedFeatureIds.length);
   });
+}
+
+/// A feature that only carries routes, for the merge guard.
+final class _RouteFeature implements FeatureModule {
+  _RouteFeature(this.id, this.routes);
+  @override
+  final String id;
+  @override
+  String get title => id;
+  @override
+  final Map<String, WidgetBuilder> routes;
+  @override
+  String get initialRoute => routes.keys.first;
+  @override
+  void init(FeatureContext context) {}
 }

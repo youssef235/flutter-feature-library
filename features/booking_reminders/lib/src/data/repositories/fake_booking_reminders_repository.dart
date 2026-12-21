@@ -54,22 +54,26 @@ final class FakeBookingRemindersRepository
       ReminderOption(
         key: 'dayBefore',
         title: 'تذكير قبل الموعد بيوم',
-        channel: 'إشعار + رسالة واتساب',
+        // The truth today: a reminder is an in-app notification. WhatsApp is
+        // not wired to reminders at all, so the screen must not promise it.
+        channel: 'إشعار داخل التطبيق',
         description: 'بيوصلك قبل الموعد بـ ٢٤ ساعة.',
         enabled: _dayBefore,
       ),
       ReminderOption(
         key: 'twoHours',
         title: 'تذكير قبل الموعد بساعتين',
-        channel: 'إشعار فقط',
+        channel: 'إشعار داخل التطبيق',
         description: 'معاك وقت تجهز وتتحرك.',
         enabled: _twoHours,
       ),
       ReminderOption(
         key: 'travelAlert',
         title: 'تنبيه وقت التحرك',
-        channel: 'حسب المسافة والزحمة',
-        description: 'بنحسب وقت وصولك للمكان وننبهك تمشي إمتى بالظبط.',
+        // No traffic is read and no departure time is computed: the alert is the
+        // same in-app notification as the other two.
+        channel: 'إشعار داخل التطبيق',
+        description: 'بنفكرك تراجع وقت التحرك قبل الموعد.',
         enabled: _travel,
       ),
     ],

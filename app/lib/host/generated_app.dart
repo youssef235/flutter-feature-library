@@ -153,9 +153,7 @@ class _GeneratedAppState extends State<GeneratedApp> {
 
   @override
   Widget build(BuildContext context) {
-    final featureRoutes = <String, WidgetBuilder>{
-      for (final feature in widget.features) ...feature.routes,
-    };
+    final featureRoutes = mergeFeatureRoutes(widget.features);
     // Settings, notifications, coupons, favorites... have no tab of their
     // own: the "المزيد" tab is how the user reaches them.
     final routeMap = {
@@ -216,4 +214,31 @@ class _GeneratedAppState extends State<GeneratedApp> {
       },
     );
   }
+}
+
+/// Every feature's routes in one table, refusing two features that register
+/// the same path.
+///
+/// A spread map would have let the last feature win silently, so an app that
+/// composed two templates' features could lose a screen (or send the user to
+/// the wrong one) with no error anywhere. Mixing is opt-in, and this is the
+/// guard that makes it safe to look at: a collision stops the build's own test
+/// run and the app in debug, naming both features.
+Map<String, WidgetBuilder> mergeFeatureRoutes(List<FeatureModule> features) {
+  final routes = <String, WidgetBuilder>{};
+  final owner = <String, String>{};
+  for (final feature in features) {
+    feature.routes.forEach((path, builder) {
+      final first = owner[path];
+      if (first != null && first != feature.id) {
+        throw StateError(
+          'two features register the same route "$path": '
+          '"$first" and "${feature.id}"',
+        );
+      }
+      owner[path] = feature.id;
+      routes[path] = builder;
+    });
+  }
+  return routes;
 }

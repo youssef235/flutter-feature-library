@@ -15,6 +15,9 @@
 //                        feature that does not support it fails
 //                        (TARGET_UNSUPPORTED). Without it no output check runs.
 //        [--print]      print the resolved ids and write nothing
+//        [--allow-mixed]  keep going when the features come from more than one
+//                        template's group. Off by default: a template's app
+//                        never grows another template's screens on its own.
 //
 // Core features that every generated app needs (auth) are always
 // added. The profile is optional: it is composed only when selected. The logic is plain functions so tests can call them directly.
@@ -201,9 +204,27 @@ String applyPubspec(String pubspec, String block) {
       'pubspec is missing the $beginMarker / $endMarker markers',
     );
   }
+  // A package the pubspec already declares outside the markers (a feature the
+  // host imports by hand, like booking_payment) must not be written again: two
+  // YAML keys with the same name make the whole pubspec unparseable, and every
+  // composed build that included that feature died at `flutter pub get`.
+  final outside = [
+    ...lines.sublist(0, b),
+    ...lines.sublist(e),
+  ].join('\n');
+  final kept = <String>[];
+  final blockLines = block.trimRight().split('\n');
+  for (var i = 0; i < blockLines.length; i++) {
+    final key = RegExp(r'^  ([A-Za-z0-9_]+):\s*$').firstMatch(blockLines[i]);
+    if (key != null && outside.contains('  ${key.group(1)}:')) {
+      i++; // skip this entry's `path:` line too
+      continue;
+    }
+    kept.add(blockLines[i]);
+  }
   return [
     ...lines.sublist(0, b + 1),
-    ...block.trimRight().split('\n'),
+    ...kept,
     ...lines.sublist(e),
   ].join('\n');
 }
@@ -627,8 +648,23 @@ void main(List<String> argv) {
     final ids = resolved.where((id) => !hiddenFeatures.contains(id)).toList();
     final template = opt('template');
     if (template != null) {
+      final presets = deps['template_presets'] as Map<String, dynamic>;
+      if (!presets.containsKey(template)) {
+        // An unknown template is a typo, never a mixed build.
+        throw ComposeException(
+          'unknown template "$template" '
+          '(known: ${(presets.keys.toList()..sort()).join(', ')})',
+        );
+      }
       final bad = templateMismatch(ids, template, deps);
-      if (bad != null) throw ComposeException(bad);
+      if (bad != null) {
+        // Mixing features of two templates is opt-in, one build at a time:
+        // a template's own app must never quietly grow another template's
+        // screens. With --allow-mixed the mismatch is reported and the build
+        // goes on; without it the build stops as it always has.
+        if (!argv.contains('--allow-mixed')) throw ComposeException(bad);
+        stderr.writeln('mixed build: $bad');
+      }
     }
     if (argv.contains('--print')) {
       stdout.writeln(ids.join(','));
