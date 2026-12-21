@@ -969,11 +969,15 @@ class MidnightAppBar extends StatelessWidget {
     required this.title,
     this.onBack,
     this.trailing,
+    this.backLabel = 'رجوع',
   });
 
   final String title;
   final VoidCallback? onBack;
   final Widget? trailing;
+
+  /// What the back control announces to a screen reader.
+  final String backLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -982,15 +986,21 @@ class MidnightAppBar extends StatelessWidget {
       child: Row(
         children: [
           if (onBack != null || Navigator.of(context).canPop()) ...[
-            GestureDetector(
-              onTap: onBack ?? () => Navigator.of(context).maybePop(),
-              child: Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  border: Border.all(color: Midnight.line),
+            Semantics(
+              button: true,
+              label: backLabel,
+              excludeSemantics: true,
+              child: GestureDetector(
+                onTap: onBack ?? () => Navigator.of(context).maybePop(),
+                child: Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Midnight.line),
+                  ),
+                  child:
+                      Icon(Icons.chevron_right, size: 18, color: Midnight.ink),
                 ),
-                child: Icon(Icons.chevron_right, size: 18, color: Midnight.ink),
               ),
             ),
             const SizedBox(width: 12),

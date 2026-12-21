@@ -43,6 +43,25 @@ void main() {
     expect(find.byKey(const Key('settings.notifications')), findsOneWidget);
   });
 
+  testWidgets('the back control says رجوع in Arabic, not Back', (tester) async {
+    final feature = SettingsFeature(
+      config: const SettingsConfig(),
+      strings: SettingsStrings.ar,
+      repository: FakeSettingsRepository(latency: Duration.zero),
+    )..init(
+      FeatureContext(eventBus: EventBus(), storage: InMemoryKeyValueStore()),
+    );
+    final builder = feature.routes[SettingsFeature.settingsRoute]!;
+    await tester.pumpWidget(
+      MaterialApp(theme: AppTheme.light(), home: Builder(builder: builder)),
+    );
+    await feature.loadFor('u-1');
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('رجوع'), findsOneWidget);
+    expect(find.byTooltip('Back'), findsNothing);
+  });
+
   testWidgets('en_only hides the language section', (tester) async {
     await pumpScreen(
       tester,
