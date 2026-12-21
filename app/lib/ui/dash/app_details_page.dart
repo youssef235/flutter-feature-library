@@ -1860,10 +1860,13 @@ class _MissingApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (store.loading || !store.loaded) {
+    final error = store.loadError;
+    // A failed read leaves `loaded` false forever, so asking only about
+    // `loaded` would show the spinner for good instead of saying what
+    // happened: the wait is only while nothing is known yet.
+    if (store.loading || (!store.loaded && error == null)) {
       return const Center(child: CircularProgressIndicator());
     }
-    final error = store.loadError;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

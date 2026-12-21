@@ -276,7 +276,8 @@ class _DashStorePageState extends State<DashStorePage> {
         if (app == null) {
           return PuiScaffold(
             child: Center(
-              child: store.loading || !store.loaded
+              child: store.loading ||
+                      (!store.loaded && store.loadError == null)
                   ? const CircularProgressIndicator()
                   : StoreMessage(
                       t: t,
