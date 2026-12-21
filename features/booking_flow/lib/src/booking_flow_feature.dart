@@ -6,7 +6,7 @@ import 'booking_flow_config.dart';
 import 'domain/repositories/booking_flow_repository.dart';
 import 'data/repositories/fake_booking_flow_repository.dart';
 import 'presentation/cubit/booking_flow_cubit.dart';
-import 'presentation/screens/booking_calendar_screen.dart';
+import 'presentation/screens/booking_slots_screen.dart';
 
 /// The `booking_flow` feature module: the booking template's calendar,
 /// slot picker and confirmation (designs b4-b6), ready to drop into
@@ -106,7 +106,7 @@ final class BookingFlowFeature extends FeatureModule {
   Map<String, WidgetBuilder> get routes => {
     homeRoute: (_) => BlocProvider.value(
       value: _cubit,
-      child: BookingCalendarScreen(config: config, userId: userId),
+      child: BookingSlotsScreen(config: config, userId: userId),
     ),
   };
 

@@ -10,7 +10,6 @@ import '../../domain/entities/booking_specialty.dart';
 import '../../domain/entities/booking_venue.dart';
 import '../cubit/booking_catalog_cubit.dart';
 import '../widgets/booking_format.dart';
-import 'booking_service_screen.dart';
 import 'booking_venue_screen.dart';
 import 'booking_specialist_screen.dart';
 
@@ -34,17 +33,24 @@ class BookingHomeScreen extends StatelessWidget {
 
   final BookingCatalogConfig config;
 
-  void _openService(BuildContext context) {
+  /// The promo CTA (design b1 «احجز دلوقتي»). The banner promises a first
+  /// booking, so it opens a real bookable route: the nearest venue's service
+  /// list. A hardcoded service id can be missing from the server, and then the
+  /// most prominent button on the home leads to a dead end.
+  void _openPromo(BuildContext context) {
     final cubit = context.read<BookingCatalogCubit>();
-    cubit.openService('bsvc-haircut');
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => BlocProvider.value(
-          value: cubit,
-          child: const BookingServiceScreen(),
-        ),
-      ),
-    );
+    final home = cubit.state.home;
+    final venues = home?.nearbyVenues ?? const <BookingVenue>[];
+    if (venues.isNotEmpty) {
+      openBookingVenue(context, venues.first.id);
+      return;
+    }
+    final specialists = home?.featuredSpecialists ?? const <SpecialistCard>[];
+    if (specialists.isNotEmpty) {
+      _openSpecialist(context, specialists.first.id);
+      return;
+    }
+    cubit.refresh();
   }
 
   void _openSpecialist(BuildContext context, String specialistId) {
@@ -119,7 +125,7 @@ class BookingHomeScreen extends StatelessWidget {
                     const SizedBox(height: 14),
                     _PromoBanner(
                       promo: home.promo,
-                      onTap: () => _openService(context),
+                      onTap: () => _openPromo(context),
                     ),
                   ],
                   const SizedBox(height: 16),

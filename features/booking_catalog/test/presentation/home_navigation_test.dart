@@ -58,7 +58,7 @@ void main() {
     expect(queries, [null, null, null, 'حلاقة']);
   });
 
-  testWidgets('the promo CTA opens the service and the dead الكل is gone', (
+  testWidgets('the promo CTA opens a bookable route, not a hardcoded id', (
     tester,
   ) async {
     await pumpHome(tester);
@@ -66,6 +66,9 @@ void main() {
     await tester.tap(find.text('احجز دلوقتي'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.byType(BookingServiceScreen), findsOneWidget);
+    // The nearest venue's service list, so the banner can never land on a
+    // service the server does not offer.
+    expect(find.byType(BookingVenueScreen), findsOneWidget);
+    expect(find.byType(BookingServiceScreen), findsNothing);
   });
 }
