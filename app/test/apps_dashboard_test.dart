@@ -77,6 +77,12 @@ void main() {
     // is the app's own address. An unnamed push drops the fragment from the
     // browser's URL (`?d1=1#/apps` became `?d1=1`), and reloading that address
     // showed the platform's 404 page.
+    // The wizard sits over the list; come back to the first route so the row
+    // is on screen.
+    tester
+        .state<NavigatorState>(find.byType(Navigator).first)
+        .popUntil((r) => r.isFirst);
+    await tester.pumpAndSettle();
     await tester.tap(find.byType(DashAppRow));
     await tester.pumpAndSettle();
     expect(find.byType(DashAppDetailsPage), findsOneWidget);
