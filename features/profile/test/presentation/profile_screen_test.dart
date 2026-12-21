@@ -38,6 +38,34 @@ void main() {
     expect(find.text('تعديل الملف الشخصي'), findsOneWidget);
   });
 
+  testWidgets('the two add buttons say which field they add', (tester) async {
+    // Measured on the live store app: the profile's accessibility tree had
+    // two buttons called «أضف», one for the phone and one for the bio, so a
+    // reader could not tell them apart.
+    final handle = tester.ensureSemantics();
+    final eventBus = EventBus();
+    addTearDown(eventBus.dispose);
+    final repository = FakeProfileRepository(
+      store: InMemoryKeyValueStore(),
+      latency: Duration.zero,
+    )..registerIdentity(identity);
+    final cubit = ProfileCubit(repository: repository, eventBus: eventBus);
+    addTearDown(cubit.close);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: BlocProvider.value(value: cubit, child: const ProfileScreen()),
+      ),
+    );
+    await cubit.loadFor(identity);
+    await tester.pumpAndSettle();
+
+    expect(find.bySemanticsLabel('أضف رقم موبايل'), findsOneWidget);
+    expect(find.bySemanticsLabel('أضف نبذة'), findsOneWidget);
+    handle.dispose();
+  });
+
   testWidgets('the footer rows render once the profile is ready', (
     tester,
   ) async {

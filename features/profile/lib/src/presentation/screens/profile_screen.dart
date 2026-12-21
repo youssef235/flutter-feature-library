@@ -106,6 +106,7 @@ class _Body extends StatelessWidget {
               _InfoRow(
                 icon: Icons.phone_outlined,
                 label: 'رقم الهاتف',
+                addLabel: 'أضف رقم موبايل',
                 value: hasPhone ? profile.phone! : null,
                 emptyHint: 'لم تضف رقم هاتف بعد',
                 onAdd: edit,
@@ -114,6 +115,7 @@ class _Body extends StatelessWidget {
               _InfoRow(
                 icon: Icons.notes_rounded,
                 label: 'نبذة',
+                addLabel: 'أضف نبذة',
                 value: hasBio ? profile.bio! : null,
                 emptyHint: 'لم تكتب نبذة بعد',
                 onAdd: edit,
@@ -201,10 +203,7 @@ class _Action extends StatelessWidget {
             children: [
               Icon(icon, size: 18, color: fg),
               const SizedBox(width: 8),
-              Text(
-                label,
-                style: MidnightType.bodyStrong.copyWith(color: fg),
-              ),
+              Text(label, style: MidnightType.bodyStrong.copyWith(color: fg)),
             ],
           ),
         ),
@@ -217,6 +216,7 @@ class _InfoRow extends StatelessWidget {
   const _InfoRow({
     required this.icon,
     required this.label,
+    required this.addLabel,
     required this.value,
     required this.emptyHint,
     required this.onAdd,
@@ -224,6 +224,12 @@ class _InfoRow extends StatelessWidget {
 
   final IconData icon;
   final String label;
+
+  /// What a screen reader says for the add button. Two rows each carried a
+  /// bare «أضف», so a reader heard the same word twice and could not tell the
+  /// phone from the bio.
+  final String addLabel;
+
   final String? value;
   final String emptyHint;
   final VoidCallback onAdd;
@@ -259,11 +265,18 @@ class _InfoRow extends StatelessWidget {
             ),
           ),
           if (value == null)
-            GestureDetector(
-              onTap: onAdd,
-              child: Text(
-                'أضف',
-                style: MidnightType.bodyStrong.copyWith(color: Midnight.action),
+            Semantics(
+              button: true,
+              label: addLabel,
+              excludeSemantics: true,
+              child: GestureDetector(
+                onTap: onAdd,
+                child: Text(
+                  'أضف',
+                  style: MidnightType.bodyStrong.copyWith(
+                    color: Midnight.action,
+                  ),
+                ),
               ),
             ),
         ],
