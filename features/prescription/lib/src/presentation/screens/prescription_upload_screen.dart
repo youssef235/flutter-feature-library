@@ -47,10 +47,15 @@ class PrescriptionUploadScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) =>
-        PrescriptionCubit(repository: repository, userId: userId, number: number)
-          ..emit(
-            PrescriptionUploadState(hasPrescription: alreadySent),
-          ),
+        PrescriptionCubit(
+            repository: repository,
+            userId: userId,
+            number: number,
+          )
+          ..emit(PrescriptionUploadState(hasPrescription: alreadySent))
+          // Ask the route itself: the flag on the order is not set, so the
+          // screen used to open on the invitation even after a photo went.
+          ..loadSent(),
     child: _PrescriptionUploadBody(number: number, pick: pick),
   );
 }
@@ -90,7 +95,11 @@ class _PrescriptionUploadBody extends StatelessWidget {
                   Row(
                     key: const Key('prescription.sent'),
                     children: [
-                      Icon(Icons.check_circle, color: Midnight.accent, size: 18),
+                      Icon(
+                        Icons.check_circle,
+                        color: Midnight.accent,
+                        size: 18,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
