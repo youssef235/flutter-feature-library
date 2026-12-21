@@ -22,7 +22,7 @@
   "openComponents": false,
   "icon": "event_available",
   "iconKey": "book",
-  "previewAppId": null,
+  "previewAppId": "tpl-bookings",
   "sampleRestaurant": false,
   "sampleStore": false,
   "tabs": [
