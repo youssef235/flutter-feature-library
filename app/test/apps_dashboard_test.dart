@@ -2,11 +2,22 @@ import 'package:app_core/app_core.dart';
 import 'package:banna_app/apps_store.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:banna_app/home_screen.dart';
+import 'package:banna_app/ui/dash/app_details_page.dart';
 import 'package:banna_app/ui/dash/template_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/memory_apps_api.dart';
+
+/// Records the name each pushed route carries, so a test can prove the address
+/// the owner is looking at survives the push.
+class _RouteNames extends NavigatorObserver {
+  final List<String?> pushed = [];
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    pushed.add(route.settings.name);
+  }
+}
 
 void main() {
   testWidgets('dashboard buttons work: wizard creates an app', (tester) async {
@@ -19,8 +30,10 @@ void main() {
         FeatureContext(eventBus: EventBus(), storage: InMemoryKeyValueStore()),
       ),
     ];
+    final routeNames = _RouteNames();
     await tester.pumpWidget(
       MaterialApp(
+        navigatorObservers: [routeNames],
         home: HomeScreen(features: features, store: store),
       ),
     );
@@ -58,6 +71,15 @@ void main() {
     await tester.tap(find.text('إنشاء التطبيق'));
     await tester.pumpAndSettle();
     expect(store.apps.length, 1);
+
+    // «فتح» on the row: the app's page opens, and the route it is pushed under
+    // is the app's own address. An unnamed push drops the fragment from the
+    // browser's URL (`?d1=1#/apps` became `?d1=1`), and reloading that address
+    // showed the platform's 404 page.
+    await tester.tap(find.text('تطبيقي الجديد'));
+    await tester.pumpAndSettle();
+    expect(find.byType(DashAppDetailsPage), findsOneWidget);
+    expect(routeNames.pushed.last, '/apps/${store.apps.first.id}');
     expect(find.text('تطبيقي الجديد'), findsWidgets);
     expect(find.text('مسودة — لم يبدأ البناء'), findsOneWidget);
     expect(find.byKey(const Key('start_build')), findsOneWidget);

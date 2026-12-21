@@ -69,8 +69,13 @@ class _DashAppsPageState extends State<DashAppsPage> {
     super.dispose();
   }
 
-  void _open(Widget page) => Navigator.of(context).push(
+  /// [name] is the address the page is pushed under. Without it the route has
+  /// no name and the browser drops the fragment (`?d1=1#/apps` became
+  /// `?d1=1`), so a reload of the address the owner was just looking at landed
+  /// on the platform's 404 page.
+  void _open(Widget page, {String? name}) => Navigator.of(context).push(
     PageRouteBuilder<void>(
+      settings: name == null ? null : RouteSettings(name: name),
       pageBuilder: (_, _, _) => page,
       transitionDuration: Duration.zero,
       reverseTransitionDuration: Duration.zero,
@@ -86,6 +91,9 @@ class _DashAppsPageState extends State<DashAppsPage> {
       store: widget.store,
       appId: a.id,
     ),
+    // `#/apps/<id>`: the address onGenerateRoute already opens as the app's
+    // page, so «فتح» keeps a hash the owner can reload or share.
+    name: '/apps/${a.id}',
   );
 
   @override
