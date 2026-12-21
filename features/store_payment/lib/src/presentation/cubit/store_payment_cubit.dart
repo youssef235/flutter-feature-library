@@ -69,10 +69,10 @@ final class StorePaymentCubit extends Cubit<StorePaymentState> {
       ),
     );
     try {
-      final methods = await _repository.methods(userId);
+      final methods = await _withRetry(() => _repository.methods(userId));
       // Paying online is the app's Paymob setup, not the customer's saved
       // cards. A saved card only preselects the card.
-      final cardOnline = await _repository.cardOnline(userId);
+      final cardOnline = await _withRetry(() => _repository.cardOnline(userId));
       final hasCard = methods.any((m) => m.kind == StorePaymentKind.card);
       emit(
         state.copyWith(
@@ -91,6 +91,24 @@ final class StorePaymentCubit extends Cubit<StorePaymentState> {
           errorMessage: () => e.message,
         ),
       );
+    }
+  }
+
+  /// Runs a read, giving a server-side failure one more try before it counts.
+  ///
+  /// The payment step is the last thing between the customer and the order:
+  /// a first read that times out (a cold backend, a slow proxy) used to drop
+  /// them on «تعذّر الاتصال بالسيرفر» with a button to press, on the step where
+  /// giving up is most expensive. One silent retry costs a moment; the button
+  /// is still there if the second try fails too. A refusal the server meant
+  /// (404, 400, a provider saying no) is not retried.
+  Future<T> _withRetry<T>(Future<T> Function() read) async {
+    try {
+      return await read();
+    } on StorePaymentException catch (e) {
+      if (e.code != 'server') rethrow;
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      return read();
     }
   }
 

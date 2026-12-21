@@ -323,6 +323,10 @@ class _ServiceFooter extends StatelessWidget {
         final price = index >= 0
             ? service.packages[index].priceEgp
             : service.priceFrom;
+        // «يبدأ من» is the cheapest package, not the selected one: the footer
+        // read «يبدأ من ١٢٠» on a service whose first package is 80. With a
+        // package chosen the number is that package's price and says so.
+        final label = index >= 0 ? 'سعر الباقة' : 'يبدأ من';
         return SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
@@ -333,7 +337,7 @@ class _ServiceFooter extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'يبدأ من',
+                      label,
                       style: TextStyle(color: Midnight.muted, fontSize: 11),
                     ),
                     Text(

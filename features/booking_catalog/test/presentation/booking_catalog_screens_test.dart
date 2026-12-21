@@ -134,7 +134,11 @@ void main() {
     expect(find.text('حلاقة + ذقن'), findsOneWidget);
     expect(find.text('الباقة الكاملة'), findsOneWidget);
     expect(find.text('١٢٠ ج.م'), findsWidgets);
-    expect(find.text('يبدأ من'), findsOneWidget);
+    // A package is chosen on entry, so the footer prices that package and
+    // does not claim it is the cheapest: «يبدأ من» belongs to the no-choice
+    // case, where the number really is the service's lowest price.
+    expect(find.text('سعر الباقة'), findsOneWidget);
+    expect(find.text('يبدأ من'), findsNothing);
     expect(find.text('اختار الموعد'), findsOneWidget);
   });
 
