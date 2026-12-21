@@ -216,11 +216,6 @@ class _Hero extends StatelessWidget {
                 label: 'رجوع',
               ),
             ),
-            Positioned(
-              top: 14,
-              left: 20,
-              child: roundBtn(Icons.favorite_border, null),
-            ),
           ],
         ),
       ),

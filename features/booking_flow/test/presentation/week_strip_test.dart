@@ -56,4 +56,28 @@ void main() {
     await tester.pump();
     expect(find.byKey(const Key('booking_flow.day.d1')), findsOneWidget);
   });
+
+  testWidgets('the week arrows say which way they move', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(
+            body: WeekStrip(
+              availability: _twoWeeks(),
+              selectedDateId: 'd1',
+              onSelect: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    // First week: nothing before it, so only the forward arrow is enabled,
+    // but both arrows still say what they do.
+    expect(find.bySemanticsLabel('الأسبوع اللي فات'), findsOneWidget);
+    expect(find.bySemanticsLabel('الأسبوع اللي جاي'), findsOneWidget);
+    handle.dispose();
+  });
 }
