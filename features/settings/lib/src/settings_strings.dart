@@ -13,6 +13,7 @@ final class SettingsStrings {
     required this.notifications,
     required this.notificationsHint,
     required this.unavailable,
+    required this.back,
   });
 
   final String title;
@@ -25,6 +26,9 @@ final class SettingsStrings {
   final String notificationsHint;
   final String unavailable;
 
+  /// The words the app bar's back control announces.
+  final String back;
+
   static const SettingsStrings ar = SettingsStrings(
     title: 'الإعدادات',
     appearance: 'المظهر',
@@ -35,6 +39,7 @@ final class SettingsStrings {
     notifications: 'الإشعارات',
     notificationsHint: 'تحديثات التطبيق والإعلانات',
     unavailable: 'الإعدادات مش متاحة دلوقتي.',
+    back: 'رجوع',
   );
 
   static const SettingsStrings en = SettingsStrings(
@@ -47,5 +52,6 @@ final class SettingsStrings {
     notifications: 'Notifications',
     notificationsHint: 'App updates and announcements',
     unavailable: 'Settings are unavailable right now.',
+    back: 'Back',
   );
 }

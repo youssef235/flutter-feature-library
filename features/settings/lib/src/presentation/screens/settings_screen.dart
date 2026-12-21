@@ -30,7 +30,14 @@ class SettingsScreen extends StatelessWidget {
     return Directionality(
       textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
-        appBar: AppBar(title: Text(strings.title)),
+        appBar: AppBar(
+          title: Text(strings.title),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            tooltip: strings.back,
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
+        ),
         body: SafeArea(
           child: BlocBuilder<SettingsCubit, SettingsState>(
             builder: (context, state) {
