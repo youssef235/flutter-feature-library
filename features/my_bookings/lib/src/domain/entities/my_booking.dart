@@ -23,6 +23,7 @@ final class MyBooking {
     this.countdownMinutes,
     this.customerName = '',
     this.customerPhone = '',
+    this.startsAt,
   });
 
   final String id;
@@ -61,11 +62,25 @@ final class MyBooking {
   final String customerName;
   final String customerPhone;
 
-  MyBookingsTab get tab => switch (status) {
-    'completed' => MyBookingsTab.past,
-    'canceled' => MyBookingsTab.canceled,
-    _ => MyBookingsTab.upcoming,
-  };
+  /// The instant the booking starts, as the server reports it. Null for
+  /// bookings the server saved without one; those fall back to their status.
+  final DateTime? startsAt;
+
+  MyBookingsTab get tab {
+    switch (status) {
+      case 'completed':
+        return MyBookingsTab.past;
+      case 'canceled':
+        return MyBookingsTab.canceled;
+    }
+    // A confirmed booking whose start has passed is not upcoming any more:
+    // it moves to السابقة instead of sitting at the top of قادمة for ever.
+    final start = startsAt;
+    if (start != null && start.isBefore(DateTime.now())) {
+      return MyBookingsTab.past;
+    }
+    return MyBookingsTab.upcoming;
+  }
 
   String get statusLabel => badge ?? statusText;
 

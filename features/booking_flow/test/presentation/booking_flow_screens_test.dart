@@ -36,6 +36,7 @@ final class _OneDayRepository implements BookingFlowRepository {
     required int durationMin,
     required int priceEgp,
     required String paymentChoice,
+    String? startsAt,
   }) async => throw UnimplementedError();
 
   @override

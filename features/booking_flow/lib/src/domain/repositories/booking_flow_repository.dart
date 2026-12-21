@@ -28,6 +28,7 @@ abstract interface class BookingFlowRepository {
     required int durationMin,
     required int priceEgp,
     required String paymentChoice,
+    String? startsAt,
   });
 
   /// Moves an existing booking to a new slot (PATCH). Throws
