@@ -178,7 +178,12 @@ class MyBookingDetailScreen extends StatelessWidget {
                                 state.canceling ? 'بنلغي...' : 'إلغاء الحجز',
                                 state.canceling
                                     ? null
-                                    : () => cubit.cancel(userId, b.id),
+                                    : () => _askThenCancel(
+                                        context,
+                                        cubit,
+                                        userId,
+                                        b.id,
+                                      ),
                                 fgColor: Midnight.muted,
                               ),
                             ],
@@ -252,4 +257,34 @@ class _Line extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// Asking first: cancelling is final, so one tap never does it.
+///
+/// Measured on the live clinic preview: a single tap on «إلغاء الحجز» cancelled
+/// the booking with no question and no undo.
+Future<void> _askThenCancel(
+  BuildContext context,
+  MyBookingsCubit cubit,
+  String userId,
+  String bookingId,
+) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: const Text('تلغي الحجز؟'),
+      content: const Text('الحجز هيتلغي نهائي ومش هينفع ترجعه.'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+          child: const Text('رجوع'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+          child: const Text('أيوة، الغيه'),
+        ),
+      ],
+    ),
+  );
+  if (confirmed == true) await cubit.cancel(userId, bookingId);
 }
