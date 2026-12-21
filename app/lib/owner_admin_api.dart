@@ -373,7 +373,11 @@ class OwnerOrder {
 
   static OwnerOrder fromJson(Map<String, dynamic> j) => OwnerOrder(
     source: _str(j, 'source'),
-    id: _str(j, 'id'),
+    // The prescription route takes the composite id (userId:number), and the
+    // lists do not all spell it the same way: `orderId` on the store-admin
+    // list, `id` on the owner-admin one. Read whichever is there, never the
+    // number the customer sees.
+    id: _str(j, 'orderId').isNotEmpty ? _str(j, 'orderId') : _str(j, 'id'),
     number: _str(j, 'number'),
     status: _str(j, 'status'),
     total: _num(j, 'total'),
