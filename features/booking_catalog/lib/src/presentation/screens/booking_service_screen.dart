@@ -172,19 +172,28 @@ class _Hero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget roundBtn(IconData icon, VoidCallback? onTap) => GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 38,
-        height: 38,
-        decoration: BoxDecoration(
-          color: Midnight.glass,
-          borderRadius: BorderRadius.circular(2),
-          border: Border.all(color: Midnight.line),
+    Widget roundBtn(IconData icon, VoidCallback? onTap, {String? label}) {
+      final button = GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            color: Midnight.glass,
+            borderRadius: BorderRadius.circular(2),
+            border: Border.all(color: Midnight.line),
+          ),
+          child: Icon(icon, size: 18, color: Midnight.ink),
         ),
-        child: Icon(icon, size: 18, color: Midnight.ink),
-      ),
-    );
+      );
+      if (label == null) return button;
+      return Semantics(
+        button: true,
+        label: label,
+        excludeSemantics: true,
+        child: button,
+      );
+    }
     return Container(
       height: 255,
       decoration: BoxDecoration(
@@ -204,6 +213,7 @@ class _Hero extends StatelessWidget {
               child: roundBtn(
                 Icons.chevron_right,
                 () => Navigator.of(context).maybePop(),
+                label: 'رجوع',
               ),
             ),
             Positioned(
