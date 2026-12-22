@@ -1,3 +1,5 @@
+import 'bookings/bookings_branches_book_link.dart';
+import 'bookings/bookings_branches_directions_link.dart';
 import 'bookings/bookings_branches_part.dart';
 import 'bookings/bookings_catalog_part.dart';
 import 'bookings/bookings_chat_part.dart';
@@ -35,6 +37,8 @@ final class BookingsConnector extends ComposedBookingsConnector {
          parts: const [
            BookingsCatalogPart(),
            BookingsBranchesPart(),
+           BookingsBranchesDirectionsLink(),
+           BookingsBranchesBookLink(),
            BookingsChatPart(),
            BookingsRemindersPart(),
            BookingsMyBookingsPart(),
