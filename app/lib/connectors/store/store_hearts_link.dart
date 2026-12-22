@@ -1,5 +1,6 @@
 import 'package:feature_store_catalog/feature_store_catalog.dart';
 import 'package:feature_store_favorites/feature_store_favorites.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../store_part.dart';
 
@@ -22,6 +23,17 @@ final class StoreHeartsLink extends StorePart {
     favs.cubit.stream.listen((s) {
       catalog.cubit.setFavoriteIds({for (final f in s.favorites) f.productId});
     });
+    // A heart the server refused must say so: measured on the live store, the
+    // preview carries a user id but its calls come back 401, so the heart
+    // flipped and went back with nothing said - a button that does nothing.
+    void say(String message) {
+      final context = w.navigator()?.context;
+      if (context == null) return;
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text(message)),
+      );
+    }
+
     w.eventBus.on<StoreFavoriteToggleRequested>().listen((e) async {
       final uid = w.sessionUserId();
       catalog.cubit.setSignedIn(uid != null);
@@ -37,7 +49,15 @@ final class StoreHeartsLink extends StorePart {
           price: e.price,
           rating: e.rating,
         );
-        if (!ok) catalog.cubit.setFavoriteIds(hearted());
+        if (!ok) {
+          catalog.cubit.setFavoriteIds(hearted());
+          // Three states, never one message: a store whose favorites feature
+          // is off (403 FEATURE_NOT_ENABLED) is a configuration, not the
+          // customer's failure - the heart stays empty and says nothing.
+          if (favs.cubit.state.lastFailureCode != 'feature_disabled') {
+            say('مقدرناش نحفظ المفضلة، جرّب تاني');
+          }
+        }
       } else {
         await favs.cubit.remove(uid, e.productId);
         catalog.cubit.setFavoriteIds(hearted());
