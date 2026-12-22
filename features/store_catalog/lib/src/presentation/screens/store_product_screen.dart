@@ -227,7 +227,10 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
             child: Semantics(
               button: true,
               toggled: favourite,
-              label: favourite ? 'شيل من المفضلة' : 'ضيف للمفضلة',
+              // A stable name with the state carried by toggled: action wording
+              // made it read as «add to favourites, switch, off» - the action
+              // twice and the state not at all.
+              label: 'المفضلة',
               child: GestureDetector(
                 key: const Key('store_product.heart'),
                 behavior: HitTestBehavior.opaque,
@@ -452,6 +455,7 @@ class _Bar extends StatelessWidget {
           Semantics(
             button: true,
             label: 'رجوع',
+            excludeSemantics: true,
             onTap: () => Navigator.of(context).maybePop(),
             child: GestureDetector(
               key: const Key('store_product.back'),
@@ -478,6 +482,7 @@ class _Bar extends StatelessWidget {
             Semantics(
               button: true,
               label: 'السلة',
+              excludeSemantics: true,
               onTap: () => Navigator.of(context).pushNamed(cartRoute!),
               child: GestureDetector(
                 key: const Key('store_product.cart'),

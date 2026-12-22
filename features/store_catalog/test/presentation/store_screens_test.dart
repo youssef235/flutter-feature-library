@@ -167,13 +167,14 @@ void main() {
 
     // Measured live: nothing on the product page mentioned المفضلة at all, so
     // the heart on the photo was invisible to a reader.
-    final before = cubit.state.favoriteIds.contains('sp-air-runner');
     final heart = tester.getSemantics(
       find.byKey(const Key('store_product.heart')),
     );
     // The flip itself is covered by the test above; here the point is that the
     // heart has a name and a state at all.
-    expect(heart.label, contains(before ? 'شيل من المفضلة' : 'ضيف للمفضلة'));
+    expect(heart.label, contains('المفضلة'));
+    expect(heart.label, isNot(contains('ضيف')));
+    expect(heart.label, isNot(contains('شيل')));
     handle.dispose();
   });
 
