@@ -39,6 +39,21 @@ Map<String, dynamic> _branch(Map<String, dynamic> overrides) => {
 };
 
 void main() {
+  test('a branch with no address yet parses as empty, not a crash', () {
+    final branches = BranchesDto.fromJson({
+      'branches': [
+        {
+          'id': 'bvn-1',
+          'name': 'صالون',
+          'address': null,
+          'closesAt': '١١ م',
+          'open': true,
+        },
+      ],
+    });
+    expect(branches.single.address, '');
+  });
+
   test('a pin arrives as lat/lon and drives the map spot', () {
     final branches = BranchesDto.fromJson({
       'branches': [

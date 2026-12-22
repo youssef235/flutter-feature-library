@@ -323,6 +323,21 @@ void main() {
     expect(find.text('فرع الدقي'), findsOneWidget);
   });
 
+  testWidgets('a row shows the address, and says so when there is none', (
+    tester,
+  ) async {
+    final api = _Fake([
+      _venue(id: 'v1', address: '١٢ ش التحرير، الدقي'),
+      _venue(id: 'v2', name: 'فرع تاني'),
+    ]);
+    await tester.pumpWidget(_page(api));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('venue.row.address.v1')), findsOneWidget);
+    expect(find.text('١٢ ش التحرير، الدقي'), findsOneWidget);
+    expect(find.text('مفيش عنوان'), findsOneWidget);
+  });
+
   testWidgets('the address the owner types reaches the server', (
     tester,
   ) async {

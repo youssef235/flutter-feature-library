@@ -658,6 +658,19 @@ class _DashVenuesAdminPageState extends State<DashVenuesAdminPage> {
                 style: t.p(12.5, FontWeight.w600),
               ),
               const SizedBox(height: 3),
+              // The address the customer sees and the maps button searches
+              // for: the owner must see what he typed without opening the
+              // form again.
+              Text(
+                v.address.isEmpty ? 'مفيش عنوان' : v.address,
+                key: Key('venue.row.address.${v.id}'),
+                style: t.p(
+                  11,
+                  FontWeight.w500,
+                  v.address.isEmpty ? t.muted.withValues(alpha: 0.7) : t.ink,
+                ),
+              ),
+              const SizedBox(height: 3),
               Text(
                 [
                   if (v.tags.isNotEmpty) v.tags,
