@@ -325,6 +325,7 @@ class DashOrdersAdminPage extends StatefulWidget {
     required this.store,
     this.api,
     this.pageSize = 20,
+    this.onlyWithPrescription = false,
   });
 
   final Dash t;
@@ -334,6 +335,11 @@ class DashOrdersAdminPage extends StatefulWidget {
   /// A test's fake; a real build reads the app's own connection.
   final OwnerAdminApi? api;
   final int pageSize;
+
+  /// «الروشتات»: the same list, kept to the orders the customer sent a
+  /// prescription with. The endpoint has no such filter, so the rule is
+  /// applied to the page it returned; the page says so when it hides rows.
+  final bool onlyWithPrescription;
 
   @override
   State<DashOrdersAdminPage> createState() => _DashOrdersAdminPageState();
@@ -608,6 +614,9 @@ class _DashOrdersAdminPageState extends State<DashOrdersAdminPage> {
         onAction: () => _load(_page),
       );
     }
+    final visible = widget.onlyWithPrescription
+        ? _items.where((o) => o.hasPrescription).toList(growable: false)
+        : _items;
     final from = _items.isEmpty ? 0 : _page * widget.pageSize + 1;
     final to = _page * widget.pageSize + _items.length;
     final canPrev = _page > 0;
@@ -615,14 +624,20 @@ class _DashOrdersAdminPageState extends State<DashOrdersAdminPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('الطلبات', style: t.a(19, FontWeight.w700)),
+        Text(
+          widget.onlyWithPrescription ? 'الروشتات' : 'الطلبات',
+          style: t.a(19, FontWeight.w700),
+        ),
         const SizedBox(height: 6),
         Text(
-          'كل طلب التطبيق سجّله، من المتجر ومن المطعم، زي ما السيرفر رجّعه.',
+          widget.onlyWithPrescription
+              ? 'الطلبات اللي العميل بعت معاها صورة روشتة. الصورة بتتقرأ لما '
+                    'تفتحها، والحالة بتتغير من نفس الصفحة.'
+              : 'كل طلب التطبيق سجّله، من المتجر ومن المطعم، زي ما السيرفر رجّعه.',
           style: t.p(11.5, FontWeight.w500, t.muted),
         ),
         const SizedBox(height: 16),
-        if (_items.isEmpty)
+        if (visible.isEmpty)
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
@@ -631,7 +646,12 @@ class _DashOrdersAdminPageState extends State<DashOrdersAdminPage> {
               borderRadius: BorderRadius.circular(2),
             ),
             child: Text(
-              'مفيش طلبات على التطبيق ده.',
+              widget.onlyWithPrescription
+                  ? (_items.isEmpty
+                        ? 'مفيش طلبات على التطبيق ده لسه.'
+                        : 'مفيش روشتات على الطلبات اللي في الصفحة دي. '
+                              'الطلبات اللي من غير روشتة مش بتظهر هنا.')
+                  : 'مفيش طلبات على التطبيق ده.',
               style: t.p(11.5, FontWeight.w500, t.muted),
             ),
           )
@@ -648,7 +668,7 @@ class _DashOrdersAdminPageState extends State<DashOrdersAdminPage> {
               (1, 'إجراء'),
             ],
             rows: [
-              for (final o in _items)
+              for (final o in visible)
                 OwnerRow(
                   t: t,
                   cells: [
