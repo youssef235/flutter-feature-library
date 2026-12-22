@@ -19,6 +19,11 @@ void main() {
     expect(url.queryParameters['query'], '١٢ شارع التحرير، الدقي');
   });
 
+  test('the branch pin wins over a typed address', () {
+    final url = mapsUrlForAddress('حلاقة + عناية', lat: 30.0384, lon: 31.2118);
+    expect(url.queryParameters['query'], '30.0384,31.2118');
+  });
+
   testWidgets('«احجز في الفرع ده» opens the search on the branch name', (
     tester,
   ) async {
