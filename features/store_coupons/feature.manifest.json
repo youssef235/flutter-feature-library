@@ -80,12 +80,197 @@
   "web"
  ],
  "admin": {
-  "status": "not_declared",
-  "reason": "No dashboard module declared yet (P2-F builds the generic admin)."
+  "status": "declared",
+  "collections": [
+   {
+    "id": "coupons",
+    "label": {
+     "key": "store_coupons.admin.coupons.label"
+    },
+    "titleKey": "code",
+    "subtitleKey": "title",
+    "creatable": true,
+    "deletable": true,
+    "fields": [
+     {
+      "key": "code",
+      "type": "text",
+      "label": {
+       "key": "store_coupons.admin.coupons.field.code"
+      },
+      "required": true,
+      "editable": false
+     },
+     {
+      "key": "title",
+      "type": "text",
+      "label": {
+       "key": "store_coupons.admin.coupons.field.title"
+      },
+      "required": true,
+      "editable": true
+     },
+     {
+      "key": "kind",
+      "type": "enum",
+      "options": ["percent", "amount"],
+      "label": {
+       "key": "store_coupons.admin.coupons.field.kind"
+      },
+      "required": true,
+      "editable": true
+     },
+     {
+      "key": "percentOff",
+      "type": "number",
+      "label": {
+       "key": "store_coupons.admin.coupons.field.percentOff"
+      },
+      "required": false,
+      "editable": true
+     },
+     {
+      "key": "maxDiscount",
+      "type": "money",
+      "label": {
+       "key": "store_coupons.admin.coupons.field.maxDiscount"
+      },
+      "required": false,
+      "editable": true
+     },
+     {
+      "key": "terms",
+      "type": "multiline",
+      "label": {
+       "key": "store_coupons.admin.coupons.field.terms"
+      },
+      "required": false,
+      "editable": true
+     },
+     {
+      "key": "validUntil",
+      "type": "text",
+      "label": {
+       "key": "store_coupons.admin.coupons.field.validUntil"
+      },
+      "required": false,
+      "editable": true
+     },
+     {
+      "key": "position",
+      "type": "number",
+      "label": {
+       "key": "store_coupons.admin.coupons.field.position"
+      },
+      "required": false,
+      "editable": true
+     },
+     {
+      "key": "uses",
+      "type": "number",
+      "label": {
+       "key": "store_coupons.admin.coupons.field.uses"
+      },
+      "required": false,
+      "editable": false
+     }
+    ]
+   }
+  ],
+  "listViews": [
+   {
+    "collection": "coupons",
+    "columns": ["code", "title", "percentOff", "uses"],
+    "search": ["code", "title"],
+    "filters": [],
+    "pageSize": 20
+   }
+  ],
+  "forms": [
+   {
+    "collection": "coupons",
+    "mode": "create",
+    "fields": ["title", "kind", "percentOff", "maxDiscount", "terms", "validUntil", "position"]
+   },
+   {
+    "collection": "coupons",
+    "mode": "edit",
+    "fields": ["title", "kind", "percentOff", "maxDiscount", "terms", "validUntil", "position"]
+   }
+  ],
+  "actions": [],
+  "statistics": [
+   {
+    "id": "coupon_count",
+    "label": {
+     "key": "store_coupons.admin.stat.coupon_count"
+    },
+    "collection": "coupons",
+    "aggregate": "count"
+   }
+  ],
+  "navigation": {
+   "label": {
+    "key": "store_coupons.admin.nav"
+   },
+   "icon": "coupons",
+   "order": 40
+  },
+  "permissions": ["coupons.manage"]
  },
  "strings": {
-  "status": "not_declared",
-  "reason": "The feature still has user-visible strings written in its code. They move to keys when the feature is brought up to the Definition of Done."
+  "status": "declared",
+  "coverage": "admin_only",
+  "catalog": {
+   "store_coupons.admin.nav": {
+    "en": "Coupons",
+    "ar": "الكوبونات"
+   },
+   "store_coupons.admin.coupons.label": {
+    "en": "Coupons",
+    "ar": "الكوبونات"
+   },
+   "store_coupons.admin.stat.coupon_count": {
+    "en": "Coupons",
+    "ar": "عدد الكوبونات"
+   },
+   "store_coupons.admin.coupons.field.code": {
+    "en": "code",
+    "ar": "الكود"
+   },
+   "store_coupons.admin.coupons.field.title": {
+    "en": "title",
+    "ar": "العنوان"
+   },
+   "store_coupons.admin.coupons.field.kind": {
+    "en": "kind",
+    "ar": "النوع"
+   },
+   "store_coupons.admin.coupons.field.percentOff": {
+    "en": "percentOff",
+    "ar": "نسبة الخصم"
+   },
+   "store_coupons.admin.coupons.field.maxDiscount": {
+    "en": "maxDiscount",
+    "ar": "أقصى خصم"
+   },
+   "store_coupons.admin.coupons.field.terms": {
+    "en": "terms",
+    "ar": "الشروط"
+   },
+   "store_coupons.admin.coupons.field.validUntil": {
+    "en": "validUntil",
+    "ar": "صالح حتى"
+   },
+   "store_coupons.admin.coupons.field.position": {
+    "en": "position",
+    "ar": "الترتيب"
+   },
+   "store_coupons.admin.coupons.field.uses": {
+    "en": "uses",
+    "ar": "مرات الاستخدام"
+   }
+  }
  },
  "quality": {
   "status": "not_declared",

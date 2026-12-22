@@ -76,6 +76,13 @@
         "label": "المنتجات"
       }
     ],
+    "store_coupons": [
+      {
+        "collection": "coupons",
+        "id": "store_coupons.coupons",
+        "label": "الكوبونات"
+      }
+    ],
     "store_orders": [
       {
         "collection": "orders",
