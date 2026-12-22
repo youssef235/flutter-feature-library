@@ -95,6 +95,19 @@ final class StoreReviewsCubit extends Cubit<StoreReviewsState> {
   }
 
   /// The اكتب تقييمك tap.
+  /// Clears the last attempt, so a composer opened after a failure starts
+  /// clean instead of showing the previous error before anything was sent.
+  void resetSubmit() {
+    if (state.submitStatus == StoreReviewSubmitStatus.idle) return;
+    emit(
+      state.copyWith(
+        submitStatus: StoreReviewSubmitStatus.idle,
+        submitMessage: () => null,
+        submitCode: () => null,
+      ),
+    );
+  }
+
   /// Writes one review and, when it lands, reloads the cards and the summary
   /// so the number the customer sees is the server's new number.
   Future<bool> submitReview({required int stars, required String text}) async {

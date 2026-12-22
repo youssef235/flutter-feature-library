@@ -61,4 +61,18 @@ void main() {
     expect(cubit.state.status, StoreReviewsStatus.failure);
     expect(cubit.state.errorMessage, isNotEmpty);
   });
+
+  test('a composer opened after a failure starts clean', () async {
+    final c = StoreReviewsCubit(
+      repository: FakeStoreCatalogRepository(),
+      eventBus: EventBus(),
+    );
+    await c.loadFor('sp-air-runner');
+    // A rating outside 1..5 is what the server refuses with 400.
+    await c.submitReview(stars: 0, text: '');
+    expect(c.state.submitStatus, StoreReviewSubmitStatus.failed);
+    c.resetSubmit();
+    expect(c.state.submitStatus, StoreReviewSubmitStatus.idle);
+    expect(c.state.submitMessage, isNull);
+  });
 }

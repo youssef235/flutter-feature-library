@@ -395,6 +395,9 @@ class _Stars extends StatelessWidget {
 
 /// The composer the CTA opens: stars, a sentence, and the server's answer.
 Future<void> _openComposer(BuildContext context, StoreReviewsCubit cubit) {
+  // Measured live: opening the sheet after a failed attempt showed the old
+  // «لازم تشتري…» before the customer had done anything.
+  cubit.resetSubmit();
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -467,7 +470,7 @@ class _ReviewComposerState extends State<_ReviewComposer> {
                     IconButton(
                       key: Key('review.star.$i'),
                       onPressed: sending ? null : () => setState(() => _stars = i),
-                      tooltip: '$i نجوم',
+                      tooltip: '${arabicDigits('$i')} نجوم',
                       icon: Icon(
                         i <= _stars ? Icons.star_rounded : Icons.star_border,
                         color: i <= _stars ? Midnight.action : Midnight.muted,
@@ -491,7 +494,10 @@ class _ReviewComposerState extends State<_ReviewComposer> {
                 const SizedBox(height: 10),
                 Text(
                   state.submitCode == 'not_purchased'
-                      ? 'لازم تشتري المنتج الأول وتستلمه عشان تكتب تقييم.'
+                      // Measured: the server took the review on an order that
+                      // is still قيد التحضير, so the condition is a purchase,
+                      // not a delivery.
+                      ? 'لازم تشتري المنتج الأول عشان تكتب تقييم.'
                       : state.submitMessage ?? 'مقدرناش ننشر التقييم، جرّب تاني',
                   key: const Key('review.error'),
                   style: MidnightType.label.copyWith(color: Midnight.action),
