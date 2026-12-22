@@ -1177,6 +1177,9 @@ class _ProductCard extends StatelessWidget {
                           label: _choosesVariant(product)
                               ? 'اختار المقاس واللون لـ${product.name}'
                               : 'ضيف ${product.name} للسلة',
+                          // Its own node: without the boundary the card's
+                          // name and price were read into this button too.
+                          container: true,
                           excludeSemantics: true,
                           child: GestureDetector(
                             key: Key('store_card.add.${product.id}'),

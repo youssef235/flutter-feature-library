@@ -137,6 +137,43 @@ void main() {
     expect(find.byKey(const Key('store_product.back')), findsOneWidget);
   });
 
+  testWidgets('the add button names its product and nothing else', (
+    tester,
+  ) async {
+    // Measured on the live pharmacy: the button read «ضيف <product> للسلة»
+    // and then repeated the whole card text after it.
+    final handle = tester.ensureSemantics();
+    final cubit = StoreCatalogCubit(
+      repository: _OneProduct(),
+      eventBus: bus,
+      cartRoute: '/store-cart',
+    );
+    addTearDown(cubit.close);
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() => cubit.load());
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: StoreHomeScreen(
+            config: const StoreCatalogConfig(),
+            onAddToCart: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    final add = find.bySemanticsLabel(RegExp('^ضيف .+ للسلة'));
+    expect(add, findsWidgets);
+    final label = tester.getSemantics(add.first).label;
+    expect(label.endsWith('للسلة'), isTrue, reason: 'got: $label');
+    handle.dispose();
+  });
+
   testWidgets('a store with no favourites screen shows no heart', (tester) async {
     // Measured on the live pharmacy app: it has no favourites feature, and
     // every card still carried a heart that did nothing when tapped.
