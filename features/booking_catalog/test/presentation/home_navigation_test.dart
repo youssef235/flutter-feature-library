@@ -38,6 +38,23 @@ void main() {
     await tester.pump();
   }
 
+  testWidgets('the greeting is text and the avatar is a named button', (
+    tester,
+  ) async {
+    // Measured live on the clinic preview: the greeting row reached the reader
+    // as one button reading «مساء الخير محتاج تحجز إيه النهاردة؟», so the only
+    // way to the profile said nothing about going there.
+    final semantics = tester.ensureSemantics();
+    await pumpHome(tester);
+
+    expect(find.bySemanticsLabel('حسابي'), findsWidgets);
+    final greeting = tester.getSemantics(
+      find.text('محتاج تحجز إيه النهاردة؟'),
+    );
+    expect(greeting.flagsCollection.isButton, isFalse);
+    semantics.dispose();
+  });
+
   testWidgets('bottom tabs, search and specialties ask the host to navigate', (
     tester,
   ) async {

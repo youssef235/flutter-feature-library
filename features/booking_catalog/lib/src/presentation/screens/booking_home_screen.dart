@@ -515,26 +515,37 @@ class _GreetingHeader extends StatelessWidget {
             ],
           ),
         ),
-        GestureDetector(
-          onTap: onTap,
-          child: Container(
-            width: 42,
-            height: 42,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: Midnight.action.withValues(alpha: 0.14),
-              shape: BoxShape.circle,
-            ),
-            child: name.isEmpty
-                ? AppIcon('ui_user', size: 20, color: Midnight.action)
-                : Text(
-                    name.characters.first,
-                    style: TextStyle(
-                      color: Midnight.action,
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
+        // Measured live on the clinic preview: the whole greeting row reached
+        // the reader as one button reading «مساء الخير محتاج تحجز إيه
+        // النهاردة؟», with no hint of what pressing it does, because the
+        // avatar's tap merged the row's texts into its node. The avatar is its
+        // own boundary and says where it goes.
+        Semantics(
+          button: true,
+          container: true,
+          label: 'حسابي',
+          excludeSemantics: true,
+          child: GestureDetector(
+            onTap: onTap,
+            child: Container(
+              width: 42,
+              height: 42,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: Midnight.action.withValues(alpha: 0.14),
+                shape: BoxShape.circle,
+              ),
+              child: name.isEmpty
+                  ? AppIcon('ui_user', size: 20, color: Midnight.action)
+                  : Text(
+                      name.characters.first,
+                      style: TextStyle(
+                        color: Midnight.action,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
-                  ),
+            ),
           ),
         ),
       ],
