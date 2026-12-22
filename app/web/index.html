@@ -36,6 +36,12 @@
   </script>
 
   <meta charset="UTF-8">
+
+  <!-- The engine (CanvasKit) is fetched from gstatic, not from this host, and
+       the request used to wait for the whole first paint before it started.
+       Opening the connection early costs nothing and saves a TLS round trip on
+       a phone network. -->
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="A new Flutter project.">
 
