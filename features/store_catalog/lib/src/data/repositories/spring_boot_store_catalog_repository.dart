@@ -95,6 +95,37 @@ final class SpringBootStoreCatalogRepository implements StoreCatalogRepository {
   }
 
   @override
+  Future<StoreReview> submitReview(
+    String productId, {
+    required int stars,
+    required String text,
+  }) async {
+    try {
+      final json = await _apiClient.postJson(
+        'store/products/$productId/reviews',
+        body: {'rating': stars, 'text': text},
+      );
+      return StoreReviewsDto.reviewFromJson(
+        json['review'] as Map<String, dynamic>? ?? const {},
+      );
+    } on ApiException catch (e) {
+      if (e.statusCode == 403) {
+        throw StoreCatalogException(
+          'not_purchased',
+          e.message.isEmpty ? 'لازم تشتري المنتج الأول' : e.message,
+        );
+      }
+      if (e.statusCode == 400) {
+        throw StoreCatalogException(
+          'invalid_rating',
+          e.message.isEmpty ? 'اختار تقييم من ١ لـ ٥ نجوم' : e.message,
+        );
+      }
+      throw _failure(e);
+    }
+  }
+
+  @override
   Future<List<StoreReview>> reviews(
     String productId, {
     String filter = 'newest',

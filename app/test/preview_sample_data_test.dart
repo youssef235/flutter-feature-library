@@ -36,6 +36,12 @@ final class _EmptyStore implements StoreCatalogRepository {
     String filter = 'newest',
     String? sizeLabel,
   }) async => const [];
+  @override
+  Future<StoreReview> submitReview(
+    String productId, {
+    required int stars,
+    required String text,
+  }) async => throw const StoreCatalogException('not_purchased', 'مش شاري');
 }
 
 /// A store with one product of its own.
@@ -108,6 +114,13 @@ final class _OneProductStore implements StoreCatalogRepository {
     }
     return const [];
   }
+
+  @override
+  Future<StoreReview> submitReview(
+    String productId, {
+    required int stars,
+    required String text,
+  }) async => throw const StoreCatalogException('not_purchased', 'مش شاري');
 }
 
 final class _EmptyMenu implements CatalogRepository {

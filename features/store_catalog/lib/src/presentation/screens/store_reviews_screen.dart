@@ -76,15 +76,18 @@ class StoreReviewsScreen extends StatelessWidget {
         }
         return MidnightScaffold(
           tint: MidnightTint.app,
-          // Only when the host has a composer behind it: with no listener the
-          // button emitted StoreReviewWriteRequested into the void.
+          // The composer lives here now, so the button always opens something
+          // real. canWriteReview stays for a host that has to switch it off.
           bottom: cubit.canWriteReview
               ? Padding(
                   padding: EdgeInsets.fromLTRB(inset, 10, inset, 16),
                   child: Center(
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 520),
-                      child: _Cta(label: 'اكتب تقييمك', onTap: cubit.writeReview),
+                      child: _Cta(
+                        label: 'اكتب تقييمك',
+                        onTap: () => _openComposer(context, cubit),
+                      ),
                     ),
                   ),
                 )
@@ -386,6 +389,123 @@ class _Stars extends StatelessWidget {
             color: i <= stars ? Midnight.action : Midnight.muted,
           ),
       ],
+    );
+  }
+}
+
+/// The composer the CTA opens: stars, a sentence, and the server's answer.
+Future<void> _openComposer(BuildContext context, StoreReviewsCubit cubit) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Midnight.surface,
+    builder: (sheetContext) => BlocProvider.value(
+      value: cubit,
+      child: const _ReviewComposer(),
+    ),
+  );
+}
+
+class _ReviewComposer extends StatefulWidget {
+  const _ReviewComposer();
+
+  @override
+  State<_ReviewComposer> createState() => _ReviewComposerState();
+}
+
+class _ReviewComposerState extends State<_ReviewComposer> {
+  final _text = TextEditingController();
+  int _stars = 0;
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    final cubit = context.read<StoreReviewsCubit>();
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    final ok = await cubit.submitReview(stars: _stars, text: _text.text.trim());
+    if (!mounted) return;
+    if (ok) {
+      navigator.pop();
+      messenger.showSnackBar(
+        const SnackBar(
+          behavior: SnackBarBehavior.floating,
+          content: Text('شكرًا، تقييمك اتنشر'),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<StoreReviewsCubit, StoreReviewsState>(
+      builder: (context, state) {
+        final sending = state.submitStatus == StoreReviewSubmitStatus.sending;
+        return Padding(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            18,
+            20,
+            18 + MediaQuery.of(context).viewInsets.bottom,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'اكتب تقييمك',
+                style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  for (var i = 1; i <= 5; i++)
+                    IconButton(
+                      key: Key('review.star.$i'),
+                      onPressed: sending ? null : () => setState(() => _stars = i),
+                      tooltip: '$i نجوم',
+                      icon: Icon(
+                        i <= _stars ? Icons.star_rounded : Icons.star_border,
+                        color: i <= _stars ? Midnight.action : Midnight.muted,
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              TextField(
+                key: const Key('review.text'),
+                controller: _text,
+                enabled: !sending,
+                maxLines: 3,
+                style: MidnightType.body.copyWith(color: Midnight.ink),
+                decoration: const InputDecoration(
+                  hintText: 'قولنا رأيك في المنتج',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              if (state.submitStatus == StoreReviewSubmitStatus.failed) ...[
+                const SizedBox(height: 10),
+                Text(
+                  state.submitCode == 'not_purchased'
+                      ? 'لازم تشتري المنتج الأول وتستلمه عشان تكتب تقييم.'
+                      : state.submitMessage ?? 'مقدرناش ننشر التقييم، جرّب تاني',
+                  key: const Key('review.error'),
+                  style: MidnightType.label.copyWith(color: Midnight.action),
+                ),
+              ],
+              const SizedBox(height: 14),
+              _Cta(
+                label: sending ? 'بننشر…' : 'انشر التقييم',
+                onTap: sending || _stars == 0 ? () {} : _send,
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

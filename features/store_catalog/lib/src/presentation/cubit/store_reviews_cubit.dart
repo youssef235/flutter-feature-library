@@ -95,6 +95,35 @@ final class StoreReviewsCubit extends Cubit<StoreReviewsState> {
   }
 
   /// The اكتب تقييمك tap.
+  /// Writes one review and, when it lands, reloads the cards and the summary
+  /// so the number the customer sees is the server's new number.
+  Future<bool> submitReview({required int stars, required String text}) async {
+    final productId = state.productId;
+    if (productId.isEmpty) return false;
+    emit(
+      state.copyWith(
+        submitStatus: StoreReviewSubmitStatus.sending,
+        submitMessage: () => null,
+        submitCode: () => null,
+      ),
+    );
+    try {
+      await _repository.submitReview(productId, stars: stars, text: text);
+      await loadFor(productId);
+      emit(state.copyWith(submitStatus: StoreReviewSubmitStatus.sent));
+      return true;
+    } on StoreCatalogException catch (e) {
+      emit(
+        state.copyWith(
+          submitStatus: StoreReviewSubmitStatus.failed,
+          submitMessage: () => e.message,
+          submitCode: () => e.code,
+        ),
+      );
+      return false;
+    }
+  }
+
   void writeReview() {
     _eventBus.emit(StoreReviewWriteRequested(productId: state.productId));
   }

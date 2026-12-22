@@ -35,6 +35,15 @@ abstract interface class StoreCatalogRepository {
 
   /// The s13 review cards: [filter] is a StoreReviewFilter wire value,
   /// [sizeLabel] the optional مقاس chip ("٤٢").
+  /// Writes one review for [productId]. The server answers 403
+  /// NOT_PURCHASED when the customer never bought it, and 400
+  /// INVALID_RATING when the stars are outside 1..5.
+  Future<StoreReview> submitReview(
+    String productId, {
+    required int stars,
+    required String text,
+  });
+
   Future<List<StoreReview>> reviews(
     String productId, {
     String filter = 'newest',

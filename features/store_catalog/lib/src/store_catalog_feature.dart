@@ -137,6 +137,8 @@ final class StoreCatalogFeature extends FeatureModule {
       eventBus: context.eventBus,
     );
     _cubit.reviewsLoader = _reviewsCubit.loadFor;
+    // The screen carries its own composer, so the CTA opens a real sheet.
+    _reviewsCubit.canWriteReview = config.reviewsEnabled;
   }
 
   /// Entry point for hosts: loads the store home.
