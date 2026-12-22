@@ -20,6 +20,14 @@ if [ -z "$SHA" ]; then
 fi
 cd "$ROOT/app"
 rm -rf build/web
+# --no-web-resources-cdn is kept but does NOT take effect: the served
+# buildConfig carries no useLocalCanvasKit, and flutter.js falls back to
+# https://www.gstatic.com/flutter-canvaskit/<engineRevision>/chromium/, which
+# is what a browser actually loads (measured 22 Dec 2026). The CDN's chromium
+# variant is 1.56 MB against the 2.91 MB copy in build/web/canvaskit, so the
+# fallback is the better one for the customer - but it is a CDN we do not
+# control, and it is on the critical path in Egypt. The local canvaskit files
+# stay published as a fallback for the day a build does honour the flag.
 flutter build web --release --no-wasm-dry-run --no-web-resources-cdn --base-href / \
   --dart-define API_BASE_URL="${HOST%/}" --dart-define APP_VERSION="$SHA"
 "$ROOT/tools/strip_web_build.sh" build/web
