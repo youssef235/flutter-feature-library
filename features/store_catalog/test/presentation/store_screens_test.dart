@@ -500,6 +500,34 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byIcon(Icons.favorite_border), findsOneWidget);
   });
+  testWidgets('a heart tapped with nobody signed in says why instead of '
+      'flipping and reverting', (tester) async {
+    await tester.runAsync(() => cubit.openProduct('sp-air-runner'));
+    final events = <StoreFavoriteToggleRequested>[];
+    final sub = eventBus.on<StoreFavoriteToggleRequested>().listen(events.add);
+    addTearDown(sub.cancel);
+    cubit.setSignedIn(false);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StoreProductScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    await tester.tap(find.byKey(const Key('store_product.heart')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('سجّل دخولك الأول عشان تضيف للمفضلة'), findsOneWidget);
+    expect(find.byIcon(Icons.favorite_border), findsOneWidget);
+    expect(events, isEmpty);
+    expect(cubit.state.favoriteIds, isEmpty);
+  });
+
   testWidgets('every category is in the strip, not only the first four', (
     tester,
   ) async {

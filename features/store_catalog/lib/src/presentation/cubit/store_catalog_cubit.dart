@@ -19,6 +19,7 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
     required StoreCatalogRepository repository,
     required EventBus eventBus,
     this.cartRoute,
+    this.signInRoute,
   }) : _repository = repository,
        _eventBus = eventBus,
        super(const StoreCatalogState());
@@ -26,6 +27,10 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
   /// Host-supplied route of the cart (rule 11: no import of the cart
   /// feature). Null hides the cart shortcut on the product screen.
   final String? cartRoute;
+
+  /// Host-supplied route of the sign-in page. Null keeps the heart's answer
+  /// a sentence with no button to go there.
+  final String? signInRoute;
 
   /// The host's live cart count, so every screen with a bag shows the same
   /// number at the same moment. Null hides the badge.
@@ -427,9 +432,24 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
   void setFavoriteIds(Set<String> ids) =>
       emit(state.copyWith(favoriteIds: Set.unmodifiable(ids)));
 
+  /// Host entry: whether a signed-in customer is present. The host is the
+  /// only one who knows, and the heart behaves differently for each.
+  void setSignedIn(bool signedIn) {
+    if (state.signedIn == signedIn) return;
+    emit(state.copyWith(signedIn: signedIn));
+  }
+
   /// The heart tap: flips the heart at once and asks the host to persist
   /// it; the host pushes the real set back through [setFavoriteIds].
-  void toggleFavorite(StoreProduct product) {
+  ///
+  /// Returns false, and changes nothing, when nobody is signed in: there is
+  /// nobody to keep the heart for, so the caller tells the customer to sign
+  /// in instead of leaving a button that flips and reverts.
+  bool toggleFavorite(StoreProduct product) {
+    if (!state.signedIn) {
+      emit(state.copyWith(favoritePrompt: state.favoritePrompt + 1));
+      return false;
+    }
     final want = !state.favoriteIds.contains(product.id);
     final next = {...state.favoriteIds};
     want ? next.add(product.id) : next.remove(product.id);
@@ -443,5 +463,6 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
         favorite: want,
       ),
     );
+    return true;
   }
 }

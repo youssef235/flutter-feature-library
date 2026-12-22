@@ -8,6 +8,7 @@ import '../../store_catalog_config.dart';
 import '../../store_catalog_feature.dart';
 import '../cubit/store_catalog_cubit.dart';
 import '../widgets/store_format.dart';
+import '../widgets/store_sign_in_prompt.dart';
 import 'store_categories_screen.dart';
 import 'store_listing_screen.dart';
 import 'store_search_screen.dart';
@@ -248,8 +249,15 @@ class _StoreHomeScreenState extends State<StoreHomeScreen> {
                     ],
                     favoriteIds: state.favoriteIds,
                     onProduct: (p) => _openProduct(context, p.id),
-                    onFavorite: (p) =>
-                        context.read<StoreCatalogCubit>().toggleFavorite(p),
+                    onFavorite: (p) {
+                      final cubit = context.read<StoreCatalogCubit>();
+                      if (!cubit.toggleFavorite(p)) {
+                        showFavoriteSignInPrompt(
+                          context,
+                          signInRoute: cubit.signInRoute,
+                        );
+                      }
+                    },
                   ),
                 ] else if (hero == null)
                   Padding(
@@ -287,8 +295,15 @@ class _StoreHomeScreenState extends State<StoreHomeScreen> {
                     products: flash,
                     favoriteIds: state.favoriteIds,
                     onProduct: (p) => _openProduct(context, p.id),
-                    onFavorite: (p) =>
-                        context.read<StoreCatalogCubit>().toggleFavorite(p),
+                    onFavorite: (p) {
+                      final cubit = context.read<StoreCatalogCubit>();
+                      if (!cubit.toggleFavorite(p)) {
+                        showFavoriteSignInPrompt(
+                          context,
+                          signInRoute: cubit.signInRoute,
+                        );
+                      }
+                    },
                   ),
                 ],
                 const SizedBox(height: MidnightSpace.x8),

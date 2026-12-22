@@ -1,0 +1,26 @@
+import 'package:material_ui/material_ui.dart';
+
+/// «سجّل دخولك الأول عشان تضيف للمفضلة»: the answer to a heart tapped with
+/// nobody signed in. Measured on the live store: the tap flipped the heart
+/// and the host reverted it in the same frame, so the button read as dead.
+/// A button that says why it cannot work is a normal store; a button that
+/// does nothing is a defect.
+void showFavoriteSignInPrompt(BuildContext context, {String? signInRoute}) {
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  if (messenger == null) return;
+  final route = signInRoute;
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        content: const Text('سجّل دخولك الأول عشان تضيف للمفضلة'),
+        action: route == null
+            ? null
+            : SnackBarAction(
+                label: 'تسجيل الدخول',
+                onPressed: () => Navigator.of(context).pushNamed(route),
+              ),
+      ),
+    );
+}

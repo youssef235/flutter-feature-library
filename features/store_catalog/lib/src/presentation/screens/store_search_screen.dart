@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/repositories/store_catalog_repository.dart';
 import '../cubit/store_catalog_cubit.dart';
 import '../widgets/store_format.dart';
+import '../widgets/store_sign_in_prompt.dart';
 import '../widgets/store_grid.dart';
 import '../widgets/store_product_card.dart';
 import 'store_product_screen.dart';
@@ -186,7 +187,14 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
                                 StoreProductCard(
                                   product: p,
                                   isFavorite: state.favoriteIds.contains(p.id),
-                                  onFavorite: () => cubit.toggleFavorite(p),
+                                  onFavorite: () {
+                            if (!cubit.toggleFavorite(p)) {
+                              showFavoriteSignInPrompt(
+                                context,
+                                signInRoute: cubit.signInRoute,
+                              );
+                            }
+                          },
                                   onTap: () {
                                     cubit.openProduct(p.id);
                                     Navigator.of(context).push(
