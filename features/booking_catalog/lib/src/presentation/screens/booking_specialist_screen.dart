@@ -235,7 +235,7 @@ class _StatsRow extends StatelessWidget {
               bookingArabicDigits('${specialist.yearsExperience} سنين'),
               'خبرة',
             ),
-            cell(specialist.bookingsLabel, 'حجز'),
+            cell(bookingCountLabel(specialist.bookingsLabel), 'حجز'),
             cell(
               '${bookingArabicDigits('${specialist.commitmentPct}')}٪',
               'التزام',
