@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../apps_api.dart';
 import '../apps_store.dart';
+import '../ui/build_stages.dart';
 import '../ui/pui.dart';
 
 /// What this app's last build produced, from the server: the download files,
@@ -268,6 +269,41 @@ class _BuildOutputsSectionState extends State<BuildOutputsSection> {
                     'أي حاجة السيرفر مش بيوفّرها مكتوب عليها غير متاح.',
           style: PuiText.mut,
         ),
+        // The same staged progress the app's own page draws. Measured live on
+        // the screen the owner lands on right after creating an app: the build
+        // ran behind a spinner with no stage and no elapsed time, while the
+        // app page next door listed all six stages.
+        if (widget.app.building && build != null && build.stages.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: BuildStagesView(
+              key: const Key('output.stages'),
+              stages: [
+                for (final s in build.stages)
+                  StageEntry(
+                    s.title,
+                    key: s.key,
+                    status: s.status.name.toUpperCase(),
+                    estimate: s.medianMs,
+                  ),
+              ],
+              activeIndex: build.status.terminal
+                  ? -1
+                  : StageEntry.activeIndexFrom([
+                      for (final s in build.stages)
+                        StageEntry(
+                          s.title,
+                          key: s.key,
+                          status: s.status.name.toUpperCase(),
+                          estimate: s.medianMs,
+                        ),
+                    ]),
+              // The server reports each stage's status: the clock must not
+              // overrule it.
+              followEstimates: false,
+              startedAt: build.createdAt,
+            ),
+          ),
         if (build?.notice == 'NOTIFICATIONS_OFF') ...[
           const SizedBox(height: 12),
           const _NotificationsOffCard(),
