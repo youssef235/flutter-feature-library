@@ -460,6 +460,7 @@ class _DashVenuesAdminPageState extends State<DashVenuesAdminPage> {
         widget.app.id,
         name: draft.name,
         tags: draft.tags,
+        address: draft.address,
         lat: draft.lat,
         lon: draft.lon,
         priceFrom: draft.priceFrom,
@@ -491,6 +492,7 @@ class _DashVenuesAdminPageState extends State<DashVenuesAdminPage> {
         venue.id,
         name: draft.name,
         tags: draft.tags,
+        address: draft.address,
         lat: draft.lat,
         lon: draft.lon,
         priceFrom: draft.priceFrom,
@@ -853,6 +855,7 @@ class _VenueDraft {
   const _VenueDraft({
     required this.name,
     required this.tags,
+    this.address = '',
     required this.priceFrom,
     this.lat,
     this.lon,
@@ -860,6 +863,7 @@ class _VenueDraft {
 
   final String name;
   final String tags;
+  final String address;
   final int priceFrom;
   final double? lat;
   final double? lon;
@@ -884,6 +888,9 @@ class _VenueDialogState extends State<_VenueDialog> {
   late final TextEditingController _tags = TextEditingController(
     text: widget.from?.tags ?? '',
   );
+  late final TextEditingController _address = TextEditingController(
+    text: widget.from?.address ?? '',
+  );
   late double? _lat = widget.from?.lat;
   late double? _lon = widget.from?.lon;
   late final TextEditingController _price = TextEditingController(
@@ -895,6 +902,7 @@ class _VenueDialogState extends State<_VenueDialog> {
   void dispose() {
     _name.dispose();
     _tags.dispose();
+    _address.dispose();
     _price.dispose();
     super.dispose();
   }
@@ -923,6 +931,7 @@ class _VenueDialogState extends State<_VenueDialog> {
       _VenueDraft(
         name: name,
         tags: _tags.text.trim(),
+        address: _address.text.trim(),
         priceFrom: price,
         lat: _lat,
         lon: _lon,
@@ -966,6 +975,9 @@ class _VenueDialogState extends State<_VenueDialog> {
             children: [
               field('الاسم', _name, key: const Key('venue.field.name')),
               field('الوسوم', _tags, key: const Key('venue.field.tags')),
+              // The street the customer sees and the maps button searches
+              // for. Without it the branches screen had no address to show.
+              field('العنوان', _address, key: const Key('venue.field.address')),
               field(
                 'السعر يبدأ من',
                 _price,

@@ -35,6 +35,7 @@ class BookingVenue {
     required this.distanceKm,
     required this.priceFrom,
     required this.position,
+    this.address = '',
     this.lat,
     this.lon,
   });
@@ -42,6 +43,11 @@ class BookingVenue {
   final String id;
   final String name;
   final String tags;
+
+  /// The street the owner typed for this branch. Empty until the owner writes
+  /// one; the customer app prints it as the branch address, so an empty value
+  /// is left out there instead of showing the tags in its place.
+  final String address;
 
   /// The old hand-typed distance. The customer-facing list computes the real
   /// one from the pin, so this is only kept for older rows.
@@ -59,6 +65,7 @@ class BookingVenue {
     id: _str(j, 'id'),
     name: _str(j, 'name'),
     tags: _str(j, 'tags'),
+    address: _str(j, 'address'),
     distanceKm: _dbl(j, 'distanceKm'),
     priceFrom: _int(j, 'priceFrom'),
     position: _int(j, 'position'),
@@ -254,6 +261,7 @@ abstract interface class BookingAdminApi {
     required String name,
     required String tags,
     required int priceFrom,
+    String? address,
     double? lat,
     double? lon,
   });
@@ -265,6 +273,7 @@ abstract interface class BookingAdminApi {
     String? name,
     String? tags,
     int? priceFrom,
+    String? address,
     double? lat,
     double? lon,
   });
@@ -489,6 +498,7 @@ final class HttpBookingAdminApi implements BookingAdminApi {
     required String name,
     required String tags,
     required int priceFrom,
+    String? address,
     double? lat,
     double? lon,
   }) async => BookingVenue.fromJson(
@@ -498,6 +508,9 @@ final class HttpBookingAdminApi implements BookingAdminApi {
         'name': name,
         'tags': tags,
         'priceFrom': priceFrom,
+        // Optional: a server that does not take an address yet simply ignores
+        // it, and the branch keeps the address it already had.
+        'address': ?address,
         'lat': ?lat,
         'lon': ?lon,
       },
@@ -511,6 +524,7 @@ final class HttpBookingAdminApi implements BookingAdminApi {
     String? name,
     String? tags,
     int? priceFrom,
+    String? address,
     double? lat,
     double? lon,
   }) async => BookingVenue.fromJson(
@@ -520,6 +534,7 @@ final class HttpBookingAdminApi implements BookingAdminApi {
         'name': ?name,
         'tags': ?tags,
         'priceFrom': ?priceFrom,
+        'address': ?address,
         'lat': ?lat,
         'lon': ?lon,
       },

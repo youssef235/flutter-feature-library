@@ -77,6 +77,7 @@ class _Fake implements BookingAdminApi {
     required String name,
     required String tags,
     required int priceFrom,
+    String? address,
     double? lat,
     double? lon,
   }) async {
@@ -84,6 +85,7 @@ class _Fake implements BookingAdminApi {
       'create:$name:$tags:${lat?.toStringAsFixed(2)}:'
       '${lon?.toStringAsFixed(2)}:$priceFrom',
     );
+    calls.add('create-address:${address ?? ''}');
     final made = BookingVenue(
       id: 'v${items.length + 1}',
       name: name,
@@ -105,6 +107,7 @@ class _Fake implements BookingAdminApi {
     String? name,
     String? tags,
     int? priceFrom,
+    String? address,
     double? lat,
     double? lon,
   }) async {
@@ -315,6 +318,27 @@ void main() {
     expect(made, isNot(contains('null')));
     expect(api.calls.last, 'list');
     expect(find.text('فرع الدقي'), findsOneWidget);
+  });
+
+  testWidgets('the address the owner types reaches the server', (
+    tester,
+  ) async {
+    final api = _Fake(const []);
+    await tester.pumpWidget(_page(api));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('venue.add')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('venue.field.name')), 'فرع الدقي');
+    await tester.enterText(
+      find.byKey(const Key('venue.field.address')),
+      '١٢ ش التحرير',
+    );
+    await tester.enterText(find.byKey(const Key('venue.field.price')), '80');
+    await tester.tap(find.byKey(const Key('venue.save')));
+    await tester.pumpAndSettle();
+
+    expect(api.calls, contains('create-address:١٢ ش التحرير'));
   });
 
   testWidgets('a venue with no pin is saved with no coordinates', (
