@@ -27,6 +27,7 @@ class StoreHomeScreen extends StatefulWidget {
     this.onAddToCart,
     this.onEmptyStoreAction,
     this.homeEntry,
+    this.searchHint,
   });
 
   final StoreCatalogConfig config;
@@ -40,6 +41,10 @@ class StoreHomeScreen extends StatefulWidget {
   /// A card the host drops into the home, under the categories: the app's own
   /// entry (the prescription, for a pharmacy). Null draws nothing.
   final WidgetBuilder? homeEntry;
+
+  /// The host's word for what the search bar finds: a pharmacy sells medicine,
+  /// not pieces and brands. Null keeps [storeSearchHintFallback].
+  final String? searchHint;
 
   /// The host's cart count; null keeps the icon bare.
   final ValueListenable<int>? cartCount;
@@ -178,6 +183,7 @@ class _StoreHomeScreenState extends State<StoreHomeScreen> {
                 _Bar(
                   storeName: storeName,
                   cartCount: cartCount,
+                  searchHint: widget.searchHint,
                   onSearch: () => _push(context, const StoreSearchScreen()),
                   // The bag opens the cart the host supplied (rule 11: the
                   // catalog never imports the cart). It used to open the
@@ -407,9 +413,13 @@ class _Bar extends StatelessWidget {
     required this.onSearch,
     required this.onCart,
     this.cartCount,
+    this.searchHint,
   });
 
   final String storeName;
+
+  /// The host's word for what the search bar finds; null keeps the fallback.
+  final String? searchHint;
   final ValueListenable<int>? cartCount;
   final VoidCallback onSearch;
   final VoidCallback onCart;
@@ -489,7 +499,7 @@ class _Bar extends StatelessWidget {
                   AppIcon('ui_search', size: 20, color: Midnight.muted),
                   const SizedBox(width: MidnightSpace.x2),
                   Text(
-                    'دور على قطعة أو ماركة',
+                    searchHint ?? storeSearchHintFallback,
                     style: MidnightType.searchHint.copyWith(
                       color: Midnight.muted,
                     ),

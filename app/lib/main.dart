@@ -424,6 +424,7 @@ Future<void> main() async {
           storeSample: Presets.showsStoreSample(embed?.templateId),
         ),
       ),
+      searchHint: Presets.storeSearchHint(embed?.templateId),
       // Only a preview of the owner's OWN app: its empty store offers the
       // page where he adds the first product. The page around the preview
       // catches the message and opens that page.
