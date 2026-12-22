@@ -295,6 +295,7 @@ class _TemplateStepState extends State<TemplateStep>
               _arrow(
                 key: const Key('template.prev'),
                 icon: Icons.arrow_back_rounded,
+                label: 'القالب اللي قبله',
                 onTap: canPrev
                     ? () => _glideTo(_pos.roundToDouble() - 1)
                     : null,
@@ -303,6 +304,7 @@ class _TemplateStepState extends State<TemplateStep>
               _arrow(
                 key: const Key('template.next'),
                 icon: Icons.arrow_forward_rounded,
+                label: 'القالب اللي بعده',
                 onTap: canNext
                     ? () => _glideTo(_pos.roundToDouble() + 1)
                     : null,
@@ -335,26 +337,39 @@ class _TemplateStepState extends State<TemplateStep>
 
   /// A round arrow under the carousel: a light ring with an arrow in it, dim
   /// at the ends of the list where there is nowhere to go.
+  ///
+  /// Measured live on «تطبيق جديد»: the two arrows reached the tree as bare
+  /// «button» nodes with nothing to say, so a reader could not tell which way
+  /// each one moves the carousel.
   Widget _arrow({
     required Key key,
     required IconData icon,
+    required String label,
     required VoidCallback? onTap,
-  }) => GestureDetector(
-    key: key,
+  }) => Semantics(
+    button: true,
+    container: true,
+    label: label,
+    enabled: onTap != null,
     onTap: onTap,
-    child: Container(
-      width: 34,
-      height: 34,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: Pui.surface,
-        shape: BoxShape.circle,
-        border: Border.all(color: onTap == null ? Pui.surface2 : Pui.line),
-      ),
-      child: Icon(
-        icon,
-        size: 17,
-        color: onTap == null ? Pui.muted.withValues(alpha: .35) : Pui.ink,
+    excludeSemantics: true,
+    child: GestureDetector(
+      key: key,
+      onTap: onTap,
+      child: Container(
+        width: 34,
+        height: 34,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: Pui.surface,
+          shape: BoxShape.circle,
+          border: Border.all(color: onTap == null ? Pui.surface2 : Pui.line),
+        ),
+        child: Icon(
+          icon,
+          size: 17,
+          color: onTap == null ? Pui.muted.withValues(alpha: .35) : Pui.ink,
+        ),
       ),
     ),
   );
@@ -660,24 +675,24 @@ class TypeCard extends StatelessWidget {
                                   // and lands on the features screen.
                                   onTap: selected ? onChosen : null,
                                   child: Container(
-                                  height: 42,
-                                  alignment: Alignment.center,
-                                  decoration: BoxDecoration(
-                                    color: selected
-                                        ? Pui.accent
-                                        : Pui.accentSoft,
-                                    borderRadius: BorderRadius.circular(13),
-                                  ),
-                                  child: Text(
-                                    selected ? chosenLabel : 'اختر القالب',
-                                    style: TextStyle(
+                                    height: 42,
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
                                       color: selected
-                                          ? const Color(0xFFFFFFFF)
-                                          : Pui.accent,
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w800,
+                                          ? Pui.accent
+                                          : Pui.accentSoft,
+                                      borderRadius: BorderRadius.circular(13),
                                     ),
-                                  ),
+                                    child: Text(
+                                      selected ? chosenLabel : 'اختر القالب',
+                                      style: TextStyle(
+                                        color: selected
+                                            ? const Color(0xFFFFFFFF)
+                                            : Pui.accent,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
                                   ),
                                 )
                               else
