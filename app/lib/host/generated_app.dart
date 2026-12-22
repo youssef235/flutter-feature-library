@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:app_core/app_core.dart';
 import 'package:feature_auth/feature_auth.dart';
-import 'package:feature_booking_catalog/feature_booking_catalog.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../connectors/connector.dart';
@@ -79,13 +78,13 @@ class _GeneratedAppState extends State<GeneratedApp> {
 
   Set<String> get _ids => {for (final f in widget.features) f.id};
 
-  /// The booking home's avatar opens the profile only when the app has one.
-  void _wireBookingProfile() {
-    final catalog = widget.features
-        .whereType<BookingCatalogFeature>()
-        .firstOrNull;
-    if (catalog == null) return;
-    catalog.profileEnabled = _ids.contains('profile');
+  /// A feature that links to the profile learns whether this app has one, so
+  /// nothing is offered that goes nowhere.
+  void _wireProfileAware() {
+    final hasProfile = _ids.contains('profile');
+    for (final f in widget.features.whereType<ProfileAwareFeature>()) {
+      f.profileEnabled = hasProfile;
+    }
   }
 
   T? _feature<T extends FeatureModule>() =>
@@ -140,7 +139,7 @@ class _GeneratedAppState extends State<GeneratedApp> {
     _connectorHost.mountAll(_ids);
     // Apply the saved appearance choice now that its listener exists.
     announceThemeMode(widget.features);
-    _wireBookingProfile();
+    _wireProfileAware();
     // Keep the user signed in across restarts.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _feature<AuthFeature>()?.restoreSavedSession();

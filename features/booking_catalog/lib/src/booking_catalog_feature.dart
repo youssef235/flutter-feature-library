@@ -19,7 +19,8 @@ import 'presentation/screens/booking_home_screen.dart';
 ///
 /// Mount-time behavior is set through [BookingCatalogConfig] (rule 9),
 /// never by editing feature code.
-final class BookingCatalogFeature extends FeatureModule {
+final class BookingCatalogFeature extends FeatureModule
+    implements ProfileAwareFeature {
   BookingCatalogFeature({
     BookingCatalogRepository? repository,
     this.config = const BookingCatalogConfig(),
@@ -68,6 +69,7 @@ final class BookingCatalogFeature extends FeatureModule {
   /// False when the app has no profile screen: the home's avatar is then a
   /// plain avatar, not a button that goes nowhere. The host sets it from the
   /// composition it built (rule 11: the catalog never asks who else exists).
+  @override
   bool profileEnabled = true;
 
   /// Entry point for hosts: loads the home bundle.

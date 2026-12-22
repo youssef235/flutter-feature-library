@@ -519,11 +519,9 @@ Future<void> main() async {
   // The booking home's avatar opens the profile only when this app has one:
   // measured live on the clinic preview, an app without a profile screen
   // showed «حسابي» and pressing it did nothing.
-  final bookingCatalog = features
-      .whereType<BookingCatalogFeature>()
-      .firstOrNull;
-  if (bookingCatalog != null) {
-    bookingCatalog.profileEnabled = features.any((f) => f.id == 'profile');
+  final hasProfile = features.any((f) => f.id == 'profile');
+  for (final f in features.whereType<ProfileAwareFeature>()) {
+    f.profileEnabled = hasProfile;
   }
   final storeCatalog = features.whereType<StoreCatalogFeature>().firstOrNull;
   final storeCart = features.whereType<StoreCartFeature>().firstOrNull;

@@ -20,6 +20,17 @@ final class FeatureContext {
   final ApiClient? apiClient;
 }
 
+/// A feature whose home links to the profile screen, and that has to know
+/// whether the app it is composed into carries one. The host sets it from the
+/// composition it built: measured live, a bookings app without the profile
+/// feature showed an avatar labelled «حسابي» whose press did nothing.
+///
+/// It lives in app_core so a host can set it without importing the feature:
+/// a generated app only depends on the features it composes.
+abstract interface class ProfileAwareFeature {
+  set profileEnabled(bool value);
+}
+
 /// The composability contract every feature package implements exactly once.
 ///
 /// A host app composes features with three calls:
