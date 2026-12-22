@@ -165,19 +165,27 @@ class _SupportScreenState extends State<SupportScreen> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                GestureDetector(
+                // Measured on the live restaurant template's support chat:
+                // the send square reached the tree as a bare «button».
+                Semantics(
+                  label: 'إرسال',
+                  button: true,
                   onTap: () => _send(_composer.text),
-                  child: Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: Midnight.action,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                    child: Icon(
-                      Icons.send,
-                      size: 18,
-                      color: Midnight.bg,
+                  excludeSemantics: true,
+                  child: GestureDetector(
+                    onTap: () => _send(_composer.text),
+                    child: Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: Midnight.action,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                      child: Icon(
+                        Icons.send,
+                        size: 18,
+                        color: Midnight.bg,
+                      ),
                     ),
                   ),
                 ),
