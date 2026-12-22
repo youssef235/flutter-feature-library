@@ -64,6 +64,26 @@ void main() {
     });
   }
 
+  test('a route drawn as a tab is never a «المزيد» row', () {
+    // Measured live on a blank app carrying the menu family: «المنيو» came up
+    // as a tab and as a row, both going to /catalog/menu. The rule is general:
+    // on every template, whatever the app carries, a screen the nav already
+    // draws is not repeated in «المزيد».
+    final everyRoute = <String>{
+      for (final list in routesByFeature.values) ...list,
+    };
+    for (final entry in previewTabs.entries) {
+      final tabs = tabsWithRoutes(entry.value, everyRoute);
+      final onTab = {for (final t in tabs) t.route};
+      final more = moreEntriesFor(everyRoute, tabs: onTab);
+      final dupes = [
+        for (final e in more)
+          if (onTab.contains(e.route)) e.route,
+      ];
+      expect(dupes, isEmpty, reason: '${entry.key}: $dupes');
+    }
+  });
+
   test('«المزيد» never lists the same label twice', () {
     final routes = <String>{for (final list in routesByFeature.values) ...list};
     final labels = moreEntriesFor(routes).map((e) => e.label).toList();

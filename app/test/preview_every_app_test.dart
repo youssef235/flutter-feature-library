@@ -56,7 +56,14 @@ void main() {
           for (final id in entry.value) ...?routesByFeature[id],
         };
         final tabs = tabsWithRoutes(previewTabs[template]!, routes);
-        final more = moreEntriesFor(routes);
+        final onTab = {for (final t in tabs) t.route};
+        final more = moreEntriesFor(routes, tabs: onTab);
+        // Nothing twice: a screen the nav draws is not a row as well.
+        expect(
+          [for (final e in more) if (onTab.contains(e.route)) e.route],
+          isEmpty,
+          reason: 'tab and row for the same route on $template',
+        );
         expect(
           tabs.isNotEmpty || more.isNotEmpty,
           isTrue,

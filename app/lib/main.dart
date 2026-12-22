@@ -1229,8 +1229,12 @@ class _BannaAppState extends State<BannaApp> {
                 ProfileFeature.footerBuilder =
                     presetHasMoreTab || !hasAccountTab
                     ? null
-                    : (context) =>
-                          MoreRows(entries: moreEntriesFor(routeMap.keys));
+                    : (context) => MoreRows(
+                        entries: moreEntriesFor(
+                          routeMap.keys,
+                          tabs: tabs.map((t) => t.route),
+                        ),
+                      );
                 if (!presetHasMoreTab && !hasAccountTab) {
                   tabs.add(
                     const PreviewTab(
@@ -1438,7 +1442,19 @@ class _BannaAppState extends State<BannaApp> {
             for (final e in baseRoutes.entries)
               if (!hidden.contains(e.key)) e.key: e.value,
           };
-    final routeMap = {...shownRoutes, ...moreRoutes(shownRoutes)};
+    // The tabs this preview draws, computed before «المزيد» so a screen the
+    // nav already shows is not listed as a row too. Same function the embed
+    // itself uses, on the same routes.
+    final embedTabs = embed?.templateId == null
+        ? const <PreviewTab>[]
+        : tabsWithRoutes(
+            previewTabs[embed!.templateId] ?? const <PreviewTab>[],
+            shownRoutes.keys,
+          );
+    final routeMap = {
+      ...shownRoutes,
+      ...moreRoutes(shownRoutes, tabs: embedTabs.map((t) => t.route)),
+    };
     // The wide details page shows the preview beside it, built exactly like
     // the framed full-page one.
     if (embed != null) return _embedApp(embed.templateId!, routeMap);

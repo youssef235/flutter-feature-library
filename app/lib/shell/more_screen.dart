@@ -62,15 +62,24 @@ const List<MoreEntry> storeMoreEntries = [
   MoreEntry('الإعدادات', Icons.settings_rounded, '/settings'),
 ];
 
-List<MoreEntry> moreEntriesFor(Iterable<String> routes) {
+List<MoreEntry> moreEntriesFor(
+  Iterable<String> routes, {
+  Iterable<String> tabs = const [],
+}) {
   final have = routes.toSet();
+  // A route the shell already draws as a tab is not a row: the same screen
+  // twice in one app is noise. Measured live on a blank app that carries the
+  // menu family: «المنيو» came up as a tab and as a «المزيد» row, both going
+  // to /catalog/menu.
+  final onTab = tabs.toSet();
   // One row per label: the store and the restaurant families both name a
   // «الكوبونات» and a «الدعم», and an app that carried both would list the
   // same words twice with two different destinations.
   final seen = <String>{};
   return [
     for (final e in storeMoreEntries)
-      if (have.contains(e.route) && seen.add(e.label)) e,
+      if (have.contains(e.route) && !onTab.contains(e.route) && seen.add(e.label))
+        e,
   ];
 }
 
@@ -84,8 +93,9 @@ List<MoreEntry> moreEntriesFor(Iterable<String> routes) {
 Map<String, WidgetBuilder> moreRoutes(
   Map<String, WidgetBuilder> routes, {
   VoidCallback? onSignOut,
+  Iterable<String> tabs = const [],
 }) {
-  final entries = moreEntriesFor(routes.keys);
+  final entries = moreEntriesFor(routes.keys, tabs: tabs);
   if (entries.isEmpty && onSignOut == null) return const {};
   return {moreRoute: (_) => MoreScreen(entries: entries, onSignOut: onSignOut)};
 }
