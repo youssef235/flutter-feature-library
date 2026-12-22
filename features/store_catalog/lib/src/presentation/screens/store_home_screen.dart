@@ -925,15 +925,17 @@ class _Rail extends StatelessWidget {
   }
 }
 
-/// True when a card's + has to open the product instead of adding it: the
-/// shop cannot fulfil a line with no size or colour chosen.
-bool _choosesVariant(StoreProduct p) =>
-    p.sizes.isNotEmpty || p.colors.isNotEmpty;
+/// True when a card's + has to open the product instead of adding it. Only a
+/// size blocks: it decides what is actually prepared (and can move stock),
+/// while a colour is a preference the line carries and the customer can
+/// change from the cart or the product page. Blocking on colour too would
+/// leave the store with no quick-add at all.
+bool _choosesVariant(StoreProduct p) => p.sizes.isNotEmpty;
 
-/// A card's + cannot pick a size. A product that has sizes or colours opens
-/// its page instead of dropping a line the shop cannot fulfil: measured on
-/// the live store, the cart held «تيشيرت أوفرسايز × ٣» with no size next to
-/// «مقاس M — أسود × ٢». A product with neither adds straight away.
+/// A card's + cannot pick a size. A product that has sizes opens its page
+/// instead of dropping a line the shop cannot fulfil: measured on the live
+/// store, the cart held «تيشيرت أوفرسايز × ٣» with no size next to
+/// «مقاس M — أسود × ٢». Everything else adds straight away.
 VoidCallback? _addFromCard(
   BuildContext context,
   StoreProduct p, {
@@ -941,7 +943,7 @@ VoidCallback? _addFromCard(
   required void Function(StoreProduct) onProduct,
 }) {
   if (onAdd == null) return null;
-  if (p.sizes.isEmpty && p.colors.isEmpty) return () => onAdd(p);
+  if (!_choosesVariant(p)) return () => onAdd(p);
   return () {
     onProduct(p);
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(
