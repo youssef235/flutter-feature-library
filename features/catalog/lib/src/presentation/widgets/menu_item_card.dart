@@ -28,7 +28,14 @@ class MenuItemCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final description = item.description.trim();
-    return GestureDetector(
+    // The home's dish row: measured live on the restaurant template, it
+    // reached the tree as a plain group of text with no button role, so a
+    // reader could not open the dish, and its two icons had no names.
+    return Semantics(
+      button: true,
+      label: 'افتح ${item.name}',
+      onTap: onTap,
+      child: GestureDetector(
       key: Key('catalog.item.${item.id}'),
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
@@ -71,7 +78,14 @@ class MenuItemCard extends StatelessWidget {
                   ),
                   if (onToggleFavorite != null) ...[
                     const SizedBox(width: 6),
-                    GestureDetector(
+                    Semantics(
+                      button: true,
+                      label: isFavorite
+                          ? 'شيل ${item.name} من المفضلة'
+                          : 'ضيف ${item.name} للمفضلة',
+                      onTap: onToggleFavorite,
+                      excludeSemantics: true,
+                      child: GestureDetector(
                       key: Key('catalog.heart.${item.id}'),
                       onTap: onToggleFavorite,
                       behavior: HitTestBehavior.opaque,
@@ -92,9 +106,15 @@ class MenuItemCard extends StatelessWidget {
                         ),
                       ),
                     ),
+                    ),
                   ],
                   const SizedBox(width: 6),
-                  GestureDetector(
+                  Semantics(
+                    button: true,
+                    label: 'ضيف ${item.name} للسلة',
+                    onTap: onTap,
+                    excludeSemantics: true,
+                    child: GestureDetector(
                     key: Key('catalog.rowadd.${item.id}'),
                     onTap: onTap,
                     behavior: HitTestBehavior.opaque,
@@ -116,12 +136,14 @@ class MenuItemCard extends StatelessWidget {
                       ),
                     ),
                   ),
+                  ),
                 ],
               ),
             ),
             Container(height: 1, color: Midnight.line),
           ],
         ),
+      ),
       ),
     );
   }
