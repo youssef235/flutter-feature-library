@@ -76,15 +76,19 @@ class StoreReviewsScreen extends StatelessWidget {
         }
         return MidnightScaffold(
           tint: MidnightTint.app,
-          bottom: Padding(
-            padding: EdgeInsets.fromLTRB(inset, 10, inset, 16),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 520),
-                child: _Cta(label: 'اكتب تقييمك', onTap: cubit.writeReview),
-              ),
-            ),
-          ),
+          // Only when the host has a composer behind it: with no listener the
+          // button emitted StoreReviewWriteRequested into the void.
+          bottom: cubit.canWriteReview
+              ? Padding(
+                  padding: EdgeInsets.fromLTRB(inset, 10, inset, 16),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 520),
+                      child: _Cta(label: 'اكتب تقييمك', onTap: cubit.writeReview),
+                    ),
+                  ),
+                )
+              : null,
           child: Column(
             children: [
               const MidnightAppBar(title: 'التقييمات'),

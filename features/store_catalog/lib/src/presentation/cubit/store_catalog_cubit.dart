@@ -20,6 +20,7 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
     required EventBus eventBus,
     this.cartRoute,
     this.signInRoute,
+    this.reviewsRoute,
   }) : _repository = repository,
        _eventBus = eventBus,
        super(const StoreCatalogState());
@@ -31,6 +32,15 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
   /// Host-supplied route of the sign-in page. Null keeps the heart's answer
   /// a sentence with no button to go there.
   final String? signInRoute;
+
+  /// The reviews route, when the catalog's config has reviews on. Null keeps
+  /// the rating line on the product page plain text, with nothing to open.
+  final String? reviewsRoute;
+
+  /// Loads one product's reviews before the reviews route is pushed. Set by
+  /// the feature, so the product screen reaches the reviews cubit without
+  /// importing it.
+  Future<void> Function(String productId)? reviewsLoader;
 
   /// The host's live cart count, so every screen with a bag shows the same
   /// number at the same moment. Null hides the badge.

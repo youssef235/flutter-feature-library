@@ -640,6 +640,67 @@ void main() {
     expect(added, ['sp-luna-watch']);
     expect(find.text('اختار المقاس واللون'), findsWidgets);
   });
+
+  testWidgets('the rating line opens the reviews when the host has a route', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    tester.view.physicalSize = const Size(800, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    String? loaded;
+    final withRoute = StoreCatalogCubit(
+      repository: FakeStoreCatalogRepository(),
+      eventBus: eventBus,
+      reviewsRoute: '/store-reviews',
+    )..reviewsLoader = (id) async => loaded = id;
+    await tester.runAsync(() => withRoute.openProduct('sp-air-runner'));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: withRoute,
+          child: const StoreProductScreen(),
+        ),
+        routes: {
+          '/store-reviews': (_) => const Scaffold(body: Text('مراجعات')),
+        },
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    // Measured live: the count «(٥١٠ تقييم)» was plain text, so a customer who
+    // wanted the reviews had nowhere to tap.
+    expect(find.bySemanticsLabel(RegExp('التقييمات')), findsWidgets);
+    await tester.tap(find.bySemanticsLabel(RegExp('التقييمات')).first);
+    await tester.pumpAndSettle();
+    expect(loaded, 'sp-air-runner');
+    expect(find.text('مراجعات'), findsOneWidget);
+    handle.dispose();
+  });
+
+  testWidgets('no reviews route keeps the rating line plain text', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    tester.view.physicalSize = const Size(800, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() => cubit.openProduct('sp-air-runner'));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StoreProductScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.bySemanticsLabel(RegExp('التقييمات')), findsNothing);
+    handle.dispose();
+  });
+
 }
 
 
@@ -693,6 +754,7 @@ class _BannerRepository implements StoreCatalogRepository {
       ),
     );
   }
+
 
 
 }

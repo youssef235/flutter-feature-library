@@ -128,11 +128,15 @@ final class StoreCatalogFeature extends FeatureModule {
       repository: _repository,
       eventBus: context.eventBus,
       cartRoute: cartRoute,
+      reviewsRoute: config.reviewsEnabled
+          ? StoreCatalogFeature.reviewsRoute
+          : null,
     )..cartCount = _cartCount;
     _reviewsCubit = StoreReviewsCubit(
       repository: _repository,
       eventBus: context.eventBus,
     );
+    _cubit.reviewsLoader = _reviewsCubit.loadFor;
   }
 
   /// Entry point for hosts: loads the store home.

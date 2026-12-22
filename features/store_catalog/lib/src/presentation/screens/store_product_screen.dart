@@ -291,21 +291,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
         ),
       ),
       const SizedBox(height: 10),
-      Row(
-        children: [
-          Icon(Icons.star_rounded, size: 13, color: Midnight.muted),
-          Text(
-            ' ${arabicDigits(p.rating.toStringAsFixed(1)).replaceAll('.', '٫')} '
-            '(${formatCount(p.ratingCount)} تقييم)',
-            style: MidnightType.label.copyWith(color: Midnight.muted),
-          ),
-          const SizedBox(width: 10),
-          Text(
-            'بيع ${formatCount(p.soldCount)}+ مرة',
-            style: MidnightType.label.copyWith(color: Midnight.muted),
-          ),
-        ],
-      ),
+      _RatingLine(product: p),
       const SizedBox(height: 14),
       Row(
         crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -834,4 +820,46 @@ class _Step extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// The rating line above the price. Tappable when the catalog has a reviews
+/// route, so the count a customer reads is the way to the reviews; plain text
+/// when reviews are off.
+class _RatingLine extends StatelessWidget {
+  const _RatingLine({required this.product});
+
+  final StoreProduct product;
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<StoreCatalogCubit>();
+    final route = cubit.reviewsRoute;
+    final line = Row(
+      children: [
+        Icon(Icons.star_rounded, size: 13, color: Midnight.muted),
+        Text(
+          ' ${arabicDigits(product.rating.toStringAsFixed(1)).replaceAll('.', '٫')} '
+          '(${formatCount(product.ratingCount)} تقييم)',
+          style: MidnightType.label.copyWith(color: Midnight.muted),
+        ),
+        const SizedBox(width: 10),
+        Text(
+          'بيع ${formatCount(product.soldCount)}+ مرة',
+          style: MidnightType.label.copyWith(color: Midnight.muted),
+        ),
+      ],
+    );
+    if (route == null) return line;
+    return Semantics(
+      button: true,
+      label: 'التقييمات',
+      child: InkWell(
+        onTap: () {
+          cubit.reviewsLoader?.call(product.id);
+          Navigator.of(context).pushNamed(route);
+        },
+        child: line,
+      ),
+    );
+  }
 }
