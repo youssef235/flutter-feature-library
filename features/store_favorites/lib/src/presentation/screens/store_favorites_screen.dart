@@ -138,11 +138,17 @@ class _FavoriteCard extends StatelessWidget {
                   fit: StackFit.expand,
                   children: [
                     Container(
-                      color: Midnight.placeholder,
+                      // Measured live at 390x844: the same products drew a
+                      // tinted tile with the department's glyph on the home
+                      // rail, and a grey hole with the generic picture glyph
+                      // here. Same item, same treatment: the palette's tint,
+                      // then the product's own glyph, then the department's.
+                      color: Midnight.action.withValues(alpha: 0.06),
                       child: ContentImage(
                         imageUrl: product.imageUrl,
                         iconKey: product.iconKey,
-                        color: Midnight.muted,
+                        categoryIconKey: product.categoryIconKey,
+                        color: Midnight.action,
                       ),
                     ),
                     PositionedDirectional(

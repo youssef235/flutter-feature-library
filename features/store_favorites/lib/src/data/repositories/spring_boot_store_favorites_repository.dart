@@ -55,6 +55,10 @@ final class SpringBootStoreFavoritesRepository
               brand: p['brand'] as String? ?? '',
               price: (p['price'] as num? ?? 0).toDouble(),
               iconKey: p['iconKey'] as String?,
+              categoryIconKey:
+                  p['categoryIconKey'] as String? ??
+                  (p['category'] as Map<String, dynamic>?)?['iconKey']
+                      as String?,
               imageUrl: p['imageUrl'] as String?,
             ),
           );

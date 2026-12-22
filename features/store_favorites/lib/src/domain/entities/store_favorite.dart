@@ -6,6 +6,7 @@ final class StoreFavoriteProduct {
     required this.brand,
     required this.price,
     this.iconKey,
+    this.categoryIconKey,
     this.imageUrl,
   });
 
@@ -16,6 +17,9 @@ final class StoreFavoriteProduct {
   final String brand;
   final double price;
   final String? iconKey;
+
+  /// The department's glyph, for a product that ships without a picture.
+  final String? categoryIconKey;
   final String? imageUrl;
 
   @override

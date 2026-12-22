@@ -40,6 +40,28 @@ void main() {
     expect(find.byIcon(Icons.favorite), findsWidgets);
   });
 
+  testWidgets('a tile with no photo is drawn in the palette tint', (
+    tester,
+  ) async {
+    // Measured live at 390x844: the same products drew a tinted tile on the
+    // home rail and a grey hole here, so the same item looked broken in one
+    // place and drawn in the other. The card must carry the palette's tint.
+    await tester.runAsync(() => cubit.loadFor('u1'));
+    await pumpIt(tester);
+    await tester.pump();
+
+    final tints = tester
+        .widgetList<Container>(find.byType(Container))
+        .map((c) => c.color)
+        .where((c) => c == Midnight.action.withValues(alpha: 0.06));
+    expect(tints, isNotEmpty);
+    final greys = tester
+        .widgetList<Container>(find.byType(Container))
+        .map((c) => c.color)
+        .where((c) => c == Midnight.placeholder);
+    expect(greys, isEmpty);
+  });
+
   testWidgets('the مسح control on the card removes it', (tester) async {
     await tester.runAsync(() => cubit.loadFor('u1'));
     await pumpIt(tester);
