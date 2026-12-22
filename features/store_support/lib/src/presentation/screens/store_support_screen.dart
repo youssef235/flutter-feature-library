@@ -168,13 +168,21 @@ class _StoreSupportScreenState extends State<StoreSupportScreen> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                GestureDetector(
+                // Sending is this one square: with no name on the node a
+                // screen reader announces a bare «زر» beside the field.
+                Semantics(
+                  label: 'إرسال',
+                  button: true,
                   onTap: () => _send(_composer.text),
-                  child: Container(
-                    width: 48,
-                    height: 48,
-                    color: Midnight.action,
-                    child: Icon(Icons.send, size: 18, color: Midnight.bg),
+                  excludeSemantics: true,
+                  child: GestureDetector(
+                    onTap: () => _send(_composer.text),
+                    child: Container(
+                      width: 48,
+                      height: 48,
+                      color: Midnight.action,
+                      child: Icon(Icons.send, size: 18, color: Midnight.bg),
+                    ),
                   ),
                 ),
               ],
