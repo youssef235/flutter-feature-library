@@ -42,3 +42,15 @@ grep -q -- '--dart-define=BANNA_AUTH_MODE="\$AUTH_MODE"' "$SCRIPT" || {
 }
 
 echo "OK: generated web build defaults to the app pool and refuses anything else"
+
+# A caller that hands in an origin without its slash must not reach --base-href
+# that way: the script normalises it to a directory first.
+grep -q 'BASE_HREF="\${BASE_HREF%/}/"' "$SCRIPT" || {
+  echo "FAIL: the script does not normalise BASE_HREF to end with a slash"
+  exit 1
+}
+grep -q -- '--base-href "\$BASE_HREF"' "$SCRIPT" || {
+  echo "FAIL: the script does not pass the normalised BASE_HREF"
+  exit 1
+}
+
