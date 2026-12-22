@@ -119,4 +119,20 @@ void main() {
     expect(pages, contains('venues'));
     expect(pages, contains('services'));
   });
+
+  test('a store app gets the reviews page its customers write to', () async {
+    // Measured: the QA store had a written review and no reviews page, because
+    // only rating/booking_rating counted as a reviews surface.
+    final storeApp = await _pagesFor({
+      'template': 'store',
+      'features': ['store_catalog', 'store_orders'],
+    });
+    expect(storeApp, contains('reviews'));
+
+    final plainStore = await _pagesFor({
+      'template': 'store',
+      'features': ['store_catalog'],
+    });
+    expect(plainStore, contains('reviews'));
+  });
 }
