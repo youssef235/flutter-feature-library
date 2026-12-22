@@ -91,6 +91,9 @@
     #boot.stuck #boot-slow { display: block; }
     #boot.stuck .bar span { animation: none; width: 100%; background: #b9c8e6; }
     #boot-slow p { margin: 6px 0; font-size: 13.5px; line-height: 1.5; color: #47536b; }
+    /* `hidden` must win: without this the link's own display rule showed a
+       control the state meant to keep out of sight. */
+    #boot-slow a[hidden], #boot-slow p[hidden] { display: none; }
     #boot-slow a {
       display: inline-block; margin-top: 8px; padding: 9px 16px; border-radius: 999px;
       background: #2f6bff; color: #fff; font-size: 13.5px; font-weight: 600;
@@ -112,10 +115,11 @@
     <img class="mark" src="splash.png" alt="بَنّاء" width="96" height="96">
     <div class="bar"><span></span></div>
     <div id="boot-slow">
-      <p>الموقع بياخد وقت أطول من المعتاد على المتصفح ده.</p>
-      <p>افتح اللينك من Safari أو Chrome:</p>
-      <p><code id="boot-url"></code></p>
-      <a id="boot-open" href="#" target="_blank" rel="noopener">افتح في المتصفح</a>
+      <p id="boot-slow-title">لسه بنحمّل التطبيق…</p>
+      <p id="boot-unsupported" hidden>المتصفح ده مش قادر يشغّل التطبيق. افتح اللينك من Safari أو Chrome:</p>
+      <p id="boot-url-row" hidden><code id="boot-url"></code></p>
+      <a id="boot-retry" href="#" role="button">إعادة المحاولة</a>
+      <a id="boot-open" href="#" target="_blank" rel="noopener" hidden>افتح في المتصفح</a>
       <p id="boot-diag"></p>
     </div>
   </div>
@@ -153,7 +157,11 @@
       function diag(why) {
         var d = document.getElementById('boot-diag');
         if (!d) return;
-        var code = why === 'no-first-frame' ? 'N' : (why === 'rejection' ? 'R' : 'E');
+        var code = why === 'no-first-frame'
+          ? 'N'
+          : (why === 'unsupported'
+              ? 'U'
+              : (why === 'rejection' ? 'R' : 'E'));
         var bytes = 0;
         try {
           var rs = performance.getEntriesByType('resource');
@@ -166,14 +174,62 @@
         var got = bytes ? (Math.round(bytes / 1048576 * 10) / 10) + 'MB' : 'وصل صفر';
         d.textContent = 'تشخيص: ' + code + ' · ' + secs + ' ثانية · المحرّك ' + got;
       }
+      // A script that throws is recorded, not shown: an extension, a service
+      // worker or one bad chunk used to replace a page that was about to draw
+      // with a scary message. The panel waits for the timer instead.
+      window.__bootErrors = [];
+      window.addEventListener('error', function (e) {
+        window.__bootErrors.push('error: ' + (e && e.message));
+        diag(window.__bootStuck || 'error: ' + (e && e.message));
+      });
+      window.addEventListener('unhandledrejection', function () {
+        window.__bootErrors.push('rejection');
+      });
       window.addEventListener('flutter-first-frame', hide);
-      window.addEventListener('error', function (e) { stuck('error: ' + (e && e.message)); });
-      window.addEventListener('unhandledrejection', function () { stuck('rejection'); });
       setTimeout(function () { stuck('no-first-frame'); }, 18000);
+
+      // The one case that keeps the browser sentence: this browser cannot run
+      // the engine at all, so waiting longer would never help.
+      function unsupported() {
+        var title = document.getElementById('boot-slow-title');
+        var why = document.getElementById('boot-unsupported');
+        var urlRow = document.getElementById('boot-url-row');
+        var retry = document.getElementById('boot-retry');
+        var open = document.getElementById('boot-open');
+        var b = el();
+        if (b) b.classList.add('stuck');
+        window.__bootStuck = 'unsupported';
+        if (title) title.hidden = true;
+        if (why) why.hidden = false;
+        if (urlRow) urlRow.hidden = false;
+        if (retry) retry.hidden = true;
+        if (open) open.hidden = false;
+        diag('unsupported');
+      }
+      function canRunEngine() {
+        try {
+          if (typeof WebAssembly !== 'object' || !WebAssembly.validate) return false;
+          return WebAssembly.validate(
+            new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0])
+          );
+        } catch (e) {
+          return false;
+        }
+      }
+      if (!canRunEngine()) unsupported();
+
       var u = document.getElementById('boot-url');
       var a = document.getElementById('boot-open');
+      var r = document.getElementById('boot-retry');
       if (u) u.textContent = location.href;
       if (a) a.href = location.href;
+      if (r) {
+        r.href = location.href;
+        r.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          location.reload();
+        });
+      }
     })();
   </script>
   <script>
