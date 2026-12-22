@@ -89,7 +89,7 @@
        under it, with the address to open somewhere the app can run. */
     #boot-slow { display: none; margin-top: 4px; max-width: 300px; text-align: center; }
     #boot.stuck #boot-slow { display: block; }
-    #boot.stuck .bar span { animation: none; width: 100%; background: #b9c8e6; }
+    #boot.stuck .bar span, #boot.waited .bar span { animation: none; width: 100%; background: #b9c8e6; }
     #boot-slow p { margin: 6px 0; font-size: 13.5px; line-height: 1.5; color: #47536b; }
     /* `hidden` must win: without this the link's own display rule showed a
        control the state meant to keep out of sight. */
@@ -106,7 +106,12 @@
        never drawing a frame), how long we waited, and how much of the engine
        actually arrived. A customer reads it as a code to quote; we read it as
        the answer. */
-    #boot-diag { display: none; margin: 2px 0 0; font-size: 11px; line-height: 1.4; color: #9aa6bd; }
+    #boot-diag {
+      display: none; margin: 2px 0 0; font-size: 11px; line-height: 1.4; color: #9aa6bd;
+      /* Latin numbers with their units, read left to right: the Arabic
+         paragraph around it used to shuffle «2.1 · ثانية · المحرّك». */
+      direction: ltr; unicode-bidi: isolate;
+    }
     #boot.stuck #boot-diag { display: block; }
   </style>
 </head>
@@ -171,8 +176,8 @@
           }
         } catch (e) {}
         var secs = Math.round((performance.now() - window.__splashPaintedAt) / 100) / 10;
-        var got = bytes ? (Math.round(bytes / 1048576 * 10) / 10) + 'MB' : 'وصل صفر';
-        d.textContent = 'تشخيص: ' + code + ' · ' + secs + ' ثانية · المحرّك ' + got;
+        var got = bytes ? (Math.round(bytes / 1048576 * 10) / 10) + 'MB' : '0MB';
+        d.textContent = 'diag ' + code + ' · ' + secs + 's · engine ' + got;
       }
       // A script that throws is recorded, not shown: an extension, a service
       // worker or one bad chunk used to replace a page that was about to draw
@@ -186,6 +191,12 @@
         window.__bootErrors.push('rejection');
       });
       window.addEventListener('flutter-first-frame', hide);
+      // A bar that loops forever reads as «stuck», not «loading»: it settles
+      // after five seconds and leaves the message to say the rest.
+      setTimeout(function () {
+        var b = el();
+        if (b) b.classList.add('waited');
+      }, 5000);
       setTimeout(function () { stuck('no-first-frame'); }, 18000);
 
       // The one case that keeps the browser sentence: this browser cannot run
