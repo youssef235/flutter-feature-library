@@ -72,32 +72,44 @@ class _BookingBranchesScreenState extends State<BookingBranchesScreen> {
                       mapOn &&
                       !_tilesFailed &&
                       state.branches.any((b) => b.hasPin);
-                  return Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(2),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Midnight.glass,
-                          border: Border.all(color: Midnight.line),
-                          borderRadius: BorderRadius.circular(2),
+                  // The box hugs its rows: a branch list of two must not
+                  // stretch into a half-screen white panel.
+                  return Align(
+                    alignment: Alignment.topCenter,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(2),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Midnight.glass,
+                            border: Border.all(color: Midnight.line),
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                          child: showMap
+                              ? LayoutBuilder(
+                                  builder: (context, box) =>
+                                      _mapArea(context, box, state, cubit, sel),
+                                )
+                              : _BranchList(
+                                  branches: state.branches,
+                                  selectedId: state.selectedId,
+                                  selected: sel,
+                                  onSelect: cubit.select,
+                                  digits: _digits,
+                                  directionsEnabled:
+                                      widget.config.directionsEnabled,
+                                  onBook: cubit.requestBooking,
+                                  onDirections: cubit.requestDirections,
+                                  // The map is on but no branch has a pin:
+                                  // say so instead of an empty box.
+                                  note:
+                                      mapOn &&
+                                          !state.branches.any((b) => b.hasPin)
+                                      ? 'الفروع مش متحدّدة على الخريطة'
+                                      : null,
+                                ),
                         ),
-                        child: showMap
-                            ? LayoutBuilder(
-                                builder: (context, box) =>
-                                    _mapArea(context, box, state, cubit, sel),
-                              )
-                            : _BranchList(
-                                branches: state.branches,
-                                selectedId: state.selectedId,
-                                selected: sel,
-                                onSelect: cubit.select,
-                                digits: _digits,
-                                directionsEnabled:
-                                    widget.config.directionsEnabled,
-                                onBook: cubit.requestBooking,
-                                onDirections: cubit.requestDirections,
-                              ),
                       ),
                     ),
                   );
@@ -191,7 +203,11 @@ class _BranchList extends StatelessWidget {
     required this.directionsEnabled,
     required this.onBook,
     required this.onDirections,
+    this.note,
   });
+
+  /// One short line above the rows when the map cannot show a pin.
+  final String? note;
 
   final List<Branch> branches;
   final String? selectedId;
@@ -219,74 +235,83 @@ class _BranchList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Expanded(
-          child: ListView.separated(
-            key: const Key('branches.list'),
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            itemCount: branches.length,
-            separatorBuilder: (context, index) => Divider(
-              height: 1,
-              thickness: 1,
-              color: Midnight.line,
+        if (note != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 2),
+            child: Text(
+              note!,
+              key: const Key('branches.map_note'),
+              style: TextStyle(fontSize: 11, color: Midnight.muted),
             ),
-            itemBuilder: (context, i) {
-              final b = branches[i];
-              final on = b.id == selectedId;
-              return InkWell(
-                key: Key('branch_row_${b.id}'),
-                onTap: () => onSelect(b.id),
-                child: Container(
-                  color: on ? Midnight.glass : null,
-                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              b.name,
-                              style: TextStyle(
-                                color: Midnight.ink,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 13.5,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              _meta(b),
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: Midnight.muted,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Container(
-                        width: 6,
-                        height: 6,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: b.open ? Midnight.positive : Midnight.danger,
-                        ),
-                      ),
-                      const SizedBox(width: 5),
-                      Text(
-                        b.open ? 'مفتوح' : 'مقفول',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: Midnight.muted,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
           ),
+        // The rows size to their content: a list of two branches must not
+        // stretch into a half-screen white box with a border around it.
+        ListView.separated(
+          key: const Key('branches.list'),
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          itemCount: branches.length,
+          separatorBuilder: (context, index) =>
+              Divider(height: 1, thickness: 1, color: Midnight.line),
+          itemBuilder: (context, i) {
+            final b = branches[i];
+            final on = b.id == selectedId;
+            return InkWell(
+              key: Key('branch_row_${b.id}'),
+              onTap: () => onSelect(b.id),
+              child: Container(
+                color: on ? Midnight.glass : null,
+                padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            b.name,
+                            style: TextStyle(
+                              color: Midnight.ink,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 13.5,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            _meta(b),
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Midnight.muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: b.open ? Midnight.positive : Midnight.danger,
+                      ),
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      b.open ? 'مفتوح' : 'مقفول',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: Midnight.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
         ),
         if (selected != null)
           Padding(
@@ -374,9 +399,14 @@ class _SelectedBranchCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: PrimaryButton(label: 'احجز في الفرع ده', onPressed: onBook),
+                child: PrimaryButton(
+                  label: 'احجز في الفرع ده',
+                  onPressed: onBook,
+                ),
               ),
-              if (directionsEnabled) ...[
+              // No address and no pin: a maps button would open nothing.
+              if (directionsEnabled &&
+                  (sel.address.trim().isNotEmpty || sel.hasPin)) ...[
                 const SizedBox(width: 8),
                 SizedBox(
                   width: 86,

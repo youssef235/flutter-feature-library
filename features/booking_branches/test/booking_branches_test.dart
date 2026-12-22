@@ -104,6 +104,31 @@ void main() {
     expect(find.text('صالون إليجانس — فرع المهندسين'), findsWidgets);
   });
 
+  testWidgets('a branch with no address and no pin has no directions', (
+    tester,
+  ) async {
+    final bare = BookingBranchesCubit(
+      repository: _NoAddressRepository(),
+      eventBus: eventBus,
+    );
+    await tester.runAsync(bare.load);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: bare,
+          child: const BookingBranchesScreen(config: BookingBranchesConfig()),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    // The map has no pin and the owner typed no address: a maps button would
+    // open nothing, so it is not offered.
+    expect(find.text('الاتجاهات'), findsNothing);
+    expect(find.text('احجز في الفرع ده'), findsOneWidget);
+    expect(find.byKey(const Key('branches.map_note')), findsOneWidget);
+  });
+
   testWidgets('directions off hides the button', (tester) async {
     await tester.runAsync(cubit.load);
     await tester.pumpWidget(
@@ -144,4 +169,23 @@ void main() {
     await tester.pump();
     expect(find.text('٢٤ ش جامعة الدول — يقفل ١٠ م'), findsOneWidget);
   });
+}
+
+/// One branch the owner never placed on the map and never gave an address.
+class _NoAddressRepository implements BookingBranchesRepository {
+  const _NoAddressRepository();
+
+  @override
+  Future<List<Branch>> list() async => const [
+    Branch(
+      id: 'br-bare',
+      name: 'فرع من غير عنوان',
+      address: '',
+      distanceKm: 0,
+      closesAt: '١١ م',
+      open: true,
+      mapX: 0,
+      mapY: 0,
+    ),
+  ];
 }
