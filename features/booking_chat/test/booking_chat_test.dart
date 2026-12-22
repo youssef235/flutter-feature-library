@@ -192,6 +192,29 @@ void main() {
     await tester.pump();
     expect(find.text('الأسعار'), findsNothing);
   });
+
+  testWidgets('the send square is named for a screen reader', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.runAsync(() => cubit.loadFor('u1'));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const BookingChatScreen(
+            config: BookingChatConfig(),
+            userId: 'u1',
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
+    await tester.pump();
+    // An icon-only square with no label announces «زر» and nothing else, so
+    // the customer hears the same word as the field beside it.
+    expect(find.bySemanticsLabel('إرسال'), findsOneWidget);
+    semantics.dispose();
+  });
 }
 
 
