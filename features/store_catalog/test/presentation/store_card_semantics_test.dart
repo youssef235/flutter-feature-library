@@ -70,9 +70,11 @@ void main() {
     });
     expect(addButton, findsWidgets);
     final heartLabel = tester.getSemantics(addButton.first).label;
+    // The heart carries the product's name: a grid of identical
+    // «ضيف للمفضلة» buttons named none of the products.
     expect(
-      heartLabel,
-      anyOf('ضيف للمفضلة', 'شيل من المفضلة'),
+      RegExp(r'^(ضيف .+ للمفضلة|شيل .+ من المفضلة)').hasMatch(heartLabel),
+      isTrue,
       reason: 'got: $heartLabel',
     );
     handle.dispose();
@@ -143,7 +145,7 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.bySemanticsLabel(RegExp('ضيف للمفضلة')), findsWidgets);
+    expect(find.bySemanticsLabel(RegExp('ضيف .+ للمفضلة')), findsWidgets);
     handle.dispose();
   });
 }
