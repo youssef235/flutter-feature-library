@@ -31,11 +31,33 @@ Map<String, List<PreviewTab>> get previewTabs => Presets.tabs;
 /// app's home alike.
 List<PreviewTab> tabsWithRoutes(List<PreviewTab> all, Iterable<String> routes) {
   final have = routes.toSet();
-  return [
+  final tabs = <PreviewTab>[
     for (final t in all)
       if (have.contains(t.route)) t,
   ];
+  // An app composed from more than one family: the template's own tabs only
+  // reach its own family, so a store catalog on a bookings app (or a menu on
+  // a store app) had no tab at all. Measured live: the preview of a blank app
+  // with three families picked showed tabs only for the families the blank
+  // template names. A family whose home screen the app really has gets a tab
+  // of its own, at the end, and never twice.
+  final onTab = {for (final t in tabs) t.route};
+  for (final family in familyTabs) {
+    if (!have.contains(family.route) || onTab.contains(family.route)) continue;
+    tabs.add(family);
+    onTab.add(family.route);
+  }
+  return tabs;
 }
+
+/// The front door of each family, for an app that carries a family its
+/// template has no tab for.
+const List<PreviewTab> familyTabs = [
+  PreviewTab('المتجر', Icons.storefront_rounded, '/store'),
+  PreviewTab('المنيو', Icons.restaurant_menu_rounded, '/catalog/menu'),
+  PreviewTab('احجز', Icons.event_available_rounded, '/booking-home'),
+  PreviewTab('حجوزاتي', Icons.event_note_rounded, '/my-bookings'),
+];
 
 /// A bottom-tab frame around a template's real screens, so the preview
 /// feels like the app and every tab reaches a real screen.
