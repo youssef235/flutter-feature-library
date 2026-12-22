@@ -54,10 +54,13 @@ final class StoreHeartsLink extends StorePart {
         );
         if (!ok) {
           catalog.cubit.setFavoriteIds(hearted());
-          // Three states, never one message: a store whose favorites feature
-          // is off (403 FEATURE_NOT_ENABLED) is a configuration, not the
-          // customer's failure - the heart stays empty and says nothing.
-          if (favs.cubit.state.lastFailureCode != 'feature_disabled') {
+          // The server said the app has no favourites (403 FEATURE_NOT_ENABLED):
+          // the heart disappears for the rest of the session instead of
+          // swallowing the refusal. Measured on the pharmacy template: a heart
+          // that was tapped twice and did nothing at all.
+          if (favs.cubit.state.lastFailureCode == 'feature_disabled') {
+            catalog.cubit.hideFavorite();
+          } else {
             say('مقدرناش نحفظ المفضلة، جرّب تاني');
           }
         }
