@@ -12,10 +12,16 @@ class BookingRatingScreen extends StatelessWidget {
     super.key,
     required this.config,
     required this.userId,
+    this.onClose,
   });
 
   final BookingRatingConfig config;
   final String userId;
+
+  /// Leaves the screen. The host decides where to: the screen itself knows
+  /// nothing about the routes around it. Without it a link that opened the
+  /// screen on its own left the customer with no way out.
+  final VoidCallback? onClose;
 
   static String _tipLabel(int amount) {
     if (amount == 0) return 'لأ';
@@ -27,220 +33,255 @@ class BookingRatingScreen extends StatelessWidget {
     return MidnightScaffold(
       tint: MidnightTint.app,
       child: SafeArea(
-        child: BlocBuilder<BookingRatingCubit, BookingRatingState>(
-          builder: (context, state) {
-            final cubit = context.read<BookingRatingCubit>();
-            final t = state.target;
-            if (t == null) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(32),
-                  child: Text(
-                    'اختار حجز سابق من حجوزاتي علشان تقيّمه',
-                    key: const Key('rating_empty'),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Midnight.ink,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              );
-            }
-            final saved = state.mine
-                .where((r) => r.bookingId == t.bookingId)
-                .firstOrNull;
-            if (saved != null) {
-              return _SavedReview(target: t, review: saved);
-            }
-            if (state.status == BookingRatingStatus.done) {
-              return Center(
-                child: Text(
-                  'شكراً على تقييمك',
-                  style: TextStyle(
-                    color: Midnight.ink,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              );
-            }
-            return Column(
-              children: [
-                Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(20, 28, 20, 20),
-                    children: [
-                      Center(
-                        child: Container(
-                          width: 64,
-                          height: 64,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(2),
-                            border: Border.all(color: Midnight.line),
-                          ),
-                          child: Icon(
-                            Icons.content_cut,
-                            size: 30,
-                            color: Midnight.ink,
-                          ),
+        child: Column(
+          children: [
+            MidnightAppBar(title: 'تقييم الحجز', onBack: onClose),
+            Expanded(
+              child: BlocBuilder<BookingRatingCubit, BookingRatingState>(
+                builder: (context, state) {
+                  final cubit = context.read<BookingRatingCubit>();
+                  final t = state.target;
+                  if (t == null) {
+                    return Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(32),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'اختار حجز سابق من حجوزاتي علشان تقيّمه',
+                              key: const Key('rating_empty'),
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: Midnight.ink,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            if (onClose != null) ...[
+                              const SizedBox(height: 18),
+                              GhostButton(
+                                key: const Key('rating_close'),
+                                label: 'رجوع لحجوزاتي',
+                                onPressed: onClose,
+                              ),
+                            ],
+                          ],
                         ),
                       ),
-                      const SizedBox(height: 22),
-                      Text(
-                        t.title,
-                        textAlign: TextAlign.center,
+                    );
+                  }
+                  final saved = state.mine
+                      .where((r) => r.bookingId == t.bookingId)
+                      .firstOrNull;
+                  if (saved != null) {
+                    return _SavedReview(target: t, review: saved);
+                  }
+                  if (state.status == BookingRatingStatus.done) {
+                    return Center(
+                      child: Text(
+                        'شكراً على تقييمك',
                         style: TextStyle(
                           color: Midnight.ink,
-                          fontWeight: FontWeight.w900,
-                          fontSize: 17,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
-                      const SizedBox(height: 10),
-                      Text(
-                        t.subtitle,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: Midnight.muted, fontSize: 11),
-                      ),
-                      const SizedBox(height: 28),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          for (var i = 1; i <= 5; i++)
-                            // A star drawn as an icon has no name of its own:
-                            // a customer on a screen reader hears «زر» five
-                            // times and cannot rate at all.
-                            Semantics(
-                              button: true,
-                              selected: i <= state.stars,
-                              label: '${_arabicCount(i)} نجوم',
-                              child: GestureDetector(
-                                key: Key('star_$i'),
-                                onTap: () => cubit.setStars(i),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 5,
-                                  ),
-                                  child: Icon(
-                                    i <= state.stars
-                                        ? Icons.star
-                                        : Icons.star_border,
-                                    size: 42,
-                                    color: i <= state.stars
-                                        ? Midnight.action
-                                        : Midnight.muted,
-                                  ),
+                    );
+                  }
+                  return Column(
+                    children: [
+                      Expanded(
+                        child: ListView(
+                          padding: const EdgeInsets.fromLTRB(20, 28, 20, 20),
+                          children: [
+                            Center(
+                              child: Container(
+                                width: 64,
+                                height: 64,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(2),
+                                  border: Border.all(color: Midnight.line),
                                 ),
-                              ),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 26),
-                      Wrap(
-                        alignment: WrapAlignment.center,
-                        spacing: 9,
-                        runSpacing: 9,
-                        children: [
-                          for (final tag in reviewTags)
-                            _Chip(
-                              label: tag,
-                              selected: state.tags.contains(tag),
-                              onTap: () => cubit.toggleTag(tag),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 18),
-                      TextField(
-                        onChanged: cubit.setComment,
-                        maxLines: 3,
-                        style: TextStyle(color: Midnight.ink, fontSize: 12),
-                        decoration: InputDecoration(
-                          hintText: 'ضيف تعليقك (اختياري)...',
-                          hintStyle: TextStyle(
-                            color: Midnight.muted,
-                            fontSize: 11.5,
-                          ),
-                          filled: true,
-                          fillColor: Midnight.glass,
-                          contentPadding: const EdgeInsets.all(16),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(2),
-                            borderSide: BorderSide(color: Midnight.line),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(2),
-                            borderSide: BorderSide(color: Midnight.line),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(2),
-                            borderSide: BorderSide(color: Midnight.action),
-                          ),
-                        ),
-                      ),
-                      if (config.tipsEnabled) ...[
-                        const SizedBox(height: 14),
-                        GlassCard(
-                          radius: 2,
-                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                          child: Row(
-                            children: [
-                              Text(
-                                'عايز تسيب بقشيش؟',
-                                style: TextStyle(
+                                child: Icon(
+                                  Icons.content_cut,
+                                  size: 30,
                                   color: Midnight.ink,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w800,
                                 ),
                               ),
-                              const Spacer(),
-                              for (final egp in tipChoices)
-                                Padding(
-                                  padding: const EdgeInsetsDirectional.only(
-                                    start: 6,
+                            ),
+                            const SizedBox(height: 22),
+                            Text(
+                              t.title,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: Midnight.ink,
+                                fontWeight: FontWeight.w900,
+                                fontSize: 17,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Text(
+                              t.subtitle,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: Midnight.muted,
+                                fontSize: 11,
+                              ),
+                            ),
+                            const SizedBox(height: 28),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                for (var i = 1; i <= 5; i++)
+                                  // A star drawn as an icon has no name of its own:
+                                  // a customer on a screen reader hears «زر» five
+                                  // times and cannot rate at all.
+                                  Semantics(
+                                    button: true,
+                                    selected: i <= state.stars,
+                                    label: '${_arabicCount(i)} نجوم',
+                                    child: GestureDetector(
+                                      key: Key('star_$i'),
+                                      onTap: () => cubit.setStars(i),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 5,
+                                        ),
+                                        child: Icon(
+                                          i <= state.stars
+                                              ? Icons.star
+                                              : Icons.star_border,
+                                          size: 42,
+                                          color: i <= state.stars
+                                              ? Midnight.action
+                                              : Midnight.muted,
+                                        ),
+                                      ),
+                                    ),
                                   ),
-                                  child: _Chip(
-                                    label: _tipLabel(egp),
-                                    selected: state.tipEgp == egp,
-                                    onTap: () => cubit.setTip(egp),
-                                    compact: true,
+                              ],
+                            ),
+                            const SizedBox(height: 26),
+                            Wrap(
+                              alignment: WrapAlignment.center,
+                              spacing: 9,
+                              runSpacing: 9,
+                              children: [
+                                for (final tag in reviewTags)
+                                  _Chip(
+                                    label: tag,
+                                    selected: state.tags.contains(tag),
+                                    onTap: () => cubit.toggleTag(tag),
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 18),
+                            TextField(
+                              onChanged: cubit.setComment,
+                              maxLines: 3,
+                              style: TextStyle(
+                                color: Midnight.ink,
+                                fontSize: 12,
+                              ),
+                              decoration: InputDecoration(
+                                hintText: 'ضيف تعليقك (اختياري)...',
+                                hintStyle: TextStyle(
+                                  color: Midnight.muted,
+                                  fontSize: 11.5,
+                                ),
+                                filled: true,
+                                fillColor: Midnight.glass,
+                                contentPadding: const EdgeInsets.all(16),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(2),
+                                  borderSide: BorderSide(color: Midnight.line),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(2),
+                                  borderSide: BorderSide(color: Midnight.line),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(2),
+                                  borderSide: BorderSide(
+                                    color: Midnight.action,
                                   ),
                                 ),
+                              ),
+                            ),
+                            if (config.tipsEnabled) ...[
+                              const SizedBox(height: 14),
+                              GlassCard(
+                                radius: 2,
+                                padding: const EdgeInsets.fromLTRB(
+                                  16,
+                                  12,
+                                  16,
+                                  12,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Text(
+                                      'عايز تسيب بقشيش؟',
+                                      style: TextStyle(
+                                        color: Midnight.ink,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                    const Spacer(),
+                                    for (final egp in tipChoices)
+                                      Padding(
+                                        padding:
+                                            const EdgeInsetsDirectional.only(
+                                              start: 6,
+                                            ),
+                                        child: _Chip(
+                                          label: _tipLabel(egp),
+                                          selected: state.tipEgp == egp,
+                                          onTap: () => cubit.setTip(egp),
+                                          compact: true,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
                             ],
-                          ),
+                            if (state.errorMessage != null)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 8),
+                                child: Text(
+                                  state.errorMessage!,
+                                  style: TextStyle(color: Midnight.danger),
+                                ),
+                              ),
+                          ],
                         ),
-                      ],
-                      if (state.errorMessage != null)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: Text(
-                            state.errorMessage!,
-                            style: TextStyle(color: Midnight.danger),
-                          ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                        child: PrimaryButton(
+                          label: 'إرسال التقييم',
+                          loading:
+                              state.status == BookingRatingStatus.submitting,
+                          onPressed: () => cubit.submit(userId),
                         ),
+                      ),
+                      TextButton(
+                        onPressed: cubit.skip,
+                        child: Text(
+                          'تخطي دلوقتي',
+                          style: TextStyle(color: Midnight.muted, fontSize: 11),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
                     ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                  child: PrimaryButton(
-                    label: 'إرسال التقييم',
-                    loading: state.status == BookingRatingStatus.submitting,
-                    onPressed: () => cubit.submit(userId),
-                  ),
-                ),
-                TextButton(
-                  onPressed: cubit.skip,
-                  child: Text(
-                    'تخطي دلوقتي',
-                    style: TextStyle(color: Midnight.muted, fontSize: 11),
-                  ),
-                ),
-                const SizedBox(height: 8),
-              ],
-            );
-          },
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -271,9 +312,7 @@ class _Chip extends StatelessWidget {
       decoration: BoxDecoration(
         color: selected ? Midnight.action : null,
         borderRadius: BorderRadius.circular(2),
-        border: Border.all(
-          color: selected ? Midnight.action : Midnight.line,
-        ),
+        border: Border.all(color: selected ? Midnight.action : Midnight.line),
       ),
       child: Text(
         label,
@@ -344,9 +383,7 @@ class _SavedReview extends StatelessWidget {
                   Icon(
                     i <= review.stars ? Icons.star : Icons.star_border,
                     size: 22,
-                    color: i <= review.stars
-                        ? Midnight.action
-                        : Midnight.muted,
+                    color: i <= review.stars ? Midnight.action : Midnight.muted,
                   ),
                 const SizedBox(width: 8),
                 Text(

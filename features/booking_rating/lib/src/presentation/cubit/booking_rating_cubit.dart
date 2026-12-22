@@ -45,6 +45,13 @@ final class BookingRatingCubit extends Cubit<BookingRatingState> {
 
   void setTip(int egp) => emit(state.copyWith(tipEgp: egp));
 
+  /// Leaves the screen without rating. The host hears it and decides where
+  /// the customer goes; an empty booking id means there was no target at all
+  /// (the screen was opened on its own).
+  void closeScreen() => _eventBus.emit(
+    BookingReviewSkipped(bookingId: state.target?.bookingId ?? ''),
+  );
+
   void skip() {
     final t = state.target;
     if (t != null) _eventBus.emit(BookingReviewSkipped(bookingId: t.bookingId));

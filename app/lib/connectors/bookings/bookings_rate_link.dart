@@ -1,3 +1,4 @@
+import 'package:feature_booking_catalog/feature_booking_catalog.dart';
 import 'package:feature_booking_rating/feature_booking_rating.dart';
 import 'package:feature_my_bookings/feature_my_bookings.dart';
 
@@ -19,6 +20,17 @@ final class BookingsRateLink extends BookingsPart {
         ),
       );
       w.navigator()?.pushNamed(BookingRatingFeature.homeRoute);
+    });
+    // Closing the rating without a booking under it (a link straight to the
+    // screen) lands on the catalog instead of leaving the customer stuck.
+    w.eventBus.on<BookingReviewSkipped>().listen((_) {
+      final navigator = w.navigator();
+      if (navigator == null) return;
+      if (navigator.canPop()) {
+        navigator.pop();
+      } else {
+        navigator.pushReplacementNamed(BookingCatalogFeature.homeRoute);
+      }
     });
   }
 }
