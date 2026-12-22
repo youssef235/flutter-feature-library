@@ -148,24 +148,34 @@ class _FavoriteCard extends StatelessWidget {
                     PositionedDirectional(
                       top: 0,
                       start: 0,
-                      child: GestureDetector(
+                      // Measured live: this heart reached the tree as a bare
+                      // «button» with nothing to say, so a reader could not tell
+                      // what it removes.
+                      child: Semantics(
+                        button: true,
+                        container: true,
+                        label: 'شيل ${product.name} من المفضلة',
                         onTap: removing ? null : onHeart,
-                        behavior: HitTestBehavior.opaque,
-                        child: SizedBox(
-                          width: 44,
-                          height: 44,
-                          child: removing
-                              ? const Padding(
-                                  padding: EdgeInsets.all(14),
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
+                        excludeSemantics: true,
+                        child: GestureDetector(
+                          onTap: removing ? null : onHeart,
+                          behavior: HitTestBehavior.opaque,
+                          child: SizedBox(
+                            width: 44,
+                            height: 44,
+                            child: removing
+                                ? const Padding(
+                                    padding: EdgeInsets.all(14),
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : Icon(
+                                    Icons.favorite,
+                                    color: Midnight.action,
+                                    size: 17,
                                   ),
-                                )
-                              : Icon(
-                                  Icons.favorite,
-                                  color: Midnight.action,
-                                  size: 17,
-                                ),
+                          ),
                         ),
                       ),
                     ),
@@ -174,11 +184,15 @@ class _FavoriteCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: MidnightSpace.x2 + 2),
-            Text(
-              product.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
+            // The card's label already says the name; measured live, it was
+            // read twice («افتح تيشيرت أوفرسايز تيشيرت أوفرسايز ...»).
+            ExcludeSemantics(
+              child: Text(
+                product.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
+              ),
             ),
             const SizedBox(height: 2),
             Text(
@@ -222,20 +236,9 @@ class _FavoriteCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
-                Container(
-                  width: 28,
-                  height: 28,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Midnight.line),
-                  ),
-                  child: Icon(
-                    Icons.shopping_cart_outlined,
-                    size: 14,
-                    color: Midnight.ink,
-                  ),
-                ),
+                // The cart square that used to sit here had no tap at all: a
+                // control that does nothing is worse than no control. The card
+                // opens the product, which is where adding lives.
               ],
             ),
           ],
