@@ -31,90 +31,101 @@ class StoreProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final discount = product.discountPercent;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: AspectRatio(
-              aspectRatio: 1,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Container(
-                    // The palette's own tint, not a grey hole: an item with no
-                    // photo still looks drawn, in the template's colour.
-                    color: Midnight.action.withValues(alpha: 0.06),
-                    child: ContentImage(
-                      imageUrl: product.imageUrl,
-                      iconKey: product.iconKey,
-                      categoryIconKey: categoryIconKey,
-                      color: Midnight.action,
-                    ),
-                  ),
-                  if (product.isNew || (discount ?? 0) > 0)
-                    PositionedDirectional(
-                      top: MidnightSpace.x2,
-                      start: MidnightSpace.x2,
-                      child: StoreBadge(
-                        isNew: product.isNew,
-                        discountPercent: discount,
+    // Measured live: the card's tap target reached the tree as a nameless
+    // button under a named group, so a reader heard the name and then a
+    // button with nothing to say.
+    return Semantics(
+      button: true,
+      label: 'افتح ${product.name}، ${formatPrice(product.price)}',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Container(
+                      // The palette's own tint, not a grey hole: an item with no
+                      // photo still looks drawn, in the template's colour.
+                      color: Midnight.action.withValues(alpha: 0.06),
+                      child: ContentImage(
+                        imageUrl: product.imageUrl,
+                        iconKey: product.iconKey,
+                        categoryIconKey: categoryIconKey,
+                        color: Midnight.action,
                       ),
                     ),
-                  if (onFavorite != null)
-                    PositionedDirectional(
-                      top: 0,
-                      end: 0,
-                      child: GestureDetector(
-                        key: Key('store_card.heart.${product.id}'),
-                        behavior: HitTestBehavior.opaque,
-                        onTap: onFavorite,
-                        child: SizedBox(
-                          width: 44,
-                          height: 44,
-                          child: Icon(
-                            isFavorite ? Icons.favorite : Icons.favorite_border,
-                            size: 17,
-                            color: isFavorite ? Midnight.action : Midnight.ink,
+                    if (product.isNew || (discount ?? 0) > 0)
+                      PositionedDirectional(
+                        top: MidnightSpace.x2,
+                        start: MidnightSpace.x2,
+                        child: StoreBadge(
+                          isNew: product.isNew,
+                          discountPercent: discount,
+                        ),
+                      ),
+                    if (onFavorite != null)
+                      PositionedDirectional(
+                        top: 0,
+                        end: 0,
+                        child: GestureDetector(
+                          key: Key('store_card.heart.${product.id}'),
+                          behavior: HitTestBehavior.opaque,
+                          onTap: onFavorite,
+                          child: SizedBox(
+                            width: 44,
+                            height: 44,
+                            child: Icon(
+                              isFavorite
+                                  ? Icons.favorite
+                                  : Icons.favorite_border,
+                              size: 17,
+                              color: isFavorite
+                                  ? Midnight.action
+                                  : Midnight.ink,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: MidnightSpace.x2 + 2),
-          Text(
-            product.name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
-          ),
-          const SizedBox(height: MidnightSpace.x1),
-          Row(
-            children: [
-              Text(
-                formatAmount(product.price),
-                style: MidnightType.bodyStrong.copyWith(
-                  color: Midnight.action,
-                  fontFeatures: MidnightType.tabular,
+            const SizedBox(height: MidnightSpace.x2 + 2),
+            Text(
+              product.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
+            ),
+            const SizedBox(height: MidnightSpace.x1),
+            Row(
+              children: [
+                Text(
+                  formatAmount(product.price),
+                  style: MidnightType.bodyStrong.copyWith(
+                    color: Midnight.action,
+                    fontFeatures: MidnightType.tabular,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 3),
-              Text(
-                AppMoney.currency.symbol,
-                style: MidnightType.micro.copyWith(
-                  color: Midnight.muted,
-                  letterSpacing: 0,
-                  fontSize: 11,
+                const SizedBox(width: 3),
+                Text(
+                  AppMoney.currency.symbol,
+                  style: MidnightType.micro.copyWith(
+                    color: Midnight.muted,
+                    letterSpacing: 0,
+                    fontSize: 11,
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

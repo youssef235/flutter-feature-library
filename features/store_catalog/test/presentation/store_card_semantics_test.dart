@@ -77,4 +77,31 @@ void main() {
     );
     handle.dispose();
   });
+
+  testWidgets('a listing card is a button that names its product', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await tester.runAsync(() => cubit.load());
+    final category = cubit.state.home!.categories.first;
+    await tester.runAsync(() => cubit.openCategory(category));
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StoreListingScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    // Measured live on the category listing: the card was a nameless button
+    // under a named group.
+    expect(find.bySemanticsLabel(RegExp('افتح ')), findsWidgets);
+    handle.dispose();
+  });
 }
