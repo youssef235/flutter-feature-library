@@ -208,7 +208,12 @@ class _BranchList extends StatelessWidget {
     final distance = b.distanceKm > 0
         ? 'يبعد ${digits(b.distanceKm.toStringAsFixed(1))} كم'
         : null;
-    return [b.address, if (distance != null) distance].join(' — ');
+    // An address the owner never wrote is left out instead of leaving a
+    // separator with nothing in front of it.
+    return [
+      if (b.address.trim().isNotEmpty) b.address,
+      if (distance != null) distance,
+    ].join(' — ');
   }
 
   @override
@@ -360,7 +365,9 @@ class _SelectedBranchCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            '${sel.address} — يقفل ${sel.closesAt}',
+            sel.address.trim().isEmpty
+                ? 'يقفل ${sel.closesAt}'
+                : '${sel.address} — يقفل ${sel.closesAt}',
             style: TextStyle(fontSize: 11, color: Midnight.muted),
           ),
           const SizedBox(height: 12),

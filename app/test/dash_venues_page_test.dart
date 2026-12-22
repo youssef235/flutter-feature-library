@@ -77,6 +77,7 @@ class _Fake implements BookingAdminApi {
     required String name,
     required String tags,
     required int priceFrom,
+    String? address,
     double? lat,
     double? lon,
   }) async {
@@ -84,6 +85,7 @@ class _Fake implements BookingAdminApi {
       'create:$name:$tags:${lat?.toStringAsFixed(2)}:'
       '${lon?.toStringAsFixed(2)}:$priceFrom',
     );
+    calls.add('create-address:${address ?? ''}');
     final made = BookingVenue(
       id: 'v${items.length + 1}',
       name: name,
@@ -105,10 +107,12 @@ class _Fake implements BookingAdminApi {
     String? name,
     String? tags,
     int? priceFrom,
+    String? address,
     double? lat,
     double? lon,
   }) async {
     calls.add('update:$venueId:$name:$priceFrom');
+    calls.add('update-address:${address ?? 'none'}');
     items = [
       for (final v in items)
         v.id == venueId
@@ -270,9 +274,11 @@ BookingVenue _venue({
   String id = 'v1',
   String name = 'فرع المهندسين',
   String tags = 'موقف',
+  String address = '',
   double km = 2.5,
   int price = 100,
 }) => BookingVenue(
+  address: address,
   id: id,
   name: name,
   tags: tags,
@@ -317,6 +323,27 @@ void main() {
     expect(find.text('فرع الدقي'), findsOneWidget);
   });
 
+  testWidgets('the address the owner types reaches the server', (
+    tester,
+  ) async {
+    final api = _Fake(const []);
+    await tester.pumpWidget(_page(api));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('venue.add')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('venue.field.name')), 'فرع الدقي');
+    await tester.enterText(
+      find.byKey(const Key('venue.field.address')),
+      '١٢ ش التحرير',
+    );
+    await tester.enterText(find.byKey(const Key('venue.field.price')), '80');
+    await tester.tap(find.byKey(const Key('venue.save')));
+    await tester.pumpAndSettle();
+
+    expect(api.calls, contains('create-address:١٢ ش التحرير'));
+  });
+
   testWidgets('a venue with no pin is saved with no coordinates', (
     tester,
   ) async {
@@ -350,6 +377,38 @@ void main() {
 
     expect(api.calls, contains('update:v1:فرع المهندسين:120'));
     expect(find.text('موقف · من غير موقع على الخريطة · من ١٢٠ ج'), findsOneWidget);
+  });
+
+  testWidgets('editing without touching the address leaves it out of the body', (
+    tester,
+  ) async {
+    final api = _Fake([_venue()]);
+    await tester.pumpWidget(_page(api));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('venue.edit.v1')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('venue.field.price')), '120');
+    await tester.tap(find.byKey(const Key('venue.save')));
+    await tester.pumpAndSettle();
+
+    expect(api.calls, contains('update-address:none'));
+  });
+
+  testWidgets('clearing the address sends an empty value on purpose', (
+    tester,
+  ) async {
+    final api = _Fake([_venue(address: '١٢ ش التحرير')]);
+    await tester.pumpWidget(_page(api));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('venue.edit.v1')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('venue.field.address')), '');
+    await tester.tap(find.byKey(const Key('venue.save')));
+    await tester.pumpAndSettle();
+
+    expect(api.calls, contains('update-address:'));
   });
 
   testWidgets('deleting asks first, then removes the row', (tester) async {

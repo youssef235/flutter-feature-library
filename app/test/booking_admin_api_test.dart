@@ -125,6 +125,26 @@ void main() {
     });
   });
 
+  test('creating a venue sends the address it was given', () async {
+    reply = {'id': 'v3', 'name': 'فرع الدقي', 'position': 3};
+    status = 201;
+    await api.createVenue(
+      'app-1',
+      name: 'فرع الدقي',
+      tags: 'موقف',
+      address: '١٢ ش التحرير',
+      priceFrom: 80,
+    );
+    expect(jsonDecode(bodies.single)['address'], '١٢ ش التحرير');
+  });
+
+  test('a venue without an address sends no address key', () async {
+    reply = {'id': 'v4', 'name': 'فرع', 'position': 4};
+    status = 201;
+    await api.createVenue('app-1', name: 'فرع', tags: '', priceFrom: 50);
+    expect(jsonDecode(bodies.single).containsKey('address'), isFalse);
+  });
+
   test('a partial venue update sends only what changed', () async {
     reply = {'id': 'v1', 'name': 'فرع المهندسين', 'position': 1};
     await api.updateVenue('app-1', 'v1', priceFrom: 120);

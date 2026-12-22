@@ -137,6 +137,7 @@ class _Fake implements BookingAdminApi {
     required String name,
     required String tags,
     required int priceFrom,
+    String? address,
     double? lat,
     double? lon,
   }) async => BookingVenue(
@@ -157,6 +158,7 @@ class _Fake implements BookingAdminApi {
     String? name,
     String? tags,
     int? priceFrom,
+    String? address,
     double? lat,
     double? lon,
   }) async => BookingVenue(
