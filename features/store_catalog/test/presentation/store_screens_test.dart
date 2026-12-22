@@ -146,6 +146,29 @@ void main() {
     expect(find.text('وصل حديثًا'), findsOneWidget);
   });
 
+  testWidgets('the search bar is a named button, not bare text', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.runAsync(() => cubit.load());
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StoreHomeScreen(config: StoreCatalogConfig()),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    // Measured live: the search bar was plain text inside the header group,
+    // with no role, so a reader could not tell it opens the search.
+    expect(find.bySemanticsLabel(RegExp('ابحث في المتجر')), findsWidgets);
+    handle.dispose();
+  });
+
   testWidgets('the product heart says what it does and its state', (
     tester,
   ) async {

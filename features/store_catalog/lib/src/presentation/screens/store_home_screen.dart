@@ -467,11 +467,17 @@ class _Bar extends StatelessWidget {
             ),
           ),
           const SizedBox(height: MidnightSpace.x2),
-          GestureDetector(
-            key: const Key('home.search'),
-            behavior: HitTestBehavior.opaque,
-            onTap: onSearch,
-            child: Container(
+          // Measured live: the search bar reached the tree as plain text
+          // inside the header group — no role, no hint that it opens search,
+          // so a reader could not find it. The clinic's is a named button.
+          Semantics(
+            button: true,
+            label: 'ابحث في المتجر',
+            child: GestureDetector(
+              key: const Key('home.search'),
+              behavior: HitTestBehavior.opaque,
+              onTap: onSearch,
+              child: Container(
               height: 44,
               padding: const EdgeInsets.symmetric(horizontal: 14),
               decoration: BoxDecoration(
@@ -489,6 +495,7 @@ class _Bar extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
               ),
             ),
           ),
