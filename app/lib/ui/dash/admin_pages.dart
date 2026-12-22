@@ -1139,10 +1139,13 @@ class _DashReviewsAdminPageState extends State<DashReviewsAdminPage> {
         else ...[
           OwnerTable(
             t: t,
-            headers: const [
+            // The tip column belongs to a booking: a store review carries no
+            // tip, so an always-on column was an empty «البقشيش» on every
+            // store row. It appears when one row really has a tip.
+            headers: [
               (3, 'صاحب التقييم'),
               (2, 'النجوم'),
-              (2, 'البقشيش'),
+              if (_items.any((r) => r.tipEgp > 0)) (2, 'البقشيش'),
               (4, 'التقييم'),
               (3, 'التاريخ'),
               (4, 'الرد'),
@@ -1165,19 +1168,26 @@ class _DashReviewsAdminPageState extends State<DashReviewsAdminPage> {
                           : '${dashDigits('${r.stars}')} من ٥',
                       flex: 2,
                     ),
-                    ownerCell(
-                      t,
-                      r.tipEgp == 0
-                          ? '—'
-                          : '${dashDigits('${r.tipEgp}')} ج',
-                      flex: 2,
-                    ),
+                    if (_items.any((e) => e.tipEgp > 0))
+                      ownerCell(
+                        t,
+                        r.tipEgp == 0
+                            ? '—'
+                            : '${dashDigits('${r.tipEgp}')} ج',
+                        flex: 2,
+                      ),
                     ownerCell(
                       t,
                       orDash(r.comment),
                       flex: 4,
                     ),
-                    ownerCell(t, dashDayLabel(r.createdAt), flex: 3),
+                    // A store review has no instant stored: the server sends
+                    // «ago» in words, and a booking review keeps its date.
+                    ownerCell(
+                      t,
+                      orDash(r.ago.isNotEmpty ? r.ago : dashDayLabel(r.createdAt)),
+                      flex: 3,
+                    ),
                     (
                       4,
                       Align(

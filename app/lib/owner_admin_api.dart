@@ -457,6 +457,12 @@ class OwnerReview {
   /// ISO instant, shown as the server sent it.
   String get createdAt => fields['createdAt'] ?? '';
 
+  /// How long ago, written by the server for a store review. A store review
+  /// has no stored instant (the rows carry none and no migration is coming),
+  /// so the server sends the words instead of a date the dashboard cannot
+  /// build. Empty on a booking review, which keeps its own instant.
+  String get ago => fields['ago'] ?? '';
+
   bool get hidden => fields['hidden'] == 'true';
 
   static OwnerReview fromJson(Map<String, dynamic> j) => OwnerReview({
