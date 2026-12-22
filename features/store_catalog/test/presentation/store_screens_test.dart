@@ -178,6 +178,29 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('each colour swatch says which colour it is', (tester) async {
+    final handle = tester.ensureSemantics();
+    tester.view.physicalSize = const Size(800, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() => cubit.openProduct('sp-air-runner'));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StoreProductScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    // Measured live: the swatches are bare circles in gestures, so the colour
+    // row reached the tree as one nameless button.
+    expect(find.bySemanticsLabel(RegExp('اللون ')), findsWidgets);
+    handle.dispose();
+  });
+
   testWidgets('the quantity steps say what they do', (tester) async {
     final handle = tester.ensureSemantics();
     tester.view.physicalSize = const Size(800, 3000);
