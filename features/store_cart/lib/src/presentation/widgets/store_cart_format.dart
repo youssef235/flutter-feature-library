@@ -1,7 +1,23 @@
 import 'package:app_core/app_core.dart';
 
+import '../../domain/entities/store_cart.dart';
+
 /// The app's digits, from its own language setting.
 String cartArabicDigits(String value) => AppMoney.digits(value);
 
 /// A price in the app's own currency.
 String cartFormatPrice(num price) => AppMoney.price(price);
+
+/// The name a screen reader hears for a cart line: the product plus the
+/// variant it was bought in.
+///
+/// A cart can hold the same product twice — the M and the L are separate
+/// lines — and the two rows then announced the same «احذف تيشيرت أوفرسايز»
+/// button, so a reader could not tell which line they were about to delete.
+String cartSpokenName(StoreCartEntry entry) {
+  final variant = [
+    if (entry.sizeLabel.isNotEmpty) 'مقاس ${entry.sizeLabel}',
+    if (entry.colorLabel.isNotEmpty) entry.colorLabel,
+  ].join(' ');
+  return variant.isEmpty ? entry.name : '${entry.name} $variant';
+}
