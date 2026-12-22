@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../apps_store.dart';
 import '../../store_admin_api.dart';
+import '../build_choices.dart';
 import '../pui.dart';
 import 'shell.dart';
 import 'store_pages.dart';
@@ -226,6 +227,44 @@ class _DashStoreProductsPageState extends State<DashStoreProductsPage> {
           ],
         ),
         const SizedBox(height: 16),
+        // The app the customer opens carries the catalogue of its last build:
+        // an owner who adds a product here sees it in the dashboard and not in
+        // the preview, and nothing told him why. One line and the build
+        // action, right above the list he is editing.
+        if (!widget.app.building)
+          Container(
+            key: const Key('store.build.notice'),
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: t.field,
+              border: Border.all(color: t.line),
+              borderRadius: BorderRadius.circular(2),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.info_outline_rounded, size: 16, color: t.muted),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'التعديلات هنا بتظهر في التطبيق بعد بناء جديد.',
+                    style: t.p(11.5, FontWeight.w500, t.ink),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                PuiButton(
+                  label: 'بناء',
+                  onPressed: _busy
+                      ? null
+                      : () => showBuildSheet(
+                          context,
+                          store: widget.store,
+                          app: widget.app,
+                        ),
+                ),
+              ],
+            ),
+          ),
         // The content pages open before the app is built, so say plainly that a
         // build is running and this edit is not in it.
         if (widget.app.building)
