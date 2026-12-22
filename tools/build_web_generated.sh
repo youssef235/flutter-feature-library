@@ -29,6 +29,15 @@ if [ "$AUTH_MODE" != "app" ]; then
   echo "refusing to build: AUTH_MODE must be app for a generated app (got '$AUTH_MODE'). Without BANNA_AUTH_MODE=app the app signs customers into the platform pool (/api/v1/auth) instead of its own (/api/v1/app-auth/<appId>)." >&2
   exit 1
 fi
+# Keep the base href a directory, whatever the caller passed: a build served
+# under a path needs /path/, and an origin handed in without its slash should
+# not reach --base-href that way. (Relative URLs do resolve correctly against a
+# bare origin - this is hygiene, not a fix for a malformed canvaskit URL: that
+# shape comes from a canvasKitBaseUrl concatenated without its trailing slash,
+# and this bundle never sets one.)
+BASE_HREF="${BASE_HREF:-/}"
+BASE_HREF="${BASE_HREF%/}/"
+
 cd "$ROOT/app"
 rm -rf build/web
 # -t lib/main_generated.dart: the app, not the dashboard that lib/main.dart
@@ -39,7 +48,7 @@ rm -rf build/web
 # engine behind today's app. It also emits precache_manifest.json, which the
 # version check reads instead of guessing filenames.
 flutter build web --release --no-wasm-dry-run --no-web-resources-cdn --web-content-hash -t lib/main_generated.dart \
-  --base-href "${BASE_HREF:-/}" \
+  --base-href "$BASE_HREF" \
   --dart-define=API_BASE_URL="$API" \
   --dart-define=BANNA_AUTH_MODE="$AUTH_MODE" \
   --dart-define=BANNA_APP_ID="$APP_ID" \
