@@ -48,6 +48,19 @@ void main() {
     expect(find.text('اكتب رسالتك...'), findsOneWidget);
   });
 
+  testWidgets('the send square is named for a screen reader', (tester) async {
+    // Measured on the live restaurant template's support chat: the only way
+    // to send was an unnamed «button» beside the field.
+    final handle = tester.ensureSemantics();
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_app(cubit));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('إرسال'), findsOneWidget);
+    handle.dispose();
+  });
+
   testWidgets('tapping a quick reply sends it and shows the reply bubble', (
     tester,
   ) async {
