@@ -305,22 +305,34 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      GestureDetector(
-                        key: const Key('send_button'),
+                      // Sending is this one square: with no name on the node a
+                      // screen reader announces a bare «زر» and the customer
+                      // cannot tell it from the text field beside it.
+                      Semantics(
+                        label: 'إرسال',
+                        button: true,
+                        enabled: !state.sending,
                         onTap: state.sending
                             ? null
                             : () => _send(cubit, _controller.text),
-                        child: Container(
-                          width: 48,
-                          height: 48,
-                          decoration: BoxDecoration(
-                            color: Midnight.action,
-                            borderRadius: BorderRadius.circular(2),
-                          ),
-                          child: Icon(
-                            Icons.send_outlined,
-                            size: 20,
-                            color: Midnight.bg,
+                        excludeSemantics: true,
+                        child: GestureDetector(
+                          key: const Key('send_button'),
+                          onTap: state.sending
+                              ? null
+                              : () => _send(cubit, _controller.text),
+                          child: Container(
+                            width: 48,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              color: Midnight.action,
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                            child: Icon(
+                              Icons.send_outlined,
+                              size: 20,
+                              color: Midnight.bg,
+                            ),
                           ),
                         ),
                       ),
