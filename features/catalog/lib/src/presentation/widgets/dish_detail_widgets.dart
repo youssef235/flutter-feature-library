@@ -242,27 +242,27 @@ class AddToCartBar extends StatelessWidget {
     // could not tell «زوّد» from «قلّل».
     Widget step(Key key, IconData icon, String label, VoidCallback onTap) =>
         Semantics(
-      button: true,
-      label: label,
-      onTap: onTap,
-      excludeSemantics: true,
-      child: GestureDetector(
-      key: key,
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Container(
-        width: 22,
-        height: 22,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: Midnight.glass2,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: Midnight.line),
-        ),
-        child: Icon(icon, size: 12, color: Midnight.ink),
-      ),
-      ),
-    );
+          button: true,
+          label: label,
+          onTap: onTap,
+          excludeSemantics: true,
+          child: GestureDetector(
+            key: key,
+            behavior: HitTestBehavior.opaque,
+            onTap: onTap,
+            child: Container(
+              width: 22,
+              height: 22,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: Midnight.glass2,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Midnight.line),
+              ),
+              child: Icon(icon, size: 12, color: Midnight.ink),
+            ),
+          ),
+        );
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
       child: Row(
@@ -275,32 +275,32 @@ class AddToCartBar extends StatelessWidget {
               border: Border.all(color: Midnight.line),
             ),
             child: Row(
-            children: [
-              step(
-                const Key('catalog.quantity.plus'),
-                Icons.add,
-                'زوّد الكمية',
-                () => onQuantityChanged(selection.quantity + 1),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 13),
-                child: Text(
-                  catalogDigits('${selection.quantity}'),
-                  style: MidnightType.bodyStrong.copyWith(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
-                    color: Midnight.ink,
-                    fontFeatures: MidnightType.tabular,
+              children: [
+                step(
+                  const Key('catalog.quantity.plus'),
+                  Icons.add,
+                  'زوّد الكمية',
+                  () => onQuantityChanged(selection.quantity + 1),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 13),
+                  child: Text(
+                    catalogDigits('${selection.quantity}'),
+                    style: MidnightType.bodyStrong.copyWith(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      color: Midnight.ink,
+                      fontFeatures: MidnightType.tabular,
+                    ),
                   ),
                 ),
-              ),
-              step(
-                const Key('catalog.quantity.minus'),
-                Icons.remove,
-                'قلّل الكمية',
-                () => onQuantityChanged(selection.quantity - 1),
-              ),
-            ],
+                step(
+                  const Key('catalog.quantity.minus'),
+                  Icons.remove,
+                  'قلّل الكمية',
+                  () => onQuantityChanged(selection.quantity - 1),
+                ),
+              ],
             ),
           ),
           const SizedBox(width: 12),
@@ -321,10 +321,18 @@ class AddToCartBar extends StatelessWidget {
                     child: SizedBox(
                       height: 48,
                       child: Center(
-                        child: Text(
-                          'إضافة للسلة — ${catalogPrice(selection.totalPrice)}',
-                          style: MidnightType.bodyStrong.copyWith(
-                            color: Midnight.bg,
+                        // The dish's name belongs in the button: measured live
+                        // it read «إضافة للسلة — ٦٥ ج.م» with no dish in it.
+                        child: Semantics(
+                          label:
+                              'ضيف ${selection.item.name} للسلة — ${catalogPrice(selection.totalPrice)}',
+                          child: ExcludeSemantics(
+                            child: Text(
+                              'إضافة للسلة — ${catalogPrice(selection.totalPrice)}',
+                              style: MidnightType.bodyStrong.copyWith(
+                                color: Midnight.bg,
+                              ),
+                            ),
                           ),
                         ),
                       ),
