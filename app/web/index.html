@@ -157,6 +157,13 @@
         window.__bootStuck = why;
         diag(why);
       }
+      // The line under the message is for us, not for a customer: it reads as
+      // a broken build on a phone. It stays on screen only when the URL asks
+      // for it (?debug=1) or when the page is a preview; everywhere else it
+      // goes to the console.
+      var DEBUG = /[?&]debug=1/.test(location.search + location.hash);
+      var IN_PREVIEW = location.hash.indexOf('/preview-embed/') > -1;
+
       // What the engine actually managed to pull down, from the browser's own
       // timing list: no need to instrument the loader.
       function diag(why) {
@@ -177,7 +184,9 @@
         } catch (e) {}
         var secs = Math.round((performance.now() - window.__splashPaintedAt) / 100) / 10;
         var got = bytes ? (Math.round(bytes / 1048576 * 10) / 10) + 'MB' : '0MB';
-        d.textContent = 'diag ' + code + ' · ' + secs + 's · engine ' + got;
+        var line = 'diag ' + code + ' · ' + secs + 's · engine ' + got;
+        if (DEBUG || IN_PREVIEW) d.textContent = line;
+        try { console.info('[boot] ' + line); } catch (e) {}
       }
       // A script that throws is recorded, not shown: an extension, a service
       // worker or one bad chunk used to replace a page that was about to draw
