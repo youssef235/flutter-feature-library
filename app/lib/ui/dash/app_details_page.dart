@@ -976,6 +976,26 @@ class _BrowserPreviewState extends State<_BrowserPreview> {
     });
   }
 
+  /// The embed address this app's own preview lives at, built here rather
+  /// than asked for: the same route the dashboard's iframe uses, with the
+  /// app's id and the features it really has. Null when the app's template is
+  /// not one the preview knows, so nothing is offered that cannot open.
+  String? _ownPreviewUrl() {
+    final templateId = widget.app.templateId;
+    if (EmbedRoute.templateIdFor('tpl-$templateId') == null) return null;
+    final path = EmbedRoute.urlForLook(
+      templateId,
+      features: widget.app.components,
+      appId: widget.app.id,
+    );
+    // `Uri.base.origin` throws off the web (a file: base in tests and on a
+    // device), and only the browser preview needs an absolute address: the
+    // path alone is what the dashboard's own origin resolves.
+    final base = Uri.base;
+    final web = base.scheme == 'http' || base.scheme == 'https';
+    return web ? '${base.origin}$path' : path;
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = widget.t;
@@ -984,7 +1004,17 @@ class _BrowserPreviewState extends State<_BrowserPreview> {
           style: t.p(11, FontWeight.w400, t.muted));
     }
     final preview = _preview;
-    if (preview == null || !preview.available || preview.url.isEmpty) {
+    final served = preview != null && preview.available ? preview.url : '';
+    // The server answers «متاحة» only for the apps it knows how to serve. An
+    // app composed from more than one family got «غير متاحة» and no way to see
+    // itself: measured live on a blank app with a store catalog, a menu and
+    // bookings picked, the dashboard offered nothing while the same embed URL
+    // typed by hand opened with its tabs and its data. The embed route takes
+    // any app id and any feature list (an open template accepts what the app
+    // really has), so the platform builds that address itself instead of
+    // telling the owner his app cannot be seen.
+    final url = served.isNotEmpty ? served : _ownPreviewUrl();
+    if (url == null || url.isEmpty) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1005,7 +1035,7 @@ class _BrowserPreviewState extends State<_BrowserPreview> {
         t,
         key: const Key('preview.open'),
         label: 'معاينة في المتصفح',
-        onTap: () => launchUrl(Uri.parse(preview.url)),
+        onTap: () => launchUrl(Uri.parse(url)),
       ),
     );
   }

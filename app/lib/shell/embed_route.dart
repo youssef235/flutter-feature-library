@@ -165,7 +165,11 @@ class EmbedRoute {
   /// [raw] ids reduced to the ones the template [templateId] really has, in
   /// order and without repeats. Null when nothing valid is left. Used for
   /// both directions (the parent building the URL, the iframe reading it).
-  static List<String>? validFeatures(String templateId, Iterable<String> raw) {
+  static List<String>? validFeatures(
+    String templateId,
+    Iterable<String> raw, {
+    bool ownApp = false,
+  }) {
     final preset = Presets.byId(templateId);
     if (preset == null) return null;
     // The template's own components and the platform basics every template
@@ -183,10 +187,18 @@ class EmbedRoute {
     // has. What it shows is still decided by the composition closure, and an
     // id nothing provides has no routes to draw.
     final open = preset.openComponents;
+    // A real app (`?a=<appId>`) may be composed from more than one family: a
+    // store catalog and a menu and bookings in the same app. Its preview has
+    // to take every feature the app really has, whatever the template's own
+    // component list says, or an app the owner built shows him less than he
+    // picked. Measured live: a blank app with three families picked opened
+    // fine once its features were kept, and the dashboard offered no preview
+    // at all while they were dropped.
+    final anyOwned = open || ownApp;
     final out = <String>[];
     for (final id in raw) {
       if (_featureId.hasMatch(id) &&
-          (open || allowed.contains(id)) &&
+          (anyOwned || allowed.contains(id)) &&
           !out.contains(id)) {
         out.add(id);
       }
@@ -263,7 +275,11 @@ class EmbedRoute {
         authPreview = query['screen']?.trim() == 'login';
         final list = query['f'];
         if (list != null) {
-          features = validFeatures(templateId, list.split(',').take(60));
+          features = validFeatures(
+            templateId,
+            list.split(',').take(60),
+            ownApp: ownerAppId != null,
+          );
         }
         for (final k in lookKeys.keys) {
           if (k == 'fs') {
@@ -318,8 +334,10 @@ class EmbedRoute {
     String? appId,
     bool authPreview = false,
   }) {
-    final valid = features == null ? null : validFeatures(templateId, features);
     final app = appId != null && _appId.hasMatch(appId) ? appId : null;
+    final valid = features == null
+        ? null
+        : validFeatures(templateId, features, ownApp: app != null);
     final parts = <String>[
       if (app != null) 'a=$app',
       if (valid != null) 'f=${valid.join(',')}',
