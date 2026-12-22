@@ -1256,14 +1256,20 @@ class _ProductCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(
-                      height: 36,
-                      child: Text(
-                        product.name,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: MidnightType.cardName.copyWith(
-                          color: Midnight.ink,
+                    // The card's own label already carries the name and the
+                    // price. Measured live, the rows below were merged into it
+                    // too and a reader heard «ساعة لونا كلاسيك · ٢٬٨٩٩ ج.م»
+                    // twice over.
+                    ExcludeSemantics(
+                      child: SizedBox(
+                        height: 36,
+                        child: Text(
+                          product.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: MidnightType.cardName.copyWith(
+                            color: Midnight.ink,
+                          ),
                         ),
                       ),
                     ),
@@ -1303,39 +1309,41 @@ class _ProductCard extends StatelessWidget {
                       ),
                     ],
                     const SizedBox(height: 5),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          formatAmount(product.price),
-                          style: MidnightType.price.copyWith(
-                            color: Midnight.action,
-                            fontFeatures: MidnightType.tabular,
-                          ),
-                        ),
-                        const SizedBox(width: 3),
-                        Text(
-                          AppMoney.currency.symbol,
-                          style: MidnightType.badge.copyWith(
-                            fontWeight: FontWeight.w500,
-                            color: Midnight.brandText,
-                          ),
-                        ),
-                        if (hasDiscount) ...[
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              formatAmount(oldPrice),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: MidnightType.meta.copyWith(
-                                color: Midnight.muted,
-                                decoration: TextDecoration.lineThrough,
-                              ),
+                    ExcludeSemantics(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            formatAmount(product.price),
+                            style: MidnightType.price.copyWith(
+                              color: Midnight.action,
+                              fontFeatures: MidnightType.tabular,
                             ),
                           ),
+                          const SizedBox(width: 3),
+                          Text(
+                            AppMoney.currency.symbol,
+                            style: MidnightType.badge.copyWith(
+                              fontWeight: FontWeight.w500,
+                              color: Midnight.brandText,
+                            ),
+                          ),
+                          if (hasDiscount) ...[
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                formatAmount(oldPrice),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: MidnightType.meta.copyWith(
+                                  color: Midnight.muted,
+                                  decoration: TextDecoration.lineThrough,
+                                ),
+                              ),
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ],
                 ),
