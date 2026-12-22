@@ -3,6 +3,7 @@ import 'package:banna_app/connectors/bookings/bookings_branches_book_link.dart';
 import 'package:banna_app/connectors/bookings/bookings_branches_directions_link.dart';
 import 'package:banna_app/connectors/bookings_part.dart';
 import 'package:feature_booking_branches/feature_booking_branches.dart';
+import 'package:feature_booking_catalog/feature_booking_catalog.dart';
 import 'package:feature_booking_search/feature_booking_search.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -64,5 +65,43 @@ void main() {
 
     expect(find.text('البحث'), findsOneWidget);
     expect(search.cubit.state.query, 'صالون إليجانس');
+  });
+
+  testWidgets('with no search feature the tap still opens the catalog', (
+    tester,
+  ) async {
+    final eventBus = EventBus();
+    addTearDown(eventBus.dispose);
+    final branches = BookingBranchesFeature()
+      ..init(FeatureContext(eventBus: eventBus, storage: InMemoryKeyValueStore()));
+    final catalog = BookingCatalogFeature()
+      ..init(FeatureContext(eventBus: eventBus, storage: InMemoryKeyValueStore()));
+
+    final navigatorKey = GlobalKey<NavigatorState>();
+    final wiring = BookingsWiring(
+      eventBus: eventBus,
+      features: [branches, catalog],
+      sessionUserId: () => 'guest-user',
+      navigator: () => navigatorKey.currentState,
+    );
+    const BookingsBranchesBookLink().mount(wiring);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorKey: navigatorKey,
+        home: const Scaffold(body: Text('الفروع')),
+        routes: {
+          BookingCatalogFeature.homeRoute: (_) =>
+              const Scaffold(body: Text('الكتالوج')),
+        },
+      ),
+    );
+
+    eventBus.emit(
+      const BookingBranchBookRequested(branchId: 'br-1', branchName: 'صالون'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('الكتالوج'), findsOneWidget);
   });
 }
