@@ -107,17 +107,45 @@ class BookingRemindersScreen extends StatelessWidget {
                                         ],
                                       ),
                                     ),
-                                    Directionality(
-                                      textDirection: TextDirection.ltr,
-                                      child: Transform.scale(
-                                        scale: .8,
-                                        child: Switch(
-                                          value: o.enabled,
-                                          onChanged: (v) =>
-                                              cubit.toggle(userId, o.key, v),
+                                    // No switch on a reminder that is not
+                                    // delivered: a toggle that promises a
+                                    // message nobody gets is the defect.
+                                    if (o.available)
+                                      Directionality(
+                                        textDirection: TextDirection.ltr,
+                                        child: Transform.scale(
+                                          scale: .8,
+                                          child: Switch(
+                                            value: o.enabled,
+                                            onChanged: (v) =>
+                                                cubit.toggle(userId, o.key, v),
+                                          ),
+                                        ),
+                                      )
+                                    else
+                                      Container(
+                                        key: Key('reminder.soon.${o.key}'),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 3,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: Midnight.action.withValues(
+                                            alpha: .12,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            6,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          'قريبًا',
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w800,
+                                            color: Midnight.action,
+                                          ),
                                         ),
                                       ),
-                                    ),
                                   ],
                                 ),
                                 const SizedBox(height: 10),

@@ -6,6 +6,7 @@ final class ReminderOption {
     required this.channel,
     required this.description,
     required this.enabled,
+    this.available = true,
   });
 
   /// dayBefore, twoHours or travelAlert.
@@ -14,6 +15,12 @@ final class ReminderOption {
   final String channel;
   final String description;
   final bool enabled;
+
+  /// Whether the reminder is actually delivered today. A row the server marks
+  /// unavailable (or the app cannot vouch for) is drawn as «قريبًا» with no
+  /// switch: measured live, «تنبيه وقت التحرك» was an ON, tappable switch
+  /// while its own copy said it was not sent yet.
+  final bool available;
 }
 
 /// The settings view (design b9).
