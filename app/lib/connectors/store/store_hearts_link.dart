@@ -14,6 +14,9 @@ final class StoreHeartsLink extends StorePart {
     final catalog = w.feature<StoreCatalogFeature>();
     final favs = w.feature<StoreFavoritesFeature>();
     if (favs == null || catalog == null) return;
+    // The heart appears only now: a store with no favourites screen shows no
+    // heart at all, instead of one that saves into a list nobody can open.
+    catalog.cubit.canFavorite = true;
     // The heart can only be kept for a signed-in customer: the catalog says
     // so out loud instead of flipping and reverting under the finger.
     catalog.cubit.setSignedIn(w.sessionUserId() != null);

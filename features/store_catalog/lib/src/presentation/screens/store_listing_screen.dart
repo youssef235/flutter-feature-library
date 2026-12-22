@@ -22,109 +22,111 @@ class StoreListingScreen extends StatelessWidget {
       color: Midnight.action,
       backgroundColor: Midnight.surface,
       child: MidnightScaffold(
-      tint: MidnightTint.app,
-      child: BlocBuilder<StoreCatalogCubit, StoreCatalogState>(
-        builder: (context, state) {
-          final c = state.listingCategory;
-          final cubit = context.read<StoreCatalogCubit>();
-          Widget body;
-          if (state.listingStatus == StoreCatalogStatus.loading) {
-            body = const Center(child: CircularProgressIndicator());
-          } else if (state.listingStatus == StoreCatalogStatus.failure) {
-            body = ErrorRetry(
-              message: state.errorMessage ?? 'حصل خطأ',
-              onRetry: context.read<StoreCatalogCubit>().retry,
-            );
-          } else {
-            final width = MediaQuery.sizeOf(context).width;
-            final columns = storeGridColumns(width);
-            final inset = AppFrameInsets.forWidth(width, maxWidth: 1120);
-            body = Column(
-              children: [
-                SizedBox(
-                  height: 44,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    padding: EdgeInsets.symmetric(horizontal: inset),
-                    children: [
-                      for (final sort in StoreSort.values)
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(end: 8),
-                          child: GestureDetector(
-                            onTap: () => cubit.changeSort(sort),
-                            child: _SortChip(
-                              label: sort.arabicLabel,
-                              on: state.listingSort == sort,
+        tint: MidnightTint.app,
+        child: BlocBuilder<StoreCatalogCubit, StoreCatalogState>(
+          builder: (context, state) {
+            final c = state.listingCategory;
+            final cubit = context.read<StoreCatalogCubit>();
+            Widget body;
+            if (state.listingStatus == StoreCatalogStatus.loading) {
+              body = const Center(child: CircularProgressIndicator());
+            } else if (state.listingStatus == StoreCatalogStatus.failure) {
+              body = ErrorRetry(
+                message: state.errorMessage ?? 'حصل خطأ',
+                onRetry: context.read<StoreCatalogCubit>().retry,
+              );
+            } else {
+              final width = MediaQuery.sizeOf(context).width;
+              final columns = storeGridColumns(width);
+              final inset = AppFrameInsets.forWidth(width, maxWidth: 1120);
+              body = Column(
+                children: [
+                  SizedBox(
+                    height: 44,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      padding: EdgeInsets.symmetric(horizontal: inset),
+                      children: [
+                        for (final sort in StoreSort.values)
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(end: 8),
+                            child: GestureDetector(
+                              onTap: () => cubit.changeSort(sort),
+                              child: _SortChip(
+                                label: sort.arabicLabel,
+                                on: state.listingSort == sort,
+                              ),
                             ),
                           ),
+                        const _SortChip(
+                          label: 'فلاتر',
+                          on: false,
+                          icon: Icons.tune,
                         ),
-                      const _SortChip(
-                        label: 'فلاتر',
-                        on: false,
-                        icon: Icons.tune,
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: GridView.count(
-                    crossAxisCount: columns,
-                    padding: EdgeInsets.fromLTRB(inset, 12, inset, 20),
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    childAspectRatio: storeGridRatio(columns),
-                    children: [
-                      for (final p in state.listingProducts)
-                        StoreProductCard(
-                          product: p,
-                          isFavorite: state.favoriteIds.contains(p.id),
-                          onFavorite: () {
-                            if (!cubit.toggleFavorite(p)) {
-                              showFavoriteSignInPrompt(
-                                context,
-                                signInRoute: cubit.signInRoute,
-                              );
-                            }
-                          },
-                          onTap: () {
-                            cubit.openProduct(p.id);
-                            Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => BlocProvider.value(
-                                  value: cubit,
-                                  child: const StoreProductScreen(),
+                  Expanded(
+                    child: GridView.count(
+                      crossAxisCount: columns,
+                      padding: EdgeInsets.fromLTRB(inset, 12, inset, 20),
+                      mainAxisSpacing: 12,
+                      crossAxisSpacing: 12,
+                      childAspectRatio: storeGridRatio(columns),
+                      children: [
+                        for (final p in state.listingProducts)
+                          StoreProductCard(
+                            product: p,
+                            isFavorite: state.favoriteIds.contains(p.id),
+                            onFavorite: cubit.canFavorite
+                                ? () {
+                                    if (!cubit.toggleFavorite(p)) {
+                                      showFavoriteSignInPrompt(
+                                        context,
+                                        signInRoute: cubit.signInRoute,
+                                      );
+                                    }
+                                  }
+                                : null,
+                            onTap: () {
+                              cubit.openProduct(p.id);
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => BlocProvider.value(
+                                    value: cubit,
+                                    child: const StoreProductScreen(),
+                                  ),
                                 ),
-                              ),
-                            );
-                          },
-                        ),
-                    ],
+                              );
+                            },
+                          ),
+                      ],
+                    ),
                   ),
+                ],
+              );
+            }
+            return Column(
+              children: [
+                MidnightAppBar(
+                  title: state.listingAll
+                      ? 'كل المنتجات'
+                      : (c?.name ?? 'المنتجات'),
+                  trailing: c == null
+                      ? null
+                      : Text(
+                          '${formatCount(c.productCount)} منتج',
+                          style: MidnightType.micro.copyWith(
+                            color: Midnight.muted,
+                          ),
+                        ),
                 ),
+                Expanded(child: body),
               ],
             );
-          }
-          return Column(
-            children: [
-              MidnightAppBar(
-                title: state.listingAll
-                    ? 'كل المنتجات'
-                    : (c?.name ?? 'المنتجات'),
-                trailing: c == null
-                    ? null
-                    : Text(
-                        '${formatCount(c.productCount)} منتج',
-                        style: MidnightType.micro.copyWith(
-                          color: Midnight.muted,
-                        ),
-                      ),
-              ),
-              Expanded(child: body),
-            ],
-          );
-        },
+          },
+        ),
       ),
-    ),
     );
   }
 }
