@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:banna_app/connectors/store_connector.dart';
+import 'package:banna_app/connectors/store_part.dart';
 import 'package:feature_store_cart/feature_store_cart.dart';
 import 'package:feature_store_catalog/feature_store_catalog.dart';
 import 'package:feature_store_favorites/feature_store_favorites.dart';
@@ -27,6 +28,19 @@ const _placed = StoreOrderPlaced(
   shippingLabel: 'x',
   addressLabel: 'y',
 );
+
+
+/// Records which parts a screen's load touched.
+final class _RecordingPart extends StorePart {
+  _RecordingPart(this.featureId, this.calls);
+
+  @override
+  final String? featureId;
+  final List<String> calls;
+
+  @override
+  void loadFor(StoreWiring w, String uid) => calls.add('$featureId:$uid');
+}
 
 void main() {
   late EventBus bus;
@@ -120,5 +134,26 @@ void main() {
     );
     expect(c.id, 'store');
     expect(c.requires, {'store_catalog'});
+  });
+
+  test('opening the catalog also reads the favourites, so a saved heart comes '
+      'back after a reload', () {
+    final calls = <String>[];
+    final connector = ComposedStoreConnector(
+      eventBus: bus,
+      features: const [],
+      sessionUserId: () => 'u1',
+      parts: [
+        _RecordingPart('store_catalog', calls),
+        _RecordingPart('store_favorites', calls),
+      ],
+    )..mount();
+    calls.clear();
+
+    expect(connector.loadFeature('store_catalog', 'u1'), isTrue);
+    expect(calls, containsAll(<String>[
+      'store_catalog:u1',
+      'store_favorites:u1',
+    ]));
   });
 }

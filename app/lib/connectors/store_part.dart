@@ -102,15 +102,26 @@ class ComposedStoreConnector extends Connector {
     }
   }
 
-  /// Loads one feature's data alone, so a screen pays only for itself.
+  /// Data a screen needs besides its own. The catalog draws its hearts from
+  /// the favourites, so opening the catalog must read them too: measured on
+  /// the live store, a hearted product was saved (POST 200) and came back
+  /// empty after a reload, because the catalog was the only part loaded and
+  /// no /favorites call was ever made again.
+  static const Map<String, List<String>> companions = {
+    'store_catalog': ['store_favorites'],
+  };
+
+  /// Loads one feature's data alone, so a screen pays only for itself - plus
+  /// the companions that screen cannot be right without.
   @override
   bool loadFeature(String featureId, String uid) {
     var matched = false;
+    final wanted = {featureId, ...?companions[featureId]};
     for (final p in parts) {
-      if (p.featureId == featureId) {
-        p.loadFor(_wiring, uid);
-        matched = true;
-      }
+      final id = p.featureId;
+      if (id == null || !wanted.contains(id)) continue;
+      p.loadFor(_wiring, uid);
+      if (id == featureId) matched = true;
     }
     return matched;
   }
