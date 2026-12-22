@@ -13,6 +13,9 @@ final class StoreHeartsLink extends StorePart {
     final catalog = w.feature<StoreCatalogFeature>();
     final favs = w.feature<StoreFavoritesFeature>();
     if (favs == null || catalog == null) return;
+    // The heart can only be kept for a signed-in customer: the catalog says
+    // so out loud instead of flipping and reverting under the finger.
+    catalog.cubit.setSignedIn(w.sessionUserId() != null);
     Set<String> hearted() => {
       for (final f in favs.cubit.state.favorites) f.productId,
     };
@@ -21,6 +24,7 @@ final class StoreHeartsLink extends StorePart {
     });
     w.eventBus.on<StoreFavoriteToggleRequested>().listen((e) async {
       final uid = w.sessionUserId();
+      catalog.cubit.setSignedIn(uid != null);
       if (uid == null) {
         catalog.cubit.setFavoriteIds(hearted());
         return;

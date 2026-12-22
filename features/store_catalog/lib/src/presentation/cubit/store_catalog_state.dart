@@ -23,6 +23,8 @@ final class StoreCatalogState {
     this.searchSort = StoreSort.bestSelling,
     this.errorMessage,
     this.favoriteIds = const {},
+    this.signedIn = true,
+    this.favoritePrompt = 0,
   });
 
   final StoreCatalogStatus status;
@@ -56,6 +58,16 @@ final class StoreCatalogState {
   /// Product ids the signed-in user has hearted (pushed by the host).
   final Set<String> favoriteIds;
 
+  /// Whether a customer is signed in (pushed by the host). A heart can only
+  /// be kept for one, so without it the tap says why instead of flipping
+  /// and reverting under the finger.
+  final bool signedIn;
+
+  /// Counts heart taps made with nobody signed in: the page watches it and
+  /// says «سجّل دخولك الأول». A counter, not a flag, so the second tap says
+  /// it again.
+  final int favoritePrompt;
+
   StoreCatalogState copyWith({
     StoreCatalogStatus? status,
     StoreHome? home,
@@ -74,6 +86,8 @@ final class StoreCatalogState {
     StoreSort? searchSort,
     String? Function()? errorMessage,
     Set<String>? favoriteIds,
+    bool? signedIn,
+    int? favoritePrompt,
   }) => StoreCatalogState(
     status: status ?? this.status,
     home: home ?? this.home,
@@ -92,5 +106,7 @@ final class StoreCatalogState {
     searchSort: searchSort ?? this.searchSort,
     errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
     favoriteIds: favoriteIds ?? this.favoriteIds,
+    signedIn: signedIn ?? this.signedIn,
+    favoritePrompt: favoritePrompt ?? this.favoritePrompt,
   );
 }

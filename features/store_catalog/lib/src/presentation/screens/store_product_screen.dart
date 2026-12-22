@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/store_product.dart';
 import '../cubit/store_catalog_cubit.dart';
 import '../widgets/store_badge.dart';
+import '../widgets/store_sign_in_prompt.dart';
 import '../widgets/store_format.dart';
 
 /// The product page's bottom bar: 12 + 12 of padding around a 48 button.
@@ -238,8 +239,15 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
               child: GestureDetector(
                 key: const Key('store_product.heart'),
                 behavior: HitTestBehavior.opaque,
-                onTap: () =>
-                    context.read<StoreCatalogCubit>().toggleFavorite(p),
+                onTap: () {
+                  final cubit = context.read<StoreCatalogCubit>();
+                  if (!cubit.toggleFavorite(p)) {
+                    showFavoriteSignInPrompt(
+                      context,
+                      signInRoute: cubit.signInRoute,
+                    );
+                  }
+                },
                 child: Container(
                   width: 40,
                   height: 40,
