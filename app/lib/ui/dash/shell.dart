@@ -14,6 +14,7 @@ class Dash {
 
   Color get bg => light ? const Color(0xFFF3F7FF) : const Color(0xFF121110);
   Color get ink => light ? const Color(0xFF0E1220) : const Color(0xFFF4EFE4);
+
   /// Secondary text. Every value here has to clear 4.5:1 on the surface it
   /// sits on, in both modes: the greys are read at 10–12px.
   Color get muted => light ? const Color(0xFF5A647C) : const Color(0xFFB3AA9B);
@@ -82,6 +83,25 @@ String dashDigits(String s) {
 /// is the one.
 String orDash(String v) => v.isEmpty ? '—' : v;
 
+/// A server instant as the dashboard's own stamp: `2026/12/01 20:15`, in
+/// Cairo wall time, and an em dash when there is no instant at all. Three admin
+/// pages each carried a byte-identical copy of this; this is the one.
+String dashStamp(DateTime? at) {
+  if (at == null) return '—';
+  final l = at.toLocal();
+  String two(int v) => v < 10 ? '0$v' : '$v';
+  return dashDigits(
+    '${l.year}/${two(l.month)}/${two(l.day)} ${two(l.hour)}:${two(l.minute)}',
+  );
+}
+
+/// The same stamp for a server ISO instant: anything that is not a parsable
+/// instant reads as the dash, never as a guessed time.
+String dashStampIso(String? iso) {
+  if (iso == null || iso.isEmpty) return '—';
+  return dashStamp(DateTime.tryParse(iso));
+}
+
 /// The day part of an ISO instant, as the server wrote it:
 /// `2026-12-01T20:15:00Z` → `2026-12-01`. Anything that is not an ISO instant
 /// comes back as it arrived (trimmed), or as the dash when it is empty.
@@ -92,8 +112,7 @@ String orDash(String v) => v.isEmpty ? '—' : v;
 /// an owner reads on one of those screens.
 String dashIsoDay(String raw) {
   final s = raw.trim();
-  if (s.length >= 10 &&
-      RegExp(r'^\d{4}-\d{2}-\d{2}').hasMatch(s)) {
+  if (s.length >= 10 && RegExp(r'^\d{4}-\d{2}-\d{2}').hasMatch(s)) {
     return s.substring(0, 10);
   }
   return orDash(s);
@@ -106,8 +125,18 @@ String dashDayLabel(String iso) {
   final d = DateTime.tryParse(iso);
   if (d == null) return orDash(iso);
   const months = [
-    'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
-    'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+    'يناير',
+    'فبراير',
+    'مارس',
+    'أبريل',
+    'مايو',
+    'يونيو',
+    'يوليو',
+    'أغسطس',
+    'سبتمبر',
+    'أكتوبر',
+    'نوفمبر',
+    'ديسمبر',
   ];
   return '${dashDigits('${d.day}')} ${months[d.month - 1]}';
 }
@@ -356,7 +385,8 @@ class DashShell extends StatelessWidget {
     if (store == null) return shell(null);
     return ListenableBuilder(
       listenable: store,
-      builder: (context, _) => shell(store.apps.isEmpty ? null : store.apps.length),
+      builder: (context, _) =>
+          shell(store.apps.isEmpty ? null : store.apps.length),
     );
   }
 }
@@ -598,28 +628,28 @@ class _TopBar extends StatelessWidget {
             onTap: onAccount,
           ),
         ] else ...[
-        for (var i = 0; i < crumbs.length; i++) ...[
-          if (i > 0) const SizedBox(width: 8),
-          Text(
-            crumbs[i],
-            style: t.p(
-              11.5,
-              i == crumbs.length - 1 ? FontWeight.w600 : FontWeight.w400,
-              i == crumbs.length - 1 ? t.ink : t.muted,
+          for (var i = 0; i < crumbs.length; i++) ...[
+            if (i > 0) const SizedBox(width: 8),
+            Text(
+              crumbs[i],
+              style: t.p(
+                11.5,
+                i == crumbs.length - 1 ? FontWeight.w600 : FontWeight.w400,
+                i == crumbs.length - 1 ? t.ink : t.muted,
+              ),
             ),
+            if (i > 0 || i < crumbs.length - 1) const SizedBox(width: 0),
+            // One separator, and one that cannot be misread: a lone chevron at
+            // 11.5px looks like a middot on some screens.
+            if (i < crumbs.length - 1)
+              Text('/', style: t.p(11.5, FontWeight.w400, t.muted)),
+          ],
+          const Spacer(),
+          _Avatar(
+            t,
+            initial: name.isEmpty ? 'ب' : name.characters.first,
+            onTap: onAccount,
           ),
-          if (i > 0 || i < crumbs.length - 1) const SizedBox(width: 0),
-          // One separator, and one that cannot be misread: a lone chevron at
-          // 11.5px looks like a middot on some screens.
-          if (i < crumbs.length - 1)
-            Text('/', style: t.p(11.5, FontWeight.w400, t.muted)),
-        ],
-        const Spacer(),
-        _Avatar(
-          t,
-          initial: name.isEmpty ? 'ب' : name.characters.first,
-          onTap: onAccount,
-        ),
         ],
       ],
     ),
@@ -798,13 +828,20 @@ class DashChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(label, style: t.p(11, FontWeight.w400, active ? Colors.white : t.ink)),
+            Text(
+              label,
+              style: t.p(11, FontWeight.w400, active ? Colors.white : t.ink),
+            ),
             if (count > 0) ...[
               const SizedBox(width: 8),
               Text(
                 dashDigits('$count'),
                 // Full strength, never a faded copy: a counter is text too.
-                style: t.p(11, FontWeight.w400, active ? Colors.white : t.muted),
+                style: t.p(
+                  11,
+                  FontWeight.w400,
+                  active ? Colors.white : t.muted,
+                ),
               ),
             ],
           ],

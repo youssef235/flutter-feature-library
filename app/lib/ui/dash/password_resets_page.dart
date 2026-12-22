@@ -165,7 +165,12 @@ class _DashPasswordResetsPageState extends State<DashPasswordResetsPage> {
     if (_loading) return const Center(child: CircularProgressIndicator());
     final error = _error;
     if (error != null) {
-      return StoreMessage(t: t, text: error, action: 'جرّب تاني', onAction: _load);
+      return StoreMessage(
+        t: t,
+        text: error,
+        action: 'جرّب تاني',
+        onAction: _load,
+      );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -209,59 +214,46 @@ class _DashPasswordResetsPageState extends State<DashPasswordResetsPage> {
     );
   }
 
-  Widget _row(Dash t, PasswordResetRequest item, {required bool last}) =>
-      Container(
-        key: Key('passwordReset.row.${item.userId}'),
-        padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-        decoration: BoxDecoration(
-          border: last ? null : Border(bottom: BorderSide(color: t.line)),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.email.isEmpty ? '—' : item.email,
-                    style: t.p(12.5, FontWeight.w600),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    '${item.statusLabel} · ${_when(item.requestedAt)}',
-                    style: t.p(11, FontWeight.w500, t.muted),
-                  ),
-                ],
-              ),
-            ),
-            if (item.attempts > 0)
+  Widget _row(
+    Dash t,
+    PasswordResetRequest item, {
+    required bool last,
+  }) => Container(
+    key: Key('passwordReset.row.${item.userId}'),
+    padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+    decoration: BoxDecoration(
+      border: last ? null : Border(bottom: BorderSide(color: t.line)),
+    ),
+    child: Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               Text(
-                'محاولات ${dashDigits('${item.attempts}')}',
+                item.email.isEmpty ? '—' : item.email,
+                style: t.p(12.5, FontWeight.w600),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                '${item.statusLabel} · ${dashStampIso(item.requestedAt)}',
                 style: t.p(11, FontWeight.w500, t.muted),
               ),
-            const SizedBox(width: 10),
-            TextButton(
-              key: Key('passwordReset.issue.${item.userId}'),
-              onPressed: _busy || !item.canIssueCode
-                  ? null
-                  : () => _issue(item),
-              child: Text(
-                'اعمل كود',
-                style: t.p(11.5, FontWeight.w600, t.accent),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
-      );
-
-  /// The server sends an ISO instant; the owner reads Cairo wall time.
-  static String _when(String? iso) {
-    if (iso == null || iso.isEmpty) return '—';
-    final at = DateTime.tryParse(iso);
-    if (at == null) return '—';
-    final l = at.toLocal();
-    String two(int v) => v.toString().padLeft(2, '0');
-    return dashDigits('${l.year}/${two(l.month)}/${two(l.day)} '
-        '${two(l.hour)}:${two(l.minute)}');
-  }
+        if (item.attempts > 0)
+          Text(
+            'محاولات ${dashDigits('${item.attempts}')}',
+            style: t.p(11, FontWeight.w500, t.muted),
+          ),
+        const SizedBox(width: 10),
+        TextButton(
+          key: Key('passwordReset.issue.${item.userId}'),
+          onPressed: _busy || !item.canIssueCode ? null : () => _issue(item),
+          child: Text('اعمل كود', style: t.p(11.5, FontWeight.w600, t.accent)),
+        ),
+      ],
+    ),
+  );
 }

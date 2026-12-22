@@ -195,7 +195,12 @@ class _DashSpecialtiesAdminPageState extends State<DashSpecialtiesAdminPage> {
     if (_loading) return const Center(child: CircularProgressIndicator());
     final error = _error;
     if (error != null) {
-      return StoreMessage(t: t, text: error, action: 'جرّب تاني', onAction: _load);
+      return StoreMessage(
+        t: t,
+        text: error,
+        action: 'جرّب تاني',
+        onAction: _load,
+      );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -293,7 +298,10 @@ class _DashSpecialtiesAdminPageState extends State<DashSpecialtiesAdminPage> {
     child: Row(
       children: [
         Expanded(child: Text(item.name, style: t.p(12.5, FontWeight.w600))),
-        Text(dashDigits('${item.position}'), style: t.p(11, FontWeight.w500, t.muted)),
+        Text(
+          dashDigits('${item.position}'),
+          style: t.p(11, FontWeight.w500, t.muted),
+        ),
         const SizedBox(width: 10),
         TextButton(
           key: Key('specialty.rename.${item.id}'),
@@ -552,7 +560,12 @@ class _DashVenuesAdminPageState extends State<DashVenuesAdminPage> {
     if (_loading) return const Center(child: CircularProgressIndicator());
     final error = _error;
     if (error != null) {
-      return StoreMessage(t: t, text: error, action: 'جرّب تاني', onAction: _load);
+      return StoreMessage(
+        t: t,
+        text: error,
+        action: 'جرّب تاني',
+        onAction: _load,
+      );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -633,7 +646,10 @@ class _DashVenuesAdminPageState extends State<DashVenuesAdminPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(v.name.isEmpty ? '—' : v.name, style: t.p(12.5, FontWeight.w600)),
+              Text(
+                v.name.isEmpty ? '—' : v.name,
+                style: t.p(12.5, FontWeight.w600),
+              ),
               const SizedBox(height: 3),
               Text(
                 [
@@ -738,12 +754,16 @@ class _OsmPinPickerState extends State<_OsmPinPicker> {
     final top = _y(_centerLat) - _h / 2;
     final count = 1 << _zoom;
     final tiles = <Widget>[];
-    for (var tx = (left / _tile).floor();
-        tx <= ((left + _w) / _tile).floor();
-        tx++) {
-      for (var ty = (top / _tile).floor();
-          ty <= ((top + _h) / _tile).floor();
-          ty++) {
+    for (
+      var tx = (left / _tile).floor();
+      tx <= ((left + _w) / _tile).floor();
+      tx++
+    ) {
+      for (
+        var ty = (top / _tile).floor();
+        ty <= ((top + _h) / _tile).floor();
+        ty++
+      ) {
         if (ty < 0 || ty >= count) continue;
         final wrapped = ((tx % count) + count) % count;
         tiles.add(
@@ -942,56 +962,60 @@ class _VenueDialogState extends State<_VenueDialog> {
         ),
         content: SingleChildScrollView(
           child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            field('الاسم', _name, key: const Key('venue.field.name')),
-            field('الوسوم', _tags, key: const Key('venue.field.tags')),
-            field('السعر يبدأ من', _price, key: const Key('venue.field.price')),
-            _OsmPinPicker(
-              t: t,
-              lat: _lat,
-              lon: _lon,
-              onPick: (lat, lon) => setState(() {
-                _lat = lat;
-                _lon = lon;
-              }),
-            ),
-            const SizedBox(height: 4),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    _lat == null || _lon == null
-                        ? 'من غير موقع: دوس على الخريطة'
-                        : 'الموقع: ${_lat!.toStringAsFixed(4)}، ${_lon!.toStringAsFixed(4)}',
-                    key: const Key('venue.field.pin'),
-                    style: t.p(11.5, FontWeight.w500, t.muted),
-                  ),
-                ),
-                if (_lat != null)
-                  TextButton(
-                    key: const Key('venue.clear.pin'),
-                    onPressed: () => setState(() {
-                      _lat = null;
-                      _lon = null;
-                    }),
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              field('الاسم', _name, key: const Key('venue.field.name')),
+              field('الوسوم', _tags, key: const Key('venue.field.tags')),
+              field(
+                'السعر يبدأ من',
+                _price,
+                key: const Key('venue.field.price'),
+              ),
+              _OsmPinPicker(
+                t: t,
+                lat: _lat,
+                lon: _lon,
+                onPick: (lat, lon) => setState(() {
+                  _lat = lat;
+                  _lon = lon;
+                }),
+              ),
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  Expanded(
                     child: Text(
-                      'امسح الموقع',
-                      style: t.p(11.5, FontWeight.w600, t.accent),
+                      _lat == null || _lon == null
+                          ? 'من غير موقع: دوس على الخريطة'
+                          : 'الموقع: ${_lat!.toStringAsFixed(4)}، ${_lon!.toStringAsFixed(4)}',
+                      key: const Key('venue.field.pin'),
+                      style: t.p(11.5, FontWeight.w500, t.muted),
                     ),
                   ),
-              ],
-            ),
-            if (_problem != null)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(
-                  _problem!,
-                  key: const Key('venue.dialog.problem'),
-                  style: t.p(11.5, FontWeight.w500, t.accent),
-                ),
+                  if (_lat != null)
+                    TextButton(
+                      key: const Key('venue.clear.pin'),
+                      onPressed: () => setState(() {
+                        _lat = null;
+                        _lon = null;
+                      }),
+                      child: Text(
+                        'امسح الموقع',
+                        style: t.p(11.5, FontWeight.w600, t.accent),
+                      ),
+                    ),
+                ],
               ),
-          ],
+              if (_problem != null)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    _problem!,
+                    key: const Key('venue.dialog.problem'),
+                    style: t.p(11.5, FontWeight.w500, t.accent),
+                  ),
+                ),
+            ],
           ),
         ),
         actions: [
@@ -1086,14 +1110,14 @@ class _DashServicesAdminPageState extends State<DashServicesAdminPage> {
     for (final v in _venues) {
       if (v.id == id) return v.name;
     }
-    return id.isEmpty ? '—' : id;
+    return orDash(id);
   }
 
   String _specialistName(String id) {
     for (final s in _specialists) {
       if (s.id == id) return s.name;
     }
-    return id.isEmpty ? '—' : id;
+    return orDash(id);
   }
 
   Future<void> _add() async {
@@ -1228,7 +1252,12 @@ class _DashServicesAdminPageState extends State<DashServicesAdminPage> {
     if (_loading) return const Center(child: CircularProgressIndicator());
     final error = _error;
     if (error != null) {
-      return StoreMessage(t: t, text: error, action: 'جرّب تاني', onAction: _load);
+      return StoreMessage(
+        t: t,
+        text: error,
+        action: 'جرّب تاني',
+        onAction: _load,
+      );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1495,7 +1524,10 @@ class _ServiceDialogState extends State<_ServiceDialog> {
         ),
         items: [
           for (final (id, name) in options)
-            DropdownMenuItem(value: id, child: Text(name, style: t.p(13))),
+            DropdownMenuItem(
+              value: id,
+              child: Text(name, style: t.p(13)),
+            ),
         ],
         onChanged: onChanged,
       ),
@@ -1512,7 +1544,11 @@ class _ServiceDialogState extends State<_ServiceDialog> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              field('اسم الخدمة', _title, key: const Key('service.field.title')),
+              field(
+                'اسم الخدمة',
+                _title,
+                key: const Key('service.field.title'),
+              ),
               picker(
                 'الفرع',
                 _venueId,
@@ -1530,8 +1566,16 @@ class _ServiceDialogState extends State<_ServiceDialog> {
                 (s) => setState(() => _specialistId = s ?? ''),
                 const Key('service.field.specialist'),
               ),
-              field('السعر يبدأ من', _price, key: const Key('service.field.price')),
-              field('المدة بالدقايق', _duration, key: const Key('service.field.minutes')),
+              field(
+                'السعر يبدأ من',
+                _price,
+                key: const Key('service.field.price'),
+              ),
+              field(
+                'المدة بالدقايق',
+                _duration,
+                key: const Key('service.field.minutes'),
+              ),
               field(
                 'الوصف',
                 _description,
@@ -1644,14 +1688,14 @@ class _DashSpecialistsAdminPageState extends State<DashSpecialistsAdminPage> {
     for (final v in _venues) {
       if (v.id == id) return v.name;
     }
-    return id.isEmpty ? '—' : id;
+    return orDash(id);
   }
 
   String _specialtyName(String id) {
     for (final s in _specialties) {
       if (s.id == id) return s.name;
     }
-    return id.isEmpty ? '—' : id;
+    return orDash(id);
   }
 
   Future<void> _add() async {
@@ -1662,9 +1706,7 @@ class _DashSpecialistsAdminPageState extends State<DashSpecialistsAdminPage> {
       return;
     }
     if (_specialties.isEmpty) {
-      setState(
-        () => _notice = 'زوّد تخصص الأول، الأخصائي لازم يتربط بتخصص.',
-      );
+      setState(() => _notice = 'زوّد تخصص الأول، الأخصائي لازم يتربط بتخصص.');
       return;
     }
     final draft = await showDialog<_SpecialistDraft>(
@@ -1790,7 +1832,12 @@ class _DashSpecialistsAdminPageState extends State<DashSpecialistsAdminPage> {
     if (_loading) return const Center(child: CircularProgressIndicator());
     final error = _error;
     if (error != null) {
-      return StoreMessage(t: t, text: error, action: 'جرّب تاني', onAction: _load);
+      return StoreMessage(
+        t: t,
+        text: error,
+        action: 'جرّب تاني',
+        onAction: _load,
+      );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -2046,7 +2093,10 @@ class _SpecialistDialogState extends State<_SpecialistDialog> {
         ),
         items: [
           for (final (id, name) in options)
-            DropdownMenuItem(value: id, child: Text(name, style: t.p(13))),
+            DropdownMenuItem(
+              value: id,
+              child: Text(name, style: t.p(13)),
+            ),
         ],
         onChanged: onChanged,
       ),
@@ -2056,12 +2106,19 @@ class _SpecialistDialogState extends State<_SpecialistDialog> {
       textDirection: TextDirection.rtl,
       child: AlertDialog(
         backgroundColor: t.panel,
-        title: Text(from == null ? 'أخصائي جديد' : 'تعديل الأخصائي', style: t.a(16)),
+        title: Text(
+          from == null ? 'أخصائي جديد' : 'تعديل الأخصائي',
+          style: t.a(16),
+        ),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              field('اسم الأخصائي', _name, key: const Key('specialist.field.name')),
+              field(
+                'اسم الأخصائي',
+                _name,
+                key: const Key('specialist.field.name'),
+              ),
               field('المسمى', _title, key: const Key('specialist.field.title')),
               picker(
                 'الفرع',
@@ -2077,7 +2134,11 @@ class _SpecialistDialogState extends State<_SpecialistDialog> {
                 (s) => setState(() => _specialtyId = s ?? _specialtyId),
                 const Key('specialist.field.specialty'),
               ),
-              field('سنين الخبرة', _years, key: const Key('specialist.field.years')),
+              field(
+                'سنين الخبرة',
+                _years,
+                key: const Key('specialist.field.years'),
+              ),
               if (from != null)
                 Align(
                   alignment: AlignmentDirectional.centerStart,
@@ -2243,7 +2304,12 @@ class _DashBookingSettingsPageState extends State<DashBookingSettingsPage> {
     if (_loading) return const Center(child: CircularProgressIndicator());
     final error = _error;
     if (error != null) {
-      return StoreMessage(t: t, text: error, action: 'جرّب تاني', onAction: _load);
+      return StoreMessage(
+        t: t,
+        text: error,
+        action: 'جرّب تاني',
+        onAction: _load,
+      );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -2526,7 +2592,12 @@ class _DashBookingChatsPageState extends State<DashBookingChatsPage> {
     if (_loading) return const Center(child: CircularProgressIndicator());
     final error = _error;
     if (error != null) {
-      return StoreMessage(t: t, text: error, action: 'جرّب تاني', onAction: _load);
+      return StoreMessage(
+        t: t,
+        text: error,
+        action: 'جرّب تاني',
+        onAction: _load,
+      );
     }
     final open = _openUserId;
     return Column(
@@ -2853,7 +2924,12 @@ class _DashBookingRemindersPageState extends State<DashBookingRemindersPage> {
     if (_loading) return const Center(child: CircularProgressIndicator());
     final error = _error;
     if (error != null) {
-      return StoreMessage(t: t, text: error, action: 'جرّب تاني', onAction: _load);
+      return StoreMessage(
+        t: t,
+        text: error,
+        action: 'جرّب تاني',
+        onAction: _load,
+      );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
