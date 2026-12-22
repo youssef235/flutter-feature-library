@@ -557,8 +557,14 @@ Future<void> main() async {
           PreviewSession.userId ??
           (embed != null ? 'preview-customer' : null);
     };
-    storeCatalog.onAddToCart = (product) =>
-        storeCart.cubit.addProduct(productId: product.id, quantity: 1);
+    // A quick-add carries the colour the card shows: the first available
+    // one. Without it the cart line was the bare product name, and the
+    // customer could not see what colour he was buying.
+    storeCatalog.onAddToCart = (product) => storeCart.cubit.addProduct(
+      productId: product.id,
+      quantity: 1,
+      colorLabel: product.colors.firstOrNull ?? '',
+    );
     // The product page's own button gets an answer, not a guess: the toast
     // says «اتضاف» only when the cart really took the line.
     storeCatalog.onAddRequest = (

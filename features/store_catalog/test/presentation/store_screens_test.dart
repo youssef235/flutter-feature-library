@@ -621,15 +621,23 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
+    // A colour is not a blocker: the watch has colours and no sizes, so its
+    // + adds straight away.
+    final coloured = find.byKey(const Key('store_card.add.sp-luna-watch'));
+    expect(coloured, findsOneWidget);
+    await tester.tap(coloured);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(added, ['sp-luna-watch']);
+
     // The sneakers have sizes: their card + must not drop a line the shop
-    // cannot fulfil.
+    // cannot fulfil. Tapped last, so the toast above cannot swallow the tap.
     final sized = find.byKey(const Key('store_card.add.sp-cloud-walk'));
     expect(sized, findsOneWidget);
-
     await tester.tap(sized);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(added, isEmpty);
+    expect(added, ['sp-luna-watch']);
     expect(find.text('اختار المقاس واللون'), findsWidgets);
   });
 }
