@@ -137,6 +137,15 @@ void main() {
     expect(find.byKey(const Key('store_product.back')), findsOneWidget);
   });
 
+  testWidgets('a store with no favourites screen shows no heart', (tester) async {
+    // Measured on the live pharmacy app: it has no favourites feature, and
+    // every card still carried a heart that did nothing when tapped.
+    final handle = tester.ensureSemantics();
+    await pumpHome(tester);
+    expect(find.bySemanticsLabel(RegExp('للمفضلة')), findsNothing);
+    handle.dispose();
+  });
+
   testWidgets('the host word replaces the search hint, and the fallback stays', (
     tester,
   ) async {

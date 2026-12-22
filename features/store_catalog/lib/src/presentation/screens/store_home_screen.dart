@@ -254,6 +254,7 @@ class _StoreHomeScreenState extends State<StoreHomeScreen> {
                         if (!shownIds.contains(p.id)) p,
                     ],
                     favoriteIds: state.favoriteIds,
+                    canFavorite: context.read<StoreCatalogCubit>().canFavorite,
                     onProduct: (p) => _openProduct(context, p.id),
                     onFavorite: (p) {
                       final cubit = context.read<StoreCatalogCubit>();
@@ -300,6 +301,7 @@ class _StoreHomeScreenState extends State<StoreHomeScreen> {
                     onAdd: onAddToCart,
                     products: flash,
                     favoriteIds: state.favoriteIds,
+                    canFavorite: context.read<StoreCatalogCubit>().canFavorite,
                     onProduct: (p) => _openProduct(context, p.id),
                     onFavorite: (p) {
                       final cubit = context.read<StoreCatalogCubit>();
@@ -488,24 +490,24 @@ class _Bar extends StatelessWidget {
               behavior: HitTestBehavior.opaque,
               onTap: onSearch,
               child: Container(
-              height: 44,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              decoration: BoxDecoration(
-                color: Midnight.surface,
-                borderRadius: BorderRadius.circular(MidnightAppRadius.image),
-              ),
-              child: Row(
-                children: [
-                  AppIcon('ui_search', size: 20, color: Midnight.muted),
-                  const SizedBox(width: MidnightSpace.x2),
-                  Text(
-                    searchHint ?? storeSearchHintFallback,
-                    style: MidnightType.searchHint.copyWith(
-                      color: Midnight.muted,
+                height: 44,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                decoration: BoxDecoration(
+                  color: Midnight.surface,
+                  borderRadius: BorderRadius.circular(MidnightAppRadius.image),
+                ),
+                child: Row(
+                  children: [
+                    AppIcon('ui_search', size: 20, color: Midnight.muted),
+                    const SizedBox(width: MidnightSpace.x2),
+                    Text(
+                      searchHint ?? storeSearchHintFallback,
+                      style: MidnightType.searchHint.copyWith(
+                        color: Midnight.muted,
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -899,6 +901,7 @@ class _Rail extends StatelessWidget {
     required this.favoriteIds,
     required this.onProduct,
     required this.onFavorite,
+    required this.canFavorite,
   });
 
   final List<StoreProduct> products;
@@ -911,6 +914,9 @@ class _Rail extends StatelessWidget {
   final Set<String> favoriteIds;
   final void Function(StoreProduct) onProduct;
   final void Function(StoreProduct) onFavorite;
+
+  /// Whether the app has a favourites screen at all.
+  final bool canFavorite;
 
   @override
   Widget build(BuildContext context) {
@@ -934,7 +940,9 @@ class _Rail extends StatelessWidget {
             ),
             isFavorite: favoriteIds.contains(products[i].id),
             onTap: () => onProduct(products[i]),
-            onFavorite: () => onFavorite(products[i]),
+            // The heart appears only when the app has a favourites screen:
+            // otherwise it is a button that does nothing.
+            onFavorite: canFavorite ? () => onFavorite(products[i]) : null,
           ),
         ),
       ),
@@ -963,9 +971,9 @@ VoidCallback? _addFromCard(
   if (!_choosesVariant(p)) return () => onAdd(p);
   return () {
     onProduct(p);
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-      const SnackBar(content: Text('اختار المقاس واللون')),
-    );
+    ScaffoldMessenger.maybeOf(
+      context,
+    )?.showSnackBar(const SnackBar(content: Text('اختار المقاس واللون')));
   };
 }
 
@@ -979,6 +987,7 @@ class _Grid extends StatelessWidget {
     required this.favoriteIds,
     required this.onProduct,
     required this.onFavorite,
+    required this.canFavorite,
   });
 
   final List<StoreProduct> products;
@@ -992,6 +1001,9 @@ class _Grid extends StatelessWidget {
   final Set<String> favoriteIds;
   final void Function(StoreProduct) onProduct;
   final void Function(StoreProduct) onFavorite;
+
+  /// Whether the app has a favourites screen at all.
+  final bool canFavorite;
 
   @override
   Widget build(BuildContext context) {
@@ -1046,7 +1058,8 @@ class _Grid extends StatelessWidget {
                 ),
                 isFavorite: favoriteIds.contains(p.id),
                 onTap: () => onProduct(p),
-                onFavorite: () => onFavorite(p),
+                // No heart without a favourites screen to open.
+                onFavorite: canFavorite ? () => onFavorite(p) : null,
               ),
           ],
         );
@@ -1067,7 +1080,7 @@ class _ProductCard extends StatelessWidget {
     required this.isFavorite,
     this.onAdd,
     required this.onTap,
-    required this.onFavorite,
+    this.onFavorite,
   });
 
   final StoreProduct product;
@@ -1079,7 +1092,11 @@ class _ProductCard extends StatelessWidget {
   /// The host's add-to-cart; null draws no button.
   final VoidCallback? onAdd;
   final VoidCallback onTap;
-  final VoidCallback onFavorite;
+
+  /// Null draws no heart: a store with no favourites screen must not offer a
+  /// heart that saves into a list nobody can open (measured on the pharmacy,
+  /// whose app has no favourites feature — the heart did nothing at all).
+  final VoidCallback? onFavorite;
 
   @override
   Widget build(BuildContext context) {
@@ -1186,44 +1203,45 @@ class _ProductCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                    PositionedDirectional(
-                      top: 8,
-                      start: 8,
-                      child: Semantics(
-                        button: true,
-                        // The product's name rides on the heart: every card's
-                        // heart otherwise announced the same words.
-                        label: isFavorite
-                            ? 'شيل ${product.name} من المفضلة'
-                            : 'ضيف ${product.name} للمفضلة',
-                        excludeSemantics: true,
-                        child: GestureDetector(
-                          key: Key('store_card.heart.${product.id}'),
-                          behavior: HitTestBehavior.opaque,
-                          onTap: onFavorite,
-                          child: Container(
-                            width: 30,
-                            height: 30,
-                            decoration: BoxDecoration(
-                              color: Midnight.surface.withValues(alpha: 0.92),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Center(
-                              child: AppIcon(
-                                isFavorite ? 'ui_heart_filled' : 'ui_heart',
-                                size: 16,
-                                color: isFavorite
-                                    ? Midnight.brandText
-                                    : Midnight.ink,
-                                semanticLabel: isFavorite
-                                    ? 'شيل من المفضلة'
-                                    : 'ضيف للمفضلة',
+                    if (onFavorite != null)
+                      PositionedDirectional(
+                        top: 8,
+                        start: 8,
+                        child: Semantics(
+                          button: true,
+                          // The product's name rides on the heart: every card's
+                          // heart otherwise announced the same words.
+                          label: isFavorite
+                              ? 'شيل ${product.name} من المفضلة'
+                              : 'ضيف ${product.name} للمفضلة',
+                          excludeSemantics: true,
+                          child: GestureDetector(
+                            key: Key('store_card.heart.${product.id}'),
+                            behavior: HitTestBehavior.opaque,
+                            onTap: onFavorite,
+                            child: Container(
+                              width: 30,
+                              height: 30,
+                              decoration: BoxDecoration(
+                                color: Midnight.surface.withValues(alpha: 0.92),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Center(
+                                child: AppIcon(
+                                  isFavorite ? 'ui_heart_filled' : 'ui_heart',
+                                  size: 16,
+                                  color: isFavorite
+                                      ? Midnight.brandText
+                                      : Midnight.ink,
+                                  semanticLabel: isFavorite
+                                      ? 'شيل من المفضلة'
+                                      : 'ضيف للمفضلة',
+                                ),
                               ),
                             ),
                           ),
                         ),
                       ),
-                    ),
                   ],
                 ),
               ),
