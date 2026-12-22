@@ -65,6 +65,11 @@ final class BookingCatalogFeature extends FeatureModule {
     );
   }
 
+  /// False when the app has no profile screen: the home's avatar is then a
+  /// plain avatar, not a button that goes nowhere. The host sets it from the
+  /// composition it built (rule 11: the catalog never asks who else exists).
+  bool profileEnabled = true;
+
   /// Entry point for hosts: loads the home bundle.
   void load() => _cubit.load();
 
@@ -76,6 +81,7 @@ final class BookingCatalogFeature extends FeatureModule {
         config: config,
         userName: userName,
         clock: clock,
+        profileEnabled: profileEnabled,
       ),
     ),
   };

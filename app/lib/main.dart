@@ -516,6 +516,15 @@ Future<void> main() async {
   // The card's add button and the header's count are the host's wiring: the
   // catalog never imports the cart (rule 11). Both stay off when there is no
   // cart feature, so no button is ever drawn that cannot do anything.
+  // The booking home's avatar opens the profile only when this app has one:
+  // measured live on the clinic preview, an app without a profile screen
+  // showed «حسابي» and pressing it did nothing.
+  final bookingCatalog = features
+      .whereType<BookingCatalogFeature>()
+      .firstOrNull;
+  if (bookingCatalog != null) {
+    bookingCatalog.profileEnabled = features.any((f) => f.id == 'profile');
+  }
   final storeCatalog = features.whereType<StoreCatalogFeature>().firstOrNull;
   final storeCart = features.whereType<StoreCartFeature>().firstOrNull;
   if (storeCatalog != null && storeCart != null) {

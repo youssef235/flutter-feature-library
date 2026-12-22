@@ -22,6 +22,7 @@ class BookingHomeScreen extends StatelessWidget {
     required this.config,
     this.userName,
     this.clock,
+    this.profileEnabled = true,
   });
 
   /// Display name for the greeting; null shows a generic greeting.
@@ -32,6 +33,10 @@ class BookingHomeScreen extends StatelessWidget {
   final DateTime Function()? clock;
 
   final BookingCatalogConfig config;
+
+  /// False when the app carries no profile screen: the avatar then stays a
+  /// plain avatar instead of a button that goes nowhere.
+  final bool profileEnabled;
 
   /// The promo CTA (design b1 «احجز دلوقتي»). The banner promises a first
   /// booking, so it opens a real bookable route: the nearest venue's service
@@ -103,9 +108,11 @@ class BookingHomeScreen extends StatelessWidget {
                   _GreetingHeader(
                     userName,
                     now: (clock ?? DateTime.now)(),
-                    onTap: () => context.read<BookingCatalogCubit>().navigate(
-                      BookingNavDestination.profile,
-                    ),
+                    onTap: profileEnabled
+                        ? () => context.read<BookingCatalogCubit>().navigate(
+                            BookingNavDestination.profile,
+                          )
+                        : null,
                   ),
                   const SizedBox(height: 14),
                   _SearchBar(
@@ -480,7 +487,10 @@ class _GreetingHeader extends StatelessWidget {
   });
 
   final ValueListenable<String?>? userName;
-  final VoidCallback onTap;
+
+  /// Null when the app has no profile screen: the avatar is drawn, but it is
+  /// not a button and nothing is promised by pressing it.
+  final VoidCallback? onTap;
   final DateTime now;
 
   @override
@@ -519,11 +529,13 @@ class _GreetingHeader extends StatelessWidget {
         // the reader as one button reading «مساء الخير محتاج تحجز إيه
         // النهاردة؟», with no hint of what pressing it does, because the
         // avatar's tap merged the row's texts into its node. The avatar is its
-        // own boundary and says where it goes.
+        // own boundary and says where it goes — and when the app carries no
+        // profile screen it is no button at all, because measured live it then
+        // announced «حسابي» and went nowhere.
         Semantics(
-          button: true,
+          button: onTap != null,
           container: true,
-          label: 'حسابي',
+          label: onTap == null ? null : 'حسابي',
           excludeSemantics: true,
           child: GestureDetector(
             onTap: onTap,
