@@ -46,6 +46,12 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
   /// number at the same moment. Null hides the badge.
   ValueListenable<int>? cartCount;
 
+  /// True only when the host really saves favourites and has a screen to show
+  /// them. Measured on the pharmacy template: the feature is not part of it,
+  /// so the heart flipped nothing and there was no favourites screen — a
+  /// button that promises something nobody can open.
+  bool canFavorite = false;
+
   final StoreCatalogRepository _repository;
   final EventBus _eventBus;
 

@@ -73,21 +73,25 @@ class StoreProductCard extends StatelessWidget {
                       PositionedDirectional(
                         top: 0,
                         end: 0,
-                        child: GestureDetector(
-                          key: Key('store_card.heart.${product.id}'),
-                          behavior: HitTestBehavior.opaque,
-                          onTap: onFavorite,
-                          child: SizedBox(
-                            width: 44,
-                            height: 44,
-                            child: Icon(
-                              isFavorite
-                                  ? Icons.favorite
-                                  : Icons.favorite_border,
-                              size: 17,
-                              color: isFavorite
-                                  ? Midnight.action
-                                  : Midnight.ink,
+                        child: Semantics(
+                          button: true,
+                          label: isFavorite ? 'شيل من المفضلة' : 'ضيف للمفضلة',
+                          child: GestureDetector(
+                            key: Key('store_card.heart.${product.id}'),
+                            behavior: HitTestBehavior.opaque,
+                            onTap: onFavorite,
+                            child: SizedBox(
+                              width: 44,
+                              height: 44,
+                              child: Icon(
+                                isFavorite
+                                    ? Icons.favorite
+                                    : Icons.favorite_border,
+                                size: 17,
+                                color: isFavorite
+                                    ? Midnight.action
+                                    : Midnight.ink,
+                              ),
                             ),
                           ),
                         ),

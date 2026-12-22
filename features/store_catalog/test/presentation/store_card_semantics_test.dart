@@ -104,4 +104,46 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('افتح ')), findsWidgets);
     handle.dispose();
   });
+
+  testWidgets('a store with no favourites screen shows no heart', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await tester.runAsync(() => cubit.load());
+    final category = cubit.state.home!.categories.first;
+    await tester.runAsync(() => cubit.openCategory(category));
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StoreListingScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    // Measured on the pharmacy template: the favourites feature is not part of
+    // it, so the heart flipped nothing and no screen could show the list.
+    expect(cubit.canFavorite, isFalse);
+    expect(find.bySemanticsLabel(RegExp('ضيف للمفضلة')), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('شيل من المفضلة')), findsNothing);
+
+    // With the feature mounted the heart is back, and it says what it does.
+    cubit.canFavorite = true;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StoreListingScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.bySemanticsLabel(RegExp('ضيف للمفضلة')), findsWidgets);
+    handle.dispose();
+  });
 }
