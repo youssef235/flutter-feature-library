@@ -56,7 +56,19 @@ final class BannersFeature extends FeatureModule {
   @override
   Map<String, WidgetBuilder> get routes => {
     stripRoute: (context) => Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(
+        title: Text(title),
+        centerTitle: true,
+        // Flutter's own back button names itself «Back» in English, in an app
+        // that speaks Arabic.
+        leading: Navigator.of(context).canPop()
+            ? IconButton(
+                tooltip: 'رجوع',
+                icon: const Icon(Icons.arrow_back),
+                onPressed: () => Navigator.of(context).maybePop(),
+              )
+            : null,
+      ),
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(16),

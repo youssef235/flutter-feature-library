@@ -26,7 +26,20 @@ class ThemeModeScreen extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        appBar: AppBar(title: const Text('المظهر')),
+        appBar: AppBar(
+          title: const Text('المظهر'),
+          centerTitle: true,
+          // Flutter's own back button names itself «Back» in English, in an
+          // app that speaks Arabic. Measured live: the theme page was the one
+          // screen whose back control said «Back».
+          leading: Navigator.of(context).canPop()
+              ? IconButton(
+                  tooltip: 'رجوع',
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () => Navigator.of(context).maybePop(),
+                )
+              : null,
+        ),
         body: ValueListenableBuilder<AppearanceMode>(
           valueListenable: mode,
           builder: (context, current, _) => ListView(
@@ -40,9 +53,7 @@ class ThemeModeScreen extends StatelessWidget {
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                       side: BorderSide(
-                        color: m == current
-                            ? Midnight.action
-                            : Midnight.line,
+                        color: m == current ? Midnight.action : Midnight.line,
                       ),
                     ),
                     leading: Icon(_labels[m]!.$2, color: Midnight.ink),
@@ -51,10 +62,7 @@ class ThemeModeScreen extends StatelessWidget {
                       style: TextStyle(color: Midnight.ink),
                     ),
                     trailing: m == current
-                        ? Icon(
-                            Icons.check_circle,
-                            color: Midnight.action,
-                          )
+                        ? Icon(Icons.check_circle, color: Midnight.action)
                         : null,
                     onTap: () => onSelect(m),
                   ),
