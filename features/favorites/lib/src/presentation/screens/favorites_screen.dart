@@ -132,17 +132,27 @@ class _FavoriteCard extends StatelessWidget {
                   PositionedDirectional(
                     top: 6,
                     start: 6,
-                    child: GestureDetector(
-                      key: Key('favorites.remove.${item.itemId}'),
+                    // Measured on the live restaurant favourites screen: the
+                    // heart reached the tree as a bare «button» with nothing
+                    // to say, so a reader could not tell what it removes.
+                    child: Semantics(
+                      button: true,
+                      container: true,
+                      label: 'شيل ${item.itemName} من المفضلة',
                       onTap: onRemove,
-                      child: Container(
-                        width: 30,
-                        height: 30,
-                        decoration: BoxDecoration(
-                          color: const Color(0xCC0F172A),
-                          borderRadius: BorderRadius.circular(9),
+                      excludeSemantics: true,
+                      child: GestureDetector(
+                        key: Key('favorites.remove.${item.itemId}'),
+                        onTap: onRemove,
+                        child: Container(
+                          width: 30,
+                          height: 30,
+                          decoration: BoxDecoration(
+                            color: const Color(0xCC0F172A),
+                            borderRadius: BorderRadius.circular(9),
+                          ),
+                          child: Icon(Icons.favorite, size: 15, color: _amber),
                         ),
-                        child: Icon(Icons.favorite, size: 15, color: _amber),
                       ),
                     ),
                   ),
@@ -192,23 +202,32 @@ class _FavoriteCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          GestureDetector(
-            key: Key('favorites.addToCart.${item.itemId}'),
+          // The dish's name belongs in the button: measured live, every card's
+          // button read «أضف للسلة» and named no dish.
+          Semantics(
+            button: true,
+            container: true,
+            label: 'ضيف ${item.itemName} للسلة',
             onTap: onAddToCart,
-            child: Container(
-              alignment: Alignment.center,
-              padding: const EdgeInsets.symmetric(vertical: 11),
-              decoration: BoxDecoration(
-                color: Midnight.glass2,
-                borderRadius: BorderRadius.circular(11),
-                border: Border.all(color: Midnight.line),
-              ),
-              child: Text(
-                'أضف للسلة',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  color: Midnight.ink,
+            excludeSemantics: true,
+            child: GestureDetector(
+              key: Key('favorites.addToCart.${item.itemId}'),
+              onTap: onAddToCart,
+              child: Container(
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(vertical: 11),
+                decoration: BoxDecoration(
+                  color: Midnight.glass2,
+                  borderRadius: BorderRadius.circular(11),
+                  border: Border.all(color: Midnight.line),
+                ),
+                child: Text(
+                  'أضف للسلة',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    color: Midnight.ink,
+                  ),
                 ),
               ),
             ),
