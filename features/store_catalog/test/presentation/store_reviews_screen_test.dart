@@ -14,6 +14,8 @@ void main() {
       repository: FakeStoreCatalogRepository(),
       eventBus: eventBus,
     );
+    // The host of this test has a composer listening for the event.
+    cubit.canWriteReview = true;
   });
 
   tearDown(() => eventBus.dispose());
@@ -47,5 +49,29 @@ void main() {
     await tester.drag(find.byType(ListView).first, const Offset(0, -700));
     await tester.pumpAndSettle();
     expect(find.text('اكتب تقييمك'), findsOneWidget);
+  });
+
+  testWidgets('with no composer behind it the screen shows no dead CTA', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(700, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    cubit.canWriteReview = false;
+    await tester.runAsync(() => cubit.loadFor('sp-air-runner'));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StoreReviewsScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.drag(find.byType(ListView).first, const Offset(0, -700));
+    await tester.pumpAndSettle();
+    // Measured live: nothing in the app listens for StoreReviewWriteRequested,
+    // so the button did nothing at all.
+    expect(find.text('اكتب تقييمك'), findsNothing);
   });
 }

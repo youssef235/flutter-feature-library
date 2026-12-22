@@ -21,6 +21,11 @@ final class StoreReviewsCubit extends Cubit<StoreReviewsState> {
   final StoreCatalogRepository _repository;
   final EventBus _eventBus;
 
+  /// True only when the host has a composer listening for
+  /// [StoreReviewWriteRequested]. The screen hides اكتب تقييمك otherwise: a
+  /// button that emits an event nobody hears is a dead button.
+  bool canWriteReview = false;
+
   Future<void> Function()? _retryLoad;
 
   /// Re-runs the last load that was started; the screen's retry button.
