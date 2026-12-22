@@ -460,7 +460,9 @@ class _DashVenuesAdminPageState extends State<DashVenuesAdminPage> {
         widget.app.id,
         name: draft.name,
         tags: draft.tags,
-        address: draft.address,
+        // A new branch with no address sends none, so the field stays absent
+        // rather than stored as an empty string.
+        address: draft.address.isEmpty ? null : draft.address,
         lat: draft.lat,
         lon: draft.lon,
         priceFrom: draft.priceFrom,
@@ -492,7 +494,10 @@ class _DashVenuesAdminPageState extends State<DashVenuesAdminPage> {
         venue.id,
         name: draft.name,
         tags: draft.tags,
-        address: draft.address,
+        // The server keeps the saved address when the key is absent and
+        // clears it when it arrives empty, so an untouched field stays out of
+        // the body entirely.
+        address: draft.address == venue.address ? null : draft.address,
         lat: draft.lat,
         lon: draft.lon,
         priceFrom: draft.priceFrom,
