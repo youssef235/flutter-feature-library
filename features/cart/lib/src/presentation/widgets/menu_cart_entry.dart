@@ -34,7 +34,15 @@ class MenuCartIcon extends StatelessWidget {
           0,
           (sum, e) => sum + e.quantity,
         );
-        return GestureDetector(
+        // Measured on the live restaurant template: the header's only cart
+        // control reached the tree as a bare «button», so a reader had no way
+        // to know it opens the cart (or how many items are in it).
+        return Semantics(
+          button: true,
+          label: count > 0 ? 'السلة، ${cartDigits('$count')} صنف' : 'السلة',
+          onTap: onOpen,
+          excludeSemantics: true,
+          child: GestureDetector(
           key: const Key('menu.cart'),
           behavior: HitTestBehavior.opaque,
           onTap: onOpen,
@@ -89,6 +97,7 @@ class MenuCartIcon extends StatelessWidget {
                   ),
               ],
             ),
+          ),
           ),
         );
       },

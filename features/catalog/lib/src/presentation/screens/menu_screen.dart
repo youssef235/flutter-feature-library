@@ -634,7 +634,15 @@ class _DishCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final rating = item.rating ?? 0;
     final showStars = showRating && rating >= 0.5;
-    return GestureDetector(
+    // Measured on the live restaurant template: the card reached the tree as
+    // a plain group of text with no button role, so a screen reader could not
+    // open the dish at all. The name lives on the node, the inner heart and
+    // plus keep their own nodes below it.
+    return Semantics(
+      button: true,
+      label: 'افتح ${item.name}',
+      onTap: onTap,
+      child: GestureDetector(
       key: Key('$keyPrefix${item.id}'),
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
@@ -703,7 +711,14 @@ class _DishCard extends StatelessWidget {
                   PositionedDirectional(
                     top: 8,
                     end: 8,
-                    child: GestureDetector(
+                    child: Semantics(
+                      button: true,
+                      label: isFavorite
+                          ? 'شيل ${item.name} من المفضلة'
+                          : 'ضيف ${item.name} للمفضلة',
+                      onTap: onToggleFavorite,
+                      excludeSemantics: true,
+                      child: GestureDetector(
                       key: Key('catalog.cardheart.${item.id}'),
                       onTap: onToggleFavorite,
                       behavior: HitTestBehavior.opaque,
@@ -724,11 +739,17 @@ class _DishCard extends StatelessWidget {
                         ),
                       ),
                     ),
+                    ),
                   ),
                 PositionedDirectional(
                   bottom: 8,
                   start: 8,
-                  child: GestureDetector(
+                  child: Semantics(
+                    button: true,
+                    label: 'ضيف ${item.name} للسلة',
+                    onTap: onTap,
+                    excludeSemantics: true,
+                    child: GestureDetector(
                     key: Key('catalog.add.${item.id}'),
                     onTap: onTap,
                     behavior: HitTestBehavior.opaque,
@@ -747,6 +768,7 @@ class _DishCard extends StatelessWidget {
                         color: Midnight.action,
                       ),
                     ),
+                  ),
                   ),
                 ),
               ],
@@ -788,6 +810,7 @@ class _DishCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }
