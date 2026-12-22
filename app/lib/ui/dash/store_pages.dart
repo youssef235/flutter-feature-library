@@ -512,11 +512,17 @@ class _TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      InkWell(
-        onTap: onBack,
-        child: Padding(
-          padding: const EdgeInsets.all(6),
-          child: Icon(Icons.arrow_forward, size: 20, color: t.muted),
+      // Named: measured on the live owner dashboard, this arrow reached the
+      // accessibility tree as a button with no name at all.
+      Semantics(
+        button: true,
+        label: 'رجوع',
+        child: InkWell(
+          onTap: onBack,
+          child: Padding(
+            padding: const EdgeInsets.all(6),
+            child: Icon(Icons.arrow_forward, size: 20, color: t.muted),
+          ),
         ),
       ),
       const SizedBox(width: 8),
@@ -847,16 +853,23 @@ class StoreField extends StatelessWidget {
           borderRadius: BorderRadius.circular(2),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-        child: TextField(
-          controller: controller,
-          maxLines: multiline ? 4 : 1,
-          keyboardType: keyboard,
-          style: t.p(12.5, FontWeight.w400, t.ink),
-          decoration: InputDecoration(
-            border: InputBorder.none,
-            isDense: true,
-            hintText: hint,
-            hintStyle: t.p(12, FontWeight.w400, t.muted),
+        // The label above is drawn text, not the field's own: without this a
+        // screen reader met a bare «textbox» and could not tell the coupon's
+        // code from its title, or the notification's title from its body
+        // (measured on the live owner dashboard).
+        child: Semantics(
+          label: label,
+          child: TextField(
+            controller: controller,
+            maxLines: multiline ? 4 : 1,
+            keyboardType: keyboard,
+            style: t.p(12.5, FontWeight.w400, t.ink),
+            decoration: InputDecoration(
+              border: InputBorder.none,
+              isDense: true,
+              hintText: hint,
+              hintStyle: t.p(12, FontWeight.w400, t.muted),
+            ),
           ),
         ),
       ),
