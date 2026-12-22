@@ -75,6 +75,18 @@ void main() {
     expect(find.textContaining('تقدر تطلب الإرجاع'), findsOneWidget);
   });
 
+  testWidgets('the send square is named for a screen reader', (tester) async {
+    // Measured on the live store app's «الدعم» screen: the tree held a bare
+    // «button» between the quick replies and the field, so a reader could not
+    // tell the send square from the input beside it.
+    final handle = tester.ensureSemantics();
+    await tester.runAsync(() => cubit.loadFor('u1'));
+    await pumpIt(tester);
+    await tester.pump();
+    expect(find.bySemanticsLabel('إرسال'), findsOneWidget);
+    handle.dispose();
+  });
+
   testWidgets('quick_replies_enabled: no hides the chips row', (tester) async {
     await tester.runAsync(() => cubit.loadFor('u1'));
     await pumpIt(
