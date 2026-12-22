@@ -42,13 +42,6 @@
        Opening the connection early costs nothing and saves a TLS round trip on
        a phone network. -->
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-
-  <!-- The bundle is the biggest single file the first screen waits for. The
-       loader asks for it after the page paints; asking for it here starts the
-       download during the same first moments. `crossorigin` matches the
-       loader's own request, so the second ask is a cache hit and not a second
-       download. -->
-  <link rel="preload" as="script" href="main.dart.js" crossorigin>
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="A new Flutter project.">
 
