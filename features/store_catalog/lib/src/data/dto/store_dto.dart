@@ -20,7 +20,9 @@ final class StoreProductDto {
         price: (json['price'] as num).toDouble(),
         oldPrice: (json['oldPrice'] as num?)?.toDouble(),
         discountPercent: (json['discountPercent'] as num?)?.toInt(),
-        rating: (json['rating'] as num).toDouble(),
+        // A product nobody has reviewed yet comes back with no rating at all
+        // once the server stops seeding it: 0, not a crash on the whole page.
+        rating: (json['rating'] as num? ?? 0).toDouble(),
         ratingCount: (json['ratingCount'] as num? ?? 0).toInt(),
         soldCount: (json['soldCount'] as num? ?? 0).toInt(),
         isNew: json['isNew'] as bool? ?? false,

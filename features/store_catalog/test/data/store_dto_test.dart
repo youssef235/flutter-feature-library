@@ -29,6 +29,16 @@ void main() {
     expect(p.isNew, isFalse);
   });
 
+  test('a product with no rating yet parses as zero, not a crash', () {
+    // The backend is moving rating/ratingCount to be computed from
+    // store_reviews; a product nobody reviewed has no number to send, and the
+    // whole product page must still draw «٠ (٠ تقييم)».
+    final json = _product()..remove('rating')..remove('ratingCount');
+    final p = StoreProductDto.fromJson(json).product;
+    expect(p.rating, 0);
+    expect(p.ratingCount, 0);
+  });
+
   test('home DTO parses the full bundle', () {
     final home = StoreHomeDto.fromJson({
       'storeName': 'ستايل هب',
