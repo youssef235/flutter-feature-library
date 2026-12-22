@@ -47,11 +47,41 @@ void main() {
     final semantics = tester.ensureSemantics();
     await pumpHome(tester);
 
-    expect(find.bySemanticsLabel('حسابي'), findsWidgets);
+    // The nav bar's «حسابي» tab plus the avatar's own button.
+    expect(find.bySemanticsLabel('حسابي'), findsNWidgets(2));
     final greeting = tester.getSemantics(
       find.text('محتاج تحجز إيه النهاردة؟'),
     );
     expect(greeting.flagsCollection.isButton, isFalse);
+    semantics.dispose();
+  });
+
+  testWidgets('without a profile screen the avatar is not a button', (
+    tester,
+  ) async {
+    // Measured live on the clinic preview (no profile feature composed): the
+    // avatar announced «حسابي» and pressing it did nothing at all.
+    final semantics = tester.ensureSemantics();
+    await tester.runAsync(() => cubit.load());
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const BookingHomeScreen(
+            config: BookingCatalogConfig(),
+            profileEnabled: false,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    // The home's own nav bar has a «حسابي» tab; the avatar must not add a
+    // second one when there is no profile screen behind it.
+    expect(find.bySemanticsLabel('حسابي'), findsOneWidget);
+    await tester.tap(find.byType(AppIcon).first, warnIfMissed: false);
+    await tester.pump();
+    expect(requested, isEmpty);
     semantics.dispose();
   });
 
