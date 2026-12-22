@@ -988,8 +988,12 @@ class _BrowserPreviewState extends State<_BrowserPreview> {
       features: widget.app.components,
       appId: widget.app.id,
     );
-    final origin = Uri.base.origin;
-    return origin.isEmpty ? path : '$origin$path';
+    // `Uri.base.origin` throws off the web (a file: base in tests and on a
+    // device), and only the browser preview needs an absolute address: the
+    // path alone is what the dashboard's own origin resolves.
+    final base = Uri.base;
+    final web = base.scheme == 'http' || base.scheme == 'https';
+    return web ? '${base.origin}$path' : path;
   }
 
   @override
