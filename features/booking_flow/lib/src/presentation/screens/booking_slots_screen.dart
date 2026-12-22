@@ -205,14 +205,19 @@ class BookingSlotsScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
+                            // A closed day is closed even when the payload
+                            // still carries its usual slots: measured live on
+                            // the clinic preview, Saturday read «المكان مقفول
+                            // — إجازة أسبوعية» and still offered ١٠:٠٠, ١١:٠٠…
                             if (day == null ||
+                                (day.closed) ||
                                 day.slots.isEmpty ||
                                 allBooked)
                               _NoSlotsNote(
                                 closed: day?.closed ?? false,
                                 allBooked: allBooked,
                               ),
-                            if (day != null) ...[
+                            if (day != null && !day.closed) ...[
                               _SlotSection(
                                 title: 'صباحًا',
                                 period: 'morning',
