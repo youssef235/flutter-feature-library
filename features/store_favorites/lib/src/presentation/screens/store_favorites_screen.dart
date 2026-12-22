@@ -119,120 +119,127 @@ class _FavoriteCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: AspectRatio(
-              aspectRatio: 1,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Container(
-                    color: Midnight.placeholder,
-                    child: ContentImage(
-                      imageUrl: product.imageUrl,
-                      iconKey: product.iconKey,
-                      color: Midnight.muted,
+    // Measured live on the store preview: the row's tap target reached the
+    // tree as a nameless button under a named group, so a reader heard the
+    // product and then a button with nothing to say.
+    return Semantics(
+      button: true,
+      label: 'افتح ${product.name}',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Container(
+                      color: Midnight.placeholder,
+                      child: ContentImage(
+                        imageUrl: product.imageUrl,
+                        iconKey: product.iconKey,
+                        color: Midnight.muted,
+                      ),
+                    ),
+                    PositionedDirectional(
+                      top: 0,
+                      start: 0,
+                      child: GestureDetector(
+                        onTap: removing ? null : onHeart,
+                        behavior: HitTestBehavior.opaque,
+                        child: SizedBox(
+                          width: 44,
+                          height: 44,
+                          child: removing
+                              ? const Padding(
+                                  padding: EdgeInsets.all(14),
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : Icon(
+                                  Icons.favorite,
+                                  color: Midnight.action,
+                                  size: 17,
+                                ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: MidnightSpace.x2 + 2),
+            Text(
+              product.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              product.brand,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: MidnightType.micro.copyWith(color: Midnight.muted),
+            ),
+            const SizedBox(height: MidnightSpace.x2),
+            Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    _price(product.price),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: MidnightType.bodyStrong.copyWith(
+                      color: Midnight.ink,
+                      fontFeatures: MidnightType.tabular,
                     ),
                   ),
-                  PositionedDirectional(
-                    top: 0,
-                    start: 0,
-                    child: GestureDetector(
-                      onTap: removing ? null : onHeart,
-                      behavior: HitTestBehavior.opaque,
-                      child: SizedBox(
-                        width: 44,
-                        height: 44,
-                        child: removing
-                            ? const Padding(
-                                padding: EdgeInsets.all(14),
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : Icon(
-                                Icons.favorite,
-                                color: Midnight.action,
-                                size: 17,
-                              ),
+                ),
+                const Spacer(),
+                // The remove control sits in the card itself: the heart is a
+                // toggle people miss, so the label is the way out of the list.
+                GestureDetector(
+                  onTap: removing ? null : onHeart,
+                  behavior: HitTestBehavior.opaque,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 6,
+                    ),
+                    child: Text(
+                      'مسح',
+                      key: Key('favorite.remove.${product.productId}'),
+                      style: MidnightType.body.copyWith(
+                        fontSize: 11,
+                        color: Midnight.action,
                       ),
                     ),
                   ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: MidnightSpace.x2 + 2),
-          Text(
-            product.name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            product.brand,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: MidnightType.micro.copyWith(color: Midnight.muted),
-          ),
-          const SizedBox(height: MidnightSpace.x2),
-          Row(
-            children: [
-              Flexible(
-                child: Text(
-                  _price(product.price),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: MidnightType.bodyStrong.copyWith(
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  width: 28,
+                  height: 28,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Midnight.line),
+                  ),
+                  child: Icon(
+                    Icons.shopping_cart_outlined,
+                    size: 14,
                     color: Midnight.ink,
-                    fontFeatures: MidnightType.tabular,
                   ),
                 ),
-              ),
-              const Spacer(),
-              // The remove control sits in the card itself: the heart is a
-              // toggle people miss, so the label is the way out of the list.
-              GestureDetector(
-                onTap: removing ? null : onHeart,
-                behavior: HitTestBehavior.opaque,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
-                    vertical: 6,
-                  ),
-                  child: Text(
-                    'مسح',
-                    key: Key('favorite.remove.${product.productId}'),
-                    style: MidnightType.body.copyWith(
-                      fontSize: 11,
-                      color: Midnight.action,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                width: 28,
-                height: 28,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  border: Border.all(color: Midnight.line),
-                ),
-                child: Icon(
-                  Icons.shopping_cart_outlined,
-                  size: 14,
-                  color: Midnight.ink,
-                ),
-              ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
