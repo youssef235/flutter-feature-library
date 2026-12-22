@@ -225,6 +225,10 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
             // gesture, so the product page could not be favourited at all
             // without sight.
             child: Semantics(
+              // `container` keeps this node its own: without it the web
+              // engine merged the switch into the photo slot and reported a
+              // 756x360 focus area over the picture instead of the 40x40 box.
+              container: true,
               button: true,
               toggled: favourite,
               // A stable name with the state carried by toggled: action wording
@@ -395,6 +399,9 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
           children: [
             for (final c in p.colors)
               Semantics(
+                // Own node, own rect: merged, the row reported one full-width
+                // strip instead of a swatch-sized target per colour.
+                container: true,
                 button: true,
                 selected: _color == c,
                 label: 'اللون $c',
