@@ -237,7 +237,16 @@ class AddToCartBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget step(Key key, IconData icon, VoidCallback onTap) => GestureDetector(
+    // Measured on the live restaurant template's dish page: the two squares
+    // beside the quantity reached the tree as bare «button» nodes, so a reader
+    // could not tell «زوّد» from «قلّل».
+    Widget step(Key key, IconData icon, String label, VoidCallback onTap) =>
+        Semantics(
+      button: true,
+      label: label,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: GestureDetector(
       key: key,
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
@@ -251,6 +260,7 @@ class AddToCartBar extends StatelessWidget {
           border: Border.all(color: Midnight.line),
         ),
         child: Icon(icon, size: 12, color: Midnight.ink),
+      ),
       ),
     );
     return Padding(
@@ -269,6 +279,7 @@ class AddToCartBar extends StatelessWidget {
               step(
                 const Key('catalog.quantity.plus'),
                 Icons.add,
+                'زوّد الكمية',
                 () => onQuantityChanged(selection.quantity + 1),
               ),
               Padding(
@@ -286,6 +297,7 @@ class AddToCartBar extends StatelessWidget {
               step(
                 const Key('catalog.quantity.minus'),
                 Icons.remove,
+                'قلّل الكمية',
                 () => onQuantityChanged(selection.quantity - 1),
               ),
             ],

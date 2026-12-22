@@ -111,7 +111,16 @@ class DishDetailScreen extends StatelessWidget {
                           ),
                         ],
                         const Spacer(),
-                        GestureDetector(
+                        Semantics(
+                          button: true,
+                          label: state.favoriteIds.contains(item.id)
+                              ? 'شيل ${item.name} من المفضلة'
+                              : 'ضيف ${item.name} للمفضلة',
+                          onTap: () => context
+                              .read<CatalogCubit>()
+                              .toggleFavorite(item),
+                          excludeSemantics: true,
+                          child: GestureDetector(
                           key: Key('catalog.heart.${item.id}'),
                           onTap: () =>
                               context.read<CatalogCubit>().toggleFavorite(item),
@@ -135,6 +144,7 @@ class DishDetailScreen extends StatelessWidget {
                                   ? Midnight.action
                                   : Midnight.muted,
                             ),
+                          ),
                           ),
                         ),
                       ],
