@@ -158,14 +158,19 @@ class _DashBookingDepositsPageState extends State<DashBookingDepositsPage> {
                 ),
             ],
           ),
-        const SizedBox(height: 12),
-        StorePager(
-          t: t,
-          page: _page,
-          size: widget.pageSize,
-          total: _total,
-          onPage: _load,
-        ),
+        // The pager counts the rows the endpoint returned, not the deposits
+        // on them: with no deposit on this page there is nothing to page
+        // through, and «عرض ١ من ١» over an empty table says the opposite.
+        if (deposits.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          StorePager(
+            t: t,
+            page: _page,
+            size: widget.pageSize,
+            total: _total,
+            onPage: _load,
+          ),
+        ],
       ],
     );
   }
