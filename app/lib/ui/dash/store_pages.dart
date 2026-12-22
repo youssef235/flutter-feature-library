@@ -156,7 +156,9 @@ const Set<String> _catalogIds = {'catalog', 'store_catalog'};
 const Set<String> _couponIds = {'coupons', 'store_coupons'};
 const Set<String> _supportIds = {'support', 'store_support'};
 const Set<String> _orderIds = {'orders', 'store_orders'};
-const Set<String> _reviewIds = {'rating', 'booking_rating'};
+// A store carries its own reviews (store_catalog): measured on the QA store,
+// a customer wrote one and the dashboard had no page to show it on.
+const Set<String> _reviewIds = {'rating', 'booking_rating', 'store_catalog'};
 const Set<String> _cartIds = {'cart', 'store_cart'};
 const Set<String> _paymentIds = {'payment', 'store_payment'};
 const Set<String> _bookingIds = {
