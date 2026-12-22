@@ -31,198 +31,205 @@ class DishDetailScreen extends StatelessWidget {
       color: Midnight.action,
       backgroundColor: Midnight.surface,
       child: BlocBuilder<CatalogCubit, CatalogState>(
-      builder: (context, state) {
-        final selection = state.selection;
-        Widget body;
-        if (selection == null) {
-          body = Center(
-            child: Text(
-              'اختار طبق من المنيو',
-              style: MidnightType.body.copyWith(color: Midnight.muted),
-            ),
-          );
-        } else {
-          final item = selection.item;
-          final facts = MidnightType.label.copyWith(
-            color: Midnight.muted,
-            fontSize: 11,
-          );
-          body = ListView(
-            padding: EdgeInsets.zero,
-            children: [
-              if (item.imageUrl != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                  child: Container(
-                    height: 150,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: Midnight.placeholder,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: Midnight.action.withValues(alpha: .35),
+        builder: (context, state) {
+          final selection = state.selection;
+          Widget body;
+          if (selection == null) {
+            body = Center(
+              child: Text(
+                'اختار طبق من المنيو',
+                style: MidnightType.body.copyWith(color: Midnight.muted),
+              ),
+            );
+          } else {
+            final item = selection.item;
+            final facts = MidnightType.label.copyWith(
+              color: Midnight.muted,
+              fontSize: 11,
+            );
+            body = ListView(
+              padding: EdgeInsets.zero,
+              children: [
+                if (item.imageUrl != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                    child: Container(
+                      height: 150,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: Midnight.placeholder,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: Midnight.action.withValues(alpha: .35),
+                        ),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: ContentImage(
+                        imageUrl: item.imageUrl,
+                        iconKey: item.iconKey,
+                        color: Midnight.muted,
                       ),
                     ),
-                    clipBehavior: Clip.antiAlias,
-                    child: ContentImage(
-                      imageUrl: item.imageUrl,
-                      iconKey: item.iconKey,
-                      color: Midnight.muted,
-                    ),
                   ),
-                ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            item.name,
-                            style: MidnightType.displayXl.copyWith(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w900,
-                              height: 1.3,
-                              color: Midnight.ink,
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              item.name,
+                              style: MidnightType.displayXl.copyWith(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w900,
+                                height: 1.3,
+                                color: Midnight.ink,
+                              ),
                             ),
                           ),
-                        ),
-                        if (item.badge != null) ...[
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
+                          if (item.badge != null) ...[
+                            const SizedBox(width: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Midnight.action.withValues(alpha: .14),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                item.badge!,
+                                style: MidnightType.label.copyWith(
+                                  fontSize: 11,
+                                  color: Midnight.action,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
                             ),
-                            decoration: BoxDecoration(
-                              color: Midnight.action.withValues(alpha: .14),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              item.badge!,
-                              style: MidnightType.label.copyWith(
-                                fontSize: 11,
-                                color: Midnight.action,
-                                fontWeight: FontWeight.w800,
+                          ],
+                          const Spacer(),
+                          Semantics(
+                            button: true,
+                            // Its own node: measured live on the restaurant, the
+                            // heart had no boundary and the web tree merged the
+                            // dish name, this label and the description into one
+                            // button that read «شاورما عربي ضيف شاورما عربي
+                            // للمفضلة لحم مشوي، ثومية ومخلل.».
+                            container: true,
+                            label: state.favoriteIds.contains(item.id)
+                                ? 'شيل ${item.name} من المفضلة'
+                                : 'ضيف ${item.name} للمفضلة',
+                            onTap: () => context
+                                .read<CatalogCubit>()
+                                .toggleFavorite(item),
+                            excludeSemantics: true,
+                            child: GestureDetector(
+                              key: Key('catalog.heart.${item.id}'),
+                              onTap: () => context
+                                  .read<CatalogCubit>()
+                                  .toggleFavorite(item),
+                              behavior: HitTestBehavior.opaque,
+                              child: Container(
+                                width: 32,
+                                height: 32,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: state.favoriteIds.contains(item.id)
+                                      ? Midnight.action.withValues(alpha: 0.14)
+                                      : Colors.transparent,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  state.favoriteIds.contains(item.id)
+                                      ? Icons.favorite
+                                      : Icons.favorite_border,
+                                  size: 18,
+                                  color: state.favoriteIds.contains(item.id)
+                                      ? Midnight.action
+                                      : Midnight.muted,
+                                ),
                               ),
                             ),
                           ),
                         ],
-                        const Spacer(),
-                        Semantics(
-                          button: true,
-                          label: state.favoriteIds.contains(item.id)
-                              ? 'شيل ${item.name} من المفضلة'
-                              : 'ضيف ${item.name} للمفضلة',
-                          onTap: () => context
-                              .read<CatalogCubit>()
-                              .toggleFavorite(item),
-                          excludeSemantics: true,
-                          child: GestureDetector(
-                          key: Key('catalog.heart.${item.id}'),
-                          onTap: () =>
-                              context.read<CatalogCubit>().toggleFavorite(item),
-                          behavior: HitTestBehavior.opaque,
-                          child: Container(
-                            width: 32,
-                            height: 32,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: state.favoriteIds.contains(item.id)
-                                  ? Midnight.action.withValues(alpha: 0.14)
-                                  : Colors.transparent,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              state.favoriteIds.contains(item.id)
-                                  ? Icons.favorite
-                                  : Icons.favorite_border,
-                              size: 18,
-                              color: state.favoriteIds.contains(item.id)
-                                  ? Midnight.action
-                                  : Midnight.muted,
-                            ),
-                          ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 5),
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 4,
-                      children: [
-                        if (config.showRatings && item.rating != null)
-                          Text(
-                            '★ ${catalogDigits('${item.rating}')} '
-                            '(${catalogDigits('${item.ratingCount ?? 0}')} تقييم)',
-                            style: facts,
-                          ),
-                        Text(
-                          catalogDigits(
-                            state.menu?.restaurant.deliveryTime ?? '',
-                          ),
-                          style: facts,
-                        ),
-                        if (config.showCalories && item.calories != null)
-                          Text(
-                            '${catalogDigits('${item.calories}')} سعر حراري',
-                            style: facts,
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 7),
-                    Text(
-                      item.description,
-                      style: MidnightType.body.copyWith(
-                        fontSize: 11,
-                        color: Midnight.muted,
-                        height: 1.9,
                       ),
-                    ),
-                    const SizedBox(height: 10),
-                    if (item.sizes.isNotEmpty)
-                      SizeSelector(
+                      const SizedBox(height: 5),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 4,
+                        children: [
+                          if (config.showRatings && item.rating != null)
+                            Text(
+                              '★ ${catalogDigits('${item.rating}')} '
+                              '(${catalogDigits('${item.ratingCount ?? 0}')} تقييم)',
+                              style: facts,
+                            ),
+                          Text(
+                            catalogDigits(
+                              state.menu?.restaurant.deliveryTime ?? '',
+                            ),
+                            style: facts,
+                          ),
+                          if (config.showCalories && item.calories != null)
+                            Text(
+                              '${catalogDigits('${item.calories}')} سعر حراري',
+                              style: facts,
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 7),
+                      Text(
+                        item.description,
+                        style: MidnightType.body.copyWith(
+                          fontSize: 11,
+                          color: Midnight.muted,
+                          height: 1.9,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      if (item.sizes.isNotEmpty)
+                        SizeSelector(
+                          selection: selection,
+                          onSelected: (id) =>
+                              context.read<CatalogCubit>().selectSize(id),
+                        ),
+                      ExtraSelector(
                         selection: selection,
-                        onSelected: (id) =>
-                            context.read<CatalogCubit>().selectSize(id),
+                        onToggled: (id) =>
+                            context.read<CatalogCubit>().toggleExtra(id),
                       ),
-                    ExtraSelector(
-                      selection: selection,
-                      onToggled: (id) =>
-                          context.read<CatalogCubit>().toggleExtra(id),
-                    ),
-                    const SizedBox(height: 20),
-                  ],
+                      const SizedBox(height: 20),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            );
+          }
+          return MidnightScaffold(
+            tint: MidnightTint.app,
+            bottom: selection == null
+                ? null
+                : AddToCartBar(
+                    selection: selection,
+                    onQuantityChanged: (q) =>
+                        context.read<CatalogCubit>().setQuantity(q),
+                    onAdd: () {
+                      context.read<CatalogCubit>().addToCart();
+                      onAdded();
+                    },
+                  ),
+            child: Column(
+              children: [
+                const MidnightAppBar(title: 'تفاصيل الطبق'),
+                Expanded(child: body),
+              ],
+            ),
           );
-        }
-        return MidnightScaffold(
-          tint: MidnightTint.app,
-          bottom: selection == null
-              ? null
-              : AddToCartBar(
-                  selection: selection,
-                  onQuantityChanged: (q) =>
-                      context.read<CatalogCubit>().setQuantity(q),
-                  onAdd: () {
-                    context.read<CatalogCubit>().addToCart();
-                    onAdded();
-                  },
-                ),
-          child: Column(
-            children: [
-              const MidnightAppBar(title: 'تفاصيل الطبق'),
-              Expanded(child: body),
-            ],
-          ),
-        );
-      },
-    ),
+        },
+      ),
     );
   }
 }
