@@ -59,11 +59,24 @@ final class BookingRatingFeature extends FeatureModule {
 
   @override
   Map<String, WidgetBuilder> get routes => {
-    homeRoute: (_) => BlocProvider.value(
+    homeRoute: (context) => BlocProvider.value(
       value: _cubit,
-      child: BookingRatingScreen(config: config, userId: userId),
+      child: BookingRatingScreen(
+        config: config,
+        userId: userId,
+        // A rating opened by its own link has nothing under it to pop to: the
+        // host hears the close and takes the customer back.
+        onClose: () {
+          final navigator = Navigator.of(context);
+          if (navigator.canPop()) {
+            navigator.pop();
+          } else {
+            _cubit.closeScreen();
+          }
+        },
+      ),
     ),
   };
 
-  void dispose() => _cubit.close();
+  void dispose() => _cubit.closeScreen();
 }

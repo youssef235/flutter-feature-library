@@ -24,6 +24,48 @@ void main() {
 
   tearDown(() => eventBus.dispose());
 
+  testWidgets('a rating opened with no booking still offers a way out', (
+    tester,
+  ) async {
+    var closed = 0;
+    final empty = BookingRatingCubit(
+      repository: FakeBookingRatingRepository(),
+      eventBus: eventBus,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: empty,
+          child: BookingRatingScreen(
+            config: const BookingRatingConfig(),
+            userId: 'u1',
+            onClose: () => closed++,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byKey(const Key('rating_empty')), findsOneWidget);
+    expect(find.text('تقييم الحجز'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('rating_close')));
+    await tester.pump();
+    expect(closed, 1);
+  });
+
+  test('closing with no target still tells the host to leave', () {
+    final empty = BookingRatingCubit(
+      repository: FakeBookingRatingRepository(),
+      eventBus: eventBus,
+    );
+    final heard = expectLater(
+      eventBus.on<BookingReviewSkipped>(),
+      emits(isA<BookingReviewSkipped>()),
+    );
+    empty.closeScreen();
+    return heard;
+  });
+
   test('config defaults and fromMap', () {
     expect(const BookingRatingConfig().tipsEnabled, isTrue);
     expect(

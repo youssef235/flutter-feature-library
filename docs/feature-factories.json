@@ -552,6 +552,7 @@
           "class": "BookingsRateLink",
           "file": "bookings/bookings_rate_link.dart",
           "requires": [
+            "booking_catalog",
             "booking_rating",
             "my_bookings"
           ]
