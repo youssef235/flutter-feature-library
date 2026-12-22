@@ -68,4 +68,19 @@ void main() {
     expect(find.text('سنيكرز إير رانر'), findsNothing);
     expect(find.text('٥ منتجات'), findsOneWidget);
   });
+
+
+  testWidgets('a favourites card is a button that names its product', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await tester.runAsync(() => cubit.loadFor('u1'));
+    await pumpIt(tester);
+    await tester.pump();
+
+    // Measured live: the card's tap target reached the tree as a nameless
+    // button under a named group.
+    expect(find.bySemanticsLabel(RegExp('افتح ')), findsWidgets);
+    handle.dispose();
+  });
 }
