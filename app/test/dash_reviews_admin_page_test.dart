@@ -75,6 +75,35 @@ void main() {
     expect(find.text('إجمالي المراجعات: ١'), findsOneWidget);
   });
 
+  testWidgets('a store review shows the server\'s «ago» and no tips column', (
+    tester,
+  ) async {
+    // Measured live on the store app's dashboard: the date cell was empty
+    // because a store review row carries no instant, and «البقشيش» sat there
+    // as an empty booking column on a shop that never took a tip.
+    final api = FakeOwnerAdminApi()
+      ..reviewsPage = const Paged(
+        items: [
+          OwnerReview(<String, String>{
+            'userId': 'u9',
+            'stars': '5',
+            'comment': 'خامة ممتازة والتوصيل كان سريع',
+            'ago': 'الآن',
+            'orderId': 'or1',
+          }),
+        ],
+        page: 0,
+        size: 50,
+        total: 1,
+      );
+    await tester.pumpWidget(_page(api));
+    await tester.pumpAndSettle();
+
+    expect(find.text('الآن'), findsOneWidget);
+    expect(find.text('البقشيش'), findsNothing);
+    expect(find.text('٥ من ٥'), findsOneWidget);
+  });
+
   testWidgets('a failed call offers a retry', (tester) async {
     final api = FakeOwnerAdminApi()..error = Exception('boom');
     await tester.pumpWidget(_page(api));
