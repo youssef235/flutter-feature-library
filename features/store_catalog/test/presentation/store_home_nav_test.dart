@@ -136,4 +136,45 @@ void main() {
     expect(cubit.state.selectedProduct?.id, 'sp-1');
     expect(find.byKey(const Key('store_product.back')), findsOneWidget);
   });
+
+  testWidgets('the host word replaces the search hint, and the fallback stays', (
+    tester,
+  ) async {
+    // A pharmacy sells medicine, not pieces and brands: the template that
+    // mounted the catalog passes the word, and a host that says nothing keeps
+    // the feature's own hint rather than an empty bar.
+    final cubit = StoreCatalogCubit(
+      repository: _OneProduct(),
+      eventBus: bus,
+      cartRoute: '/store-cart',
+    );
+    addTearDown(cubit.close);
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() => cubit.load());
+
+    Future<void> pumpWith(String? hint) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BlocProvider.value(
+            value: cubit,
+            child: StoreHomeScreen(
+              config: const StoreCatalogConfig(),
+              searchHint: hint,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+
+    await pumpWith('دور على دوا أو منتج');
+    expect(find.text('دور على دوا أو منتج'), findsOneWidget);
+    expect(find.text(storeSearchHintFallback), findsNothing);
+
+    await pumpWith(null);
+    expect(find.text(storeSearchHintFallback), findsOneWidget);
+  });
 }

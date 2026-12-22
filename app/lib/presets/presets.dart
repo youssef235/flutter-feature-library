@@ -82,6 +82,16 @@ class Presets {
     return byId(templateId)?.sampleStore ?? false;
   }
 
+  /// The word the store catalog's search bar offers in this template.
+  /// A pharmacy sells medicine, not pieces and brands: the hint is the first
+  /// line a customer reads, so the template that mounted the catalog says it.
+  /// Null lets the feature keep its own fallback.
+  static String? storeSearchHint(String? templateId) => switch (templateId) {
+    'store' => 'دور على قطعة أو ماركة',
+    'pharmacy' => 'دور على دوا أو منتج',
+    _ => null,
+  };
+
   /// Preset id -> preview tabs.
   /// A preset with no tabs has no preview and is left out.
   static Map<String, List<PreviewTab>> get tabs => {

@@ -12,3 +12,6 @@ String formatPrice(num price) => AppMoney.price(price);
 
 /// 1240 -> "١٬٢٤٠" (rating counts, sold counts).
 String formatCount(num value) => AppMoney.count(value);
+
+/// What the search bar says when the host passes no word of its own.
+const String storeSearchHintFallback = 'دور على قطعة أو ماركة';

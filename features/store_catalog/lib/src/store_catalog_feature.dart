@@ -28,6 +28,7 @@ final class StoreCatalogFeature extends FeatureModule {
     this.config = const StoreCatalogConfig(),
     this.cartRoute,
     this.onEmptyStoreAction,
+    this.searchHint,
   }) : _repositoryOverride = repository;
 
   /// The host's cart count, passed down the way it passes the cart bar: the
@@ -101,6 +102,12 @@ final class StoreCatalogFeature extends FeatureModule {
   /// Route the product screen's cart icon opens; null hides the icon.
   final String? cartRoute;
 
+  /// The word the home's search bar offers, written by the host for the
+  /// template it is building: a pharmacy searches «دوا أو منتج», a store
+  /// «قطعة أو ماركة». Null keeps the feature's own fallback, so a host that
+  /// says nothing never gets an empty bar.
+  final String? searchHint;
+
   final StoreCatalogRepository? _repositoryOverride;
   late final StoreCatalogRepository _repository;
   late final StoreCatalogCubit _cubit;
@@ -157,6 +164,7 @@ final class StoreCatalogFeature extends FeatureModule {
         onAddToCart: onAddToCart,
         onEmptyStoreAction: onEmptyStoreAction,
         homeEntry: homeEntry,
+        searchHint: searchHint,
       ),
     ),
     categoriesRoute: (context) =>

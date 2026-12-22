@@ -23,3 +23,4 @@ export 'src/presentation/screens/store_listing_screen.dart';
 export 'src/presentation/screens/store_product_screen.dart';
 export 'src/presentation/screens/store_reviews_screen.dart';
 export 'src/presentation/screens/store_search_screen.dart';
+export 'src/presentation/widgets/store_format.dart';
