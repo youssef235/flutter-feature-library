@@ -9,6 +9,7 @@ final class StoreFavoritesState {
     this.favorites = const [],
     this.removingId,
     this.errorMessage,
+    this.lastFailureCode,
   });
 
   final StoreFavoritesStatus status;
@@ -18,6 +19,12 @@ final class StoreFavoritesState {
   final String? removingId;
   final String? errorMessage;
 
+  /// The machine code of the last refusal (`feature_disabled` when the store
+  /// has no favorites feature, `server`, `not_found`). The catalog's heart
+  /// reads it so a store without the feature does not tell its customer that
+  /// saving failed.
+  final String? lastFailureCode;
+
   int get count => favorites.length;
 
   StoreFavoritesState copyWith({
@@ -25,10 +32,14 @@ final class StoreFavoritesState {
     List<StoreFavoriteProduct>? favorites,
     String? Function()? removingId,
     String? Function()? errorMessage,
+    String? Function()? lastFailureCode,
   }) => StoreFavoritesState(
     status: status ?? this.status,
     favorites: favorites ?? this.favorites,
     removingId: removingId != null ? removingId() : this.removingId,
     errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
+    lastFailureCode: lastFailureCode != null
+        ? lastFailureCode()
+        : this.lastFailureCode,
   );
 }

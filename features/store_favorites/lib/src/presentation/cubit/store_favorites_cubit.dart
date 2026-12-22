@@ -75,7 +75,12 @@ final class StoreFavoritesCubit extends Cubit<StoreFavoritesState> {
       );
       return true;
     } on StoreFavoritesException catch (e) {
-      emit(state.copyWith(errorMessage: () => e.message));
+      emit(
+        state.copyWith(
+          errorMessage: () => e.message,
+          lastFailureCode: () => e.code,
+        ),
+      );
       return false;
     }
   }

@@ -2,6 +2,28 @@ import 'package:app_core/app_core.dart';
 import 'package:feature_store_favorites/feature_store_favorites.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// A store whose favorites feature is switched off: the backend answers 403
+/// FEATURE_NOT_ENABLED, which the repository maps to `feature_disabled`.
+final class _FeatureOffRepository implements StoreFavoritesRepository {
+  @override
+  Future<List<StoreFavoriteProduct>> favorites(String userId) async => [];
+
+  @override
+  Future<void> add(
+    String userId, {
+    required String productId,
+    required String name,
+    required double price,
+    required double rating,
+  }) async => throw const StoreFavoritesException(
+    'feature_disabled',
+    'المفضلة مش مفعّلة في المتجر ده',
+  );
+
+  @override
+  Future<void> remove(String userId, String productId) async {}
+}
+
 void main() {
   late EventBus eventBus;
   late StoreFavoritesCubit cubit;
@@ -63,5 +85,21 @@ void main() {
       rating: 4.5,
     );
     expect(cubit.state.favorites, hasLength(7));
+  });
+
+  test('a refused add keeps the reason, so the heart can stay quiet', () async {
+    final off = StoreFavoritesCubit(
+      repository: _FeatureOffRepository(),
+      eventBus: eventBus,
+    );
+    final ok = await off.add(
+      'u1',
+      productId: 'sp-oversize-tee',
+      name: 'تيشيرت أوفرسايز',
+      price: 350,
+      rating: 4.5,
+    );
+    expect(ok, isFalse);
+    expect(off.state.lastFailureCode, 'feature_disabled');
   });
 }

@@ -51,7 +51,12 @@ final class StoreHeartsLink extends StorePart {
         );
         if (!ok) {
           catalog.cubit.setFavoriteIds(hearted());
-          say('مقدرناش نحفظ المفضلة، جرّب تاني');
+          // Three states, never one message: a store whose favorites feature
+          // is off (403 FEATURE_NOT_ENABLED) is a configuration, not the
+          // customer's failure - the heart stays empty and says nothing.
+          if (favs.cubit.state.lastFailureCode != 'feature_disabled') {
+            say('مقدرناش نحفظ المفضلة، جرّب تاني');
+          }
         }
       } else {
         await favs.cubit.remove(uid, e.productId);

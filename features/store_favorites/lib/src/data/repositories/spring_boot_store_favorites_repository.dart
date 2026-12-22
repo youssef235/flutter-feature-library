@@ -17,6 +17,13 @@ final class SpringBootStoreFavoritesRepository
 
   StoreFavoritesException _failure(ApiException e) => switch (e.statusCode) {
     404 => const StoreFavoritesException('not_found', 'المنتج ده مش موجود'),
+    // A store that has no favorites feature answers 403 FEATURE_NOT_ENABLED.
+    // That is the app's configuration, not a customer's failure: the heart
+    // stays empty and says nothing.
+    _ when e.code == 'FEATURE_NOT_ENABLED' => const StoreFavoritesException(
+      'feature_disabled',
+      'المفضلة مش مفعّلة في المتجر ده',
+    ),
     _ => StoreFavoritesException('server', e.message),
   };
 
