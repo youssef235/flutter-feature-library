@@ -34,6 +34,8 @@ void main() {
     tester,
   ) async {
     final handle = tester.ensureSemantics();
+    // The heart only exists when the app has a favourites screen.
+    cubit.canFavorite = true;
     await tester.runAsync(() => cubit.load());
     tester.view.physicalSize = const Size(390, 2400);
     tester.view.devicePixelRatio = 1;
