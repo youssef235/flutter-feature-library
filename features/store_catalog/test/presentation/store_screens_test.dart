@@ -146,6 +146,37 @@ void main() {
     expect(find.text('وصل حديثًا'), findsOneWidget);
   });
 
+  testWidgets('the product heart says what it does and its state', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    tester.view.physicalSize = const Size(800, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() => cubit.openProduct('sp-air-runner'));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StoreProductScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    // Measured live: nothing on the product page mentioned المفضلة at all, so
+    // the heart on the photo was invisible to a reader.
+    final before = cubit.state.favoriteIds.contains('sp-air-runner');
+    final heart = tester.getSemantics(
+      find.byKey(const Key('store_product.heart')),
+    );
+    // The flip itself is covered by the test above; here the point is that the
+    // heart has a name and a state at all.
+    expect(heart.label, contains(before ? 'شيل من المفضلة' : 'ضيف للمفضلة'));
+    handle.dispose();
+  });
+
   testWidgets('the quantity steps say what they do', (tester) async {
     final handle = tester.ensureSemantics();
     tester.view.physicalSize = const Size(800, 3000);
