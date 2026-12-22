@@ -38,6 +38,14 @@ const List<MoreEntry> storeMoreEntries = [
   MoreEntry('المفضلة', Icons.favorite_rounded, '/store-favorites'),
   MoreEntry('الكوبونات', Icons.local_offer_rounded, '/store-coupons'),
   MoreEntry('الدعم', Icons.support_agent_rounded, '/store-support'),
+  // The restaurant family's own screens. In the restaurant template they own
+  // tabs; in an app composed on the blank template nothing else would reach
+  // them, and a component the owner picked with no way in is a lie. Measured
+  // live: a blank app with قائمة الطعام/الطلبات picked showed neither.
+  MoreEntry('المنيو', Icons.restaurant_menu_rounded, '/catalog/menu'),
+  MoreEntry('طلبات المطعم', Icons.receipt_rounded, '/orders'),
+  MoreEntry('سلة المطعم', Icons.shopping_basket_rounded, '/cart'),
+  MoreEntry('مفضلة المطعم', Icons.favorite_border_rounded, '/favorites'),
   // Restaurant features that have no tab: without these rows a picked
   // coupons/support/addresses/loyalty/rating feature could not be opened.
   MoreEntry('عناويني', Icons.location_on_rounded, '/addresses'),
@@ -56,9 +64,13 @@ const List<MoreEntry> storeMoreEntries = [
 
 List<MoreEntry> moreEntriesFor(Iterable<String> routes) {
   final have = routes.toSet();
+  // One row per label: the store and the restaurant families both name a
+  // «الكوبونات» and a «الدعم», and an app that carried both would list the
+  // same words twice with two different destinations.
+  final seen = <String>{};
   return [
     for (final e in storeMoreEntries)
-      if (have.contains(e.route)) e,
+      if (have.contains(e.route) && seen.add(e.label)) e,
   ];
 }
 
