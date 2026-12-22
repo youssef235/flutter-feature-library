@@ -360,6 +360,15 @@ void main() {
     expect(placed, hasLength(1));
     await sub.cancel();
   });
+
+
+  test('applying an empty code says what is missing', () async {
+    await cubit.loadFor('u1');
+    await cubit.applyCoupon('   ');
+    // Measured live: the button did nothing at all with an empty field.
+    expect(cubit.state.couponError, 'اكتب كود الخصم الأول');
+  });
+
 }
 
 final class _ThrowingRepository implements StoreCartRepository {

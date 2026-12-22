@@ -195,7 +195,13 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
   Future<void> applyCoupon(String code) async {
     final userId = state.userId;
     final trimmed = code.trim();
-    if (userId == null || trimmed.isEmpty || state.couponBusy) return;
+    if (userId == null || state.couponBusy) return;
+    if (trimmed.isEmpty) {
+      // Measured live: tapping تطبيق with nothing typed did nothing at all, so
+      // the customer could not tell the button from a broken one.
+      emit(state.copyWith(couponError: () => 'اكتب كود الخصم الأول'));
+      return;
+    }
     emit(state.copyWith(couponBusy: true, couponError: () => null));
     try {
       final cart = await _repository.applyCoupon(
