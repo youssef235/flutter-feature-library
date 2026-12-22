@@ -221,21 +221,30 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
           PositionedDirectional(
             top: 12,
             end: 12,
-            child: GestureDetector(
-              key: const Key('store_product.heart'),
-              behavior: HitTestBehavior.opaque,
-              onTap: () => context.read<StoreCatalogCubit>().toggleFavorite(p),
-              child: Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: Midnight.bg.withValues(alpha: 0.92),
-                  border: Border.all(color: Midnight.line),
-                ),
-                child: Icon(
-                  favourite ? Icons.favorite : Icons.favorite_border,
-                  size: 18,
-                  color: favourite ? Midnight.action : Midnight.ink,
+            // A reader had nothing here: the heart is a bare icon in a
+            // gesture, so the product page could not be favourited at all
+            // without sight.
+            child: Semantics(
+              button: true,
+              toggled: favourite,
+              label: favourite ? 'شيل من المفضلة' : 'ضيف للمفضلة',
+              child: GestureDetector(
+                key: const Key('store_product.heart'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () =>
+                    context.read<StoreCatalogCubit>().toggleFavorite(p),
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: Midnight.bg.withValues(alpha: 0.92),
+                    border: Border.all(color: Midnight.line),
+                  ),
+                  child: Icon(
+                    favourite ? Icons.favorite : Icons.favorite_border,
+                    size: 18,
+                    color: favourite ? Midnight.action : Midnight.ink,
+                  ),
                 ),
               ),
             ),
