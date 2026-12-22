@@ -31,7 +31,7 @@ Widget _page(FakeOwnerAdminApi api) => MaterialApp(
 );
 
 void main() {
-  testWidgets('a customer with no name shows a dash, not an invented one', (
+  testWidgets('a customer with no name says «عميل», never the raw id', (
     tester,
   ) async {
     final api = FakeOwnerAdminApi()
@@ -50,9 +50,12 @@ void main() {
     expect(api.calls, contains('customers:0'));
     expect(find.text('منى'), findsOneWidget);
     expect(find.text('mona@x.com'), findsOneWidget);
-    // u2 sent neither a name nor an email: two dashes, and the id still shown.
-    expect(find.text('—'), findsNWidgets(2));
-    expect(find.text('u2'), findsOneWidget);
+    // u2 sent neither a name nor an email: the email says «—» and the name
+    // says «عميل». The account id is never printed — measured live, an owner
+    // read «au_75e20230-…» in the name column and it looked like broken data.
+    expect(find.text('—'), findsOneWidget);
+    expect(find.text('عميل'), findsOneWidget);
+    expect(find.text('u2'), findsNothing);
   });
 
   testWidgets('a failed call offers a retry instead of an empty table', (

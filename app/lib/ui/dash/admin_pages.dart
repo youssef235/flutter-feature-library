@@ -842,16 +842,22 @@ class _DashCustomersAdminPageState extends State<DashCustomersAdminPage> {
             headers: const [
               (3, 'الاسم'),
               (3, 'البريد'),
-              (3, 'الحساب'),
+              (3, 'الاسم'),
             ],
             rows: [
               for (final c in _items)
                 OwnerRow(
                   t: t,
                   cells: [
-                    ownerCell(t, orDash(c.displayName), flex: 3, strong: true),
+                    // The account id stays out of the table: it is not a
+                    // name, and the owner was reading it as one.
+                    ownerCell(
+                      t,
+                      c.displayName.trim().isNotEmpty ? c.displayName : 'عميل',
+                      flex: 3,
+                      strong: true,
+                    ),
                     ownerCell(t, orDash(c.email), flex: 3),
-                    ownerCell(t, orDash(c.userId), flex: 3),
                   ],
                 ),
             ],
@@ -1157,7 +1163,12 @@ class _DashReviewsAdminPageState extends State<DashReviewsAdminPage> {
                   cells: [
                     ownerCell(
                       t,
-                      orDash(_names[r.userId] ?? r.userId),
+                      // Never the raw account id: an owner reading a review
+                      // cannot use «au_9f3d…», and it reads as broken data.
+                      // A missing name says «عميل».
+                      (_names[r.userId]?.trim().isNotEmpty ?? false)
+                          ? _names[r.userId]!
+                          : 'عميل',
                       flex: 3,
                       strong: true,
                     ),
