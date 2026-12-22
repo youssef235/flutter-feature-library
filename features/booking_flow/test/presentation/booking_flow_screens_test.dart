@@ -248,6 +248,30 @@ void main() {
     expect(find.textContaining('مفيش مواعيد متاحة في اليوم ده'), findsOneWidget);
   });
 
+  testWidgets('a closed day offers no slot even when the payload has some', (
+    tester,
+  ) async {
+    // Measured live: Saturday read «المكان مقفول — إجازة أسبوعية» and still
+    // offered ١٠:٠٠ / ١١:٠٠ / ١٢:٠٠ / ٤:٠٠, so a customer could book a shut day.
+    await slotsWithDay(
+      tester,
+      const BookingDay(
+        dateId: '2026-11-30',
+        weekdayLabel: 'اثنين',
+        dayNum: '٣٠',
+        closed: true,
+        availableCount: 4,
+        slots: [
+          BookingSlot(timeLabel: '١٠:٠٠', period: 'morning', available: true),
+          BookingSlot(timeLabel: '١١:٠٠', period: 'morning', available: true),
+        ],
+      ),
+    );
+    expect(find.byKey(const Key('no_slots_state')), findsOneWidget);
+    expect(find.textContaining('المكان مقفول في اليوم ده'), findsOneWidget);
+    expect(find.textContaining('متاح'), findsNothing);
+  });
+
   testWidgets('a closed day says the place is shut', (tester) async {
     await slotsWithDay(
       tester,
