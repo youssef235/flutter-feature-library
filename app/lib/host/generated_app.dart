@@ -154,12 +154,19 @@ class _GeneratedAppState extends State<GeneratedApp> {
   @override
   Widget build(BuildContext context) {
     final featureRoutes = mergeFeatureRoutes(widget.features);
+    // The tabs come first: a route the nav already draws must not come back
+    // as a «المزيد» row (the same screen twice in one app is noise).
+    final tabs = tabsWithRoutes(
+      GeneratedConfig.tabsFor(widget.template),
+      featureRoutes.keys,
+    );
     // Settings, notifications, coupons, favorites... have no tab of their
     // own: the "المزيد" tab is how the user reaches them.
     final routeMap = {
       ...featureRoutes,
       ...moreRoutes(
         featureRoutes,
+        tabs: tabs.map((t) => t.route),
         // Without the profile feature there is no sign-out button, so the
         // More list carries one (only for an app that has sign-in at all).
         onSignOut: coreHasProfile || !_ids.contains('auth')
@@ -167,10 +174,6 @@ class _GeneratedAppState extends State<GeneratedApp> {
             : _core.handleSignOutRequest,
       ),
     };
-    final tabs = tabsWithRoutes(
-      GeneratedConfig.tabsFor(widget.template),
-      routeMap.keys,
-    );
     // A template with no "المزيد" tab (the store) carries those destinations
     // under the account tab, so orders, settings and notifications never become
     // unreachable just because the nav lost a tab. With no profile screen there
@@ -183,7 +186,12 @@ class _GeneratedAppState extends State<GeneratedApp> {
     setProfileFooter(
       presetHasMoreTab || !hasAccountTab
           ? null
-          : (context) => MoreRows(entries: moreEntriesFor(routeMap.keys)),
+          : (context) => MoreRows(
+              entries: moreEntriesFor(
+                routeMap.keys,
+                tabs: tabs.map((t) => t.route),
+              ),
+            ),
     );
     if (!presetHasMoreTab && !hasAccountTab) {
       tabs.add(const PreviewTab('المزيد', Icons.grid_view_rounded, moreRoute));

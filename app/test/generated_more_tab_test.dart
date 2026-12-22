@@ -7,6 +7,7 @@ library;
 import 'package:app_core/app_core.dart';
 import 'package:banna_app/host/generated_app.dart';
 import 'package:banna_app/shell/more_screen.dart';
+import 'package:banna_app/shell/preview_shell.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:feature_notifications/feature_notifications.dart';
 import 'package:feature_profile/feature_profile.dart';
@@ -90,7 +91,24 @@ void main() {
       ),
     );
     await tester.pump();
-    for (final route in [
+    // A route the nav draws as a tab is not a row: «المفضلة» has a tab of
+    // its own in the store nav, so it must not be listed here as well.
+    final onTab = {
+      for (final t in tabsWithRoutes(previewTabs['store']!, const [
+        '/store',
+        '/store-favorites',
+        '/store-cart',
+        '/store-orders',
+        '/notifications',
+        '/store-coupons',
+        '/store-support',
+        '/theme-mode',
+        '/settings',
+        '/profile',
+      ]))
+        t.route,
+    };
+    const wanted = [
       '/store-orders',
       '/store-cart',
       '/notifications',
@@ -99,7 +117,12 @@ void main() {
       '/store-support',
       '/theme-mode',
       '/settings',
-    ]) {
+    ];
+    for (final route in wanted) {
+      if (onTab.contains(route)) {
+        expect(find.byKey(Key('more_$route')), findsNothing, reason: route);
+        continue;
+      }
       expect(find.byKey(Key('more_$route')), findsOneWidget, reason: route);
     }
     // Every row the account tab has must be on the page, not just the first
@@ -112,7 +135,7 @@ void main() {
           })
           .evaluate()
           .length,
-      8,
+      wanted.where((r) => !onTab.contains(r)).length,
     );
     // R2-HON: payment is composed (route exists) but never listed.
     expect(find.byKey(const Key('more_/store-payment')), findsNothing);
