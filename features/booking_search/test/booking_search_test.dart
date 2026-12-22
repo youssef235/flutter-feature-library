@@ -194,6 +194,28 @@ void main() {
     expect(field.controller!.text, 'سبا');
   });
 
+  testWidgets('the screen opens with venues, never blank', (tester) async {
+    // Measured live: opening البحث from «المزيد» showed a search box and four
+    // chips over an empty page — no venues, no message, no spinner — until a
+    // chip was tapped.
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const BookingSearchScreen(config: BookingSearchConfig()),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pumpAndSettle();
+    expect(cubit.state.status, isNot(BookingSearchStatus.idle));
+    expect(
+      find.textContaining('نتايج'),
+      findsOneWidget,
+      reason: 'the open screen has to say what it found',
+    );
+  });
+
   testWidgets('sort off hides the chips', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -206,5 +228,8 @@ void main() {
       ),
     );
     expect(find.text('الأقرب'), findsNothing);
+    // The screen runs its first search on open (a blank screen told the
+    // customer the app had nothing for him), so let that settle.
+    await tester.pumpAndSettle();
   });
 }
