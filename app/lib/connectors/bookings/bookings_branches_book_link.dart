@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:feature_booking_branches/feature_booking_branches.dart';
+import 'package:feature_booking_catalog/feature_booking_catalog.dart';
 import 'package:feature_booking_search/feature_booking_search.dart';
 
 import '../bookings_part.dart';
@@ -15,9 +16,16 @@ final class BookingsBranchesBookLink extends BookingsPart {
   @override
   void mount(BookingsWiring w) {
     w.eventBus.on<BookingBranchBookRequested>().listen((event) {
-      final search = w.feature<BookingSearchFeature>();
       final navigator = w.navigator();
-      if (search == null || navigator == null) return;
+      if (navigator == null) return;
+      final search = w.feature<BookingSearchFeature>();
+      // Without the search feature there is nowhere to pre-fill: the catalog
+      // is always composed with the branches, so the tap still opens
+      // something instead of doing nothing.
+      if (search == null) {
+        navigator.pushNamed(BookingCatalogFeature.homeRoute);
+        return;
+      }
       navigator.pushNamed(BookingSearchFeature.homeRoute);
       final name = event.branchName.trim();
       if (name.isNotEmpty) unawaited(search.cubit.searchFor(name));

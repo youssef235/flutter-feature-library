@@ -585,6 +585,7 @@
           "file": "bookings/bookings_branches_book_link.dart",
           "requires": [
             "booking_branches",
+            "booking_catalog",
             "booking_search"
           ]
         }
