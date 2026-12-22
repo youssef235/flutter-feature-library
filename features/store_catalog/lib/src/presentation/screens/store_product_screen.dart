@@ -394,24 +394,30 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
           runSpacing: 10,
           children: [
             for (final c in p.colors)
-              GestureDetector(
-                onTap: () => setState(() => _color = c),
-                child: Container(
-                  width: 34,
-                  height: 34,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: _color == c ? Midnight.action : Midnight.line,
-                    ),
-                  ),
+              Semantics(
+                button: true,
+                selected: _color == c,
+                label: 'اللون $c',
+                excludeSemantics: true,
+                child: GestureDetector(
+                  onTap: () => setState(() => _color = c),
                   child: Container(
-                    width: 26,
-                    height: 26,
+                    width: 34,
+                    height: 34,
+                    alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: _swatch(c),
                       shape: BoxShape.circle,
+                      border: Border.all(
+                        color: _color == c ? Midnight.action : Midnight.line,
+                      ),
+                    ),
+                    child: Container(
+                      width: 26,
+                      height: 26,
+                      decoration: BoxDecoration(
+                        color: _swatch(c),
+                        shape: BoxShape.circle,
+                      ),
                     ),
                   ),
                 ),
