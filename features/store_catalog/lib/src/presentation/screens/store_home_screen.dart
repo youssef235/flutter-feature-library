@@ -1217,6 +1217,9 @@ class _ProductCard extends StatelessWidget {
                           label: isFavorite
                               ? 'شيل ${product.name} من المفضلة'
                               : 'ضيف ${product.name} للمفضلة',
+                          // Its own node, like the add button: otherwise the
+                          // card's name and price were read into the heart.
+                          container: true,
                           excludeSemantics: true,
                           child: GestureDetector(
                             key: Key('store_card.heart.${product.id}'),
