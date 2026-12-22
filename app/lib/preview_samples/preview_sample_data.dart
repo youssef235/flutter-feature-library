@@ -434,9 +434,16 @@ class PreviewStoreCatalogRepository implements StoreCatalogRepository {
   Future<StoreReviewSummary> reviewSummary(String productId) async {
     if (live != null) {
       try {
+        // A 200 with no reviews is the app's own answer: the screen draws its
+        // own empty state instead of the template's samples.
         return await live!.reviewSummary(productId);
       } catch (_) {
-        // A sample product has no reviews in the app's own catalog.
+        if (!sampleWhenEmpty) rethrow;
+        // The app sells this product, so the failure is the app's own and the
+        // screen must say it; only a product the app does not have is a
+        // sample card.
+        if (await _ownsProduct(productId)) rethrow;
+        _markSampleShown();
       }
     }
     return _sample.reviewSummary(productId);
@@ -450,17 +457,32 @@ class PreviewStoreCatalogRepository implements StoreCatalogRepository {
   }) async {
     if (live != null) {
       try {
-        final own = await live!.reviews(
+        // Empty is an answer, not a reason to show the samples: a product with
+        // no reviews yet used to land on the sample store's «مش موجود».
+        return await live!.reviews(
           productId,
           filter: filter,
           sizeLabel: sizeLabel,
         );
-        if (own.isNotEmpty) return own;
       } catch (_) {
-        // A sample product has no reviews in the app's own catalog.
+        if (!sampleWhenEmpty) rethrow;
+        if (await _ownsProduct(productId)) rethrow;
+        _markSampleShown();
       }
     }
     return _sample.reviews(productId, filter: filter, sizeLabel: sizeLabel);
+  }
+
+  /// True when the app's own catalog sells this product. Its reviews then
+  /// belong to the app, and a failed call must not turn into the template's
+  /// «المنتج ده مش موجود».
+  Future<bool> _ownsProduct(String productId) async {
+    try {
+      await live!.product(productId);
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<bool> _ownsAnyProduct() async {
