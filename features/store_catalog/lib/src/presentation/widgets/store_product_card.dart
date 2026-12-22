@@ -75,7 +75,13 @@ class StoreProductCard extends StatelessWidget {
                         end: 0,
                         child: Semantics(
                           button: true,
-                          label: isFavorite ? 'شيل من المفضلة' : 'ضيف للمفضلة',
+                          // The name is on the button: a grid of hearts all
+                          // saying «ضيف للمفضلة» tells a reader nothing about
+                          // which product they are about to save.
+                          label: isFavorite
+                              ? 'شيل ${product.name} من المفضلة'
+                              : 'ضيف ${product.name} للمفضلة',
+                          excludeSemantics: true,
                           child: GestureDetector(
                             key: Key('store_card.heart.${product.id}'),
                             behavior: HitTestBehavior.opaque,

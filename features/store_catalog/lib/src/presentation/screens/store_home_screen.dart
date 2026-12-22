@@ -1187,7 +1187,12 @@ class _ProductCard extends StatelessWidget {
                       start: 8,
                       child: Semantics(
                         button: true,
-                        label: isFavorite ? 'شيل من المفضلة' : 'ضيف للمفضلة',
+                        // The product's name rides on the heart: every card's
+                        // heart otherwise announced the same words.
+                        label: isFavorite
+                            ? 'شيل ${product.name} من المفضلة'
+                            : 'ضيف ${product.name} للمفضلة',
+                        excludeSemantics: true,
                         child: GestureDetector(
                           key: Key('store_card.heart.${product.id}'),
                           behavior: HitTestBehavior.opaque,
