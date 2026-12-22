@@ -14,6 +14,44 @@ void main() {
   }
 
   group('MenuScreen', () {
+    testWidgets('a dish card is a named button with named actions', (
+      tester,
+    ) async {
+      // Measured on the live restaurant template: each card reached the tree
+      // as an unnamed group plus two unnamed buttons, so a reader could not
+      // open the dish, add it, or favourite it.
+      final handle = tester.ensureSemantics();
+      useTallScreen(tester);
+      final cubit = CatalogCubit(
+        repository: const FakeCatalogRepository(),
+        eventBus: EventBus(),
+      );
+      await cubit.load(FakeCatalogRepository.sampleRestaurantId);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BlocProvider.value(
+            value: cubit,
+            child: MenuScreen(onItemTap: (_) {}),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(
+        find.bySemanticsLabel(RegExp('^افتح برجر كلاسيك')),
+        findsWidgets,
+      );
+      expect(
+        find.bySemanticsLabel(RegExp('ضيف برجر كلاسيك للسلة')),
+        findsWidgets,
+      );
+      expect(
+        find.bySemanticsLabel(RegExp('ضيف برجر كلاسيك للمفضلة')),
+        findsWidgets,
+      );
+      handle.dispose();
+    });
+
     testWidgets('renders the header and category items, forwards taps', (
       tester,
     ) async {
