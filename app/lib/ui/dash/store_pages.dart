@@ -9,6 +9,7 @@ import '../pui.dart';
 import 'shell.dart';
 import 'admin_pages.dart';
 import 'booking_admin_pages.dart';
+import 'booking_deposits_page.dart';
 import 'settings_page.dart';
 import 'owner_pages.dart';
 import 'menu_admin_pages.dart';
@@ -30,6 +31,7 @@ enum StorePageKind {
   categories('categories', 'الأقسام'),
   banners('banners', 'البنرات'),
   bookings('bookings', 'الحجوزات'),
+  bookingDeposits('booking-deposits', 'دفعات العربون'),
   bookingSettings('booking-settings', 'إعدادات الحجز'),
   bookingChats('booking-chats', 'استفسارات الحجز'),
   bookingReminders('booking-reminders', 'تذكيرات الحجز'),
@@ -46,6 +48,7 @@ enum StorePageKind {
   payments('payments', 'إعدادات الدفع'),
   overview('overview', 'المتابعة'),
   ordersAdmin('orders-admin', 'الطلبات'),
+  prescriptions('prescriptions', 'الروشتات'),
   customersAdmin('customers', 'العملاء'),
   reportsAdmin('reports', 'التقارير'),
   reviewsAdmin('reviews', 'المراجعات'),
@@ -93,6 +96,9 @@ enum StorePageKind {
     // The bookings the app took: whichever booking features it composed.
     StorePageKind.bookings ||
     StorePageKind.bookingSettings => _bookingIds,
+    // The deposits a booking took up front: the bookings endpoint itself,
+    // filtered to the rows that carry one.
+    StorePageKind.bookingDeposits => const {'booking_payment'},
     StorePageKind.bookingChats => const {'booking_chat'},
     StorePageKind.bookingReminders => const {'booking_reminders'},
     // What the booking app offers: the catalog behind the bookable services,
@@ -112,6 +118,9 @@ enum StorePageKind {
     StorePageKind.shippingCities => _cartIds,
     StorePageKind.payments => _paymentIds,
     StorePageKind.ordersAdmin => _orderIds,
+    // The prescriptions customers send with an order: the same orders, kept
+    // to the ones that carry one.
+    StorePageKind.prescriptions => const {'prescription'},
     // Every account that signed up belongs to an app that has accounts.
     StorePageKind.customersAdmin => const {'auth'},
     // The counts the owner reports on: whatever the app actually took.
@@ -424,6 +433,17 @@ class _DashStorePageState extends State<DashStorePage> {
       t: Dash.of(context),
       app: app,
       store: widget.store,
+    ),
+    StorePageKind.bookingDeposits => DashBookingDepositsPage(
+      t: Dash.of(context),
+      app: app,
+      store: widget.store,
+    ),
+    StorePageKind.prescriptions => DashOrdersAdminPage(
+      t: Dash.of(context),
+      app: app,
+      store: widget.store,
+      onlyWithPrescription: true,
     ),
     StorePageKind.bookings => DashOwnerBookingsPage(
       t: Dash.of(context),
