@@ -190,15 +190,6 @@ class _DashStoreNotificationsPageState
       );
   }
 
-  static String _date(DateTime? d) {
-    if (d == null) return '—';
-    final l = d.toLocal();
-    String two(int v) => v < 10 ? '0$v' : '$v';
-    return dashDigits(
-      '${l.year}/${two(l.month)}/${two(l.day)} ${two(l.hour)}:${two(l.minute)}',
-    );
-  }
-
   static String _shortId(String id) =>
       id.length <= 8 ? id : '${id.substring(0, 8)}…';
 
@@ -265,7 +256,10 @@ class _DashStoreNotificationsPageState
               child: SizedBox(
                 width: 20,
                 height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2, color: t.accent),
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: t.accent,
+                ),
               ),
             ),
           )
@@ -373,7 +367,7 @@ class _DashStoreNotificationsPageState
                           Expanded(
                             flex: 2,
                             child: Text(
-                              _date(n.createdAt),
+                              dashStamp(n.createdAt),
                               style: t.p(11.5, FontWeight.w400, t.muted),
                             ),
                           ),

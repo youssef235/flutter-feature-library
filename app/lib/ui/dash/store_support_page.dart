@@ -126,15 +126,6 @@ class _DashSupportInboxPageState extends State<DashSupportInboxPage> {
     }
   }
 
-  static String _when(DateTime? d) {
-    if (d == null) return '—';
-    final l = d.toLocal();
-    String two(int v) => v < 10 ? '0$v' : '$v';
-    return dashDigits(
-      '${l.year}/${two(l.month)}/${two(l.day)} ${two(l.hour)}:${two(l.minute)}',
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final t = widget.t;
@@ -182,7 +173,11 @@ class _DashSupportInboxPageState extends State<DashSupportInboxPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('مفيش رسايل دعم لسه', key: const Key('support.empty'), style: t.a(15)),
+            Text(
+              'مفيش رسايل دعم لسه',
+              key: const Key('support.empty'),
+              style: t.a(15),
+            ),
             const SizedBox(height: 8),
             Text(
               'أول ما عميل يبعت رسالة من شاشة الدعم في التطبيق، هتلاقيها هنا '
@@ -249,7 +244,7 @@ class _DashSupportInboxPageState extends State<DashSupportInboxPage> {
                         ),
                       ),
                       Text(
-                        _when(thread.lastAt),
+                        dashStamp(thread.lastAt),
                         style: t.p(10, FontWeight.w400, t.muted),
                       ),
                     ],
@@ -303,9 +298,7 @@ class _DashSupportInboxPageState extends State<DashSupportInboxPage> {
             ),
             child: Row(
               children: [
-                Expanded(
-                  child: Text(open.name, style: t.a(15)),
-                ),
+                Expanded(child: Text(open.name, style: t.a(15))),
                 Text(
                   '${dashDigits('${open.count}')} رسالة',
                   style: t.p(11, FontWeight.w400, t.muted),
@@ -350,7 +343,7 @@ class _DashSupportInboxPageState extends State<DashSupportInboxPage> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              _when(bubble.at),
+                              dashStamp(bubble.at),
                               style: t.p(9.5, FontWeight.w400, t.muted),
                             ),
                           ],
