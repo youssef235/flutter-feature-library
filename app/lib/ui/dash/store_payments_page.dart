@@ -250,7 +250,8 @@ class _DashStorePaymentsPageState extends State<DashStorePaymentsPage> {
                   t: t,
                   label: label,
                   controller: _typed[key]!,
-                  status: view?.field(key) ??
+                  status:
+                      view?.field(key) ??
                       const PaymentFieldStatus(configured: false, last4: null),
                   enabled: !_readOnly && !_saving,
                 ),
@@ -332,20 +333,26 @@ class _Field extends StatelessWidget {
             borderRadius: BorderRadius.circular(2),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-          child: TextField(
-            controller: controller,
-            enabled: enabled,
-            obscureText: true,
-            autocorrect: false,
-            enableSuggestions: false,
-            style: t.p(12.5, FontWeight.w400, t.ink),
-            decoration: InputDecoration(
-              border: InputBorder.none,
-              isDense: true,
-              hintText: status.configured
-                  ? 'سيبه فاضي ومتغيّرش'
-                  : 'الصق القيمة هنا',
-              hintStyle: t.p(12, FontWeight.w400, t.muted),
+          // Both key boxes named themselves by the same hint, so a screen
+          // reader could not tell the secret key from the public one
+          // (measured on the live dashboard).
+          child: Semantics(
+            label: label,
+            child: TextField(
+              controller: controller,
+              enabled: enabled,
+              obscureText: true,
+              autocorrect: false,
+              enableSuggestions: false,
+              style: t.p(12.5, FontWeight.w400, t.ink),
+              decoration: InputDecoration(
+                border: InputBorder.none,
+                isDense: true,
+                hintText: status.configured
+                    ? 'سيبه فاضي ومتغيّرش'
+                    : 'الصق القيمة هنا',
+                hintStyle: t.p(12, FontWeight.w400, t.muted),
+              ),
             ),
           ),
         ),

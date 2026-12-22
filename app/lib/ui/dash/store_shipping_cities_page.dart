@@ -165,7 +165,8 @@ class _DashStoreShippingCitiesPageState
     if (api == null || _removing != null) return;
     final go = await storeConfirm(
       context,
-      title: 'حذف مدينة «${city.name}»؟ التوصيل لها هيقف، والطلبات اللي '
+      title:
+          'حذف مدينة «${city.name}»؟ التوصيل لها هيقف، والطلبات اللي '
           'اتعملت قبل كده مش بتتأثر.',
       confirm: 'احذف المدينة',
     );
@@ -291,22 +292,14 @@ class _DashStoreShippingCitiesPageState
         else
           OwnerTable(
             t: t,
-            headers: const [
-              (3, 'المدينة'),
-              (2, 'سعر التوصيل'),
-              (2, 'إجراء'),
-            ],
+            headers: const [(3, 'المدينة'), (2, 'سعر التوصيل'), (2, 'إجراء')],
             rows: [
               for (final city in _cities)
                 OwnerRow(
                   t: t,
                   cells: [
                     ownerCell(t, city.name, flex: 3, strong: true),
-                    ownerCell(
-                      t,
-                      '${dashDigits(city.priceLabel)} ج',
-                      flex: 2,
-                    ),
+                    ownerCell(t, '${dashDigits(city.priceLabel)} ج', flex: 2),
                     (
                       2,
                       Row(
@@ -461,20 +454,26 @@ class _CityField extends StatelessWidget {
             borderRadius: BorderRadius.circular(2),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-          child: TextField(
-            controller: controller,
-            enabled: enabled,
-            keyboardType: numeric
-                ? const TextInputType.numberWithOptions(decimal: true)
-                : TextInputType.text,
-            autocorrect: false,
-            onChanged: onChanged,
-            style: t.p(12.5, FontWeight.w400, t.ink),
-            decoration: InputDecoration(
-              border: InputBorder.none,
-              isDense: true,
-              hintText: hint,
-              hintStyle: t.p(12, FontWeight.w400, t.muted),
+          // The label above is drawn text: without this the field reached the
+          // tree named by its own value («30», «الجيزة»), so a screen reader
+          // could not say which box it was in (measured on the live dashboard).
+          child: Semantics(
+            label: label,
+            child: TextField(
+              controller: controller,
+              enabled: enabled,
+              keyboardType: numeric
+                  ? const TextInputType.numberWithOptions(decimal: true)
+                  : TextInputType.text,
+              autocorrect: false,
+              onChanged: onChanged,
+              style: t.p(12.5, FontWeight.w400, t.ink),
+              decoration: InputDecoration(
+                border: InputBorder.none,
+                isDense: true,
+                hintText: hint,
+                hintStyle: t.p(12, FontWeight.w400, t.muted),
+              ),
             ),
           ),
         ),
