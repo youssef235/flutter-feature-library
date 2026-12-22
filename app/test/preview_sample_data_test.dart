@@ -40,6 +40,12 @@ final class _EmptyStore implements StoreCatalogRepository {
 
 /// A store with one product of its own.
 final class _OneProductStore implements StoreCatalogRepository {
+  _OneProductStore({this.reviewsFail = false});
+
+  /// The app owns the product but its reviews call fails: the preview must
+  /// show the app's own failure, not the template's «المنتج ده مش موجود».
+  final bool reviewsFail;
+
   static const own = StoreProduct(
     id: 'own-1',
     categoryId: 'own-cat',
@@ -80,19 +86,28 @@ final class _OneProductStore implements StoreCatalogRepository {
   @override
   Future<StoreProduct> product(String productId) async => own;
   @override
-  Future<StoreReviewSummary> reviewSummary(String productId) async =>
-      const StoreReviewSummary(
-        productId: 'own-1',
-        average: 0,
-        count: 0,
-        distribution: {},
-      );
+  Future<StoreReviewSummary> reviewSummary(String productId) async {
+    if (reviewsFail) {
+      throw const StoreCatalogException('server', 'السيرفر وقع');
+    }
+    return const StoreReviewSummary(
+      productId: 'own-1',
+      average: 0,
+      count: 0,
+      distribution: {},
+    );
+  }
   @override
   Future<List<StoreReview>> reviews(
     String productId, {
     String filter = 'newest',
     String? sizeLabel,
-  }) async => const [];
+  }) async {
+    if (reviewsFail) {
+      throw const StoreCatalogException('server', 'السيرفر وقع');
+    }
+    return const [];
+  }
 }
 
 final class _EmptyMenu implements CatalogRepository {
@@ -165,6 +180,31 @@ void main() {
     expect(home.newProducts.map((p) => p.id), ['own-1']);
     expect(home.categories.map((c) => c.id), ['own-cat']);
     expect(previewSampleShown.value, isFalse);
+  });
+
+  test('a product with no reviews yet keeps the app own empty answer', () async {
+    final repo = PreviewStoreCatalogRepository(live: _OneProductStore());
+    final summary = await repo.reviewSummary('own-1');
+    expect(summary.count, 0);
+    expect(await repo.reviews('own-1'), isEmpty);
+    expect(previewSampleShown.value, isFalse);
+  });
+
+  test('a failed reviews call on the app own product is not the sample', () async {
+    final repo = PreviewStoreCatalogRepository(
+      live: _OneProductStore(reviewsFail: true),
+    );
+    await expectLater(
+      repo.reviewSummary('own-1'),
+      throwsA(
+        isA<StoreCatalogException>().having(
+          (e) => e.message,
+          'message',
+          'السيرفر وقع',
+        ),
+      ),
+    );
+    await expectLater(repo.reviews('own-1'), throwsA(isA<StoreCatalogException>()));
   });
 
   test('the sample fills a preview that has no backend at all', () async {
