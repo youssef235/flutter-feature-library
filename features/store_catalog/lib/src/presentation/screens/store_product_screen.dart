@@ -68,9 +68,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
         // strip and never read «اتضاف للسلة».
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.fromLTRB(16, 0, 16, _buyBarHeight + 12),
-        content: Text(
-          added ? 'اتضاف للسلة' : 'مقدرناش نضيف للسلة، جرّب تاني',
-        ),
+        content: Text(added ? 'اتضاف للسلة' : 'مقدرناش نضيف للسلة، جرّب تاني'),
       ),
     );
   }
@@ -86,91 +84,97 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
       color: Midnight.action,
       backgroundColor: Midnight.surface,
       child: BlocBuilder<StoreCatalogCubit, StoreCatalogState>(
-      builder: (context, state) {
-        final p = state.selectedProduct;
-        if (p == null) {
+        builder: (context, state) {
+          final p = state.selectedProduct;
+          if (p == null) {
+            return MidnightScaffold(
+              tint: MidnightTint.app,
+              child: Center(
+                child: state.detailStatus == StoreCatalogStatus.failure
+                    ? ErrorRetry(
+                        message: state.errorMessage ?? 'حصل خطأ',
+                        onRetry: context.read<StoreCatalogCubit>().retry,
+                      )
+                    : const CircularProgressIndicator(),
+              ),
+            );
+          }
+          _size ??= p.sizes.firstOrNull;
+          _color ??= p.colors.firstOrNull;
           return MidnightScaffold(
             tint: MidnightTint.app,
-            child: Center(
-              child: state.detailStatus == StoreCatalogStatus.failure
-                  ? ErrorRetry(
-                      message: state.errorMessage ?? 'حصل خطأ',
-                      onRetry: context.read<StoreCatalogCubit>().retry,
-                    )
-                  : const CircularProgressIndicator(),
+            bottom: _BuyBar(
+              productName: p.name,
+              quantity: _quantity,
+              total: formatPrice(p.price * _quantity),
+              onMinus: _quantity > 1 ? () => setState(() => _quantity--) : null,
+              onPlus: () => setState(() => _quantity++),
+              onAdd: () => _addToCart(p),
             ),
-          );
-        }
-        _size ??= p.sizes.firstOrNull;
-        _color ??= p.colors.firstOrNull;
-        return MidnightScaffold(
-          tint: MidnightTint.app,
-          bottom: _BuyBar(
-            quantity: _quantity,
-            total: formatPrice(p.price * _quantity),
-            onMinus: _quantity > 1 ? () => setState(() => _quantity--) : null,
-            onPlus: () => setState(() => _quantity++),
-            onAdd: () => _addToCart(p),
-          ),
-          child: Column(
-            children: [
-              _Bar(
-                cartRoute: context.read<StoreCatalogCubit>().cartRoute,
-                cartCount: context.read<StoreCatalogCubit>().cartCount,
-              ),
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, box) {
-                    final wide = box.maxWidth >= 980;
-                    final main = _mainColumn(context, state, p, wide);
-                    if (!wide) {
+            child: Column(
+              children: [
+                _Bar(
+                  cartRoute: context.read<StoreCatalogCubit>().cartRoute,
+                  cartCount: context.read<StoreCatalogCubit>().cartCount,
+                ),
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, box) {
+                      final wide = box.maxWidth >= 980;
+                      final main = _mainColumn(context, state, p, wide);
+                      if (!wide) {
+                        return Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 640),
+                            child: ListView(
+                              padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                              children: main,
+                            ),
+                          ),
+                        );
+                      }
                       return Center(
                         child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 640),
-                          child: ListView(
-                            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                            children: main,
+                          constraints: const BoxConstraints(maxWidth: 1120),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: ListView(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    20,
+                                    0,
+                                    8,
+                                    20,
+                                  ),
+                                  children: main,
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              SizedBox(
+                                width: 320,
+                                child: ListView(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    0,
+                                    0,
+                                    8,
+                                    20,
+                                  ),
+                                  children: _sideColumn(context, state, p),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       );
-                    }
-                    return Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 1120),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: ListView(
-                                padding: const EdgeInsets.fromLTRB(
-                                  20,
-                                  0,
-                                  8,
-                                  20,
-                                ),
-                                children: main,
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            SizedBox(
-                              width: 320,
-                              child: ListView(
-                                padding: const EdgeInsets.fromLTRB(0, 0, 8, 20),
-                                children: _sideColumn(context, state, p),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
+                    },
+                  ),
                 ),
-              ),
-            ],
-          ),
-        );
-      },
-    ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 
@@ -234,8 +238,10 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
               toggled: favourite,
               // A stable name with the state carried by toggled: action wording
               // made it read as «add to favourites, switch, off» - the action
-              // twice and the state not at all.
-              label: 'المفضلة',
+              // twice and the state not at all. The product's name belongs in
+              // it: measured live, the page's switch read «المفضلة» alone while
+              // every card's heart said which product it belonged to.
+              label: '${p.name} في المفضلة',
               child: GestureDetector(
                 key: const Key('store_product.heart'),
                 behavior: HitTestBehavior.opaque,
@@ -517,12 +523,15 @@ class _Bar extends StatelessWidget {
                               key: const Key('store_product.cart_badge'),
                               constraints: const BoxConstraints(minWidth: 16),
                               height: 16,
-                              padding: const EdgeInsets.symmetric(horizontal: 4),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                              ),
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
                                 color: Midnight.ink,
-                                borderRadius:
-                                    BorderRadius.circular(MidnightAppRadius.pill),
+                                borderRadius: BorderRadius.circular(
+                                  MidnightAppRadius.pill,
+                                ),
                               ),
                               child: Text(
                                 arabicDigits('$count'),
@@ -549,6 +558,7 @@ class _Bar extends StatelessWidget {
 /// other.
 class _BuyBar extends StatelessWidget {
   const _BuyBar({
+    required this.productName,
     required this.quantity,
     required this.total,
     required this.onMinus,
@@ -556,6 +566,9 @@ class _BuyBar extends StatelessWidget {
     required this.onAdd,
   });
 
+  /// The product's name, so the bar's add button says what it adds: measured
+  /// live, it read «أضف للسلة — ٢٬٨٩٩ ج.م» with no product in it.
+  final String productName;
   final int quantity;
   final String total;
   final VoidCallback? onMinus;
@@ -612,10 +625,15 @@ class _BuyBar extends StatelessWidget {
                         child: SizedBox(
                           height: _buyBarButtonHeight,
                           child: Center(
-                            child: Text(
-                              'أضف للسلة — $total',
-                              style: MidnightType.bodyStrong.copyWith(
-                                color: Midnight.bg,
+                            child: Semantics(
+                              label: 'أضف $productName للسلة — $total',
+                              child: ExcludeSemantics(
+                                child: Text(
+                                  'أضف للسلة — $total',
+                                  style: MidnightType.bodyStrong.copyWith(
+                                    color: Midnight.bg,
+                                  ),
+                                ),
                               ),
                             ),
                           ),

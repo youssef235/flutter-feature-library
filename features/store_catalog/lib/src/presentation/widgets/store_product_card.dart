@@ -107,32 +107,39 @@ class StoreProductCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: MidnightSpace.x2 + 2),
-            Text(
-              product.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
+            // The card's own label already carries the name and the price.
+            // Measured live, the two text rows were merged into it as well and
+            // a reader heard «ساعة لونا كلاسيك · ٢٬٨٩٩ ج.م» twice over.
+            ExcludeSemantics(
+              child: Text(
+                product.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
+              ),
             ),
             const SizedBox(height: MidnightSpace.x1),
-            Row(
-              children: [
-                Text(
-                  formatAmount(product.price),
-                  style: MidnightType.bodyStrong.copyWith(
-                    color: Midnight.action,
-                    fontFeatures: MidnightType.tabular,
+            ExcludeSemantics(
+              child: Row(
+                children: [
+                  Text(
+                    formatAmount(product.price),
+                    style: MidnightType.bodyStrong.copyWith(
+                      color: Midnight.action,
+                      fontFeatures: MidnightType.tabular,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 3),
-                Text(
-                  AppMoney.currency.symbol,
-                  style: MidnightType.micro.copyWith(
-                    color: Midnight.muted,
-                    letterSpacing: 0,
-                    fontSize: 11,
+                  const SizedBox(width: 3),
+                  Text(
+                    AppMoney.currency.symbol,
+                    style: MidnightType.micro.copyWith(
+                      color: Midnight.muted,
+                      letterSpacing: 0,
+                      fontSize: 11,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
         ),
