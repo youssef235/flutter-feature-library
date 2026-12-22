@@ -53,6 +53,19 @@ class _SupportScreenState extends State<SupportScreen> {
     super.dispose();
   }
 
+  /// Measured on the live restaurant's support chat: «إرسال» with an empty
+  /// composer did nothing at all and said nothing, so the tap read as broken.
+  /// A press that cannot send now says why.
+  void _sendFromComposer() {
+    if (_composer.text.trim().isEmpty) {
+      ScaffoldMessenger.maybeOf(
+        context,
+      )?.showSnackBar(const SnackBar(content: Text('اكتب رسالتك الأول')));
+      return;
+    }
+    _send(_composer.text);
+  }
+
   Future<void> _send(String body) async {
     if (body.trim().isEmpty) return;
     _composer.clear();
@@ -170,10 +183,10 @@ class _SupportScreenState extends State<SupportScreen> {
                 Semantics(
                   label: 'إرسال',
                   button: true,
-                  onTap: () => _send(_composer.text),
+                  onTap: _sendFromComposer,
                   excludeSemantics: true,
                   child: GestureDetector(
-                    onTap: () => _send(_composer.text),
+                    onTap: _sendFromComposer,
                     child: Container(
                       width: 48,
                       height: 48,
@@ -181,11 +194,7 @@ class _SupportScreenState extends State<SupportScreen> {
                         color: Midnight.action,
                         borderRadius: BorderRadius.circular(2),
                       ),
-                      child: Icon(
-                        Icons.send,
-                        size: 18,
-                        color: Midnight.bg,
-                      ),
+                      child: Icon(Icons.send, size: 18, color: Midnight.bg),
                     ),
                   ),
                 ),

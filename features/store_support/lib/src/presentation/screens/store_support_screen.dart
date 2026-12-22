@@ -53,6 +53,19 @@ class _StoreSupportScreenState extends State<StoreSupportScreen> {
     super.dispose();
   }
 
+  /// Measured on the live restaurant's support chat: «إرسال» with an empty
+  /// composer did nothing at all and said nothing, so the tap read as broken.
+  /// A press that cannot send now says why.
+  void _sendFromComposer() {
+    if (_composer.text.trim().isEmpty) {
+      ScaffoldMessenger.maybeOf(
+        context,
+      )?.showSnackBar(const SnackBar(content: Text('اكتب رسالتك الأول')));
+      return;
+    }
+    _send(_composer.text);
+  }
+
   Future<void> _send(String body) async {
     if (body.trim().isEmpty) return;
     _composer.clear();
@@ -173,10 +186,10 @@ class _StoreSupportScreenState extends State<StoreSupportScreen> {
                 Semantics(
                   label: 'إرسال',
                   button: true,
-                  onTap: () => _send(_composer.text),
+                  onTap: _sendFromComposer,
                   excludeSemantics: true,
                   child: GestureDetector(
-                    onTap: () => _send(_composer.text),
+                    onTap: _sendFromComposer,
                     child: Container(
                       width: 48,
                       height: 48,
@@ -212,12 +225,12 @@ class _AgentHeader extends StatelessWidget {
               width: 36,
               height: 36,
               alignment: Alignment.center,
-              decoration: BoxDecoration(border: Border.all(color: Midnight.line)),
+              decoration: BoxDecoration(
+                border: Border.all(color: Midnight.line),
+              ),
               child: Text(
                 'ر',
-                style: MidnightType.bodyStrong.copyWith(
-                  color: Midnight.action,
-                ),
+                style: MidnightType.bodyStrong.copyWith(color: Midnight.action),
               ),
             ),
             const SizedBox(width: MidnightSpace.x3),
@@ -227,7 +240,9 @@ class _AgentHeader extends StatelessWidget {
                 children: [
                   Text(
                     'ريهام — فريق الدعم',
-                    style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
+                    style: MidnightType.bodyStrong.copyWith(
+                      color: Midnight.ink,
+                    ),
                   ),
                   const SizedBox(height: 3),
                   Text(
@@ -282,7 +297,9 @@ class _MessageBubble extends StatelessWidget {
           Text(
             isUser ? '${_arabicTime(message.at)} ✓✓' : _arabicTime(message.at),
             style: MidnightType.micro.copyWith(
-              color: isUser ? Midnight.bg.withValues(alpha: .75) : Midnight.muted,
+              color: isUser
+                  ? Midnight.bg.withValues(alpha: .75)
+                  : Midnight.muted,
             ),
           ),
         ],
