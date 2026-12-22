@@ -25,9 +25,12 @@ String bookingArabicDistance(double distanceKm) =>
 String bookingCountLabel(String raw) {
   final text = raw.trim();
   if (text.isEmpty) return text;
-  final match = RegExp(r'^([0-9]+(?:[.,][0-9]+)?)\s*([KkMm])?$').firstMatch(text);
+  // The server sends the number already in Arabic digits with a Latin suffix:
+  // «٢٫٤K». Read it, then write it whole.
+  final ascii = _latinDigits(text).replaceAll('٫', '.').replaceAll(',', '.');
+  final match = RegExp(r'^([0-9]+(?:\.[0-9]+)?)\s*([KkMm])?$').firstMatch(ascii);
   if (match == null) return text;
-  final value = double.parse(match.group(1)!.replaceAll(',', '.'));
+  final value = double.parse(match.group(1)!);
   final unit = (match.group(2) ?? '').toUpperCase();
   if (unit == 'M') {
     return value >= 10 && value == value.roundToDouble()
@@ -49,4 +52,16 @@ String _countDigits(double value) {
   return bookingArabicDigits(
     value.toStringAsFixed(whole ? 0 : 1),
   ).replaceAll('.', '٫');
+}
+
+/// ٠١٢٣٤٥٦٧٨٩ → 0123456789, so a number that arrives Arabic can be read.
+String _latinDigits(String value) {
+  const arabic = '٠١٢٣٤٥٦٧٨٩';
+  final buffer = StringBuffer();
+  for (final rune in value.runes) {
+    final char = String.fromCharCode(rune);
+    final index = arabic.indexOf(char);
+    buffer.write(index == -1 ? char : '$index');
+  }
+  return buffer.toString();
 }
