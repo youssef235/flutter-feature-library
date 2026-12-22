@@ -101,10 +101,10 @@ class BookingSpecialistScreen extends StatelessWidget {
                         const SizedBox(height: 10),
                       ],
                       if (sp.reviews.isNotEmpty) ...[
-                        _Title(
-                          'آخر التقييمات',
-                          trailing: 'الكل (${bookingArabicDigits('320')})',
-                        ),
+                        // No «الكل» link: the catalog has no reviews screen to
+                        // open, and the count next to it was the literal 320
+                        // for every specialist, not the server's number.
+                        const _Title('آخر التقييمات'),
                         for (var i = 0; i < sp.reviews.length; i++)
                           _ReviewCard(review: sp.reviews[i], index: i),
                       ],
@@ -122,10 +122,9 @@ class BookingSpecialistScreen extends StatelessWidget {
 }
 
 class _Title extends StatelessWidget {
-  const _Title(this.title, {this.trailing});
+  const _Title(this.title);
 
   final String title;
-  final String? trailing;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -141,15 +140,6 @@ class _Title extends StatelessWidget {
           ),
         ),
         const Spacer(),
-        if (trailing != null)
-          Text(
-            trailing!,
-            style: TextStyle(
-              color: _accent,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
       ],
     ),
   );

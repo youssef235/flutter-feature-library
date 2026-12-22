@@ -160,6 +160,10 @@ void main() {
     expect(find.text('٩٨٪'), findsOneWidget);
     expect(find.text('خدماته'), findsOneWidget);
     expect(find.textContaining('آخر التقييمات'), findsOneWidget);
+    // Measured live: the title carried «الكل (٣٢٠)» for every specialist —
+    // a literal in the screen, not the server's count, with no screen to open.
+    expect(find.textContaining('٣٢٠'), findsNothing);
+    expect(find.textContaining('الكل ('), findsNothing);
     expect(find.text('محمد هشام'), findsOneWidget);
     expect(find.text('طارق فؤاد'), findsOneWidget);
     expect(find.text('احجز مع كريم'), findsOneWidget);
