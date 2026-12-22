@@ -448,6 +448,17 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
   void setFavoriteIds(Set<String> ids) =>
       emit(state.copyWith(favoriteIds: Set.unmodifiable(ids)));
 
+  /// Host entry: the server answered `feature_disabled`, so this app has no
+  /// favourites at all. The heart goes away for the rest of the session —
+  /// a control the customer cannot use must not be on screen, and a refusal
+  /// is never swallowed in silence.
+  void hideFavorite() {
+    canFavorite = false;
+    // The flag lives on the cubit, not the state, so the screens only redraw
+    // when the state moves: the empty set is that move.
+    emit(state.copyWith(favoriteIds: const <String>{}));
+  }
+
   /// Host entry: whether a signed-in customer is present. The host is the
   /// only one who knows, and the heart behaves differently for each.
   void setSignedIn(bool signedIn) {
