@@ -1154,9 +1154,13 @@ class _ProductCard extends StatelessWidget {
                           // A sized product opens its page from here, so the
                           // button says that instead of promising a cart line
                           // the shop cannot fulfil.
+                          // The product's name rides on the button too: every
+                          // card's plus otherwise said «أضف للسلة» and named
+                          // no product.
                           label: _choosesVariant(product)
-                              ? 'اختار المقاس واللون'
-                              : 'أضف للسلة',
+                              ? 'اختار المقاس واللون لـ${product.name}'
+                              : 'ضيف ${product.name} للسلة',
+                          excludeSemantics: true,
                           child: GestureDetector(
                             key: Key('store_card.add.${product.id}'),
                             behavior: HitTestBehavior.opaque,
