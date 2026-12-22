@@ -31,6 +31,13 @@
         "label": "الأخصائيين"
       }
     ],
+    "booking_payment": [
+      {
+        "collection": "booking_deposits",
+        "id": "booking_payment.booking_deposits",
+        "label": "دفعات العربون"
+      }
+    ],
     "catalog": [
       {
         "collection": "categories",
@@ -48,6 +55,13 @@
         "collection": "orders",
         "id": "orders.orders",
         "label": "الأوردرات"
+      }
+    ],
+    "prescription": [
+      {
+        "collection": "prescriptions",
+        "id": "prescription.prescriptions",
+        "label": "الروشتات"
       }
     ],
     "store_catalog": [
