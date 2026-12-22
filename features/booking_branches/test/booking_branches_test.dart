@@ -67,7 +67,12 @@ void main() {
     await book;
     final dir = expectLater(
       eventBus.on<BookingBranchDirectionsRequested>(),
-      emits(isA<BookingBranchDirectionsRequested>()),
+      emits(
+        isA<BookingBranchDirectionsRequested>()
+            .having((e) => e.address, 'address', cubit.state.selected!.address)
+            .having((e) => e.lat, 'lat', cubit.state.selected!.lat)
+            .having((e) => e.lon, 'lon', cubit.state.selected!.lon),
+      ),
     );
     cubit.requestDirections();
     await dir;

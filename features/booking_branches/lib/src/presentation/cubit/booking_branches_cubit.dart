@@ -62,7 +62,12 @@ final class BookingBranchesCubit extends Cubit<BookingBranchesState> {
     final b = state.selected;
     if (b != null) {
       _eventBus.emit(
-        BookingBranchDirectionsRequested(branchId: b.id, address: b.address),
+        BookingBranchDirectionsRequested(
+          branchId: b.id,
+          address: b.address,
+          lat: b.lat,
+          lon: b.lon,
+        ),
       );
     }
   }
