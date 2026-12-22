@@ -909,7 +909,12 @@ class _Rail extends StatelessWidget {
           child: _ProductCard(
             product: products[i],
             categoryIconKey: categoryIcons[products[i].categoryId],
-            onAdd: onAdd == null ? null : () => onAdd!(products[i]),
+            onAdd: _addFromCard(
+              context,
+              products[i],
+              onAdd: onAdd,
+              onProduct: onProduct,
+            ),
             isFavorite: favoriteIds.contains(products[i].id),
             onTap: () => onProduct(products[i]),
             onFavorite: () => onFavorite(products[i]),
@@ -918,6 +923,31 @@ class _Rail extends StatelessWidget {
       ),
     );
   }
+}
+
+/// True when a card's + has to open the product instead of adding it: the
+/// shop cannot fulfil a line with no size or colour chosen.
+bool _choosesVariant(StoreProduct p) =>
+    p.sizes.isNotEmpty || p.colors.isNotEmpty;
+
+/// A card's + cannot pick a size. A product that has sizes or colours opens
+/// its page instead of dropping a line the shop cannot fulfil: measured on
+/// the live store, the cart held «تيشيرت أوفرسايز × ٣» with no size next to
+/// «مقاس M — أسود × ٢». A product with neither adds straight away.
+VoidCallback? _addFromCard(
+  BuildContext context,
+  StoreProduct p, {
+  required void Function(StoreProduct)? onAdd,
+  required void Function(StoreProduct) onProduct,
+}) {
+  if (onAdd == null) return null;
+  if (p.sizes.isEmpty && p.colors.isEmpty) return () => onAdd(p);
+  return () {
+    onProduct(p);
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      const SnackBar(content: Text('اختار المقاس واللون')),
+    );
+  };
 }
 
 /// The two-column grid of the newest items.
@@ -989,7 +1019,12 @@ class _Grid extends StatelessWidget {
               _ProductCard(
                 product: p,
                 categoryIconKey: categoryIcons[p.categoryId],
-                onAdd: onAdd == null ? null : () => onAdd!(p),
+                onAdd: _addFromCard(
+                  context,
+                  p,
+                  onAdd: onAdd,
+                  onProduct: onProduct,
+                ),
                 isFavorite: favoriteIds.contains(p.id),
                 onTap: () => onProduct(p),
                 onFavorite: () => onFavorite(p),
@@ -1097,7 +1132,12 @@ class _ProductCard extends StatelessWidget {
                         start: 8,
                         child: Semantics(
                           button: true,
-                          label: 'أضف للسلة',
+                          // A sized product opens its page from here, so the
+                          // button says that instead of promising a cart line
+                          // the shop cannot fulfil.
+                          label: _choosesVariant(product)
+                              ? 'اختار المقاس واللون'
+                              : 'أضف للسلة',
                           child: GestureDetector(
                             key: Key('store_card.add.${product.id}'),
                             behavior: HitTestBehavior.opaque,
@@ -1114,7 +1154,9 @@ class _ProductCard extends StatelessWidget {
                                   'ui_plus',
                                   size: 15,
                                   color: Midnight.brandText,
-                                  semanticLabel: 'أضف للسلة',
+                                  semanticLabel: _choosesVariant(product)
+                                      ? 'اختار المقاس واللون'
+                                      : 'أضف للسلة',
                                 ),
                               ),
                             ),

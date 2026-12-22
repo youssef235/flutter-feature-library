@@ -599,6 +599,39 @@ void main() {
     expect(find.textContaining('٢٤٠'), findsNothing);
     expect(find.textContaining('٥٠٪'), findsNothing);
   });
+
+  testWidgets('a card + on a product with sizes opens the page instead of '
+      'adding a line with no size', (tester) async {
+    await tester.runAsync(() => cubit.load());
+    tester.view.physicalSize = const Size(900, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final added = <String>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: StoreHomeScreen(
+            config: StoreCatalogConfig(),
+            onAddToCart: (p) => added.add(p.id),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    // The sneakers have sizes: their card + must not drop a line the shop
+    // cannot fulfil.
+    final sized = find.byKey(const Key('store_card.add.sp-cloud-walk'));
+    expect(sized, findsOneWidget);
+
+    await tester.tap(sized);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(added, isEmpty);
+    expect(find.text('اختار المقاس واللون'), findsWidgets);
+  });
 }
 
 
@@ -652,4 +685,6 @@ class _BannerRepository implements StoreCatalogRepository {
       ),
     );
   }
+
+
 }
