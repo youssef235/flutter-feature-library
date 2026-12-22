@@ -161,6 +161,7 @@ class _Fake implements BookingAdminApi {
     String? address,
     double? lat,
     double? lon,
+    bool clearPin = false,
   }) async => BookingVenue(
     id: venueId,
     name: name ?? '',

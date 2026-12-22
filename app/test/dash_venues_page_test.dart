@@ -110,9 +110,11 @@ class _Fake implements BookingAdminApi {
     String? address,
     double? lat,
     double? lon,
+    bool clearPin = false,
   }) async {
     calls.add('update:$venueId:$name:$priceFrom');
     calls.add('update-address:${address ?? 'none'}');
+    calls.add('update-clear-pin:$clearPin');
     items = [
       for (final v in items)
         v.id == venueId
@@ -275,10 +277,14 @@ BookingVenue _venue({
   String name = 'فرع المهندسين',
   String tags = 'موقف',
   String address = '',
+  double? lat,
+  double? lon,
   double km = 2.5,
   int price = 100,
 }) => BookingVenue(
   address: address,
+  lat: lat,
+  lon: lon,
   id: id,
   name: name,
   tags: tags,
@@ -424,6 +430,27 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(api.calls, contains('update-address:'));
+  });
+
+  testWidgets('clearing the pin sends it as cleared, not as untouched', (
+    tester,
+  ) async {
+    final api = _Fake([_venue(lat: 30.04, lon: 31.23, address: '١٢ ش التحرير')]);
+    await tester.pumpWidget(_page(api));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('venue.edit.v1')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('venue.clear.pin')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('venue.clear.pin')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('venue.save')));
+    await tester.pumpAndSettle();
+
+    expect(api.calls, contains('update-clear-pin:true'));
+    // The address is a separate field: clearing the pin must not touch it.
+    expect(api.calls, contains('update-address:none'));
   });
 
   testWidgets('deleting asks first, then removes the row', (tester) async {

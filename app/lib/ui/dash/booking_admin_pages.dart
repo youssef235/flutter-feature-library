@@ -500,6 +500,13 @@ class _DashVenuesAdminPageState extends State<DashVenuesAdminPage> {
         address: draft.address == venue.address ? null : draft.address,
         lat: draft.lat,
         lon: draft.lon,
+        // The owner dropped the pin: the server keeps the old one unless the
+        // key arrives with a null value. The address is a separate field and
+        // travels only when it changed.
+        clearPin:
+            draft.lat == null &&
+            draft.lon == null &&
+            (venue.lat != null || venue.lon != null),
         priceFrom: draft.priceFrom,
       );
       await _load();

@@ -152,6 +152,12 @@ void main() {
     expect(jsonDecode(bodies.single), {'priceFrom': 120});
   });
 
+  test('clearing a dropped pin sends explicit nulls', () async {
+    reply = {'id': 'v1', 'name': 'فرع', 'position': 1};
+    await api.updateVenue('app-1', 'v1', clearPin: true);
+    expect(jsonDecode(bodies.single), {'lat': null, 'lon': null});
+  });
+
   test('a venue delete that answers 204 is a success', () async {
     status = 204;
     await api.deleteVenue('app-1', 'v1');

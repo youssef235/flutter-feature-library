@@ -276,6 +276,7 @@ abstract interface class BookingAdminApi {
     String? address,
     double? lat,
     double? lon,
+    bool clearPin = false,
   });
 
   Future<void> deleteVenue(String appId, String venueId);
@@ -527,6 +528,7 @@ final class HttpBookingAdminApi implements BookingAdminApi {
     String? address,
     double? lat,
     double? lon,
+    bool clearPin = false,
   }) async => BookingVenue.fromJson(
     await _client.putJson(
       '${_base(appId)}/venues/${Uri.encodeComponent(venueId)}',
@@ -535,6 +537,10 @@ final class HttpBookingAdminApi implements BookingAdminApi {
         'tags': ?tags,
         'priceFrom': ?priceFrom,
         'address': ?address,
+        // A null here means «leave it as it is»; clearing a dropped pin needs
+        // the key present with a null value, or the old pin stays on the map.
+        if (clearPin) 'lat': null,
+        if (clearPin) 'lon': null,
         'lat': ?lat,
         'lon': ?lon,
       },
