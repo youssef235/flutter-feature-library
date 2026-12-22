@@ -2560,27 +2560,43 @@ class _DashBookingChatsPageState extends State<DashBookingChatsPage> {
   }
 
   /// The account id arrives with the chat; the customers list is where a name
-  /// comes from. A failed join leaves the id on screen, never a name invented
-  /// from it.
+  /// comes from, and the bookings are the second place: whoever wrote to the
+  /// app booked with it, and the booking carries their name even when the
+  /// accounts list has no row for them. A person the server names nowhere
+  /// reads «عميل», never the raw `au_…` id on the owner's screen.
   Future<Map<String, String>> _customerNames() async {
     final api = widget.ownerApi ?? ownerApiOf(widget.store);
     if (api == null) return const {};
+    final names = <String, String>{};
     // The customers list belongs to the accounts feature; an app without it
-    // has no endpoint to ask, so the id stays on screen.
-    if (!appHasCustomers(widget.app)) return const {};
-    try {
-      final page = await api.customers(widget.app.id, size: 100);
-      return {
-        for (final c in page.items)
-          if (c.userId.isNotEmpty) c.userId: c.name,
-      };
-    } catch (_) {
-      return const {};
+    // has no endpoint to ask, so only the bookings can answer.
+    if (appHasCustomers(widget.app)) {
+      try {
+        final page = await api.customers(widget.app.id, size: 100);
+        for (final c in page.items) {
+          if (c.userId.isNotEmpty) names[c.userId] = c.name;
+        }
+      } catch (_) {
+        // Fall through to the bookings.
+      }
     }
+    try {
+      final page = await api.bookings(widget.app.id, page: 0, size: 100);
+      for (final b in page.items) {
+        final name = b.customerName.trim();
+        if (b.customerId.isNotEmpty && name.isNotEmpty) {
+          names.putIfAbsent(b.customerId, () => name);
+        }
+      }
+    } catch (_) {
+      // The customers list, when it answered, is enough.
+    }
+    return names;
   }
 
-  /// The customer's name, else the account id the server sent.
-  String _nameOf(String userId) => _names[userId] ?? userId;
+  /// The customer's name, else a plain word: the account id is the server's
+  /// business, not the owner's.
+  String _nameOf(String userId) => _names[userId] ?? 'عميل';
 
   Future<void> _open(BookingChatSummary chat) async {
     final api = _api;
@@ -2898,27 +2914,40 @@ class _DashBookingRemindersPageState extends State<DashBookingRemindersPage> {
   }
 
   /// The account id arrives with the prefs; the customers list is where a name
-  /// comes from. A failed join leaves the id on screen, never a name invented
-  /// from it.
+  /// comes from, and the bookings are the second place, so a customer the
+  /// accounts list does not carry still reads as a person. Unnamed stays
+  /// «عميل», never the raw `au_…` id.
   Future<Map<String, String>> _customerNames() async {
     final api = widget.ownerApi ?? ownerApiOf(widget.store);
     if (api == null) return const {};
-    // The customers list belongs to the accounts feature; an app without it
-    // has no endpoint to ask, so the id stays on screen.
-    if (!appHasCustomers(widget.app)) return const {};
-    try {
-      final page = await api.customers(widget.app.id, size: 100);
-      return {
-        for (final c in page.items)
-          if (c.userId.isNotEmpty) c.userId: c.name,
-      };
-    } catch (_) {
-      return const {};
+    final names = <String, String>{};
+    if (appHasCustomers(widget.app)) {
+      try {
+        final page = await api.customers(widget.app.id, size: 100);
+        for (final c in page.items) {
+          if (c.userId.isNotEmpty) names[c.userId] = c.name;
+        }
+      } catch (_) {
+        // Fall through to the bookings.
+      }
     }
+    try {
+      final page = await api.bookings(widget.app.id, page: 0, size: 100);
+      for (final b in page.items) {
+        final name = b.customerName.trim();
+        if (b.customerId.isNotEmpty && name.isNotEmpty) {
+          names.putIfAbsent(b.customerId, () => name);
+        }
+      }
+    } catch (_) {
+      // The customers list, when it answered, is enough.
+    }
+    return names;
   }
 
-  /// The customer's name, else the account id the server sent.
-  String _nameOf(String userId) => _names[userId] ?? userId;
+  /// The customer's name, else a plain word: the account id is the server's
+  /// business, not the owner's.
+  String _nameOf(String userId) => _names[userId] ?? 'عميل';
 
   Future<void> _save(
     BookingReminderPrefs item, {
