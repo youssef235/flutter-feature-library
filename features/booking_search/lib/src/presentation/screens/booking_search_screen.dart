@@ -32,6 +32,17 @@ class BookingSearchScreen extends StatelessWidget {
               child: BlocBuilder<BookingSearchCubit, BookingSearchState>(
                 builder: (context, state) {
                   final cubit = context.read<BookingSearchCubit>();
+                  // Measured live: opening the screen from «المزيد» showed a
+                  // search box, four chips and nothing else — no venues, no
+                  // message, no spinner — until a chip was tapped. The first
+                  // frame runs the default search (nearest, empty query); a
+                  // host that already asked for one leaves the status past
+                  // idle, so this runs once and never overrides it.
+                  if (state.status == BookingSearchStatus.idle) {
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (!cubit.isClosed) cubit.searchFor('');
+                    });
+                  }
                   return ListView(
                     padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
                     children: [
@@ -107,7 +118,8 @@ class BookingSearchScreen extends StatelessWidget {
                           ],
                         ),
                       const SizedBox(height: 12),
-                      if (state.status == BookingSearchStatus.loading)
+                      if (state.status == BookingSearchStatus.loading ||
+                          state.status == BookingSearchStatus.idle)
                         const Padding(
                           padding: EdgeInsets.all(24),
                           child: Center(child: CircularProgressIndicator()),
