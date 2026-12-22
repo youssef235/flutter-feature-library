@@ -49,6 +49,41 @@ void main() {
     expect(dto.view.isEnabled('twoHours'), isFalse);
   });
 
+  test(
+    'a reminder the server does not mark available reads as not available',
+    () {
+      final dto = RemindersDto.fromJson({
+        'enabledCount': 1,
+        'options': [
+          {
+            'key': 'travelAlert',
+            'title': 't',
+            'channel': 'c',
+            'description': 'd',
+            'enabled': true,
+          },
+        ],
+      });
+      // No `available` in the payload: the safe direction is «مش متاح», so the
+      // card is drawn without a switch.
+      expect(dto.view.options.single.available, isFalse);
+      final marked = RemindersDto.fromJson({
+        'enabledCount': 1,
+        'options': [
+          {
+            'key': 'travelAlert',
+            'title': 't',
+            'channel': 'c',
+            'description': 'd',
+            'enabled': true,
+            'available': true,
+          },
+        ],
+      });
+      expect(marked.view.options.single.available, isTrue);
+    },
+  );
+
   test('toggle saves and emits the enabled count', () async {
     await cubit.loadFor('u1');
     expect(cubit.state.view!.enabledCount, 3);
