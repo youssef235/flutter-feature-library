@@ -519,10 +519,8 @@ Future<void> main() async {
   // The booking home's avatar opens the profile only when this app has one:
   // measured live on the clinic preview, an app without a profile screen
   // showed «حسابي» and pressing it did nothing.
-  final hasProfile = features.any((f) => f.id == 'profile');
-  for (final f in features.whereType<ProfileAwareFeature>()) {
-    f.profileEnabled = hasProfile;
-  }
+  // Which features this page really shows is decided below, from the embed's
+  // selection; the profile flag is set there, next to that decision.
   final storeCatalog = features.whereType<StoreCatalogFeature>().firstOrNull;
   final storeCart = features.whereType<StoreCartFeature>().firstOrNull;
   if (storeCatalog != null && storeCart != null) {
@@ -1458,6 +1456,16 @@ class _BannaAppState extends State<BannaApp> {
             previewTabs[embed!.templateId] ?? const <PreviewTab>[],
             shownRoutes.keys,
           );
+    // A feature that links to the profile learns whether THIS page has one.
+    // Measured live: the platform build composes every feature, so the embed
+    // of an app without the profile still held one and its avatar promised
+    // «حسابي» while the route it asked for was hidden.
+    final previewHasProfile = effectiveSel == null
+        ? true
+        : embedComposition(effectiveSel).contains('profile');
+    for (final f in widget.features.whereType<ProfileAwareFeature>()) {
+      f.profileEnabled = previewHasProfile;
+    }
     final routeMap = {
       ...shownRoutes,
       ...moreRoutes(shownRoutes, tabs: embedTabs.map((t) => t.route)),
