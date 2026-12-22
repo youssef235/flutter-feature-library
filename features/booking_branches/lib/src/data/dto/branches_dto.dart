@@ -15,7 +15,7 @@ final class BranchesDto {
               // written an address yet (and for every branch until the
               // address column is deployed). Casting that threw and took the
               // whole branch screen down with it.
-              address: (m['address'] as String?) ?? '',
+              address: (m['address'] as String?)?.trim() ?? '',
               // The backend sends null for a branch with no coordinates yet.
               distanceKm: (m['distanceKm'] as num?)?.toDouble() ?? 0,
               closesAt: m['closesAt'] as String,

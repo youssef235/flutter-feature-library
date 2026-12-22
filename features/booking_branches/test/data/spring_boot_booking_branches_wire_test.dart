@@ -54,6 +54,23 @@ void main() {
     expect(branches.single.address, '');
   });
 
+  test('a branch whose address is an empty or blank string parses as empty', () {
+    for (final value in ['', '   ']) {
+      final branches = BranchesDto.fromJson({
+        'branches': [
+          {
+            'id': 'bvn-1',
+            'name': 'صالون',
+            'address': value,
+            'closesAt': '١١ م',
+            'open': true,
+          },
+        ],
+      });
+      expect(branches.single.address, '', reason: 'address: "$value"');
+    }
+  });
+
   test('a pin arrives as lat/lon and drives the map spot', () {
     final branches = BranchesDto.fromJson({
       'branches': [
