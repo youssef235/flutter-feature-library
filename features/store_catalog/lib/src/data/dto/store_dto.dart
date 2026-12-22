@@ -103,6 +103,19 @@ final class StoreReviewsDto {
 
   final List<StoreReview> reviews;
 
+  /// One review, the shape the POST answers with: `{"review": {...}}`.
+  static StoreReview reviewFromJson(Map<String, dynamic> m) => StoreReview(
+    id: m['id'] as String? ?? '',
+    author: m['author'] as String? ?? '',
+    sizeLabel: m['sizeLabel'] as String? ?? '',
+    stars: (m['stars'] as num? ?? 0).toInt(),
+    text: m['text'] as String? ?? '',
+    helpfulCount: (m['helpfulCount'] as num? ?? 0).toInt(),
+    hasPhoto: m['hasPhoto'] as bool? ?? false,
+    ago: m['ago'] as String? ?? '',
+    storeReply: m['storeReply'] as String?,
+  );
+
   factory StoreReviewsDto.fromJson(Map<String, dynamic> json) =>
       StoreReviewsDto(
         reviews: (json['reviews'] as List<dynamic>? ?? const [])

@@ -349,6 +349,29 @@ final class FakeStoreCatalogRepository implements StoreCatalogRepository {
   }
 
   @override
+  Future<StoreReview> submitReview(
+    String productId, {
+    required int stars,
+    required String text,
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await product(productId); // 404 on unknown products, like the backend
+    if (stars < 1 || stars > 5) {
+      throw const StoreCatalogException('invalid_rating', 'تقييم غير صالح');
+    }
+    return StoreReview(
+      id: 'rv-written',
+      author: 'أنت',
+      sizeLabel: '',
+      stars: stars,
+      text: text,
+      helpfulCount: 0,
+      hasPhoto: false,
+      ago: 'الآن',
+    );
+  }
+
+  @override
   Future<List<StoreReview>> reviews(
     String productId, {
     String filter = 'newest',

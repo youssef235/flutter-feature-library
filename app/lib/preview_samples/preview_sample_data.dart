@@ -450,6 +450,24 @@ class PreviewStoreCatalogRepository implements StoreCatalogRepository {
   }
 
   @override
+  Future<StoreReview> submitReview(
+    String productId, {
+    required int stars,
+    required String text,
+  }) {
+    // A preview must never pretend a review was written: the write goes to the
+    // app's own backend or it fails loudly.
+    final backend = live;
+    if (backend == null) {
+      throw const StoreCatalogException(
+        'preview_only',
+        'المعاينة مش بتكتب مراجعات من غير سيرفر',
+      );
+    }
+    return backend.submitReview(productId, stars: stars, text: text);
+  }
+
+  @override
   Future<List<StoreReview>> reviews(
     String productId, {
     String filter = 'newest',
