@@ -19,20 +19,30 @@ class CartEntryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final stepButton = (Key key, IconData icon, VoidCallback onTap) =>
-        GestureDetector(
-          key: key,
-          behavior: HitTestBehavior.opaque,
+    // Measured on the live restaurant cart: the two squares on the line
+    // reached the tree as bare «button» nodes with nothing to say, so a reader
+    // could not tell the plus from the minus or which dish either changed.
+    final stepButton =
+        (Key key, IconData icon, String label, VoidCallback onTap) => Semantics(
+          button: true,
+          container: true,
+          label: label,
           onTap: onTap,
-          child: Container(
-            width: 18,
-            height: 18,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: Midnight.ink.withValues(alpha: .07),
-              borderRadius: BorderRadius.circular(6),
+          excludeSemantics: true,
+          child: GestureDetector(
+            key: key,
+            behavior: HitTestBehavior.opaque,
+            onTap: onTap,
+            child: Container(
+              width: 18,
+              height: 18,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: Midnight.ink.withValues(alpha: .07),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Icon(icon, size: 13, color: Midnight.ink),
             ),
-            child: Icon(icon, size: 13, color: Midnight.ink),
           ),
         );
     return Padding(
@@ -103,6 +113,7 @@ class CartEntryTile extends StatelessWidget {
                           stepButton(
                             Key('cart.entry.${entry.itemId}.minus'),
                             Icons.remove,
+                            'قلّل كمية ${entry.itemName}',
                             () => onQuantityChanged(entry.quantity - 1),
                           ),
                           Padding(
@@ -120,6 +131,7 @@ class CartEntryTile extends StatelessWidget {
                           stepButton(
                             Key('cart.entry.${entry.itemId}.plus'),
                             Icons.add,
+                            'زوّد كمية ${entry.itemName}',
                             () => onQuantityChanged(entry.quantity + 1),
                           ),
                         ],
