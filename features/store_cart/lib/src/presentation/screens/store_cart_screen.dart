@@ -122,7 +122,7 @@ class StoreCartScreen extends StatelessWidget {
                                   const SizedBox(width: 6),
                                   Semantics(
                                     button: true,
-                                    label: 'احذف ${entry.name}',
+                                    label: 'احذف ${cartSpokenName(entry)}',
                                     child: GestureDetector(
                                       key: Key('cart.item.remove.${entry.id}'),
                                       behavior: HitTestBehavior.opaque,
@@ -182,7 +182,7 @@ class StoreCartScreen extends StatelessWidget {
                                       children: [
                                         _Step(
                                           Icons.remove,
-                                          'قلّل كمية ${entry.name}',
+                                          'قلّل كمية ${cartSpokenName(entry)}',
                                           () => cubit.changeQuantity(
                                             entry.id,
                                             entry.quantity - 1,
@@ -202,7 +202,7 @@ class StoreCartScreen extends StatelessWidget {
                                         ),
                                         _Step(
                                           Icons.add,
-                                          'زوّد كمية ${entry.name}',
+                                          'زوّد كمية ${cartSpokenName(entry)}',
                                           () => cubit.changeQuantity(
                                             entry.id,
                                             entry.quantity + 1,

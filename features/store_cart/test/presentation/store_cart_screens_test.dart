@@ -130,6 +130,16 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('زوّد كمية')), findsWidgets);
     expect(find.bySemanticsLabel(RegExp('قلّل كمية')), findsWidgets);
     expect(find.bySemanticsLabel(RegExp('احذف')), findsWidgets);
+    // The variant is part of the name. The same product in two sizes is two
+    // rows, and «احذف تيشيرت أوفرسايز» on its own named neither of them.
+    expect(
+      find.bySemanticsLabel('احذف سنيكرز إير رانر مقاس ٤٢ بنفسجي ليلي'),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel('زوّد كمية تيشيرت أوفرسايز مقاس L أسود'),
+      findsOneWidget,
+    );
     handle.dispose();
   });
 
