@@ -842,7 +842,6 @@ class _DashCustomersAdminPageState extends State<DashCustomersAdminPage> {
             headers: const [
               (3, 'الاسم'),
               (3, 'البريد'),
-              (3, 'الاسم'),
             ],
             rows: [
               for (final c in _items)
