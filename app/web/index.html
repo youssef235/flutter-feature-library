@@ -393,10 +393,25 @@
       // version.txt is not an error here: this site answers any missing path
       // with 200 + index.html, so the body is checked before it is trusted as a
       // version (23 Dec 2026: it was absent and the HTML came back as a 200).
+      // version.txt is asked for with a HEAD first. This site answers any
+      // missing path with 200 + index.html, so a GET of an absent version.txt
+      // pulled the whole shell (13.6 KB, measured 23 Dec 2026) on every first
+      // load and then threw it away. The content type says what came back
+      // before the body does.
+      function readVersionFile() {
+        return fetch('/version.txt', { method: 'HEAD', cache: 'no-store' })
+          .then(function (r) {
+            var type = (r.headers.get('content-type') || '').toLowerCase();
+            if (!r.ok || type.indexOf('text/plain') === -1) return '';
+            return fetch('/version.txt', { cache: 'no-store' }).then(
+              function (g) { return g.ok ? g.text() : ''; }
+            );
+          })
+          .catch(function () { return ''; });
+      }
       var version = window.__BUILD
         ? Promise.resolve(window.__BUILD)
-        : fetch('/version.txt', { cache: 'no-store' })
-            .then(function (r) { return r.ok ? r.text() : ''; })
+        : readVersionFile()
             .then(function (t) {
               t = (t || '').trim();
               if (/^[0-9A-Za-z._-]{4,40}$/.test(t)) return t;
