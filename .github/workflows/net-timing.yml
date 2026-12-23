@@ -4,6 +4,8 @@ name: net-timing
 # TLS, TTFB and throughput for the boot payload, plain and brotli, twice each,
 # plus the response headers. Started by hand only; nothing is written anywhere.
 on:
+  push:
+    paths: ['.github/workflows/net-timing.yml']
   workflow_dispatch:
 
 permissions:
