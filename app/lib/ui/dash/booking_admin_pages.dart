@@ -2975,10 +2975,6 @@ class _DashBookingRemindersPageState extends State<DashBookingRemindersPage> {
     return names;
   }
 
-  /// The customer's name, else a plain word: the account id is the server's
-  /// business, not the owner's.
-  String _nameOf(String userId) => _names[userId]?.name ?? 'عميل';
-
   /// What a row shows: the name and the number, with a dash when the app has
   /// no number for him. A person the server names nowhere stays «عميل».
   String _labelOf(String userId) => _names[userId]?.label ?? 'عميل';
