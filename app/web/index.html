@@ -180,16 +180,29 @@
           : (why === 'unsupported'
               ? 'U'
               : (why === 'rejection' ? 'R' : 'E'));
+        // The engine comes from gstatic, and gstatic sends no
+        // Timing-Allow-Origin: transferSize is 0 for every one of those files
+        // even when they arrived in full. A byte count of zero therefore says
+        // nothing about whether the engine loaded, and printing «0MB» sent
+        // whoever read the panel after a broken download that was fine. The
+        // count of engine files is real; the size is only shown when the
+        // browser is willing to report it.
         var bytes = 0;
+        var files = 0;
         try {
           var rs = performance.getEntriesByType('resource');
           for (var i = 0; i < rs.length; i++) {
             var n = rs[i].name || '';
-            if (n.indexOf('canvaskit') > -1 || n.indexOf('main.dart') > -1) bytes += rs[i].transferSize || 0;
+            if (n.indexOf('canvaskit') > -1 || n.indexOf('main.dart') > -1) {
+              files++;
+              bytes += rs[i].transferSize || 0;
+            }
           }
         } catch (e) {}
         var secs = Math.round((performance.now() - window.__splashPaintedAt) / 100) / 10;
-        var got = bytes ? (Math.round(bytes / 1048576 * 10) / 10) + 'MB' : '0MB';
+        var got = bytes
+          ? (Math.round(bytes / 1048576 * 10) / 10) + 'MB'
+          : (files ? files + ' files · ?MB' : 'no engine files');
         var line = 'diag ' + code + ' · ' + secs + 's · engine ' + got;
         if (DEBUG || IN_PREVIEW) d.textContent = line;
         try { console.info('[boot] ' + line); } catch (e) {}
