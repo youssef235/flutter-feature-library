@@ -1417,6 +1417,10 @@ class _NotificationsState extends State<_Notifications> {
   Widget build(BuildContext context) {
     final t = widget.t;
     final on = widget.app.components.contains('notifications');
+    // The switch being on is not the same as a push being able to arrive: an
+    // app with no Firebase registration looks enabled and delivers nothing.
+    final pushReady = pushRegistered(widget.app.settings);
+    final blocked = on && !pushReady;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1425,11 +1429,17 @@ class _NotificationsState extends State<_Notifications> {
         Row(
           children: [
             Text(
-              on ? 'الإشعارات مفعّلة' : 'الإشعارات مقفولة',
-              style: t.p(12, FontWeight.w600, t.ink),
+              !on
+                  ? 'الإشعارات مقفولة'
+                  : blocked
+                      ? 'الإشعارات مش متاحة'
+                      : 'الإشعارات مفعّلة',
+              key: const Key('notifications.state'),
+              style: t.p(12, FontWeight.w600,
+                  blocked ? t.accent : t.ink),
             ),
             const Spacer(),
-            if (on)
+            if (on && pushReady)
               SizedBox(
                 height: 40,
                 child: DashGhostButton(
@@ -1460,7 +1470,19 @@ class _NotificationsState extends State<_Notifications> {
             style: t.p(11, FontWeight.w500, t.muted),
           ),
         ],
-        if (on) ...[
+        // On, but nothing can be delivered: say it in one line, and say why,
+        // so the owner does not wait for a push that will never arrive.
+        if (blocked) ...[
+          const SizedBox(height: 6),
+          Text(
+            'التطبيق مش متسجل على Firebase، فمفيش إشعار بيتبعت لعملائه. '
+            'التسجيل بيتم وقت البناء، ولو المشروع رفض التسجيل التطبيق بيفضل '
+            'من غير إشعارات لحد ما التسجيل ينجح.',
+            key: const Key('notifications.blocked.reason'),
+            style: t.p(11, FontWeight.w500, t.muted),
+          ),
+        ],
+        if (on && pushReady) ...[
           const SizedBox(height: 12),
           Container(height: 1, color: t.line),
           const SizedBox(height: 12),
@@ -1480,6 +1502,21 @@ class _NotificationsState extends State<_Notifications> {
       ],
     );
   }
+}
+
+/// Whether this app has a Firebase registration, so a push can reach it. The
+/// server stores the registration in the app's settings, at the root or under
+/// `settings`; either shape counts.
+bool pushRegistered(Map<String, dynamic> settings) {
+  dynamic pick(String key) {
+    final direct = settings[key];
+    if (direct != null) return direct;
+    final nested = settings['settings'];
+    return nested is Map ? nested[key] : null;
+  }
+
+  bool filled(dynamic value) => value is String && value.trim().isNotEmpty;
+  return filled(pick('firebaseProject')) || filled(pick('googleServicesJson'));
 }
 
 String _when(DateTime at) {
