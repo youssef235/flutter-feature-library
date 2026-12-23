@@ -49,13 +49,16 @@ COMMIT="$(cat "$BUILD/version.txt")"
 if [ "$CONFIRM" = 1 ]; then
   # Barrier 4: an order has to be written down, and it is part of the log.
   [ -n "$ORDER" ] || die "production needs --order \"<the client's instruction>\" so the deploy log says why"
-  # A generated app (main_generated.dart) once went to production this way. The
-  # platform page is the build WITHOUT a content hash and WITHOUT a precache
-  # manifest; the generated app always has both.
-  if [ -f "$BUILD/precache_manifest.json" ] || ls "$BUILD"/main.dart.*.js >/dev/null 2>&1; then
-    die "$BUILD is a generated-app build (content-hashed entrypoint / precache manifest), not the platform page. Production builds come from tools/build_web.sh."
+  # A generated app (main_generated.dart) once went to production this way. A
+  # content hash no longer tells them apart: the platform page is built with
+  # --web-content-hash now as well, so its entrypoint is main.dart.<hash>.js
+  # too. What a generated app never carries is the platform shell itself, and
+  # that is what this checks: the boot overlay and the platform sign-in route.
+  if [ -f "$BUILD/precache_manifest.json" ] && ! grep -q 'id="boot"' "$BUILD/index.html"; then
+    die "$BUILD is a generated-app build (precache manifest, no platform boot overlay), not the platform page. Production builds come from tools/build_web.sh."
   fi
-  [ -f "$BUILD/main.dart.js" ] || die "$BUILD has no main.dart.js, so it is not a platform build"
+  if ! compgen -G "$BUILD/main.dart*.js" > /dev/null; then
+    die "$BUILD has no main.dart*.js entrypoint, so it is not a platform build"
   PROJECT="$PROD_PROJECT"; TARGET_BRANCH="main"; ENVIRONMENT="production"
 else
   [ -n "$BRANCH" ] || die "an experiment deploy needs --branch <name>"

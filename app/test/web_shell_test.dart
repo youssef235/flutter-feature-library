@@ -31,7 +31,7 @@ void main() {
     // the worker leaves the bundle's ETag identical, and a constant `?v=` would
     // keep the old worker installed for good (23 Dec 2026).
     expect(html, contains("fetch('/version.txt'"));
-    expect(html, contains("headEtag('/main.dart.js')"));
+    expect(html, contains("headEtag('/flutter_bootstrap.js')"));
     expect(html, contains("headEtag('/service_worker.js')"));
     expect(html, contains("r.headers.get('etag')"));
     expect(html, contains("'/service_worker.js?v=' + encodeURIComponent(v)"));
