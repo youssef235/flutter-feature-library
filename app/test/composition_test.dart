@@ -1063,6 +1063,8 @@ void main() {
         eventBus.on<BookingReviewSubmitted>(),
         emits(isA<BookingReviewSubmitted>()),
       );
+      // The form opens with no stars chosen; the customer picks them.
+      rating.cubit.setStars(5);
       await rating.cubit.submit('guest-user');
       await submitted;
     });
