@@ -70,15 +70,32 @@ class PlatformSky extends CustomPainter {
 /// copy. It is a platform page: generated apps never import it and keep the
 /// login screen of the auth feature. It talks to the feature's cubit like
 /// that screen does and keeps its keys.
+/// Why a visitor is looking at the sign-in page.
+enum PlatformLoginNotice {
+  /// Nothing to explain: he came here himself.
+  none,
+
+  /// He opened an address that needs a session. Before 23 Dec 2026 that drew
+  /// the page anyway, empty, with the address unchanged and no message.
+  signInToOpen,
+
+  /// He had a session and it ended while he was using the platform.
+  sessionExpired,
+}
+
 class PlatformLoginPage extends StatefulWidget {
   const PlatformLoginPage({
     super.key,
     required this.auth,
     this.google,
     this.chooserFocus,
+    this.notice = PlatformLoginNotice.none,
   });
 
   final AuthFeature auth;
+
+  /// Why the app put this page on screen, when it did.
+  final PlatformLoginNotice notice;
 
   /// Google sign-in; a test passes a fake, production leaves it null.
   final GoogleSignInPort? google;
@@ -368,7 +385,13 @@ class _PlatformLoginPageState extends State<PlatformLoginPage> {
                   AuthHeading(
                     greeting: copy.greetingLogin,
                     title: copy.titleLogin,
-                    subtitle: copy.subtitleLogin,
+                    subtitle: switch (widget.notice) {
+                      PlatformLoginNotice.none => copy.subtitleLogin,
+                      PlatformLoginNotice.signInToOpen =>
+                        copy.noticeSignInToOpen,
+                      PlatformLoginNotice.sessionExpired =>
+                        copy.noticeSessionExpired,
+                    },
                   ),
                   const SizedBox(height: 22),
                   TextFormField(
