@@ -60,6 +60,17 @@ final class BookingRatingCubit extends Cubit<BookingRatingState> {
   Future<void> submit(String userId) async {
     final t = state.target;
     if (t == null || state.status == BookingRatingStatus.submitting) return;
+    // No stars chosen: say so instead of sending a rating the customer never
+    // picked. The form opens at zero and only he can set it.
+    if (state.stars < 1) {
+      emit(
+        state.copyWith(
+          status: BookingRatingStatus.idle,
+          errorMessage: () => 'اختار كام نجمة الأول',
+        ),
+      );
+      return;
+    }
     emit(
       state.copyWith(
         status: BookingRatingStatus.submitting,

@@ -5,7 +5,11 @@ enum BookingRatingStatus { idle, submitting, done, failure }
 final class BookingRatingState {
   const BookingRatingState({
     this.target,
-    this.stars = 5,
+    // Zero, not five: the form used to open with all five stars filled, so a
+    // customer who tapped «إرسال التقييم» without choosing anything sent five
+    // stars he never picked — a false review of the shop. Nothing is chosen
+    // until the customer chooses.
+    this.stars = 0,
     this.tags = const {},
     this.comment = '',
     this.tipEgp = 0,

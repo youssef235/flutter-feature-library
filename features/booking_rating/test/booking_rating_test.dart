@@ -111,11 +111,31 @@ void main() {
   });
 
   test('a second review of the same booking fails', () async {
+    cubit.setStars(5);
     await cubit.submit('u1');
     cubit.startReview(_target);
+    cubit.setStars(5);
     await cubit.submit('u1');
     expect(cubit.state.status, BookingRatingStatus.failure);
     expect(cubit.state.errorMessage, isNotEmpty);
+  });
+
+  test('the form opens with no stars chosen', () {
+    // Five filled stars on open made «إرسال التقييم» send a five-star review
+    // the customer never picked.
+    expect(cubit.state.stars, 0);
+  });
+
+  test('submitting with no stars chosen sends nothing and says why', () async {
+    final done = eventBus.on<BookingReviewSubmitted>();
+    await cubit.submit('u1');
+    expect(cubit.state.status, BookingRatingStatus.idle);
+    expect(cubit.state.errorMessage, 'اختار كام نجمة الأول');
+    // Nothing reached the server, so the booking is still rateable.
+    cubit.setStars(3);
+    await cubit.submit('u1');
+    expect(cubit.state.status, BookingRatingStatus.done);
+    await done;
   });
 
   test('skip emits the skipped event', () async {
