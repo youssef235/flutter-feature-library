@@ -42,6 +42,20 @@ class AuthCopy {
     'كمّل بناء تطبيقاتك من حيث توقفت.',
     'Pick up your apps where you left off.',
   );
+
+  /// The one line a visitor sees when the page he asked for needs a session.
+  /// 23 Dec 2026: a dashboard deep link with no session drew an empty page, so
+  /// the sign-in page is what he gets, and it has to say why it is there.
+  String get noticeSignInToOpen => _s(
+    'سجّل الدخول الأول عشان تفتح الصفحة دي.',
+    'Sign in first to open this page.',
+  );
+
+  /// The same, when he had a session and it ended under him.
+  String get noticeSessionExpired => _s(
+    'جلستك انتهت، سجّل الدخول تاني.',
+    'Your session ended. Sign in again.',
+  );
   String get subtitleRegister => _s(
     'دقيقة واحدة وتبدأ تبني أول تطبيق — بدون بطاقة ائتمان.',
     'One minute and you start building your first app — no credit card.',

@@ -860,6 +860,7 @@ class _BannaAppState extends State<BannaApp> {
         // sign-in dropped the person back on the marketing page with no sign
         // that he was signed in at all — reported on 20 Dec as "a white page
         // and no login". The dashboard is '/apps'.
+        _loginNotice = PlatformLoginNotice.none;
         final pending = _pendingLink;
         _pendingLink = null;
         _navigatorKey.currentState?.pushNamedAndRemoveUntil(
@@ -881,6 +882,11 @@ class _BannaAppState extends State<BannaApp> {
           setState(() {});
           return;
         }
+        // The session ended under him: the page he was on can no longer
+        // draw, so he signs in again, lands back on that address, and the
+        // sign-in page says why it appeared (23 Dec 2026).
+        _pendingLink ??= _lastRoute;
+        _loginNotice = PlatformLoginNotice.sessionExpired;
         _navigatorKey.currentState?.pushNamedAndRemoveUntil(
           AuthFeature.loginRoute,
           (_) => false,
@@ -1009,6 +1015,17 @@ class _BannaAppState extends State<BannaApp> {
 
   /// The app link a signed-out visitor opened, kept until sign-in.
   String? _pendingLink;
+
+  /// The last address the platform showed. A session that ends under a visitor
+  /// sends him back here after he signs in again.
+  String? _lastRoute;
+
+  /// Why the app put the sign-in page on screen, when it did.
+  PlatformLoginNotice _loginNotice = PlatformLoginNotice.none;
+
+  late final _RouteTracker _routeTracker = _RouteTracker((name) {
+    _lastRoute = name;
+  });
 
   /// The route named by the address the browser opened, or null when the
   /// address is empty or is one of the front doors (sign-in, register, the
@@ -1364,10 +1381,32 @@ class _BannaAppState extends State<BannaApp> {
                 e.key.startsWith('/preview') ||
                 auth == null)
             ? e.value
-            : (ctx) => (_sessionUserId == null && PreviewSession.userId == null)
-                  ? PlatformLoginPage(auth: auth)
-                  : e.value(ctx),
+            : (ctx) {
+                if (_sessionUserId != null || PreviewSession.userId != null) {
+                  return e.value(ctx);
+                }
+                // The address he asked for is kept, so signing in lands on it
+                // instead of dropping him on his apps. The landing page is not
+                // an address to come back to: it is the marketing page, and
+                // finishing a sign-in there is what looked like no sign-in at
+                // all (20 Dec 2026).
+                if (e.key != '/home') _pendingLink = e.key;
+                return PlatformLoginPage(
+                  auth: auth,
+                  notice: PlatformLoginNotice.signInToOpen,
+                );
+              },
     };
+  }
+
+  /// The sign-in page, in place of a page that needs a session. `_pendingLink`
+  /// already holds the address, so finishing the sign-in lands on it.
+  Route<void> _signInRoute(RouteSettings settings, PlatformLoginNotice notice) {
+    final auth = widget.features.whereType<AuthFeature>().first;
+    return MaterialPageRoute<void>(
+      settings: settings,
+      builder: (_) => PlatformLoginPage(auth: auth, notice: notice),
+    );
   }
 
   /// Opens the prescription screen for one order. The orders card only says
@@ -1479,6 +1518,7 @@ class _BannaAppState extends State<BannaApp> {
     return MaterialApp(
       title: BuildConfig.title,
       navigatorKey: _navigatorKey,
+      navigatorObservers: [_routeTracker],
       scaffoldMessengerKey: PushService.instance.messengerKey,
       // Both branches go through withArabicText: every style the theme can
       // hand a widget names an Arabic family, so a SnackBar or a dialog cannot
@@ -1538,6 +1578,18 @@ class _BannaAppState extends State<BannaApp> {
                 // account first, or the store never loads and the page spins.
                 final uid = _sessionUserId;
                 if (uid != null) AppsStore.instance.bindUser(uid);
+                // A cold deep link with no session drew this page and nothing
+                // in it: the address stayed, there was no sign-in and no
+                // message (23 Dec 2026). Ask for a session instead, and the
+                // pending link above sends him back here afterwards.
+                if (uid == null &&
+                    PreviewSession.userId == null &&
+                    widget.features.whereType<AuthFeature>().isNotEmpty) {
+                  return _signInRoute(
+                    settings,
+                    PlatformLoginNotice.signInToOpen,
+                  );
+                }
                 return MaterialPageRoute<void>(
                   settings: dashboardName == settings.name
                       ? settings
@@ -1556,6 +1608,17 @@ class _BannaAppState extends State<BannaApp> {
               final appPageId = _appPageId(settings.name);
               if (appPageId != null) {
                 final uid = _sessionUserId;
+                if (uid == null &&
+                    PreviewSession.userId == null &&
+                    widget.features.whereType<AuthFeature>().isNotEmpty) {
+                  // Same as a dashboard link: keep the address, ask for a
+                  // session, and come back to it after signing in.
+                  _pendingLink = settings.name;
+                  return _signInRoute(
+                    settings,
+                    PlatformLoginNotice.signInToOpen,
+                  );
+                }
                 if (uid != null) AppsStore.instance.bindUser(uid);
                 return MaterialPageRoute<void>(
                   settings: settings,
@@ -1579,6 +1642,7 @@ class _BannaAppState extends State<BannaApp> {
             widget.features.whereType<AuthFeature>().isNotEmpty)
           AuthFeature.loginRoute: (_) => PlatformLoginPage(
             auth: widget.features.whereType<AuthFeature>().first,
+            notice: _loginNotice,
           ),
         if (!BuildConfig.isGenerated &&
             widget.features.whereType<AuthFeature>().isNotEmpty)
@@ -1615,6 +1679,36 @@ class _BannaAppState extends State<BannaApp> {
 /// apps. Never '/home': that is the public landing page, and landing there
 /// after signing in is what made a completed sign-in look like no sign-in.
 String afterSignInRoute(String? pending) => pending ?? '/apps';
+
+/// Remembers the last address the platform showed, so a session that ends
+/// under a visitor can send him back to it after he signs in again.
+class _RouteTracker extends NavigatorObserver {
+  _RouteTracker(this._note);
+
+  final void Function(String name) _note;
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _record(route);
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) =>
+      _record(newRoute);
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _record(previousRoute);
+
+  void _record(Route<dynamic>? route) {
+    final name = route?.settings.name;
+    if (name == null || name.isEmpty) return;
+    // The front doors are not somewhere to come back to.
+    if (name == AuthFeature.loginRoute || name == AuthFeature.registerRoute) {
+      return;
+    }
+    _note(name);
+  }
+}
 
 /// Sends the app to [target] without drawing anything in between. Used for an
 /// address the generated app does not contain: no text, no error, just home.
