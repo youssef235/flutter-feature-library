@@ -264,9 +264,32 @@
       if (a) a.href = location.href;
       if (r) {
         r.href = location.href;
+        // Retry has to be able to fix what broke the boot. A plain reload walks
+        // back into the same state: a worker or a cache from an older build
+        // answers the navigation again and the visitor sees the same dead
+        // screen. So the button throws away every worker registration and every
+        // cache this origin owns, then reloads. It leaves localStorage alone:
+        // that is the session, and signing the visitor out is not a repair.
         r.addEventListener('click', function (ev) {
           ev.preventDefault();
-          location.reload();
+          var jobs = [];
+          try {
+            if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+              jobs.push(navigator.serviceWorker.getRegistrations().then(function (regs) {
+                return Promise.all(regs.map(function (reg) { return reg.unregister(); }));
+              }).catch(function () {}));
+            }
+          } catch (e) {}
+          try {
+            if (window.caches && caches.keys) {
+              jobs.push(caches.keys().then(function (ks) {
+                return Promise.all(ks.map(function (k) { return caches.delete(k); }));
+              }).catch(function () {}));
+            }
+          } catch (e) {}
+          var go = function () { location.reload(); };
+          if (!jobs.length) { go(); return; }
+          Promise.all(jobs).then(go, go);
         });
       }
     })();
@@ -363,14 +386,54 @@
     // stamp is the first answer; when the deployer did not write one, the
     // bundle's own ETag is the same fingerprint from the other side.
     if ('serviceWorker' in navigator) {
+      // Three sources, in order: the build stamp, the build's own version.txt,
+      // then the bundle's ETag. version.txt carries the same commit as the stamp
+      // and a build can drop it without touching index.html; the ETag is the
+      // last resort and it is a real fingerprint of the bundle. A missing
+      // version.txt is not an error here: this site answers any missing path
+      // with 200 + index.html, so the body is checked before it is trusted as a
+      // version (23 Dec 2026: it was absent and the HTML came back as a 200).
       var version = window.__BUILD
         ? Promise.resolve(window.__BUILD)
-        : fetch('/main.dart.js', { method: 'HEAD' })
-            .then(function (r) { return r.headers.get('etag') || ''; })
-            .then(function (e) { return e.replace(/[^0-9a-z]/gi, '').slice(0, 16) || 'dev'; })
+        : fetch('/version.txt', { cache: 'no-store' })
+            .then(function (r) { return r.ok ? r.text() : ''; })
+            .then(function (t) {
+              t = (t || '').trim();
+              if (/^[0-9A-Za-z._-]{4,40}$/.test(t)) return t;
+              // No stamp and no version.txt: fingerprint the two files whose
+              // change is what a visitor has to notice, the bundle and the
+              // worker. The worker's own ETag belongs in here because a deploy
+              // that changes only the worker leaves the bundle's ETag identical,
+              // and a constant `?v=` would then keep the old worker installed
+              // for good (the registration never changes, so no update lands).
+              function headEtag(path) {
+                return fetch(path, { method: 'HEAD', cache: 'no-store' })
+                  .then(function (r) { return r.headers.get('etag') || ''; })
+                  .then(function (e) { return e.replace(/[^0-9a-z]/gi, '').slice(0, 16); })
+                  .catch(function () { return ''; });
+              }
+              return Promise.all([headEtag('/main.dart.js'), headEtag('/service_worker.js')])
+                .then(function (parts) {
+                  return parts.filter(Boolean).join('-') || 'dev';
+                });
+            })
             .catch(function () { return 'dev'; });
       version.then(function (v) {
         navigator.serviceWorker.register('/service_worker.js?v=' + encodeURIComponent(v)).catch(function () {});
+        // The same cleanup as the worker's activate, from the page: a profile
+        // that predates the custom worker can hold a second registration, and
+        // this runs even when the worker's activate never gets the chance to.
+        try {
+          if (navigator.serviceWorker.getRegistrations) {
+            navigator.serviceWorker.getRegistrations().then(function (regs) {
+              for (var i = 0; i < regs.length; i++) {
+                var reg = regs[i].active || regs[i].waiting || regs[i].installing;
+                var url = (reg && reg.scriptURL) || '';
+                if (url.indexOf('/service_worker.js') === -1) regs[i].unregister();
+              }
+            }).catch(function () {});
+          }
+        } catch (e) {}
       });
     }
   </script>

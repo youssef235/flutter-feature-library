@@ -69,6 +69,27 @@ self.addEventListener('activate', (event) => {
           .filter((k) => k.startsWith('banna-') && k !== CACHE)
           .map((k) => caches.delete(k)),
       );
+      // A visitor who was here before 21 Dec 2026 still carries Flutter's
+      // generated `flutter_service_worker.js`. That is a DIFFERENT registration
+      // at a different script URL, so registering this file never replaced it,
+      // and while it controls a tab it answers a navigation with the previous
+      // build's index.html (stale-while-revalidate): the dead screen we chased
+      // on 23 Dec. Deleting the caches is not enough, the registration itself
+      // has to go, or it can take the next navigation back.
+      try {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(
+          regs
+            .filter((r) => {
+              const reg = r.active || r.waiting || r.installing;
+              const url = (reg && reg.scriptURL) || '';
+              return url.indexOf('/service_worker.js') === -1;
+            })
+            .map((r) => r.unregister()),
+        );
+      } catch (e) {
+        // getRegistrations is not in every engine; the caches above still went.
+      }
       await self.clients.claim();
     })(),
   );
