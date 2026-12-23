@@ -1390,7 +1390,14 @@ class _BannaAppState extends State<BannaApp> {
                 // an address to come back to: it is the marketing page, and
                 // finishing a sign-in there is what looked like no sign-in at
                 // all (20 Dec 2026).
-                if (e.key != '/home') _pendingLink = e.key;
+                //
+                // `??=`, not `=`: booting a deep link makes Flutter generate
+                // every prefix of it (`/`, `/apps`, `/apps/<id>`, ...), so the
+                // last route built can be a shallower one than the address the
+                // browser opened. Overwriting dropped the visitor on `/apps`
+                // after signing in (measured 23 Dec 2026), and the address that
+                // `initState` already kept is the one he asked for.
+                if (e.key != '/home') _pendingLink ??= e.key;
                 return PlatformLoginPage(
                   auth: auth,
                   notice: PlatformLoginNotice.signInToOpen,
@@ -1572,8 +1579,10 @@ class _BannaAppState extends State<BannaApp> {
               if (storeRoute != null) {
                 // A dashboard link opened cold is remembered like an app
                 // link: the session start sends the owner to it, and without
-                // this the page he asked for was replaced by home.
-                if (_sessionUserId == null) _pendingLink = dashboardName;
+                // this the page he asked for was replaced by home. `??=` keeps
+                // the deepest address: booting `/apps/<id>/overview` builds
+                // `/apps` and `/apps/<id>` too (see _guarded).
+                if (_sessionUserId == null) _pendingLink ??= dashboardName;
                 // The page reads the app list; a cold link has to bind the
                 // account first, or the store never loads and the page spins.
                 final uid = _sessionUserId;
@@ -1613,7 +1622,7 @@ class _BannaAppState extends State<BannaApp> {
                     widget.features.whereType<AuthFeature>().isNotEmpty) {
                   // Same as a dashboard link: keep the address, ask for a
                   // session, and come back to it after signing in.
-                  _pendingLink = settings.name;
+                  _pendingLink ??= settings.name;
                   return _signInRoute(
                     settings,
                     PlatformLoginNotice.signInToOpen,
