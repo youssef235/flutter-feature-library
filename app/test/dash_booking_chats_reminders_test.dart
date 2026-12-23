@@ -114,7 +114,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('au_1'), findsOneWidget);
+    // A customer the server names nowhere reads as a person, never as the
+    // raw account id.
+    expect(find.text('au_1'), findsNothing);
+    expect(find.text('عميل'), findsOneWidget);
     await tester.tap(find.byKey(const Key('booking.chat.open.au_1')));
     await tester.pumpAndSettle();
     // The list row keeps its preview, and the thread shows the message too.
@@ -268,7 +271,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(owner.calls.where((c) => c.startsWith('customers')), isEmpty);
-    expect(find.text('au_1'), findsWidgets);
+    // The bookings are the other place a name can come from, so the id still
+    // never reaches the screen.
+    expect(find.text('au_1'), findsNothing);
+    expect(find.text('عميل'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 }
