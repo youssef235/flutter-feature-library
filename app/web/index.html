@@ -426,18 +426,22 @@
               t = (t || '').trim();
               if (/^[0-9A-Za-z._-]{4,40}$/.test(t)) return t;
               // No stamp and no version.txt: fingerprint the two files whose
-              // change is what a visitor has to notice, the bundle and the
-              // worker. The worker's own ETag belongs in here because a deploy
-              // that changes only the worker leaves the bundle's ETag identical,
-              // and a constant `?v=` would then keep the old worker installed
-              // for good (the registration never changes, so no update lands).
+              // change is what a visitor has to notice, the shell and the
+              // worker. `flutter_bootstrap.js` is the shell's pointer to the
+              // entrypoint: with --web-content-hash the entrypoint's name is
+              // new on every deploy, so its ETag moves with the bundle (the
+              // entrypoint itself is no longer at a fixed address). The
+              // worker's own ETag belongs in here because a deploy that changes
+              // only the worker leaves the shell's ETag identical, and a
+              // constant `?v=` would then keep the old worker installed for
+              // good (the registration never changes, so no update lands).
               function headEtag(path) {
                 return fetch(path, { method: 'HEAD', cache: 'no-store' })
                   .then(function (r) { return r.headers.get('etag') || ''; })
                   .then(function (e) { return e.replace(/[^0-9a-z]/gi, '').slice(0, 16); })
                   .catch(function () { return ''; });
               }
-              return Promise.all([headEtag('/main.dart.js'), headEtag('/service_worker.js')])
+              return Promise.all([headEtag('/flutter_bootstrap.js'), headEtag('/service_worker.js')])
                 .then(function (parts) {
                   return parts.filter(Boolean).join('-') || 'dev';
                 });

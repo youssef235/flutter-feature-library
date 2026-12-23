@@ -28,7 +28,13 @@ rm -rf build/web
 # fallback is the better one for the customer - but it is a CDN we do not
 # control, and it is on the critical path in Egypt. The local canvaskit files
 # stay published as a fallback for the day a build does honour the flag.
-flutter build web --release --no-wasm-dry-run --no-web-resources-cdn --base-href / \
+# --web-content-hash puts the content hash in the entrypoint's name
+# (main.dart.<hash>.js). Without it the bundle is served as /main.dart.js with
+# `max-age=0, must-revalidate` and every visit re-downloads 1.5 MB (measured
+# 23 Dec 2026: 15 s for the bundle from our own origin). With the hash in the
+# name, `_headers` can answer it `immutable` for a year, because a new deploy
+# ships a new name.
+flutter build web --release --no-wasm-dry-run --no-web-resources-cdn --web-content-hash --base-href / \
   --dart-define API_BASE_URL="${HOST%/}" --dart-define APP_VERSION="$SHA"
 "$ROOT/tools/strip_web_build.sh" build/web
 printf '%s' "$SHA" > build/web/version.txt
