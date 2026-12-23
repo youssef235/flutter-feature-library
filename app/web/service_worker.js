@@ -83,7 +83,9 @@ self.addEventListener('activate', (event) => {
             .filter((r) => {
               const reg = r.active || r.waiting || r.installing;
               const url = (reg && reg.scriptURL) || '';
-              return url.indexOf('/service_worker.js') === -1;
+              // No URL means the worker is not attached yet: not foreign, and
+              // not ours to remove.
+              return !!url && url.indexOf('/service_worker.js') === -1;
             })
             .map((r) => r.unregister()),
         );

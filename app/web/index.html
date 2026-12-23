@@ -429,7 +429,13 @@
               for (var i = 0; i < regs.length; i++) {
                 var reg = regs[i].active || regs[i].waiting || regs[i].installing;
                 var url = (reg && reg.scriptURL) || '';
-                if (url.indexOf('/service_worker.js') === -1) regs[i].unregister();
+                // A registration whose worker is not attached yet carries no URL
+                // to judge. That is the one register() just created, so an empty
+                // URL must not be read as foreign: doing that deleted our own
+                // worker mid-install (acceptance run, 23 Dec 2026:
+                // getRegistrations() came back empty and nothing controlled the
+                // page).
+                if (url && url.indexOf('/service_worker.js') === -1) regs[i].unregister();
               }
             }).catch(function () {});
           }

@@ -25,11 +25,34 @@ void main() {
     // The cache name is the build, so a deploy starts from an empty cache.
     expect(html, contains('window.__BUILD'));
     // And when the deployer wrote no stamp (21 Dec 2026: Cloudflare's own build
-    // published an index.html without one), the bundle's ETag is the same
-    // fingerprint: the version must still change per deploy.
-    expect(html, contains("fetch('/main.dart.js', { method: 'HEAD' })"));
+    // published an index.html without one), the version comes from the build's
+    // version.txt, then from the bundle's ETag and the worker's ETag together.
+    // The worker's own ETag has to be in the name: a deploy that changes only
+    // the worker leaves the bundle's ETag identical, and a constant `?v=` would
+    // keep the old worker installed for good (23 Dec 2026).
+    expect(html, contains("fetch('/version.txt'"));
+    expect(html, contains("headEtag('/main.dart.js')"));
+    expect(html, contains("headEtag('/service_worker.js')"));
     expect(html, contains("r.headers.get('etag')"));
     expect(html, contains("'/service_worker.js?v=' + encodeURIComponent(v)"));
+  });
+
+  test('a worker from an older build is removed, from the page and the worker',
+      () {
+    final html = index.readAsStringSync();
+    final js = worker.readAsStringSync();
+    // 23 Dec 2026: a profile that still carried Flutter's generated worker kept
+    // it as a second registration, and it answered a navigation with the
+    // previous build's index.html: a dead screen for a returning visitor.
+    // Registering ours never replaced it, so both sides unregister anything that
+    // is not this file.
+    expect(js, contains('navigator.serviceWorker.getRegistrations()'));
+    expect(js, contains('r.unregister()'));
+    expect(html, contains('navigator.serviceWorker.getRegistrations()'));
+    // Retry has to repair the state it was shown in. It used to be a bare
+    // location.reload(), which walked straight back into the same dead screen.
+    expect(html, contains('reg.unregister()'));
+    expect(html, contains('caches.delete(k)'));
   });
 
   test('the worker takes over at once and asks the network for the shell', () {
