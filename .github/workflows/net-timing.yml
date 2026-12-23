@@ -1,0 +1,33 @@
+name: net-timing
+
+# Read-only: how fast is www.benaa.site for THIS machine? Prints DNS, connect,
+# TLS, TTFB and throughput for the boot payload, plain and brotli, twice each,
+# plus the response headers. Started by hand only; nothing is written anywhere.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  timing:
+    runs-on: [self-hosted, binaa-server]
+    timeout-minutes: 10
+    steps:
+      - name: Timings from the server
+        run: |
+          W='code=%{http_code} dns=%{time_namelookup}s conn=%{time_connect}s tls=%{time_appconnect}s ttfb=%{time_starttransfer}s total=%{time_total}s bytes=%{size_download} speed=%{speed_download}B/s'
+          for u in \
+            https://www.benaa.site/main.dart.js \
+            https://www.benaa.site/canvaskit/chromium/canvaskit.wasm \
+            https://www.gstatic.com/flutter-canvaskit/9cd60c2018612c4602571f959abc20236181c996/chromium/canvaskit.wasm ; do
+            echo "== $u"
+            for i in 1 2; do
+              printf '  run%s plain: ' "$i"; curl -sS -o /dev/null -m 120 -w "$W\n" "$u" || echo "curl failed"
+              printf '  run%s br:    ' "$i"; curl -sS --compressed -o /dev/null -m 120 -w "$W\n" "$u" || echo "curl failed"
+            done
+          done
+          echo '== headers: main.dart.js'
+          curl -sS -o /dev/null -D - -m 30 https://www.benaa.site/main.dart.js | head -20
+          echo '== headers: canvaskit.wasm'
+          curl -sS -o /dev/null -D - -m 30 https://www.benaa.site/canvaskit/chromium/canvaskit.wasm | head -20
