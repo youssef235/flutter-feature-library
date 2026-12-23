@@ -161,6 +161,16 @@
         if (!b) return;
         b.classList.add('stuck');
         window.__bootStuck = why;
+        // 23 Dec 2026: on a slow link the engine can take a minute or more, and
+        // the line still said the same «still loading» it says at second one.
+        // A visitor reads that as a page that died. After this long the honest
+        // reason is the network, so the line says it (measured that day: one
+        // load pulled the 1.5 MB bundle for 111 s and drew its first frame at
+        // 137 s, then the app worked normally).
+        if (why === 'no-first-frame') {
+          var title = document.getElementById('boot-slow-title');
+          if (title) title.textContent = 'الشبكة بطيئة، لسه بنحمّل التطبيق…';
+        }
         diag(why);
       }
       // The line under the message is for us, not for a customer: it reads as
