@@ -168,7 +168,14 @@ void main() {
   ) async {
     final owner = FakeOwnerAdminApi()
       ..customersPage = const Paged(
-        items: [OwnerCustomer(userId: 'au_1', displayName: 'سارة', email: '')],
+        items: [
+          OwnerCustomer(
+            userId: 'au_1',
+            displayName: 'سارة',
+            email: '',
+            phone: '01000000001',
+          ),
+        ],
         page: 0,
         size: 20,
         total: 1,
@@ -192,7 +199,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('سارة'), findsOneWidget);
+    expect(find.text('سارة · 01000000001'), findsOneWidget);
     expect(find.text('au_1'), findsNothing);
 
     await tester.tap(find.byKey(const Key('booking.chat.open.au_1')));
@@ -227,7 +234,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('سارة'), findsOneWidget);
+    expect(find.text('سارة · —'), findsOneWidget);
     expect(find.text('au_1'), findsNothing);
   });
 

@@ -2469,6 +2469,19 @@ class _DashBookingSettingsPageState extends State<DashBookingSettingsPage> {
   }
 }
 
+/// A customer as the owner's screens name him: the name the app knows, and
+/// the number he signed up with. No number reads a dash, so the owner sees the
+/// app has none rather than a gap; a person the server names nowhere is
+/// «عميل» with nothing after it.
+class _CustomerLabel {
+  const _CustomerLabel(this.name, this.phone);
+
+  final String name;
+  final String phone;
+
+  String get label => phone.isEmpty ? '$name · —' : '$name · $phone';
+}
+
 /// استفسارات الحجز: every customer's chat with the venue, straight from
 /// `booking-admin/{appId}/chats`. The owner reads a thread and answers it; the
 /// reply is only shown once the server's answer comes back.
@@ -2501,7 +2514,7 @@ class _DashBookingChatsPageState extends State<DashBookingChatsPage> {
   final _reply = TextEditingController();
   List<BookingChatSummary> _chats = const [];
   List<BookingChatMessage> _thread = const [];
-  Map<String, String> _names = const {};
+  Map<String, _CustomerLabel> _names = const {};
   String? _openUserId;
   bool _loading = true;
   bool _busy = false;
@@ -2560,21 +2573,25 @@ class _DashBookingChatsPageState extends State<DashBookingChatsPage> {
   }
 
   /// The account id arrives with the chat; the customers list is where a name
-  /// comes from, and the bookings are the second place: whoever wrote to the
-  /// app booked with it, and the booking carries their name even when the
-  /// accounts list has no row for them. A person the server names nowhere
-  /// reads «عميل», never the raw `au_…` id on the owner's screen.
-  Future<Map<String, String>> _customerNames() async {
+  /// and a number come from, and the bookings are the second place: whoever
+  /// wrote to the app booked with it, and the booking carries their name and
+  /// phone even when the accounts list has no row for them. A person the
+  /// server names nowhere reads «عميل», never the raw `au_…` id on the owner's
+  /// screen; a customer with no number reads a dash after the name, never a
+  /// gap.
+  Future<Map<String, _CustomerLabel>> _customerNames() async {
     final api = widget.ownerApi ?? ownerApiOf(widget.store);
     if (api == null) return const {};
-    final names = <String, String>{};
+    final names = <String, _CustomerLabel>{};
     // The customers list belongs to the accounts feature; an app without it
     // has no endpoint to ask, so only the bookings can answer.
     if (appHasCustomers(widget.app)) {
       try {
         final page = await api.customers(widget.app.id, size: 100);
         for (final c in page.items) {
-          if (c.userId.isNotEmpty) names[c.userId] = c.name;
+          if (c.userId.isNotEmpty) {
+            names[c.userId] = _CustomerLabel(c.name, c.phone);
+          }
         }
       } catch (_) {
         // Fall through to the bookings.
@@ -2585,7 +2602,10 @@ class _DashBookingChatsPageState extends State<DashBookingChatsPage> {
       for (final b in page.items) {
         final name = b.customerName.trim();
         if (b.customerId.isNotEmpty && name.isNotEmpty) {
-          names.putIfAbsent(b.customerId, () => name);
+          names.putIfAbsent(
+            b.customerId,
+            () => _CustomerLabel(name, b.customerPhone.trim()),
+          );
         }
       }
     } catch (_) {
@@ -2596,7 +2616,11 @@ class _DashBookingChatsPageState extends State<DashBookingChatsPage> {
 
   /// The customer's name, else a plain word: the account id is the server's
   /// business, not the owner's.
-  String _nameOf(String userId) => _names[userId] ?? 'عميل';
+  String _nameOf(String userId) => _names[userId]?.name ?? 'عميل';
+
+  /// What a row shows: the name and the number, with a dash when the app has
+  /// no number for him. A person the server names nowhere stays «عميل».
+  String _labelOf(String userId) => _names[userId]?.label ?? 'عميل';
 
   Future<void> _open(BookingChatSummary chat) async {
     final api = _api;
@@ -2816,7 +2840,7 @@ class _DashBookingChatsPageState extends State<DashBookingChatsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(_nameOf(chat.userId), style: t.p(12.5, FontWeight.w600)),
+                  Text(_labelOf(chat.userId), style: t.p(12.5, FontWeight.w600)),
                   const SizedBox(height: 2),
                   Text(
                     chat.lastText.isEmpty ? 'مفيش رسايل' : chat.lastText,
@@ -2868,7 +2892,7 @@ class DashBookingRemindersPage extends StatefulWidget {
 
 class _DashBookingRemindersPageState extends State<DashBookingRemindersPage> {
   List<BookingReminderPrefs> _items = const [];
-  Map<String, String> _names = const {};
+  Map<String, _CustomerLabel> _names = const {};
   bool _loading = true;
   bool _busy = false;
   String? _error;
@@ -2914,18 +2938,21 @@ class _DashBookingRemindersPageState extends State<DashBookingRemindersPage> {
   }
 
   /// The account id arrives with the prefs; the customers list is where a name
-  /// comes from, and the bookings are the second place, so a customer the
-  /// accounts list does not carry still reads as a person. Unnamed stays
-  /// «عميل», never the raw `au_…` id.
-  Future<Map<String, String>> _customerNames() async {
+  /// and a number come from, and the bookings are the second place, so a
+  /// customer the accounts list does not carry still reads as a person.
+  /// Unnamed stays «عميل», never the raw `au_…` id; a customer with no number
+  /// reads a dash after the name, never a gap.
+  Future<Map<String, _CustomerLabel>> _customerNames() async {
     final api = widget.ownerApi ?? ownerApiOf(widget.store);
     if (api == null) return const {};
-    final names = <String, String>{};
+    final names = <String, _CustomerLabel>{};
     if (appHasCustomers(widget.app)) {
       try {
         final page = await api.customers(widget.app.id, size: 100);
         for (final c in page.items) {
-          if (c.userId.isNotEmpty) names[c.userId] = c.name;
+          if (c.userId.isNotEmpty) {
+            names[c.userId] = _CustomerLabel(c.name, c.phone);
+          }
         }
       } catch (_) {
         // Fall through to the bookings.
@@ -2936,7 +2963,10 @@ class _DashBookingRemindersPageState extends State<DashBookingRemindersPage> {
       for (final b in page.items) {
         final name = b.customerName.trim();
         if (b.customerId.isNotEmpty && name.isNotEmpty) {
-          names.putIfAbsent(b.customerId, () => name);
+          names.putIfAbsent(
+            b.customerId,
+            () => _CustomerLabel(name, b.customerPhone.trim()),
+          );
         }
       }
     } catch (_) {
@@ -2945,9 +2975,9 @@ class _DashBookingRemindersPageState extends State<DashBookingRemindersPage> {
     return names;
   }
 
-  /// The customer's name, else a plain word: the account id is the server's
-  /// business, not the owner's.
-  String _nameOf(String userId) => _names[userId] ?? 'عميل';
+  /// What a row shows: the name and the number, with a dash when the app has
+  /// no number for him. A person the server names nowhere stays «عميل».
+  String _labelOf(String userId) => _names[userId]?.label ?? 'عميل';
 
   Future<void> _save(
     BookingReminderPrefs item, {
@@ -3035,7 +3065,7 @@ class _DashBookingRemindersPageState extends State<DashBookingRemindersPage> {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
                     child: Text(
-                      _nameOf(item.userId),
+                      _labelOf(item.userId),
                       style: t.p(12.5, FontWeight.w600),
                     ),
                   ),

@@ -409,11 +409,16 @@ class OwnerCustomer {
     required this.userId,
     required this.displayName,
     required this.email,
+    this.phone = '',
   });
 
   final String userId;
   final String displayName;
   final String email;
+
+  /// The number he signed up with, empty when he signed up with an email and
+  /// left no number.
+  final String phone;
 
   /// The name, else the email, else the id, else a dash.
   String get name {
@@ -422,10 +427,18 @@ class OwnerCustomer {
     return userId.isEmpty ? '—' : userId;
   }
 
+  /// The number, or a dash when there is none: the owner's screens show a
+  /// dash, never a gap, so he can see the app simply has no number for him.
+  String get phoneOrDash => phone.isEmpty ? '—' : phone;
+
+  /// What a customer column shows: the name, then the number or a dash.
+  String get label => '$name · $phoneOrDash';
+
   static OwnerCustomer fromJson(Map<String, dynamic> j) => OwnerCustomer(
     userId: _str(j, 'userId'),
     displayName: _str(j, 'displayName'),
     email: _str(j, 'email'),
+    phone: _str(j, 'phone'),
   );
 }
 
