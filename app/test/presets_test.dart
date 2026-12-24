@@ -86,6 +86,14 @@ void main() {
           ['طلباتي', Icons.receipt_long_rounded, '/store-orders'],
           ['حسابي', Icons.person_outline, '/profile'],
         ],
+        // A clinic is the bookings' tabs with its own wording: appointments
+        // instead of bookings, and the same "more" sheet.
+        'clinic': [
+          ['الرئيسية', Icons.home_rounded, '/booking-home'],
+          ['مواعيدي', Icons.event_note_rounded, '/my-bookings'],
+          ['حسابي', Icons.person_rounded, '/profile'],
+          ['المزيد', Icons.grid_view_rounded, moreRoute],
+        ],
       };
       expect(previewTabs.keys.toSet(), old.keys.toSet());
       for (final e in old.entries) {

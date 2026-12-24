@@ -87,6 +87,7 @@ void main() {
       'restaurant',
       'bookings',
       'pharmacy',
+      'clinic',
     ]);
     for (final t in wheel) {
       expect(t.title.isNotEmpty, isTrue, reason: t.id);
