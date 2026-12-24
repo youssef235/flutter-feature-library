@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../banners_config.dart';
 import '../data/home_banners_repository.dart';
 import '../domain/entities/home_banner.dart';
+import '../banners_strings.dart';
 
 /// The strip itself. It says which state it is in instead of drawing an empty
 /// frame: a soft placeholder while it loads, a line saying no banners are
@@ -18,10 +19,14 @@ class HomeBannerCarousel extends StatefulWidget {
     required this.repository,
     this.config = const BannersConfig(),
     this.onOpen,
+    this.strings,
   });
 
   final HomeBannersRepository repository;
   final BannersConfig config;
+
+  /// Null reads the app's own language at build time.
+  final BannersStrings? strings;
 
   /// Called with the banner's `target` when a banner is tapped.
   final void Function(String target)? onOpen;
@@ -41,6 +46,8 @@ class HomeBannerCarousel extends StatefulWidget {
 }
 
 class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
+  BannersStrings get _s => widget.strings ?? BannersStrings.forAppLanguage;
+
   final PageController _pages = PageController();
   List<HomeBanner> _items = const [];
   Timer? _timer;
@@ -155,16 +162,16 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
     if (_status != _StripStatus.ready) {
       return switch (_status) {
         _StripStatus.loading => const _StripPlaceholder(),
-        _StripStatus.empty => const _StripNotice(
-          key: Key('banners.empty'),
+        _StripStatus.empty => _StripNotice(
+          key: const Key('banners.empty'),
           icon: Icons.image_outlined,
-          text: 'مفيش عروض منشورة دلوقتي',
+          text: _s.empty,
         ),
         _StripStatus.failed => _StripNotice(
           key: const Key('banners.failed'),
           icon: Icons.cloud_off_outlined,
-          text: 'تعذّر تحميل العروض',
-          actionLabel: 'إعادة المحاولة',
+          text: _s.failed,
+          actionLabel: _s.retry,
           onAction: _load,
         ),
         // The feature is not in the app: nothing to show and nothing to say.
@@ -340,9 +347,8 @@ class _StripNotice extends StatelessWidget {
               text,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: scheme.onSurfaceVariant),
             ),
           ),
           if (actionLabel != null && onAction != null)
