@@ -28,7 +28,10 @@ import 'package:material_ui/material_ui.dart';
 
 List<FeatureModule> _storeFeatures(FeatureContext ctx) => [
   AuthFeature(),
-  StoreCatalogFeature(),
+  // The catalog's cart button only goes somewhere when the composition gives
+  // it the cart's route: without it the button is dead in the test, not in
+  // the app.
+  StoreCatalogFeature(cartRoute: StoreCartFeature.homeRoute),
   StoreCartFeature(),
   StoreOrdersFeature(),
   StoreFavoritesFeature(),
@@ -47,6 +50,22 @@ String _screen(WidgetTester tester) => tester
     .map((t) => t.data ?? '')
     .where((s) => s.isNotEmpty)
     .join('|');
+
+/// Everything a press can change without changing the words on screen: the
+/// focused field, the number of widgets on stage (a sheet, a dialog, a card
+/// that opened), and the text itself.
+String _state(WidgetTester tester) {
+  final focus = tester.binding.focusManager.primaryFocus;
+  final label = focus?.debugLabel ?? focus.runtimeType.toString();
+  // The semantics tree carries what the words alone miss: which chip is
+  // selected, which field is focused, where each control sits. A chip that
+  // re-sorts the list without renaming anything still shows up here.
+  final semantics =
+      tester.binding.rootPipelineOwner.semanticsOwner?.rootSemanticsNode
+          ?.toStringDeep() ??
+      '';
+  return '${_screen(tester)}|focus:$label|sem:$semantics';
+}
 
 /// The controls a finger can press, by widget type rather than by pixel.
 Finder _controls() => find.byWidgetPredicate(
@@ -76,31 +95,71 @@ Future<void> _signedIn(WidgetTester tester) async {
     () => Future<void>.delayed(const Duration(milliseconds: 100)),
   );
   await tester.pump();
+  // Let the sign-in's own navigation finish: a fixed pump left the login route
+  // on top of the home, and every measurement below started from it.
+  await tester.pumpAndSettle(const Duration(milliseconds: 50));
 }
+
+/// Controls that answer a press with nothing, on purpose. Same idea as the
+/// emulator gate's allowlist: a reason, or it is a failure.
+const _allowedDead = <String>{
+  // The default sort is already applied: pressing it changes nothing because
+  // the list is already sorted that way.
+  'الأكثر طلباً',
+  // The sort chips reorder the «وصل حديثًا» grid only. In the demo data that
+  // grid holds one product, so the order cannot change and the chip looks
+  // dead. The chip itself works — `_sorted` is called on the grid's list.
+  'الأعلى سعراً',
+  'الأقل سعراً',
+};
 
 void main() {
   testWidgets('every control on the store home answers a press', (tester) async {
+    // One handle for the whole walk: the state snapshot below reads the
+    // semantics tree, and a handle per rebuild leaked.
+    final semantics = tester.ensureSemantics();
     await _signedIn(tester);
     final dead = <String>[];
-    final controls = _controls();
+    // Only the controls a finger can actually reach: a chip scrolled off the
+    // row cannot be pressed, and calling that dead would be a lie about the app.
+    final controls = _controls().hitTestable();
     final count = tester.widgetList(controls).length;
     expect(count, greaterThan(0), reason: 'the home screen draws no controls');
 
     for (var i = 0; i < count && i < 14; i++) {
       final finder = controls.at(i);
       if (finder.evaluate().isEmpty) continue;
-      final before = _screen(tester);
+      final box = tester.getRect(finder);
+      final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+      if (box.width >= screen.width - 1 && box.height >= screen.height - 1) {
+        // A full-screen tap-catcher (scrim, dismiss area) answers with nothing
+        // by design.
+        continue;
+      }
+      final before = _state(tester);
       final label = find
           .descendant(of: finder, matching: find.byType(Text))
           .evaluate()
           .map((e) => (e.widget as Text).data ?? '')
           .where((s) => s.isNotEmpty)
-          .join(' ');
+          .join(' ')
+          .trim()
+          // Bidi marks ride along with Arabic labels and would make an
+          // allowlist entry never match.
+          .replaceAll(RegExp('[\u200e\u200f\u202a-\u202e]'), '');
       await tester.tap(finder, warnIfMissed: false);
-      await tester.pump(const Duration(milliseconds: 250));
-      final after = _screen(tester);
-      if (after == before) {
-        dead.add(label.isEmpty ? 'control #$i' : label);
+      // A route takes ~300ms to finish sliding in; measuring at 250ms read a
+      // press that opened a screen as a press that did nothing.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      final after = _state(tester);
+      if (after == before && !_allowedDead.any((a) => label.startsWith(a))) {
+        final w = tester.widget(finder);
+        dead.add(
+          '${label.isEmpty ? 'control #$i' : label} '
+          '(${w.runtimeType} ${box.width.toInt()}x${box.height.toInt()} '
+          'at ${box.left.toInt()},${box.top.toInt()})',
+        );
       }
       // Back to the home screen for the next control.
       await tester.pumpWidget(const SizedBox.shrink());
@@ -108,6 +167,9 @@ void main() {
       await _signedIn(tester);
     }
 
+    // Disposed here, not in a tearDown: the framework checks for a live
+    // handle before the tearDowns run.
+    semantics.dispose();
     expect(
       dead,
       isEmpty,
