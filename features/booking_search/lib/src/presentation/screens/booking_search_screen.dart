@@ -6,28 +6,33 @@ import '../../booking_search_config.dart';
 import '../../domain/entities/search_venue.dart';
 import '../cubit/booking_search_cubit.dart';
 import '../widgets/search_format.dart';
+import '../../booking_search_strings.dart';
 
 /// البحث (design b11). Pure UI (rule 12).
 class BookingSearchScreen extends StatelessWidget {
-  const BookingSearchScreen({super.key, required this.config});
+  const BookingSearchScreen({super.key, required this.config, this.strings});
 
   final BookingSearchConfig config;
 
-  static const _sortLabels = {
-    SearchSort.nearest: 'الأقرب',
-    SearchSort.rating: 'الأعلى تقييم',
-    SearchSort.cheapest: 'الأرخص',
-    SearchSort.open: 'مفتوح دلوقتي',
+  /// Null reads the app's own language at build time.
+  final BookingSearchStrings? strings;
+
+  static Map<SearchSort, String> _sortLabels(BookingSearchStrings s) => {
+    SearchSort.nearest: s.sortNearest,
+    SearchSort.rating: s.sortRating,
+    SearchSort.cheapest: s.sortCheapest,
+    SearchSort.open: s.sortOpen,
   };
 
   @override
   Widget build(BuildContext context) {
+    final s = strings ?? BookingSearchStrings.forAppLanguage;
     return MidnightScaffold(
       tint: MidnightTint.app,
       child: SafeArea(
         child: Column(
           children: [
-            const MidnightAppBar(title: 'البحث'),
+            MidnightAppBar(title: s.title),
             Expanded(
               child: BlocBuilder<BookingSearchCubit, BookingSearchState>(
                 builder: (context, state) {
@@ -67,8 +72,13 @@ class BookingSearchScreen extends StatelessWidget {
                                 query: state.query,
                                 helper:
                                     state.status == BookingSearchStatus.ready
-                                    ? '${arabicDigits('${state.total > 0 ? state.total : state.venues.length}')} نتايج قريبة منك'
+                                    ? s.results(
+                                        AppMoney.digits(
+                                          '${state.total > 0 ? state.total : state.venues.length}',
+                                        ),
+                                      )
                                     : null,
+                                strings: s,
                                 onChanged: cubit.onQueryChanged,
                                 onSubmitted: cubit.searchFor,
                               ),
@@ -82,7 +92,7 @@ class BookingSearchScreen extends StatelessWidget {
                           spacing: 8,
                           runSpacing: 8,
                           children: [
-                            for (final e in _sortLabels.entries)
+                            for (final e in _sortLabels(s).entries)
                               GestureDetector(
                                 onTap: () => cubit.setSort(e.key),
                                 child: Container(
@@ -130,8 +140,8 @@ class BookingSearchScreen extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(vertical: 26),
                           child: Text(
                             state.query.trim().isEmpty
-                                ? 'مفيش أماكن قريبة منك دلوقتي.'
-                                : 'مفيش نتايج لـ«${state.query.trim()}». جرّب كلمة تانية.',
+                                ? s.emptyNearby
+                                : s.emptyQuery(state.query.trim()),
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 12,
@@ -142,7 +152,7 @@ class BookingSearchScreen extends StatelessWidget {
                         ),
                       if (state.status == BookingSearchStatus.failure)
                         ErrorRetry(
-                          message: state.errorMessage ?? 'حصل خطأ',
+                          message: state.errorMessage ?? s.error,
                           onRetry: cubit.retry,
                         ),
                       for (final v in state.venues)
@@ -192,8 +202,11 @@ class BookingSearchScreen extends StatelessWidget {
                                         [
                                           v.category,
                                           if (v.rating > 0)
-                                            ratingLabel(v.rating),
-                                          distanceLabel(v.distanceM),
+                                            ratingLabel(v.rating, strings: s),
+                                          distanceLabel(
+                                            v.distanceM,
+                                            strings: s,
+                                          ),
                                         ].join(' — '),
                                         style: TextStyle(
                                           color: Midnight.muted,
@@ -207,7 +220,7 @@ class BookingSearchScreen extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
                                     Text(
-                                      'من ${AppMoney.price(v.fromEgp)}',
+                                      s.from(AppMoney.price(v.fromEgp)),
                                       style: TextStyle(
                                         color: _accent,
                                         fontWeight: FontWeight.w900,
@@ -246,6 +259,7 @@ Color get _accent => Midnight.action;
 /// reset by the list rebuilding around it.
 class _SearchField extends StatefulWidget {
   const _SearchField({
+    this.strings,
     required this.query,
     required this.helper,
     required this.onChanged,
@@ -254,6 +268,9 @@ class _SearchField extends StatefulWidget {
 
   final String query;
   final String? helper;
+
+  /// Null reads the app's own language.
+  final BookingSearchStrings? strings;
   final ValueChanged<String> onChanged;
   final ValueChanged<String> onSubmitted;
 
@@ -303,7 +320,7 @@ class _SearchFieldState extends State<_SearchField> {
         enabledBorder: InputBorder.none,
         focusedBorder: InputBorder.none,
         filled: false,
-        hintText: 'ابحث عن صالون، عيادة، جيم...',
+        hintText: (widget.strings ?? BookingSearchStrings.forAppLanguage).hint,
         hintStyle: TextStyle(color: Midnight.muted, fontSize: 12),
         helperText: widget.helper,
         helperStyle: TextStyle(color: Midnight.muted, fontSize: 11),
