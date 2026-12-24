@@ -5,6 +5,7 @@ library;
 export 'src/favorites_config.dart';
 export 'src/favorites_events.dart';
 export 'src/favorites_feature.dart';
+export 'src/favorites_strings.dart';
 export 'src/domain/entities/favorite_item.dart';
 export 'src/domain/repositories/favorites_repository.dart';
 export 'src/data/repositories/fake_favorites_repository.dart';
