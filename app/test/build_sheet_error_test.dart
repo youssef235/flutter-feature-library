@@ -3,7 +3,6 @@
 // «ابدأ البناء», the button went back to normal, and nothing was said (24 Dec
 // 2026, app refused with FEATURE_DEPENDENCY_MISSING).
 import 'package:app_core/app_core.dart';
-import 'package:banna_app/apps_api.dart';
 import 'package:banna_app/apps_store.dart';
 import 'package:banna_app/ui/build_choices.dart';
 import 'package:flutter_test/flutter_test.dart';
