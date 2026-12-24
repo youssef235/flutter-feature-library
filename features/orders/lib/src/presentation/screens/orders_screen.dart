@@ -104,7 +104,11 @@ class _OrdersScreenState extends State<OrdersScreen> {
                           padding: EdgeInsets.fromLTRB(22, 4, 22, 8),
                           child: Text(
                             'أحدث الطلبات السابقة',
-                            style: TextStyle(
+                            // A bare TextStyle carries no font family, so this
+                            // heading fell back to the default font while the
+                            // rest of the app drew in the app's own Arabic
+                            // family. The token brings the family with it.
+                            style: MidnightType.section.copyWith(
                               fontSize: 13,
                               fontWeight: FontWeight.w800,
                               color: Midnight.label,
