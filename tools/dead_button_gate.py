@@ -84,9 +84,13 @@ def parse_nodes(xml_text: str) -> list[dict]:
             continue
         label = (node.get("text") or "").strip()
         desc = (node.get("content-desc") or "").strip()
+        # The tab that is already open answers a press with nothing because it
+        # is already where the press would go. That is not a dead button.
+        selected = node.get("selected") == "true"
         nodes.append({
             "label": label or desc,
             "desc": desc,
+            "selected": selected,
             "class": node.get("class") or "",
             "resource": node.get("resource-id") or "",
             "center": ((x1 + x2) // 2, (y1 + y2) // 2),
@@ -126,6 +130,10 @@ def screen_text(xml_text: str) -> str:
         text = (node.get("text") or "").strip()
         if len(text) >= 3:
             return text
+    for node in root.iter("node"):
+        desc = (node.get("content-desc") or "").strip()
+        if len(desc) >= 3:
+            return desc
     return ""
 
 
@@ -195,6 +203,9 @@ def gate(out_dir: str, max_per_screen: int, screens: int,
                 label = node["label"]
                 if (headline, label) in allowed:
                     continue
+                if node["selected"]:
+                    print(f"skip  «{label}» on «{headline}» (already chosen)")
+                    continue
                 x, y = node["center"]
                 tap(x, y)
                 time.sleep(SETTLE_SECONDS)
@@ -211,6 +222,12 @@ def gate(out_dir: str, max_per_screen: int, screens: int,
                     print(f"ok    «{label}» on «{headline}»")
                     adb("shell", "input", "keyevent", "4")  # back to this screen
                     time.sleep(SETTLE_SECONDS)
+                    if package and not _app_on_screen(package):
+                        # A press can take the app to the background (a link,
+                        # a dialer, the launcher). Bring it back instead of
+                        # measuring whatever was underneath.
+                        _launch(package)
+                        time.sleep(SETTLE_SECONDS)
                     xml = _dump_or_raise(package)
                     before = signature(xml)
     except GateBroken as broken:
@@ -227,6 +244,18 @@ def gate(out_dir: str, max_per_screen: int, screens: int,
         print("warn: dead buttons found; this run is not failed "
               "(pass --fail-on-dead to make them fail)")
     return 0
+
+
+def _app_on_screen(package: str) -> bool:
+    try:
+        return package in packages_on_screen(dump())
+    except (ET.ParseError, GateBroken):
+        return False
+
+
+def _launch(package: str) -> None:
+    adb("shell", "monkey", "-p", package, "-c",
+        "android.intent.category.LAUNCHER", "1")
 
 
 def _dump_or_raise(package: str | None = None) -> str:
@@ -266,6 +295,7 @@ _FIXTURE = """<?xml version='1.0' encoding='UTF-8'?>
 <hierarchy rotation="0"><node class="android.widget.FrameLayout" bounds="[0,0][1080,2400]">
   <node class="android.view.View" text="حجوزاتي" clickable="true" bounds="[0,100][400,200]"/>
   <node class="android.view.View" text="" content-desc="إضافة" clickable="true" bounds="[900,100][1080,200]"/>
+  <node class="android.view.View" text="حجوزاتي" clickable="true" selected="true" bounds="[0,500][400,600]"/>
   <node class="android.view.View" text="غير قابل للضغط" clickable="false" bounds="[0,300][400,400]"/>
 </node></hierarchy>"""
 
@@ -280,8 +310,12 @@ _FIXTURE_AFTER = """<?xml version='1.0' encoding='UTF-8'?>
 def self_test() -> int:
     failures = []
     nodes = parse_nodes(_FIXTURE)
-    if len(nodes) != 2:
-        failures.append(f"expected 2 clickable nodes, got {len(nodes)}")
+    if len(nodes) != 3:
+        failures.append(f"expected 3 clickable nodes, got {len(nodes)}")
+    if len(nodes) > 2 and not nodes[2]["selected"]:
+        failures.append("a tab that is already open must be marked selected")
+    if nodes and nodes[0]["selected"]:
+        failures.append("a plain control must not read as selected")
     if nodes and nodes[1]["label"] != "إضافة":
         failures.append("a control with no text must fall back to its description")
     if nodes and nodes[0]["center"] != (200, 150):
