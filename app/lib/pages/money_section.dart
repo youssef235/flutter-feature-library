@@ -49,7 +49,56 @@ class _MoneySectionState extends State<MoneySection> {
     ).code;
   }
 
+  /// Changing the currency does not convert anything: every price keeps the
+  /// number the owner typed and only the symbol in front of it changes. That is
+  /// surprising enough to say out loud before it happens, so the owner is not
+  /// left thinking 100 became 100 riyals by itself.
+  Future<bool> _confirmCurrency(String code) async {
+    final currency = AppCurrency.byCode(code);
+    final from = AppCurrency.byCode(_currency);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          backgroundColor: Pui.surface,
+          title: Text(
+            'تغيير العملة',
+            style: TextStyle(color: Pui.ink, fontSize: 16, fontWeight: FontWeight.w800),
+          ),
+          content: Text(
+            'مفيش تحويل: السعر اللي هو ١٠٠ هيفضل ١٠٠، والرمز اللي جنبه هو اللي '
+            'بيتغير (${from.symbol} ← ${currency.symbol}). '
+            'لو الأرقام دي متسعّرة بالعملة القديمة، عدّلها بإيدك بعد التغيير.',
+            key: const Key('money.currency.warning'),
+            style: TextStyle(color: Pui.ink, fontSize: 13, height: 1.6),
+          ),
+          actions: [
+            TextButton(
+              key: const Key('money.currency.cancel'),
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: Text('إلغاء', style: TextStyle(color: Pui.muted, fontSize: 12.5)),
+            ),
+            TextButton(
+              key: const Key('money.currency.confirm'),
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: Text(
+                'غيّر الرمز',
+                style: TextStyle(color: Pui.primary, fontSize: 12.5, fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    return ok ?? false;
+  }
+
   Future<void> _save({String? currency, String? language}) async {
+    if (currency != null && currency != _currency) {
+      final go = await _confirmCurrency(currency);
+      if (!mounted || !go) return;
+    }
     setState(() {
       _saving = true;
       _saved = false;
