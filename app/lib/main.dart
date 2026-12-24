@@ -202,7 +202,12 @@ Future<void> main() async {
   );
 
   final bookingFlow = BookingFlowFeature(
-      config: BookingFlowConfig.fromMap(BuildConfig.featureSettingsFor('booking_flow')),
+      config: BookingFlowConfig.fromMap(
+        BuildConfig.featureSettingsFor('booking_flow'),
+        // The app can only take money online when it carries the payment
+        // feature; the confirm screens word the deposit from this.
+        payOnlineEnabled: BuildConfig.enabledFeatures.contains('booking_payment'),
+      ),
     repository: apiClient == null
         ? null
         : SpringBootBookingFlowRepository(apiClient: apiClient),
