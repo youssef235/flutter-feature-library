@@ -1075,9 +1075,11 @@ class AppsStore extends ChangeNotifier {
   }) async {
     final api = this.api;
     if (api == null) throw const AppsFailure('سجّل دخولك الأول.');
+    // Before the try: the refusal is this method's own answer, not a server
+    // error to be re-worded by the catch below.
+    final app = byId(appId);
+    _requireNotificationsFeature(app);
     try {
-      final app = byId(appId);
-      _requireNotificationsFeature(app);
       final families = adminFamiliesFor(
         app?.components ?? const <String>[],
         templateId: app?.templateId ?? '',
