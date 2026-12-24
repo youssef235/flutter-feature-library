@@ -1,16 +1,13 @@
+import 'package:app_core/app_core.dart';
+
 import '../../domain/entities/chat.dart';
 
-/// A time as the app draws it: Arabic-Indic digits (٩:٠٩ م). The backend
-/// formats some labels with Latin digits (9:09 م), so a reply sent from the
-/// dashboard landed in the bubble in different digits from the message beside
-/// it. The labels are normalized here, where the wire turns into the entity.
-String arabicTimeDigits(String label) {
-  const digits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-  return label.split('').map((c) {
-    final i = '0123456789'.indexOf(c);
-    return i < 0 ? c : digits[i];
-  }).join();
-}
+/// A time as the app draws it: the app's own digits (٩:٠٩ م in Arabic, 9:09 PM
+/// in English). The backend formats some labels with Latin digits, so a reply
+/// sent from the dashboard landed in the bubble in different digits from the
+/// message beside it. The labels are normalized here, where the wire turns into
+/// the entity, and they follow the app's language rather than forcing Arabic.
+String arabicTimeDigits(String label) => AppMoney.digits(label);
 
 /// camelCase mirror of the backend chat thread response.
 final class ChatDto {

@@ -4,6 +4,7 @@ library;
 export 'src/booking_chat_config.dart';
 export 'src/booking_chat_events.dart';
 export 'src/booking_chat_feature.dart';
+export 'src/booking_chat_strings.dart';
 export 'src/domain/entities/chat.dart';
 export 'src/domain/repositories/booking_chat_repository.dart';
 export 'src/data/dto/chat_dto.dart';
