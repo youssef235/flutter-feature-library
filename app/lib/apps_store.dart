@@ -1075,8 +1075,11 @@ class AppsStore extends ChangeNotifier {
   }) async {
     final api = this.api;
     if (api == null) throw const AppsFailure('سجّل دخولك الأول.');
+    // Before the try: the refusal is this method's own answer, not a server
+    // error to be re-worded by the catch below.
+    final app = byId(appId);
+    _requireNotificationsFeature(app);
     try {
-      final app = byId(appId);
       final families = adminFamiliesFor(
         app?.components ?? const <String>[],
         templateId: app?.templateId ?? '',
@@ -1125,6 +1128,17 @@ class AppsStore extends ChangeNotifier {
     }
   }
 
+  /// Whether the app chose the notifications feature. The platform has no
+  /// separate flag: the app's own components are the state.
+  static bool _hasNotificationsFeature(AppProject? app) =>
+      app?.components.contains('notifications') ?? false;
+
+  static void _requireNotificationsFeature(AppProject? app) {
+    if (!_hasNotificationsFeature(app)) {
+      throw const AppsFailure('الإشعارات مش مفعّلة في التطبيق ده.');
+    }
+  }
+
   /// What this app's owner already sent, newest first, one page at a time.
   Future<SentNotificationsPage> sentNotifications(
     String appId, {
@@ -1135,6 +1149,12 @@ class AppsStore extends ChangeNotifier {
     if (api == null) throw const AppsFailure('سجّل دخولك الأول.');
     try {
       final app = byId(appId);
+      // An app that never chose the notifications feature has no inbox to
+      // read: the server refuses the route with 403 FEATURE_NOT_ENABLED, so
+      // asking would put a failing request on every page that shows the app.
+      if (!_hasNotificationsFeature(app)) {
+        return const SentNotificationsPage(items: [], total: 0);
+      }
       final families = adminFamiliesFor(
         app?.components ?? const <String>[],
         templateId: app?.templateId ?? '',
