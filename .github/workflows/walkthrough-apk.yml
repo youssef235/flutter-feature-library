@@ -1,0 +1,137 @@
+name: walkthrough-apk
+
+# Builds one template's APK and walks through it on an Android emulator, taking
+# a screenshot after every step. Started by hand only, never by the platform.
+#
+# Why it exists: a green build and mounted features are not proof that a flow
+# works for the person holding the phone. This drives the app the way they do -
+# tap by tap - and keeps the pictures.
+#
+# The `steps` input is a small script so a run can be repeated without editing
+# this file. One instruction per line:
+#   wait 5              sleep five seconds
+#   tap 540 1600        tap a point
+#   type hello@x.com    type into the focused field (no spaces; use %s)
+#   swipe 540 1800 540 600
+#   shot 03-slot        screenshot to walkthrough/03-slot.png
+#   dump                print the accessibility tree (Flutter semantics)
+#   back                the Android back key
+on:
+  workflow_dispatch:
+    inputs:
+      template:  { description: "restaurant | store | bookings | blank | pharmacy | clinic", required: true, default: clinic }
+      features:  { description: "Comma separated feature ids", required: true, default: "auth,booking_catalog,booking_flow,my_bookings,booking_rating,booking_reminders,booking_search,booking_branches,notifications,profile,settings" }
+      app_id:    { description: "App id the build talks to", required: true }
+      app_name:  { description: "App display name", required: true, default: "Walkthrough" }
+      package_id: { description: "Package id", required: true, default: "com.banna.walkthrough" }
+      api_base_url: { description: "Backend base URL", required: true, default: "https://binaa-api-proxy.ynader2017.workers.dev" }
+      primary_color: { description: "Theme primary #RRGGBB", required: true, default: "111418" }
+      steps:     { description: "Script, one instruction per line", required: true, default: "wait 25\nshot 00-launch\ndump" }
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: "17" }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - name: Compose the features
+        env:
+          FEATURES: ${{ inputs.features }}
+        run: |
+          dart run tools/compose.dart --features "$FEATURES"
+          bash tools/check_rules.sh
+      - name: Name the app
+        env:
+          APP_ID: ${{ inputs.app_id }}
+          APP_NAME: ${{ inputs.app_name }}
+          TEMPLATE: ${{ inputs.template }}
+          PACKAGE_ID: ${{ inputs.package_id }}
+        run: tools/gen_app.sh "$APP_ID" "$APP_NAME" "$TEMPLATE" "$PACKAGE_ID"
+      - name: No repository google-services.json in this build
+        run: rm -f app/android/app/google-services.json
+      - name: Build the APK
+        working-directory: app
+        env:
+          API_BASE_URL: ${{ inputs.api_base_url }}
+          APP_ID: ${{ inputs.app_id }}
+          APP_NAME: ${{ inputs.app_name }}
+          TEMPLATE: ${{ inputs.template }}
+          FEATURES: ${{ inputs.features }}
+          PRIMARY: ${{ inputs.primary_color }}
+        run: |
+          flutter pub get
+          flutter build apk --release -t lib/main_generated.dart \
+            --target-platform android-arm,android-arm64,android-x64 \
+            --dart-define=BANNA_AUTH_MODE=app \
+            --dart-define=API_BASE_URL="$API_BASE_URL" \
+            --dart-define=BANNA_APP_ID="$APP_ID" \
+            --dart-define=BANNA_APP_NAME="$APP_NAME" \
+            --dart-define=BANNA_TEMPLATE="$TEMPLATE" \
+            --dart-define=BANNA_FEATURES="$FEATURES" \
+            --dart-define=BANNA_PRIMARY="$PRIMARY"
+          cp build/app/outputs/flutter-apk/app-release.apk "$GITHUB_WORKSPACE/walkthrough.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: walkthrough-apk
+          path: ${{ github.workspace }}/walkthrough.apk
+
+  walk:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: walkthrough-apk
+          path: ${{ github.workspace }}
+      - name: The script this run will follow
+        env:
+          STEPS: ${{ inputs.steps }}
+        run: printf '%s\n' "$STEPS" > "$GITHUB_WORKSPACE/steps.txt"; cat "$GITHUB_WORKSPACE/steps.txt"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install and walk through it
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            set -x
+            mkdir -p "$GITHUB_WORKSPACE/walkthrough"
+            adb install -r "$GITHUB_WORKSPACE/walkthrough.apk"
+            adb shell monkey -p "${{ inputs.package_id }}" -c android.intent.category.LAUNCHER 1
+            while IFS= read -r line; do
+              set -- $line
+              case "$1" in
+                wait)  sleep "$2" ;;
+                tap)   adb shell input tap "$2" "$3" ;;
+                swipe) adb shell input swipe "$2" "$3" "$4" "$5" 300 ;;
+                type)  adb shell input text "$2" ;;
+                back)  adb shell input keyevent 4 ;;
+                dump)  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml || true ;;
+                shot)  adb exec-out screencap -p > "$GITHUB_WORKSPACE/walkthrough/$2.png"; echo "shot $2" ;;
+                ""|\#*) : ;;
+                *) echo "unknown step: $line" ;;
+              esac
+            done < "$GITHUB_WORKSPACE/steps.txt"
+            ls -l "$GITHUB_WORKSPACE/walkthrough"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: walkthrough-screenshots
+          path: ${{ github.workspace }}/walkthrough/*.png
