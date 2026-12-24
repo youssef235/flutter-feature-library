@@ -620,6 +620,9 @@ class _BuyBar extends StatelessWidget {
                       color: Midnight.action,
                       borderRadius: BorderRadius.circular(2),
                       child: InkWell(
+                        // Keyed so a walk can put the product in the cart
+                        // without guessing which «أضف للسلة» it found.
+                        key: const Key('store_product.add'),
                         borderRadius: BorderRadius.circular(2),
                         onTap: onAdd,
                         child: SizedBox(

@@ -81,6 +81,14 @@ void main() {
       await tester.tap(card.first);
       await tester.pumpAndSettle(const Duration(seconds: 5));
 
+      // Put it in the cart first: opening the cart without this reads
+      // «سلتك فاضية» (run 51618173581).
+      final add = find.byKey(const Key('store_product.add'));
+      expect(add, findsOneWidget,
+          reason: 'the product screen should offer «أضف للسلة». ${await texts(tester)}');
+      await tester.tap(add);
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+
       final cartBtn = find.byKey(const Key('store_product.cart'));
       expect(cartBtn, findsOneWidget,
           reason: 'the product screen should offer the cart. ${await texts(tester)}');
