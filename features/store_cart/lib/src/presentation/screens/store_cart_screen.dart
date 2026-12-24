@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../store_cart_strings.dart';
 import '../cubit/store_cart_cubit.dart';
 import '../widgets/store_cart_format.dart';
 import 'store_checkout_screen.dart';
@@ -9,10 +10,14 @@ import 'store_checkout_screen.dart';
 /// The cart in the Atelier language: hairlines instead of cards, square
 /// thumbnails, one accent on the checkout action. Pure UI (rule 12).
 class StoreCartScreen extends StatelessWidget {
-  const StoreCartScreen({super.key});
+  const StoreCartScreen({super.key, this.strings});
+
+  /// Null reads the app's own language at build time.
+  final StoreCartStrings? strings;
 
   @override
   Widget build(BuildContext context) {
+    final s = strings ?? StoreCartStrings.forAppLanguage;
     return MidnightScaffold(
       tint: MidnightTint.app,
       child: BlocBuilder<StoreCartCubit, StoreCartState>(
@@ -24,17 +29,17 @@ class StoreCartScreen extends StatelessWidget {
             body = const Center(child: CircularProgressIndicator());
           } else if (state.status == StoreCartStatus.failure) {
             body = ErrorRetry(
-              message: state.errorMessage ?? 'حصل خطأ',
+              message: state.errorMessage ?? s.error,
               onRetry: context.read<StoreCartCubit>().retry,
             );
           } else if (cart == null || cart.entries.isEmpty) {
             body = EmptyState(
               keyName: 'cart.empty',
               icon: Icons.shopping_bag_outlined,
-              title: 'سلتك فاضية',
-              message: 'لسه مضفتش أي منتج.',
-              hint: 'اتفرج على المنتجات، وأي حاجة تضيفها هتلاقيها هنا.',
-              actionLabel: 'اتفرج على المنتجات',
+              title: s.emptyTitle,
+              message: s.emptyMessage,
+              hint: s.emptyHint,
+              actionLabel: s.emptyAction,
               onAction: () => Navigator.of(context).maybePop(),
               tint: MidnightTint.app,
               badge: true,
@@ -59,14 +64,16 @@ class StoreCartScreen extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        'الشحن المجاني',
+                        s.freeShipping,
                         style: MidnightType.bodyStrong.copyWith(
                           color: Midnight.ink,
                         ),
                       ),
                       const Spacer(),
                       Text(
-                        'فاضل ${cartFormatPrice(cart.remainingForFreeShipping)}',
+                        s.remainingForFreeShipping(
+                          cartFormatPrice(cart.remainingForFreeShipping),
+                        ),
                         key: const Key('cart.shipping.remaining'),
                         style: MidnightType.label.copyWith(
                           color: Midnight.action,
@@ -122,7 +129,7 @@ class StoreCartScreen extends StatelessWidget {
                                   const SizedBox(width: 6),
                                   Semantics(
                                     button: true,
-                                    label: 'احذف ${cartSpokenName(entry)}',
+                                    label: s.deleteItem(cartSpokenName(entry)),
                                     child: GestureDetector(
                                       key: Key('cart.item.remove.${entry.id}'),
                                       behavior: HitTestBehavior.opaque,
@@ -147,7 +154,7 @@ class StoreCartScreen extends StatelessWidget {
                                   child: Text(
                                     [
                                       if (entry.sizeLabel.isNotEmpty)
-                                        'مقاس ${entry.sizeLabel}',
+                                        s.size(entry.sizeLabel),
                                       if (entry.colorLabel.isNotEmpty)
                                         entry.colorLabel,
                                       // The line price is the line total, so
@@ -182,7 +189,7 @@ class StoreCartScreen extends StatelessWidget {
                                       children: [
                                         _Step(
                                           Icons.remove,
-                                          'قلّل كمية ${cartSpokenName(entry)}',
+                                          s.fewer(cartSpokenName(entry)),
                                           () => cubit.changeQuantity(
                                             entry.id,
                                             entry.quantity - 1,
@@ -202,7 +209,7 @@ class StoreCartScreen extends StatelessWidget {
                                         ),
                                         _Step(
                                           Icons.add,
-                                          'زوّد كمية ${cartSpokenName(entry)}',
+                                          s.more(cartSpokenName(entry)),
                                           () => cubit.changeQuantity(
                                             entry.id,
                                             entry.quantity + 1,
@@ -222,43 +229,43 @@ class StoreCartScreen extends StatelessWidget {
                   Divider(height: 1, thickness: 1, color: Midnight.line),
                 ],
                 const SizedBox(height: 20),
-                _CouponRow(state: state, cubit: cubit),
+                _CouponRow(state: state, cubit: cubit, s: s),
                 const SizedBox(height: 16),
                 _SummaryRow(
-                  label: 'المجموع الفرعي',
+                  label: s.subtotal,
                   value: cartFormatPrice(cart.subtotal),
                 ),
                 if (cart.seasonDiscount > 0)
                   _SummaryRow(
-                    label: 'خصم تخفيضات الموسم',
+                    label: s.seasonDiscount,
                     value: '${cartFormatPrice(cart.seasonDiscount)}',
                     accent: true,
                   ),
                 if (cart.couponDiscount > 0)
                   _SummaryRow(
                     key: const Key('cart.coupon.discount'),
-                    label: 'خصم كود الخصم',
+                    label: s.couponDiscount,
                     value: '−${cartFormatPrice(cart.couponDiscount)}',
                     accent: true,
                   ),
                 _SummaryRow(
-                  label: 'الشحن',
+                  label: s.shipping,
                   // Delivery with no city chosen is not free: it has no price
                   // yet. «مجاني» here was the 0 the server sends when it
                   // cannot price delivery, and it made the total a lie.
                   value: !cart.shippingPriced
-                      ? 'هيتحدد بعد اختيار المدينة'
+                      ? s.decidedAfterCity
                       : cart.shippingCost == 0
-                      ? 'مجاني'
+                      ? s.free
                       : cartFormatPrice(cart.shippingCost),
                 ),
                 const SizedBox(height: 6),
                 Divider(height: 1, thickness: 1, color: Midnight.line),
                 const SizedBox(height: 6),
                 _SummaryRow(
-                  label: 'الإجمالي',
+                  label: s.total,
                   value: !cart.shippingPriced
-                      ? 'هيتحدد بعد اختيار المدينة'
+                      ? s.decidedAfterCity
                       : cartFormatPrice(cart.total),
                   bold: true,
                 ),
@@ -268,7 +275,7 @@ class StoreCartScreen extends StatelessWidget {
                     key: const Key('cart.keep-shopping'),
                     onPressed: () => Navigator.of(context).maybePop(),
                     child: Text(
-                      'متابعة التسوق',
+                      s.continueShopping,
                       style: MidnightType.link.copyWith(color: Midnight.ink),
                     ),
                   ),
@@ -279,7 +286,7 @@ class StoreCartScreen extends StatelessWidget {
           return Column(
             children: [
               MidnightAppBar(
-                title: 'سلة التسوق',
+                title: s.title,
                 // Nothing to clear on an empty cart, so no clear action.
                 trailing: cart == null || cart.entries.isEmpty
                     ? null
@@ -287,7 +294,7 @@ class StoreCartScreen extends StatelessWidget {
                         key: const Key('cart.clear'),
                         onTap: () => cubit.clear(),
                         child: Text(
-                          'تفريغ',
+                          s.clear,
                           style: MidnightType.label.copyWith(
                             color: SemanticColors.danger,
                           ),
@@ -306,8 +313,9 @@ class StoreCartScreen extends StatelessWidget {
                   cart != null &&
                   cart.entries.isNotEmpty)
                 _CheckoutBar(
+                  s: s,
                   total: !cart.shippingPriced
-                      ? 'هيتحدد بعد اختيار المدينة'
+                      ? s.decidedAfterCity
                       : cartFormatPrice(cart.total),
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -402,7 +410,10 @@ class _SummaryRow extends StatelessWidget {
 
 /// The pinned total and the one primary action of the cart.
 class _CheckoutBar extends StatelessWidget {
-  const _CheckoutBar({required this.total, required this.onPressed});
+  const _CheckoutBar({required this.total, required this.onPressed, this.s});
+
+  /// Null reads the app's own language.
+  final StoreCartStrings? s;
 
   /// The figure beside «الإجمالي», already formatted: a delivery cart with no
   /// city chosen has no final total to show.
@@ -411,6 +422,7 @@ class _CheckoutBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = s ?? StoreCartStrings.forAppLanguage;
     return Container(
       decoration: BoxDecoration(
         color: Midnight.bg,
@@ -430,7 +442,7 @@ class _CheckoutBar extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'الإجمالي',
+                      t.total,
                       style: MidnightType.label.copyWith(color: Midnight.muted),
                     ),
                     const SizedBox(height: 2),
@@ -463,7 +475,7 @@ class _CheckoutBar extends StatelessWidget {
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
-                              'إتمام الشراء',
+                              t.checkout,
                               maxLines: 1,
                               style: MidnightType.bodyStrong.copyWith(
                                 color: Midnight.bg,
@@ -487,7 +499,10 @@ class _CheckoutBar extends StatelessWidget {
 /// سطر كود الخصم: the customer types a code, the server checks it and prices
 /// the discount. The row shows the server's own answer, never a guess.
 class _CouponRow extends StatefulWidget {
-  const _CouponRow({required this.state, required this.cubit});
+  const _CouponRow({required this.state, required this.cubit, this.s});
+
+  /// Null reads the app's own language.
+  final StoreCartStrings? s;
 
   final StoreCartState state;
   final StoreCartCubit cubit;
@@ -507,13 +522,14 @@ class _CouponRowState extends State<_CouponRow> {
 
   @override
   Widget build(BuildContext context) {
+    final t = widget.s ?? StoreCartStrings.forAppLanguage;
     final cart = widget.state.cart;
     final code = cart?.couponCode ?? '';
     // The cart may price a coupon without echoing its code; the discount is
     // still the server's, so the row offers «إزالة» either way.
     final applied = code.isNotEmpty
-        ? 'كود الخصم: $code'
-        : ((cart?.couponDiscount ?? 0) > 0 ? 'كود خصم مطبّق' : '');
+        ? t.couponCode(code)
+        : ((cart?.couponDiscount ?? 0) > 0 ? t.couponApplied : '');
     if (applied.isNotEmpty) {
       return Row(
         children: [
@@ -530,7 +546,7 @@ class _CouponRowState extends State<_CouponRow> {
                 ? null
                 : widget.cubit.removeCoupon,
             child: Text(
-              'إزالة',
+              t.remove,
               style: MidnightType.link.copyWith(color: Midnight.accent),
             ),
           ),
@@ -548,12 +564,12 @@ class _CouponRowState extends State<_CouponRow> {
                 container: true,
                 child: TextField(
                   key: const Key('cart.coupon.field'),
-                controller: _controller,
-                textInputAction: TextInputAction.done,
-                onSubmitted: widget.cubit.applyCoupon,
-                style: MidnightType.body.copyWith(color: Midnight.ink),
+                  controller: _controller,
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: widget.cubit.applyCoupon,
+                  style: MidnightType.body.copyWith(color: Midnight.ink),
                   decoration: InputDecoration(
-                    hintText: 'كود الخصم',
+                    hintText: t.couponHint,
                     hintStyle: MidnightType.body.copyWith(
                       color: Midnight.muted,
                     ),
@@ -575,7 +591,7 @@ class _CouponRowState extends State<_CouponRow> {
                   ? null
                   : () => widget.cubit.applyCoupon(_controller.text),
               child: Text(
-                widget.state.couponBusy ? 'بيتأكد…' : 'تطبيق',
+                widget.state.couponBusy ? t.checking : t.apply,
                 style: MidnightType.link.copyWith(color: Midnight.accent),
               ),
             ),
