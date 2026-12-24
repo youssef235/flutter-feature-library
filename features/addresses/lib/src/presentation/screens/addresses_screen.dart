@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../addresses_config.dart';
 import '../../domain/entities/address_city.dart';
 import '../../domain/entities/saved_address.dart';
+import '../../addresses_strings.dart';
 import '../cubit/addresses_cubit.dart';
 
 /// The saved-addresses screen (design restaurant/ro1: العناوين
@@ -17,15 +18,22 @@ class AddressesScreen extends StatelessWidget {
     super.key,
     required this.config,
     this.tint = MidnightTint.amberBase,
-    this.title = 'العناوين المحفوظة',
+    this.title,
+    this.strings,
   });
+
+  /// Null reads the app's own language at build time.
+  final AddressesStrings? strings;
 
   final AddressesConfig config;
   final MidnightTint tint;
-  final String title;
+
+  /// Null reads the app's own language.
+  final String? title;
 
   @override
   Widget build(BuildContext context) {
+    final s = strings ?? AddressesStrings.forAppLanguage;
     return BlocBuilder<AddressesCubit, AddressesState>(
       builder: (context, state) {
         final cubit = context.read<AddressesCubit>();
@@ -41,27 +49,28 @@ class AddressesScreen extends StatelessWidget {
                   padding: EdgeInsets.symmetric(vertical: 32),
                   child: Center(
                     child: Text(
-                      'لسه مفيش عناوين محفوظة',
+                      s.empty,
                       style: TextStyle(color: Midnight.muted),
                     ),
                   ),
                 ),
               for (final address in state.addresses)
                 _AddressCard(
+                  s: s,
                   address: address,
                   tint: tint,
                   onEdit: () => showDialog<void>(
                     context: context,
                     builder: (_) => BlocProvider.value(
                       value: cubit,
-                      child: _AddressFormDialog(address: address),
+                      child: _AddressFormDialog(address: address, s: s),
                     ),
                   ),
                   onDelete: () => showDialog<void>(
                     context: context,
                     builder: (_) => BlocProvider.value(
                       value: cubit,
-                      child: _DeleteAddressDialog(address: address),
+                      child: _DeleteAddressDialog(address: address, s: s),
                     ),
                   ),
                   onMakeDefault: () => cubit.makeDefault(address.id),
@@ -94,7 +103,7 @@ class AddressesScreen extends StatelessWidget {
                     context: context,
                     builder: (_) => BlocProvider.value(
                       value: cubit,
-                      child: const _AddressFormDialog(),
+                      child: _AddressFormDialog(s: s),
                     ),
                   ),
                   child: Container(
@@ -106,7 +115,7 @@ class AddressesScreen extends StatelessWidget {
                         Icon(Icons.add, size: 18, color: Midnight.bg),
                         const SizedBox(width: 8),
                         Text(
-                          'إضافة عنوان جديد',
+                          s.addNew,
                           style: MidnightType.bodyStrong.copyWith(
                             color: Midnight.bg,
                           ),
@@ -120,7 +129,7 @@ class AddressesScreen extends StatelessWidget {
           ),
           child: Column(
             children: [
-              MidnightAppBar(title: title),
+              MidnightAppBar(title: title ?? s.savedTitle),
               Expanded(child: body),
             ],
           ),
@@ -132,12 +141,16 @@ class AddressesScreen extends StatelessWidget {
 
 class _AddressCard extends StatelessWidget {
   const _AddressCard({
+    this.s,
     required this.address,
     required this.tint,
     required this.onEdit,
     required this.onDelete,
     required this.onMakeDefault,
   });
+
+  /// Null reads the app's own language.
+  final AddressesStrings? s;
 
   final SavedAddress address;
   final MidnightTint tint;
@@ -200,7 +213,7 @@ class _AddressCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(2),
                           ),
                           child: Text(
-                            'الافتراضي',
+                            (s ?? AddressesStrings.forAppLanguage).defaultBadge,
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
@@ -222,7 +235,9 @@ class _AddressCard extends StatelessWidget {
                   ),
                   if (address.phone != null)
                     Text(
-                      'موبايل: ${address.phone}',
+                      (s ?? AddressesStrings.forAppLanguage).phone(
+                        address.phone!,
+                      ),
                       style: TextStyle(fontSize: 11, color: Midnight.muted),
                     ),
                   if (address.note != null)
@@ -237,7 +252,7 @@ class _AddressCard extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.only(top: 6),
                         child: Text(
-                          'تعيين كافتراضي',
+                          (s ?? AddressesStrings.forAppLanguage).makeDefault,
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
@@ -259,7 +274,7 @@ class _AddressCard extends StatelessWidget {
                   child: Padding(
                     padding: EdgeInsets.symmetric(vertical: 4),
                     child: Text(
-                      'تعديل',
+                      (s ?? AddressesStrings.forAppLanguage).edit,
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
@@ -275,7 +290,7 @@ class _AddressCard extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Text(
-                      'حذف',
+                      (s ?? AddressesStrings.forAppLanguage).delete,
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
@@ -295,7 +310,10 @@ class _AddressCard extends StatelessWidget {
 
 /// Add/edit form: label + details, matching the design's edit flow.
 class _AddressFormDialog extends StatefulWidget {
-  const _AddressFormDialog({this.address});
+  const _AddressFormDialog({this.address, this.s});
+
+  /// Null reads the app's own language.
+  final AddressesStrings? s;
 
   final SavedAddress? address;
 
@@ -371,17 +389,20 @@ class _AddressFormDialogState extends State<_AddressFormDialog> {
     }
     setState(() {
       _busy = false;
-      _error = ok ? null : 'مقدرناش نحفظ العنوان. جرّب تاني.';
+      _error = ok
+          ? null
+          : (widget.s ?? AddressesStrings.forAppLanguage).saveFailed;
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    final s = widget.s ?? AddressesStrings.forAppLanguage;
     final editing = widget.address != null;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: AlertDialog(
-        title: Text(editing ? 'تعديل العنوان' : 'إضافة عنوان جديد'),
+        title: Text(editing ? s.editTitle : s.addNew),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -389,14 +410,15 @@ class _AddressFormDialogState extends State<_AddressFormDialog> {
               DropdownButtonFormField<AddressCity>(
                 key: const Key('addresses.city'),
                 initialValue: _city,
-                decoration: const InputDecoration(labelText: 'المدينة'),
+                // A city name plus its delivery price is wider than a phone
+                // dialog; let the row shrink instead of overflowing.
+                isExpanded: true,
+                decoration: InputDecoration(labelText: s.city),
                 items: [
                   for (final c in _cities)
                     DropdownMenuItem(
                       value: c,
-                      child: Text(
-                        '${c.name} — ${AppMoney.price(c.price)}',
-                      ),
+                      child: Text('${c.name} — ${AppMoney.price(c.price)}'),
                     ),
                 ],
                 onChanged: (c) => setState(() => _city = c),
@@ -404,20 +426,20 @@ class _AddressFormDialogState extends State<_AddressFormDialog> {
             TextField(
               key: const Key('addresses.label'),
               controller: _label,
-              decoration: const InputDecoration(labelText: 'اسم العنوان'),
+              decoration: InputDecoration(labelText: s.labelField),
               onChanged: (_) => setState(() {}),
             ),
             TextField(
               key: const Key('addresses.details'),
               controller: _details,
-              decoration: const InputDecoration(labelText: 'العنوان بالتفصيل'),
+              decoration: InputDecoration(labelText: s.detailsField),
               onChanged: (_) => setState(() {}),
             ),
             if (!_valid)
               Padding(
                 padding: const EdgeInsets.only(top: 12),
                 child: Text(
-                  'اكتب اسم العنوان والعنوان بالتفصيل عشان تقدر تحفظ',
+                  s.fillHint,
                   key: const Key('addresses.hint'),
                   style: TextStyle(fontSize: 12, color: Midnight.muted),
                 ),
@@ -436,12 +458,12 @@ class _AddressFormDialogState extends State<_AddressFormDialog> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('إلغاء'),
+            child: Text(s.cancel),
           ),
           FilledButton(
             key: const Key('addresses.save'),
             onPressed: _busy || !_valid ? null : _save,
-            child: const Text('حفظ'),
+            child: Text(s.save),
           ),
         ],
       ),
@@ -450,21 +472,25 @@ class _AddressFormDialogState extends State<_AddressFormDialog> {
 }
 
 class _DeleteAddressDialog extends StatelessWidget {
-  const _DeleteAddressDialog({required this.address});
+  const _DeleteAddressDialog({required this.address, this.s});
 
   final SavedAddress address;
 
+  /// Null reads the app's own language.
+  final AddressesStrings? s;
+
   @override
   Widget build(BuildContext context) {
+    final s = this.s ?? AddressesStrings.forAppLanguage;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: AlertDialog(
-        title: const Text('حذف العنوان'),
-        content: Text('متأكد إنك عايز تحذف "${address.label}"؟'),
+        title: Text(s.deleteTitle),
+        content: Text(s.deleteBody(address.label)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('إلغاء'),
+            child: Text(s.cancel),
           ),
           FilledButton(
             key: const Key('addresses.confirmDelete'),
@@ -472,7 +498,7 @@ class _DeleteAddressDialog extends StatelessWidget {
               context.read<AddressesCubit>().remove(address.id);
               Navigator.of(context).pop();
             },
-            child: const Text('حذف'),
+            child: Text(s.delete),
           ),
         ],
       ),

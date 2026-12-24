@@ -7,6 +7,7 @@ library;
 export 'src/addresses_config.dart';
 export 'src/addresses_events.dart';
 export 'src/addresses_feature.dart';
+export 'src/addresses_strings.dart';
 export 'src/domain/entities/saved_address.dart';
 export 'src/domain/repositories/addresses_repository.dart';
 export 'src/data/dto/address_dto.dart';

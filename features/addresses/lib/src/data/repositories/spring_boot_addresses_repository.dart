@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 
 import '../../domain/entities/address_city.dart';
 import '../../domain/entities/saved_address.dart';
+import '../../addresses_strings.dart';
 import '../../domain/repositories/addresses_repository.dart';
 import '../dto/address_dto.dart';
 
@@ -14,7 +15,10 @@ final class SpringBootAddressesRepository implements AddressesRepository {
   final ApiClient _apiClient;
 
   AddressesException _failure(ApiException e) => e.statusCode == 404
-      ? const AddressesException('not_found', 'العنوان ده مش موجود')
+      ? AddressesException(
+          'not_found',
+          AddressesStrings.forAppLanguage.notFound,
+        )
       : AddressesException('server', e.message);
 
   @override

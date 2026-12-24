@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../addresses_config.dart';
+import '../../addresses_strings.dart';
 import '../../addresses_events.dart';
 import '../../domain/entities/address_city.dart';
 import '../../domain/entities/saved_address.dart';
@@ -72,7 +73,7 @@ final class AddressesCubit extends Cubit<AddressesState> {
       emit(
         state.copyWith(
           status: AddressesStatus.failure,
-          errorMessage: () => 'وصلت للحد الأقصى من العناوين المحفوظة',
+          errorMessage: () => AddressesStrings.forAppLanguage.limitReached,
         ),
       );
       return false;
