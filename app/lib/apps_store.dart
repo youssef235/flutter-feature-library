@@ -430,6 +430,11 @@ class AppProject {
   /// instead of offering to start a build that may already be running.
   bool buildUnknown = false;
 
+  /// True while the page is asking the server where the build stands. The
+  /// screen says it is asking instead of drawing a default state ("draft",
+  /// "no build yet") that the server may contradict a moment later.
+  bool buildsLoading = false;
+
   /// What the last build asked for. Kept on the project because the status
   /// responses of older servers do not say which platform a build is for.
   BuildTarget buildTarget;
@@ -1553,7 +1558,16 @@ class AppsStore extends ChangeNotifier {
   Future<void> loadBuilds(String appId) async {
     final app = byId(appId);
     if (app == null) return;
-    await _refreshBuild(app);
+    // Before the answer: the page is asking, not "no build yet". A page that
+    // draws the default first shows the owner a state that was never true.
+    // No notify here: this is called from initState, and notifying mid-build
+    // is an error. The build that follows reads the flag.
+    app.buildsLoading = true;
+    try {
+      await _refreshBuild(app);
+    } finally {
+      app.buildsLoading = false;
+    }
     notifyListeners();
     _syncPoller();
   }
@@ -1590,17 +1604,24 @@ class AppsStore extends ChangeNotifier {
         app.build = await api
             .build(uid, app.id, current.buildId)
             .timeout(buildStatusTimeout);
-      } else if (current == null) {
+      } else {
+        // A finished build is not the whole truth: a newer one may have
+        // started since (another tab, another device, the create flow). The
+        // list is asked and a running build wins, so the header and the build
+        // list can never disagree about whether something is building.
         final all = await api.builds(uid, app.id);
-        // A running build is the one that matters, whatever order the server
-        // lists the history in: it is what the list and the page must show.
-        final running = all.where((b) => !b.status.terminal).toList();
-        app.build = running.isNotEmpty
-            ? running.first
-            : (all.isEmpty ? null : all.first);
-        app.lastSuccess = all
-            .where((b) => b.status == BuildStatus.success)
-            .firstOrNull;
+        // An empty answer never erases what the page already knows: a list
+        // that came back empty is not a build that was undone.
+        if (all.isNotEmpty) {
+          // A running build is the one that matters, whatever order the
+          // server lists the history in: it is what the list and the page
+          // must show.
+          final running = all.where((b) => !b.status.terminal).toList();
+          app.build = running.isNotEmpty ? running.first : all.first;
+          app.lastSuccess = all
+              .where((b) => b.status == BuildStatus.success)
+              .firstOrNull;
+        }
       }
       app.buildUnknown = false;
       if (app.build?.status == BuildStatus.success) {

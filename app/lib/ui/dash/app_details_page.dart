@@ -280,6 +280,14 @@ class _Header extends StatelessWidget {
   /// One button, and it is the one this state calls for. A disabled button is
   /// drawn in full ink with a border, never faded: the words stay readable.
   Widget _action(BuildContext context) {
+    if (app.buildsLoading) {
+      return DashGhostButton(
+        t,
+        label: 'بنجيب حالة البناء…',
+        enabled: false,
+        onTap: () {},
+      );
+    }
     if (app.building) {
       return DashGhostButton(
         t,
@@ -417,7 +425,9 @@ class _BuildState extends StatelessWidget {
             build.status == BuildStatus.timedOut);
     final ready = app.hasSuccessfulBuild;
     final unknown = build == null && app.buildUnknown;
-    final word = stale
+    final word = app.buildsLoading
+        ? 'بنجيب حالة البناء…'
+        : stale
         ? 'تعذّر قراءة حالة البناء'
         : app.building
         ? 'قيد البناء'
@@ -431,7 +441,9 @@ class _BuildState extends StatelessWidget {
     // No duration is written by hand here: while a build runs the screen
     // counts how long it has actually been running, and the stages view adds
     // what is left only when the server's medians back that number.
-    final note = app.building
+    final note = app.buildsLoading
+        ? ''
+        : app.building
         // With stages on screen the staged view already counts the running
         // time from the same start; two counters with two values read as a
         // contradiction, so the row stays silent and the view speaks.
@@ -591,16 +603,24 @@ class _BuildChoicesRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final blocked = app.building || (app.build == null && app.buildUnknown);
+    final blocked =
+        app.buildsLoading || app.building || (app.build == null && app.buildUnknown);
+    // The build control, in every state the owner may build in. While one is
+    // running (or the state is not known yet) it stays visible and says why it
+    // is off, so the owner is never left without a way to build and never
+    // presses a button that would queue a second build.
+    // Off means the row is gone, not greyed: the primary action above already
+    // says why («فيه بناء شغال» / «بنجيب حالة البناء…»), and two copies of the
+    // same sentence read as two problems.
+    // With nothing built yet the primary action above already is «ابدأ
+    // البناء»; this row exists for the rebuild a ready app needs.
+    if (blocked || app.deliverable == null) return const SizedBox.shrink();
     return Align(
       alignment: AlignmentDirectional.centerStart,
-      child: DashGhostButton(
+      child: DashPrimaryButton(
         t,
         key: const Key('dash_build_choices'),
-        label: app.deliverable != null
-            ? 'إعادة البناء (اختياري)'
-            : 'اختار نوع البناء',
-        enabled: !blocked,
+        label: app.deliverable != null ? 'إعادة البناء' : 'ابدأ البناء',
         onTap: () => showBuildSheet(context, store: store, app: app),
       ),
     );
