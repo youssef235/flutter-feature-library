@@ -7,6 +7,7 @@ import '../cubit/catalog_cubit.dart';
 import '../cubit/catalog_state.dart';
 import '../widgets/catalog_format.dart';
 import '../widgets/dish_detail_widgets.dart';
+import '../../catalog_strings.dart';
 
 /// The dish detail screen in the Atelier language: square photo, name,
 /// facts, description, the required size, the optional extras and the bar
@@ -16,9 +17,13 @@ class DishDetailScreen extends StatelessWidget {
     super.key,
     this.config = const CatalogConfig(),
     required this.onAdded,
+    this.strings,
   });
 
   final CatalogConfig config;
+
+  /// Null reads the app's own language at build time.
+  final CatalogStrings? strings;
 
   /// Host navigation back after a successful add (the cubit has already
   /// emitted DishAddedToCart).
@@ -26,6 +31,7 @@ class DishDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = strings ?? CatalogStrings.forAppLanguage;
     return ScreenRefresh(
       onRefresh: () => context.read<CatalogCubit>().refresh(),
       color: Midnight.action,
@@ -37,7 +43,7 @@ class DishDetailScreen extends StatelessWidget {
           if (selection == null) {
             body = Center(
               child: Text(
-                'اختار طبق من المنيو',
+                s.pickDish,
                 style: MidnightType.body.copyWith(color: Midnight.muted),
               ),
             );
@@ -120,8 +126,8 @@ class DishDetailScreen extends StatelessWidget {
                             // للمفضلة لحم مشوي، ثومية ومخلل.».
                             container: true,
                             label: state.favoriteIds.contains(item.id)
-                                ? 'شيل ${item.name} من المفضلة'
-                                : 'ضيف ${item.name} للمفضلة',
+                                ? s.removeFavourite(item.name)
+                                : s.addFavourite(item.name),
                             onTap: () => context
                                 .read<CatalogCubit>()
                                 .toggleFavorite(item),
@@ -164,7 +170,7 @@ class DishDetailScreen extends StatelessWidget {
                           if (config.showRatings && item.rating != null)
                             Text(
                               '★ ${catalogDigits('${item.rating}')} '
-                              '(${catalogDigits('${item.ratingCount ?? 0}')} تقييم)',
+                              '${s.reviews(catalogDigits('${item.ratingCount ?? 0}'))}',
                               style: facts,
                             ),
                           Text(
@@ -175,7 +181,7 @@ class DishDetailScreen extends StatelessWidget {
                           ),
                           if (config.showCalories && item.calories != null)
                             Text(
-                              '${catalogDigits('${item.calories}')} سعر حراري',
+                              s.calories(catalogDigits('${item.calories}')),
                               style: facts,
                             ),
                         ],
@@ -192,11 +198,13 @@ class DishDetailScreen extends StatelessWidget {
                       const SizedBox(height: 10),
                       if (item.sizes.isNotEmpty)
                         SizeSelector(
+                          strings: s,
                           selection: selection,
                           onSelected: (id) =>
                               context.read<CatalogCubit>().selectSize(id),
                         ),
                       ExtraSelector(
+                        strings: s,
                         selection: selection,
                         onToggled: (id) =>
                             context.read<CatalogCubit>().toggleExtra(id),
@@ -213,6 +221,7 @@ class DishDetailScreen extends StatelessWidget {
             bottom: selection == null
                 ? null
                 : AddToCartBar(
+                    strings: s,
                     selection: selection,
                     onQuantityChanged: (q) =>
                         context.read<CatalogCubit>().setQuantity(q),
@@ -223,7 +232,7 @@ class DishDetailScreen extends StatelessWidget {
                   ),
             child: Column(
               children: [
-                const MidnightAppBar(title: 'تفاصيل الطبق'),
+                MidnightAppBar(title: s.dishTitle),
                 Expanded(child: body),
               ],
             ),

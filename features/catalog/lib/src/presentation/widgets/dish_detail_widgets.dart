@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/dish_selection.dart';
 import 'catalog_format.dart';
+import '../../catalog_strings.dart';
 
 /// A small square hairline label: إجباري / اختياري.
 class _Tag extends StatelessWidget {
@@ -66,17 +67,24 @@ class SizeSelector extends StatelessWidget {
     super.key,
     required this.selection,
     required this.onSelected,
+    this.strings,
   });
 
   final DishSelection selection;
   final ValueChanged<String> onSelected;
+
+  /// Null reads the app's own language.
+  final CatalogStrings? strings;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _SectionHead(title: 'الحجم', tag: 'إجباري'),
+        _SectionHead(
+          title: (strings ?? CatalogStrings.forAppLanguage).sizeSection,
+          tag: (strings ?? CatalogStrings.forAppLanguage).requiredTag,
+        ),
         Row(
           children: [
             for (final size in selection.item.sizes)
@@ -146,10 +154,14 @@ class ExtraSelector extends StatelessWidget {
     super.key,
     required this.selection,
     required this.onToggled,
+    this.strings,
   });
 
   final DishSelection selection;
   final ValueChanged<String> onToggled;
+
+  /// Null reads the app's own language.
+  final CatalogStrings? strings;
 
   @override
   Widget build(BuildContext context) {
@@ -157,7 +169,10 @@ class ExtraSelector extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _SectionHead(title: 'إضافات', tag: 'اختياري'),
+        _SectionHead(
+          title: (strings ?? CatalogStrings.forAppLanguage).extrasSection,
+          tag: (strings ?? CatalogStrings.forAppLanguage).optionalTag,
+        ),
         for (final extra in selection.item.extras)
           GestureDetector(
             key: Key('catalog.extra.${extra.id}'),
@@ -229,9 +244,13 @@ class AddToCartBar extends StatelessWidget {
     required this.selection,
     required this.onQuantityChanged,
     required this.onAdd,
+    this.strings,
   });
 
   final DishSelection selection;
+
+  /// Null reads the app's own language.
+  final CatalogStrings? strings;
   final ValueChanged<int> onQuantityChanged;
   final VoidCallback onAdd;
 
@@ -279,7 +298,7 @@ class AddToCartBar extends StatelessWidget {
                 step(
                   const Key('catalog.quantity.plus'),
                   Icons.add,
-                  'زوّد الكمية',
+                  (strings ?? CatalogStrings.forAppLanguage).moreQuantity,
                   () => onQuantityChanged(selection.quantity + 1),
                 ),
                 Padding(
@@ -297,7 +316,7 @@ class AddToCartBar extends StatelessWidget {
                 step(
                   const Key('catalog.quantity.minus'),
                   Icons.remove,
-                  'قلّل الكمية',
+                  (strings ?? CatalogStrings.forAppLanguage).lessQuantity,
                   () => onQuantityChanged(selection.quantity - 1),
                 ),
               ],
@@ -324,11 +343,17 @@ class AddToCartBar extends StatelessWidget {
                         // The dish's name belongs in the button: measured live
                         // it read «إضافة للسلة — ٦٥ ج.م» with no dish in it.
                         child: Semantics(
-                          label:
-                              'ضيف ${selection.item.name} للسلة — ${catalogPrice(selection.totalPrice)}',
+                          label: (strings ?? CatalogStrings.forAppLanguage)
+                              .addSelection(
+                                selection.item.name,
+                                catalogPrice(selection.totalPrice),
+                              ),
                           child: ExcludeSemantics(
                             child: Text(
-                              'إضافة للسلة — ${catalogPrice(selection.totalPrice)}',
+                              (strings ?? CatalogStrings.forAppLanguage)
+                                  .addToCartPrice(
+                                    catalogPrice(selection.totalPrice),
+                                  ),
                               style: MidnightType.bodyStrong.copyWith(
                                 color: Midnight.bg,
                               ),

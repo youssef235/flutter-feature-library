@@ -35,22 +35,26 @@ void main() {
       expect(cubit.state.visibleItems, hasLength(5));
     });
 
-    test('the offers and the new dishes are read from the menu flags', () async {
-      await cubit.load(FakeCatalogRepository.sampleRestaurantId);
+    test(
+      'the offers and the new dishes are read from the menu flags',
+      () async {
+        await cubit.load(FakeCatalogRepository.sampleRestaurantId);
 
-      expect(
-        cubit.state.discountedItems.map((i) => i.id),
-        containsAll(['item-double-cheese', 'item-cheese-fries']),
-      );
-      expect(
-        cubit.state.newItems.map((i) => i.id),
-        containsAll(['item-shawarma-arabi', 'item-lotus-shake']),
-      );
-      // A dish is on offer only when the price before it is really higher.
-      final fries = cubit.state.discountedItems
-          .firstWhere((i) => i.id == 'item-cheese-fries');
-      expect(fries.discountPercent, 22);
-    });
+        expect(
+          cubit.state.discountedItems.map((i) => i.id),
+          containsAll(['item-double-cheese', 'item-cheese-fries']),
+        );
+        expect(
+          cubit.state.newItems.map((i) => i.id),
+          containsAll(['item-shawarma-arabi', 'item-lotus-shake']),
+        );
+        // A dish is on offer only when the price before it is really higher.
+        final fries = cubit.state.discountedItems.firstWhere(
+          (i) => i.id == 'item-cheese-fries',
+        );
+        expect(fries.discountPercent, 22);
+      },
+    );
 
     test('selectCategory filters the visible items', () async {
       await cubit.load(FakeCatalogRepository.sampleRestaurantId);

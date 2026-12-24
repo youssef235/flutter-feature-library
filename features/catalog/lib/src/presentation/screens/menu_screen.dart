@@ -9,6 +9,7 @@ import '../cubit/catalog_state.dart';
 import '../widgets/catalog_format.dart';
 import '../widgets/category_tabs.dart';
 import '../widgets/menu_item_card.dart';
+import '../../catalog_strings.dart';
 
 /// The restaurant menu in the Atelier language: a brand header, the
 /// restaurant's facts in one strip, the category rail, the dish grid and the
@@ -56,7 +57,8 @@ class MenuScreen extends StatelessWidget {
                 child: CircularProgressIndicator(),
               ),
               CatalogStatus.failure => ErrorRetry(
-                message: state.errorMessage ?? 'حصلت مشكلة',
+                message:
+                    state.errorMessage ?? CatalogStrings.forAppLanguage.error,
                 onRetry: context.read<CatalogCubit>().retry,
               ),
               CatalogStatus.ready => _Ready(
@@ -94,6 +96,7 @@ class _Ready extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = CatalogStrings.forAppLanguage;
     final restaurant = state.menu!.restaurant;
     final items = state.sortedItems;
     // The shelves read the whole menu, not the open tab: a discount or a new
@@ -148,9 +151,10 @@ class _Ready extends StatelessWidget {
                     ),
                     children: [
                       if (state.isSearching) ...[
-                        _SectionTitle('نتائج البحث'),
+                        _SectionTitle(s.searchResults),
                         for (final item in items)
                           MenuItemCard(
+                            strings: s,
                             item: item,
                             onTap: () => onItemTap(item.id),
                             isFavorite: state.favoriteIds.contains(item.id),
@@ -165,13 +169,14 @@ class _Ready extends StatelessWidget {
                         // shows its own dishes under the same chips.
                         if (state.isAllCategories) ...[
                           if (discounted.isNotEmpty) ...[
-                            _SectionTitle('خصومات'),
+                            _SectionTitle(s.discounts),
                             _DishGrid(
                               items: discounted.take(4).toList(),
                               showRating: showRating,
                               onTap: onItemTap,
                               keyPrefix: 'catalog.deal.',
-                              isFavorite: (id) => state.favoriteIds.contains(id),
+                              isFavorite: (id) =>
+                                  state.favoriteIds.contains(id),
                               onToggleFavorite: (item) => context
                                   .read<CatalogCubit>()
                                   .toggleFavorite(item),
@@ -179,13 +184,14 @@ class _Ready extends StatelessWidget {
                             const SizedBox(height: 18),
                           ],
                           if (fresh.isNotEmpty) ...[
-                            _SectionTitle('أضيف حديثًا'),
+                            _SectionTitle(s.newlyAdded),
                             _DishGrid(
                               items: fresh.take(4).toList(),
                               showRating: showRating,
                               onTap: onItemTap,
                               keyPrefix: 'catalog.new.',
-                              isFavorite: (id) => state.favoriteIds.contains(id),
+                              isFavorite: (id) =>
+                                  state.favoriteIds.contains(id),
                               onToggleFavorite: (item) => context
                                   .read<CatalogCubit>()
                                   .toggleFavorite(item),
@@ -193,20 +199,21 @@ class _Ready extends StatelessWidget {
                             const SizedBox(height: 18),
                           ],
                           if (top.isNotEmpty) ...[
-                            _SectionTitle('الأكثر طلبًا'),
+                            _SectionTitle(s.mostOrdered),
                             _DishGrid(
                               items: top.take(2).toList(),
                               showRating: showRating,
                               onTap: onItemTap,
                               keyPrefix: 'catalog.card.',
-                              isFavorite: (id) => state.favoriteIds.contains(id),
+                              isFavorite: (id) =>
+                                  state.favoriteIds.contains(id),
                               onToggleFavorite: (item) => context
                                   .read<CatalogCubit>()
                                   .toggleFavorite(item),
                             ),
                             const SizedBox(height: 18),
                           ],
-                          _SectionTitle('كل الأصناف'),
+                          _SectionTitle(s.allSections),
                         ] else
                           _SectionTitle(
                             state.menu!.categories
@@ -215,7 +222,7 @@ class _Ready extends StatelessWidget {
                                     )
                                     .map((c) => c.name)
                                     .firstOrNull ??
-                                'الأصناف',
+                                s.sections,
                           ),
                         _SortChips(
                           value: state.sort,
@@ -223,6 +230,7 @@ class _Ready extends StatelessWidget {
                         ),
                         for (final item in items)
                           MenuItemCard(
+                            strings: s,
                             item: item,
                             onTap: () => onItemTap(item.id),
                             isFavorite: state.favoriteIds.contains(item.id),
@@ -290,10 +298,7 @@ class _Header extends StatelessWidget {
                   ],
                 ),
               ),
-              if (action != null) ...[
-                const SizedBox(width: 8),
-                action!,
-              ],
+              if (action != null) ...[const SizedBox(width: 8), action!],
             ],
           ),
           const SizedBox(height: 12),
@@ -348,7 +353,7 @@ class _SearchFieldState extends State<_SearchField> {
               decoration: InputDecoration(
                 isDense: true,
                 border: InputBorder.none,
-                hintText: 'دوّر على صنف',
+                hintText: CatalogStrings.forAppLanguage.searchHint,
                 hintStyle: MidnightType.meta.copyWith(
                   color: Midnight.brandInk.withValues(alpha: 0.75),
                 ),
@@ -374,11 +379,20 @@ class _Facts extends StatelessWidget {
     final cells = <({String value, String label})>[
       (
         value: catalogRating(restaurant.rating, restaurant.ratingCount),
-        label: 'التقييم',
+        label: CatalogStrings.forAppLanguage.ratingLabel,
       ),
-      (value: restaurant.deliveryTime, label: 'التوصيل'),
-      (value: catalogPrice(restaurant.deliveryFee), label: 'رسوم'),
-      (value: catalogDigits('$categories'), label: 'أقسام'),
+      (
+        value: restaurant.deliveryTime,
+        label: CatalogStrings.forAppLanguage.deliveryLabel,
+      ),
+      (
+        value: catalogPrice(restaurant.deliveryFee),
+        label: CatalogStrings.forAppLanguage.feeLabel,
+      ),
+      (
+        value: catalogDigits('$categories'),
+        label: CatalogStrings.forAppLanguage.sectionsLabel,
+      ),
     ];
     return Container(
       height: 56,
@@ -454,7 +468,9 @@ class _DefaultBanner extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'اطلب دلوقتي ووصلك في ${restaurant.deliveryTime}',
+                  CatalogStrings.forAppLanguage.orderNow(
+                    restaurant.deliveryTime,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: MidnightType.cardName.copyWith(
@@ -463,7 +479,9 @@ class _DefaultBanner extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'توصيل ${catalogPrice(restaurant.deliveryFee)} · دفع عند الاستلام',
+                  CatalogStrings.forAppLanguage.deliveryCod(
+                    catalogPrice(restaurant.deliveryFee),
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: MidnightType.meta.copyWith(color: Midnight.muted),
@@ -488,10 +506,11 @@ class _SortChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const labels = {
-      CatalogSort.featured: 'الأكثر رواجًا',
-      CatalogSort.cheapest: 'الأرخص',
-      CatalogSort.dearest: 'الأغلى',
+    final s = CatalogStrings.forAppLanguage;
+    final labels = {
+      CatalogSort.featured: s.sortFeatured,
+      CatalogSort.cheapest: s.sortCheapest,
+      CatalogSort.dearest: s.sortDearest,
     };
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -511,9 +530,7 @@ class _SortChips extends StatelessWidget {
                   color: entry.key == value ? Midnight.tint : Midnight.surface,
                   borderRadius: BorderRadius.circular(MidnightAppRadius.badge),
                   border: Border.all(
-                    color: entry.key == value
-                        ? Midnight.action
-                        : Midnight.line,
+                    color: entry.key == value ? Midnight.action : Midnight.line,
                   ),
                 ),
                 child: Text(
@@ -640,177 +657,191 @@ class _DishCard extends StatelessWidget {
     // plus keep their own nodes below it.
     return Semantics(
       button: true,
-      label: 'افتح ${item.name}',
+      label: CatalogStrings.forAppLanguage.open(item.name),
       onTap: onTap,
       child: GestureDetector(
-      key: Key('$keyPrefix${item.id}'),
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          color: Midnight.surface,
-          borderRadius: BorderRadius.circular(MidnightAppRadius.card),
-          border: Border.all(color: Midnight.line),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Stack(
-              children: [
-                DishMedia(item: item, width: width, height: width, radius: 0),
-                if (item.discountPercent != null || item.badge != null)
-                  PositionedDirectional(
-                    top: 8,
-                    start: 8,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (item.discountPercent != null) ...[
-                          Container(
-                            height: 22,
-                            padding: const EdgeInsets.symmetric(horizontal: 6),
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: Midnight.action,
-                              borderRadius: BorderRadius.circular(
-                                MidnightAppRadius.badge,
+        key: Key('$keyPrefix${item.id}'),
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          decoration: BoxDecoration(
+            color: Midnight.surface,
+            borderRadius: BorderRadius.circular(MidnightAppRadius.card),
+            border: Border.all(color: Midnight.line),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Stack(
+                children: [
+                  DishMedia(item: item, width: width, height: width, radius: 0),
+                  if (item.discountPercent != null || item.badge != null)
+                    PositionedDirectional(
+                      top: 8,
+                      start: 8,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (item.discountPercent != null) ...[
+                            Container(
+                              height: 22,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                              ),
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: Midnight.action,
+                                borderRadius: BorderRadius.circular(
+                                  MidnightAppRadius.badge,
+                                ),
+                              ),
+                              child: Text(
+                                CatalogStrings.forAppLanguage.discount(
+                                  catalogDigits('${item.discountPercent}'),
+                                ),
+                                style: MidnightType.badge.copyWith(
+                                  color: Midnight.brandInk,
+                                ),
                               ),
                             ),
-                            child: Text(
-                              'خصم ${catalogDigits('${item.discountPercent}')}٪',
-                              style: MidnightType.badge.copyWith(
-                                color: Midnight.brandInk,
+                            if (item.badge != null) const SizedBox(width: 4),
+                          ],
+                          if (item.badge != null)
+                            Container(
+                              height: 22,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                              ),
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: Midnight.brand,
+                                borderRadius: BorderRadius.circular(
+                                  MidnightAppRadius.badge,
+                                ),
+                              ),
+                              child: Text(
+                                item.badge!,
+                                style: MidnightType.badge.copyWith(
+                                  color: Midnight.brandInk,
+                                ),
                               ),
                             ),
-                          ),
-                          if (item.badge != null) const SizedBox(width: 4),
                         ],
-                        if (item.badge != null)
-                          Container(
-                            height: 22,
-                            padding: const EdgeInsets.symmetric(horizontal: 6),
+                      ),
+                    ),
+                  if (onToggleFavorite != null)
+                    PositionedDirectional(
+                      top: 8,
+                      end: 8,
+                      child: Semantics(
+                        button: true,
+                        label: isFavorite
+                            ? CatalogStrings.forAppLanguage.removeFavourite(
+                                item.name,
+                              )
+                            : CatalogStrings.forAppLanguage.addFavourite(
+                                item.name,
+                              ),
+                        onTap: onToggleFavorite,
+                        excludeSemantics: true,
+                        child: GestureDetector(
+                          key: Key('catalog.cardheart.${item.id}'),
+                          onTap: onToggleFavorite,
+                          behavior: HitTestBehavior.opaque,
+                          child: Container(
+                            width: 30,
+                            height: 30,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              color: Midnight.brand,
-                              borderRadius: BorderRadius.circular(
-                                MidnightAppRadius.badge,
-                              ),
+                              color: isFavorite
+                                  ? Midnight.surface
+                                  : const Color(0xCC0F172A),
+                              shape: BoxShape.circle,
                             ),
-                            child: Text(
-                              item.badge!,
-                              style: MidnightType.badge.copyWith(
-                                color: Midnight.brandInk,
-                              ),
+                            child: Icon(
+                              isFavorite
+                                  ? Icons.favorite
+                                  : Icons.favorite_border,
+                              size: 16,
+                              color: isFavorite
+                                  ? Midnight.action
+                                  : Colors.white,
                             ),
                           ),
-                      ],
+                        ),
+                      ),
                     ),
-                  ),
-                if (onToggleFavorite != null)
                   PositionedDirectional(
-                    top: 8,
-                    end: 8,
+                    bottom: 8,
+                    start: 8,
                     child: Semantics(
                       button: true,
-                      label: isFavorite
-                          ? 'شيل ${item.name} من المفضلة'
-                          : 'ضيف ${item.name} للمفضلة',
-                      onTap: onToggleFavorite,
+                      label: CatalogStrings.forAppLanguage.addToCart(item.name),
+                      onTap: onTap,
                       excludeSemantics: true,
                       child: GestureDetector(
-                      key: Key('catalog.cardheart.${item.id}'),
-                      onTap: onToggleFavorite,
-                      behavior: HitTestBehavior.opaque,
-                      child: Container(
-                        width: 30,
-                        height: 30,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: isFavorite
-                              ? Midnight.surface
-                              : const Color(0xCC0F172A),
-                          shape: BoxShape.circle,
+                        key: Key('catalog.add.${item.id}'),
+                        onTap: onTap,
+                        behavior: HitTestBehavior.opaque,
+                        child: Container(
+                          width: 30,
+                          height: 30,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: Midnight.action.withValues(alpha: 0.12),
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Midnight.line),
+                          ),
+                          child: AppIcon(
+                            'ui_plus',
+                            size: 15,
+                            color: Midnight.action,
+                          ),
                         ),
-                        child: Icon(
-                          isFavorite ? Icons.favorite : Icons.favorite_border,
-                          size: 16,
-                          color: isFavorite ? Midnight.action : Colors.white,
-                        ),
-                      ),
-                    ),
-                    ),
-                  ),
-                PositionedDirectional(
-                  bottom: 8,
-                  start: 8,
-                  child: Semantics(
-                    button: true,
-                    label: 'ضيف ${item.name} للسلة',
-                    onTap: onTap,
-                    excludeSemantics: true,
-                    child: GestureDetector(
-                    key: Key('catalog.add.${item.id}'),
-                    onTap: onTap,
-                    behavior: HitTestBehavior.opaque,
-                    child: Container(
-                      width: 30,
-                      height: 30,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: Midnight.action.withValues(alpha: 0.12),
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Midnight.line),
-                      ),
-                      child: AppIcon(
-                        'ui_plus',
-                        size: 15,
-                        color: Midnight.action,
                       ),
                     ),
                   ),
-                  ),
-                ),
-              ],
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 9, 10, 11),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    height: 36,
-                    child: Text(
-                      item.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: MidnightType.cardName.copyWith(
-                        color: Midnight.ink,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  SizedBox(
-                    height: 14,
-                    child: showStars
-                        ? Text(
-                            catalogRating(rating, item.ratingCount ?? 0),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: MidnightType.meta.copyWith(
-                              color: Midnight.muted,
-                            ),
-                          )
-                        : null,
-                  ),
-                  const SizedBox(height: 5),
-                  DishPrice(item: item, large: true),
                 ],
               ),
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(10, 9, 10, 11),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      height: 36,
+                      child: Text(
+                        item.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: MidnightType.cardName.copyWith(
+                          color: Midnight.ink,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    SizedBox(
+                      height: 14,
+                      child: showStars
+                          ? Text(
+                              catalogRating(rating, item.ratingCount ?? 0),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: MidnightType.meta.copyWith(
+                                color: Midnight.muted,
+                              ),
+                            )
+                          : null,
+                    ),
+                    const SizedBox(height: 5),
+                    DishPrice(item: item, large: true),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
       ),
     );
   }
@@ -836,13 +867,13 @@ class _NoResults extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'مفيش صنف بالاسم ده.',
+              CatalogStrings.forAppLanguage.noSuchItem,
               textAlign: TextAlign.center,
               style: MidnightType.sectionTitle.copyWith(color: Midnight.ink),
             ),
             const SizedBox(height: 6),
             Text(
-              'جرّب كلمة تانية أو امسح البحث',
+              CatalogStrings.forAppLanguage.tryOtherWord,
               textAlign: TextAlign.center,
               style: MidnightType.meta.copyWith(color: Midnight.muted),
             ),
@@ -865,13 +896,13 @@ class _MenuEmpty extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'لسه مفيش أصناف في القسم ده.',
+              CatalogStrings.forAppLanguage.emptySection,
               textAlign: TextAlign.center,
               style: MidnightType.sectionTitle.copyWith(color: Midnight.ink),
             ),
             const SizedBox(height: 6),
             Text(
-              'جرّب قسم تاني',
+              CatalogStrings.forAppLanguage.tryOtherSection,
               textAlign: TextAlign.center,
               style: MidnightType.meta.copyWith(color: Midnight.muted),
             ),

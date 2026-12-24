@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/menu.dart';
+import '../../catalog_strings.dart';
 
 /// The sticky category rail (Atelier, restaurant type): text only, 12px,
 /// the active one underlined in the accent. No chips, no fills.
@@ -16,7 +17,7 @@ class CategoryTabs extends StatelessWidget {
     required this.selectedId,
     required this.onSelected,
     required this.onAll,
-    this.allLabel = 'الكل',
+    this.allLabel,
     this.inset = 20,
   });
 
@@ -29,13 +30,14 @@ class CategoryTabs extends StatelessWidget {
   /// The "الكل" entry was picked.
   final VoidCallback onAll;
 
-  final String allLabel;
+  /// Null reads the app's own language.
+  final String? allLabel;
   final double inset;
 
   @override
   Widget build(BuildContext context) {
     final entries = <({String? id, String name})>[
-      (id: null, name: allLabel),
+      (id: null, name: allLabel ?? CatalogStrings.forAppLanguage.all),
       for (final category in categories) (id: category.id, name: category.name),
     ];
     return SizedBox(
