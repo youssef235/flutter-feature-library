@@ -5,6 +5,7 @@ library;
 export 'src/cart_config.dart';
 export 'src/cart_events.dart';
 export 'src/cart_feature.dart';
+export 'src/cart_strings.dart';
 export 'src/domain/entities/cart.dart';
 export 'src/domain/repositories/cart_repository.dart';
 export 'src/data/repositories/fake_cart_repository.dart';

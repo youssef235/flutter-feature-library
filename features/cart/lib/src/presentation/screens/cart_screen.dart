@@ -9,6 +9,7 @@ import '../widgets/cart_entry_tile.dart';
 import '../widgets/cart_format.dart';
 import '../widgets/cart_summary.dart';
 import '../widgets/coupon_field.dart';
+import '../../cart_strings.dart';
 
 /// The cart in the Atelier language: entry rows split by hairlines, the promo
 /// line, the totals and the one filled action. Arabic-first RTL, pure UI
@@ -19,9 +20,13 @@ class CartScreen extends StatelessWidget {
     this.config = const CartConfig(),
     required this.onAddMore,
     required this.onCheckout,
+    this.strings,
   });
 
   final CartConfig config;
+
+  /// Null reads the app's own language at build time.
+  final CartStrings? strings;
 
   /// Host navigation back to the menu ("إضافة المزيد من المنيو").
   final VoidCallback onAddMore;
@@ -31,6 +36,7 @@ class CartScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = strings ?? CartStrings.forAppLanguage;
     return BlocBuilder<CartCubit, CartState>(
       builder: (context, state) {
         final hasEntries = !state.cart.isEmpty;
@@ -46,14 +52,14 @@ class CartScreen extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'سلتك فاضية',
+                    s.emptyTitle,
                     key: const Key('cart.empty.title'),
                     textAlign: TextAlign.center,
                     style: MidnightType.section.copyWith(color: Midnight.ink),
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'لسه مضفتش أي منتج.',
+                    s.emptyBody,
                     textAlign: TextAlign.center,
                     style: MidnightType.body.copyWith(
                       fontSize: 11,
@@ -62,7 +68,7 @@ class CartScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'اتفرج على المنتجات، وأي حاجة تضيفها هتلاقيها هنا.',
+                    s.emptyHint,
                     key: const Key('cart.empty.hint'),
                     textAlign: TextAlign.center,
                     style: MidnightType.body.copyWith(
@@ -82,16 +88,18 @@ class CartScreen extends StatelessWidget {
               for (var i = 0; i < cart.entries.length; i++)
                 CartEntryTile(
                   entry: cart.entries[i],
+                  s: s,
                   onQuantityChanged: (q) =>
                       context.read<CartCubit>().setQuantity(i, q),
                 ),
               if (config.couponsEnabled)
                 CouponField(
+                  s: s,
                   errorText: state.couponError,
                   onApply: (code) =>
                       context.read<CartCubit>().applyCoupon(code),
                 ),
-              CartSummary(cart: cart, config: config),
+              CartSummary(cart: cart, config: config, s: s),
             ],
           );
         }
@@ -118,8 +126,7 @@ class CartScreen extends StatelessWidget {
                             height: 48,
                             child: Center(
                               child: Text(
-                                'إتمام الطلب — '
-                                '${cartPrice(state.cart.total)}',
+                                s.checkout(cartPrice(state.cart.total)),
                                 style: MidnightType.bodyStrong.copyWith(
                                   color: Midnight.bg,
                                 ),
@@ -136,7 +143,7 @@ class CartScreen extends StatelessWidget {
                         child: Padding(
                           padding: const EdgeInsets.symmetric(vertical: 6),
                           child: Text(
-                            'إضافة المزيد من المنيو',
+                            s.addMore,
                             style: MidnightType.body.copyWith(
                               color: Midnight.muted,
                             ),
@@ -149,14 +156,14 @@ class CartScreen extends StatelessWidget {
           child: Column(
             children: [
               MidnightAppBar(
-                title: 'السلة',
+                title: s.title,
                 trailing: !hasEntries
                     ? null
                     : GestureDetector(
                         key: const Key('cart.clear'),
                         onTap: () => context.read<CartCubit>().clearAll(),
                         child: Text(
-                          'تفريغ',
+                          s.clear,
                           style: MidnightType.body.copyWith(
                             color: Midnight.action,
                           ),

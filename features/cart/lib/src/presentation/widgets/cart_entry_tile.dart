@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/cart.dart';
 import 'cart_format.dart';
+import '../../cart_strings.dart';
 
 /// One cart entry in the language of `design/restaurant/r5-cart.html`: a 54
 /// tile, the name at 12.5/800, the customization at 9.5 muted, then the price
@@ -12,9 +13,13 @@ class CartEntryTile extends StatelessWidget {
     super.key,
     required this.entry,
     required this.onQuantityChanged,
+    this.s,
   });
 
   final CartEntry entry;
+
+  /// Null reads the app's own language.
+  final CartStrings? s;
   final ValueChanged<int> onQuantityChanged;
 
   @override
@@ -113,7 +118,9 @@ class CartEntryTile extends StatelessWidget {
                           stepButton(
                             Key('cart.entry.${entry.itemId}.minus'),
                             Icons.remove,
-                            'قلّل كمية ${entry.itemName}',
+                            (s ?? CartStrings.forAppLanguage).decrease(
+                              entry.itemName,
+                            ),
                             () => onQuantityChanged(entry.quantity - 1),
                           ),
                           Padding(
@@ -131,7 +138,9 @@ class CartEntryTile extends StatelessWidget {
                           stepButton(
                             Key('cart.entry.${entry.itemId}.plus'),
                             Icons.add,
-                            'زوّد كمية ${entry.itemName}',
+                            (s ?? CartStrings.forAppLanguage).increase(
+                              entry.itemName,
+                            ),
                             () => onQuantityChanged(entry.quantity + 1),
                           ),
                         ],
