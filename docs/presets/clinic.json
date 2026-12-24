@@ -1,0 +1,41 @@
+{
+  "id": "clinic",
+  "order": 6,
+  "title": "عيادة ومواعيد",
+  "kind": "عيادة ومواعيد",
+  "blurb": "خدمات العيادة وأطباؤها، حجز ميعاد بخطوات، تذكير قبل الميعاد، تقييم بعد الزيارة، وفروع العيادة.",
+  "screens": 22,
+  "color": "111418",
+  "components": [
+    "auth",
+    "booking_catalog",
+    "booking_flow",
+    "my_bookings",
+    "booking_rating",
+    "booking_reminders",
+    "booking_search",
+    "booking_branches",
+    "notifications",
+    "profile",
+    "settings"
+  ],
+  "previewFeature": "booking_catalog",
+  "openComponents": false,
+  "icon": "medical_services",
+  "iconKey": "book",
+  "previewAppId": null,
+  "sampleRestaurant": false,
+  "sampleStore": false,
+  "tabs": [
+    {"label": "الرئيسية", "icon": "home_rounded", "route": "/booking-home"},
+    {"label": "مواعيدي", "icon": "event_note_rounded", "route": "/my-bookings"},
+    {"label": "حسابي", "icon": "person_rounded", "route": "/profile"},
+    {"label": "المزيد", "icon": "grid_view_rounded", "route": "/__more"}
+  ],
+  "picker": {
+    "order": 4,
+    "name": "عيادة",
+    "lines": ["خدمات العيادة والأطباء", "حجز ميعاد من التطبيق", "تذكير قبل الميعاد وتقييم بعده"],
+    "backdrop": "CFE3F7"
+  }
+}

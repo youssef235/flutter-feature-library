@@ -34,6 +34,21 @@ const List<Preset> builtInPresets = [
     ],
   ),
   Preset(
+    id: 'clinic',
+    previewAppId: null,
+    sampleRestaurant: false,
+    sampleStore: false,
+    icon: 'medical_services',
+    components: ['auth', 'booking_catalog', 'booking_flow', 'my_bookings', 'booking_rating', 'booking_reminders', 'booking_search', 'booking_branches', 'notifications', 'profile', 'settings'],
+    openComponents: false,
+    tabs: [
+      PresetTab('الرئيسية', 'home_rounded', '/booking-home'),
+      PresetTab('مواعيدي', 'event_note_rounded', '/my-bookings'),
+      PresetTab('حسابي', 'person_rounded', '/profile'),
+      PresetTab('المزيد', 'grid_view_rounded', '/__more'),
+    ],
+  ),
+  Preset(
     id: 'pharmacy',
     previewAppId: 'tpl-pharmacy',
     sampleRestaurant: false,
