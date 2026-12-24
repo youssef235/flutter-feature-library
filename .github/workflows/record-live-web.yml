@@ -59,6 +59,25 @@ jobs:
           md5=$(curl -sS --max-time 120 https://www.benaa.site/main.dart.js | md5sum | cut -c1-32)
           stamp=$(date -u '+%Y-%m-%d %H:%M')
           echo "commit=$built md5=$md5 at $stamp"
+          # The bytes Pages built for this commit, against the bytes www serves.
+          # A deploy that reports success while the domain keeps the previous
+          # bundle is the failure nobody sees: the site answers 200 and the fix
+          # is simply not there. The Pages check summary names its own
+          # deployment (the preview URL), so this needs no Cloudflare token.
+          preview=$(printf '%s' "$body" \
+            | jq -r '[.check_runs[] | select(.name=="Cloudflare Pages")][0].output.summary // ""' \
+            | grep -o "https://[0-9a-f]*\.app-builder-demo\.pages\.dev" | head -1)
+          built_md5=""
+          if [ -n "$preview" ]; then
+            built_md5=$(curl -sS --max-time 120 "$preview/main.dart.js" | md5sum | cut -c1-32)
+            echo "deployment=$preview built_md5=$built_md5"
+          else
+            echo "::warning::the Pages check for $SHA names no deployment URL; the built bundle could not be compared"
+          fi
+          if [ -n "$built_md5" ] && [ "$built_md5" != "$md5" ]; then
+            echo "::error::www serves $md5 but Pages built $built_md5 for $SHA - the deploy did not reach the domain"
+            exit 1
+          fi
           # main takes changes only through a pull request, so the record lives
           # on the commit itself: a status named live-web carrying the hash of
           # the bundle that is actually being served. The run summary carries
@@ -71,8 +90,8 @@ jobs:
           {
             echo "## What is live on www.benaa.site"
             echo ""
-            echo "| Recorded (UTC) | Commit Pages built | Pages result | Live main.dart.js md5 |"
-            echo "| --- | --- | --- | --- |"
-            echo "| $stamp | $built | $result | \`$md5\` |"
+            echo "| Recorded (UTC) | Commit Pages built | Pages result | Live main.dart.js md5 | Deployment md5 |"
+            echo "| --- | --- | --- | --- | --- |"
+            echo "| $stamp | $built | $result | \`$md5\` | \`${built_md5:-not compared}\` |"
           } >> "$GITHUB_STEP_SUMMARY"
           echo "recorded"
