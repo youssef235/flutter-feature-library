@@ -638,7 +638,10 @@ class _CountrySheetState extends State<_CountrySheet> {
         ? dialCodes
         : [
             for (final d in dialCodes)
+              // The search reads both names, so a customer typing either
+              // language finds the country.
               if (d.name.contains(q) ||
+                  d.english.toLowerCase().contains(q.toLowerCase()) ||
                   d.code.replaceAll('+', '').contains(q.replaceAll('+', '')) ||
                   d.iso.toLowerCase() == q.toLowerCase())
                 d,
@@ -751,7 +754,7 @@ class _CountrySheetState extends State<_CountrySheet> {
                                   const SizedBox(width: 10),
                                   Expanded(
                                     child: Text(
-                                      d.name,
+                                      d.label,
                                       style: TextStyle(
                                         color: Midnight.ink,
                                         fontSize: 14,
