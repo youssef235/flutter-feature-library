@@ -71,7 +71,10 @@ class BookingConfirmScreen extends StatelessWidget {
                 builder: (context, state) {
                   if (state.status == BookingFlowStatus.confirmed &&
                       state.confirmed != null) {
-                    return _ConfirmedPane(state: state);
+                    return _ConfirmedPane(
+                      state: state,
+                      payOnline: config.payOnlineEnabled,
+                    );
                   }
                   final cubit = context.read<BookingFlowCubit>();
                   final dateLabel = cubit.selectedDateLabel;
@@ -468,9 +471,13 @@ class _TotalLine extends StatelessWidget {
 }
 
 class _ConfirmedPane extends StatelessWidget {
-  const _ConfirmedPane({required this.state});
+  const _ConfirmedPane({required this.state, required this.payOnline});
 
   final BookingFlowState state;
+
+  /// Whether this app can take money online, so the deposit line says where
+  /// the money is actually paid.
+  final bool payOnline;
 
   @override
   Widget build(BuildContext context) {
@@ -498,7 +505,7 @@ class _ConfirmedPane extends StatelessWidget {
           '${booking.remainingEgp > 0 ? ' والباقي ${flowArabicPrice(booking.remainingEgp)} في المكان' : ''}',
           style: MidnightType.body.copyWith(color: Midnight.muted),
         ),
-        if (!config.payOnlineEnabled) ...[
+        if (!payOnline) ...[
           const SizedBox(height: 6),
           Text(
             'العربون بيتدفع في المكان وقت الحضور — التطبيق ده مفيهوش دفع أونلاين.',
