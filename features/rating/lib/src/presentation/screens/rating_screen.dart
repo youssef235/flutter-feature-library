@@ -1,27 +1,28 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+
 import '../../domain/entities/order_rating.dart';
 import '../../rating_config.dart';
 import '../cubit/rating_cubit.dart';
 import '../cubit/rating_state.dart';
-
-
-String _ar(String v) {
-  const d = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-  return v.split('').map((c) {
-    final i = '0123456789'.indexOf(c);
-    return i < 0 ? c : d[i];
-  }).join();
-}
+import '../../rating_strings.dart';
 
 /// The rating screen (design restaurant/r13): food stars, quick tags,
 /// optional note, courier rating with tip presets, submit + skip.
 /// Arabic-first RTL, pure UI (rule 12).
 class RatingScreen extends StatelessWidget {
-  const RatingScreen({super.key, required this.config, required this.onSkip});
+  const RatingScreen({
+    super.key,
+    required this.config,
+    required this.onSkip,
+    this.strings,
+  });
 
   final RatingConfig config;
+
+  /// Null reads the app's own language at build time.
+  final RatingStrings? strings;
 
   /// "تخطي" — the host navigates away.
   final VoidCallback onSkip;
@@ -41,9 +42,7 @@ class RatingScreen extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected ? Midnight.action : null,
           borderRadius: BorderRadius.circular(2),
-          border: Border.all(
-            color: selected ? Midnight.action : Midnight.line,
-          ),
+          border: Border.all(color: selected ? Midnight.action : Midnight.line),
         ),
         child: Text(
           label,
@@ -59,6 +58,7 @@ class RatingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = strings ?? RatingStrings.forAppLanguage;
     final tint = MidnightTint.app;
     return BlocBuilder<RatingCubit, RatingState>(
       builder: (context, state) {
@@ -89,7 +89,7 @@ class RatingScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'مفيش طلب مختار للتقييم',
+                    s.noOrderTitle,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 16,
@@ -99,7 +99,7 @@ class RatingScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'افتح التقييم من طلب مستلَم عشان تقيّمه.',
+                    s.noOrderBody,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 13,
@@ -114,7 +114,7 @@ class RatingScreen extends StatelessWidget {
         } else if (state.status == RatingStatus.submitted) {
           body = Center(
             child: Text(
-              'شكرًا على تقييمك!',
+              s.thanks,
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w800,
@@ -144,7 +144,7 @@ class RatingScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                'عجبك الطلب من ${ratingContext.restaurantName}؟',
+                s.question(ratingContext.restaurantName),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 17,
@@ -154,7 +154,10 @@ class RatingScreen extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'طلب ${ratingContext.orderNumberLabel} — ${ratingContext.deliveredLabel}',
+                s.orderLine(
+                  AppMoney.digits(ratingContext.orderNumberLabel),
+                  ratingContext.deliveredLabel,
+                ),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 11, color: Midnight.muted),
               ),
@@ -164,6 +167,7 @@ class RatingScreen extends StatelessWidget {
                 selected: state.foodRating,
                 size: 38,
                 onSelected: cubit.setFoodRating,
+                s: s,
               ),
               const SizedBox(height: 14),
               Wrap(
@@ -173,7 +177,7 @@ class RatingScreen extends StatelessWidget {
                 children: [
                   for (final tag in OrderRating.allowedTags)
                     _chip(
-                      tag,
+                      s.tag(tag),
                       state.tags.contains(tag),
                       () => cubit.toggleTag(tag),
                       Key('rating.tag.$tag'),
@@ -188,7 +192,7 @@ class RatingScreen extends StatelessWidget {
                 maxLines: 4,
                 style: TextStyle(fontSize: 12, color: Midnight.ink),
                 decoration: InputDecoration(
-                  hintText: 'اكتب ملاحظتك (اختياري)...',
+                  hintText: s.noteHint,
                   hintStyle: TextStyle(fontSize: 11, color: Midnight.muted),
                   filled: true,
                   fillColor: Midnight.glass,
@@ -211,7 +215,7 @@ class RatingScreen extends StatelessWidget {
                 const SizedBox(height: 20),
                 Center(
                   child: Text(
-                    'تقييم الطيار',
+                    s.courierTitle,
                     style: TextStyle(fontSize: 11, color: Midnight.muted),
                   ),
                 ),
@@ -237,21 +241,28 @@ class RatingScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'م ${ratingContext.courierName}',
+                              s.courierName(ratingContext.courierName!),
                               style: TextStyle(
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.w800,
                                 color: Midnight.ink,
                               ),
                             ),
-                            const SizedBox(height: 3),
-                            Text(
-                              'وصّل طلبك في ${_ar('${ratingContext.deliveryMinutes}')} دقيقة',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: Midnight.muted,
+                            // Without the minutes the line used to read
+                            // «وصّل طلبك في null دقيقة»; it is left out
+                            // instead of printing a word that is not a time.
+                            if (ratingContext.deliveryMinutes != null) ...[
+                              const SizedBox(height: 3),
+                              Text(
+                                s.courierDelivered(
+                                  ratingContext.deliveryMinutes!,
+                                ),
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: Midnight.muted,
+                                ),
                               ),
-                            ),
+                            ],
                           ],
                         ),
                       ),
@@ -260,6 +271,7 @@ class RatingScreen extends StatelessWidget {
                         selected: state.courierRating,
                         size: 20,
                         onSelected: cubit.setCourierRating,
+                        s: s,
                       ),
                     ],
                   ),
@@ -267,7 +279,7 @@ class RatingScreen extends StatelessWidget {
                 if (config.courierTipEnabled) ...[
                   const SizedBox(height: 16),
                   Text(
-                    'إكرامية للطيار (اختياري)',
+                    s.tipTitle,
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w800,
@@ -291,7 +303,7 @@ class RatingScreen extends StatelessWidget {
                         ),
                       Expanded(
                         child: _tip(
-                          'مبلغ آخر',
+                          s.otherAmount,
                           false,
                           null,
                           const Key('rating.tip.other'),
@@ -314,7 +326,7 @@ class RatingScreen extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
                   child: PrimaryButton(
                     key: const Key('rating.submit'),
-                    label: 'إرسال التقييم',
+                    label: s.submit,
                     loading: state.status == RatingStatus.submitting,
                     onPressed: state.canSubmit ? cubit.submit : null,
                   ),
@@ -322,12 +334,12 @@ class RatingScreen extends StatelessWidget {
           child: Column(
             children: [
               MidnightAppBar(
-                title: 'تقييم الطلب',
+                title: s.title,
                 trailing: GestureDetector(
                   key: const Key('rating.skip'),
                   onTap: onSkip,
                   child: Text(
-                    'تخطي',
+                    s.skip,
                     style: TextStyle(fontSize: 11, color: Midnight.muted),
                   ),
                 ),
@@ -350,9 +362,7 @@ class RatingScreen extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected ? Midnight.action : null,
           borderRadius: BorderRadius.circular(2),
-          border: Border.all(
-            color: selected ? Midnight.action : Midnight.line,
-          ),
+          border: Border.all(color: selected ? Midnight.action : Midnight.line),
         ),
         child: Text(
           label,
@@ -373,12 +383,14 @@ class _StarRow extends StatelessWidget {
     required this.selected,
     required this.onSelected,
     required this.size,
+    required this.s,
   });
 
   final String keyPrefix;
   final int selected;
   final double size;
   final ValueChanged<int> onSelected;
+  final RatingStrings s;
 
   @override
   Widget build(BuildContext context) {
@@ -390,7 +402,7 @@ class _StarRow extends StatelessWidget {
           Semantics(
             // A screen reader (and the harness) needs a name per star: five
             // unlabelled icons are five buttons nobody can pick.
-            label: star == 5 ? '٥ نجوم' : 'نجمة ${_arabicDigits(star)}',
+            label: s.starLabel(star),
             button: true,
             selected: star == selected,
             child: GestureDetector(
@@ -409,13 +421,4 @@ class _StarRow extends StatelessWidget {
       ],
     );
   }
-}
-
-/// Western digits -> Arabic-Indic, the way this screen numbers things.
-String _arabicDigits(int value) {
-  const digits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-  return value.toString().split('').map((c) {
-    final i = '0123456789'.indexOf(c);
-    return i < 0 ? c : digits[i];
-  }).join();
 }
