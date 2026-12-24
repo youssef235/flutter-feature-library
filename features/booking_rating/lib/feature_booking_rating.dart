@@ -4,6 +4,7 @@ library;
 export 'src/booking_rating_config.dart';
 export 'src/booking_rating_events.dart';
 export 'src/booking_rating_feature.dart';
+export 'src/booking_rating_strings.dart';
 export 'src/domain/entities/review.dart';
 export 'src/data/dto/review_dto.dart';
 export 'src/domain/repositories/booking_rating_repository.dart';
