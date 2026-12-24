@@ -8,6 +8,7 @@ import '../cubit/store_catalog_cubit.dart';
 import '../widgets/store_badge.dart';
 import '../widgets/store_sign_in_prompt.dart';
 import '../widgets/store_format.dart';
+import '../../store_catalog_strings.dart';
 
 /// The product page's bottom bar: 12 + 12 of padding around a 48 button.
 /// The toast floats above it, so both numbers come from here and cannot
@@ -21,13 +22,19 @@ const double _buyBarHeight = _buyBarButtonHeight + 24;
 /// Pure UI (rule 12): reads the selected product from the cubit and forwards
 /// every choice back to it.
 class StoreProductScreen extends StatefulWidget {
-  const StoreProductScreen({super.key});
+  const StoreProductScreen({super.key, this.strings});
+
+  /// Null reads the app's own language at build time.
+  final StoreCatalogStrings? strings;
 
   @override
   State<StoreProductScreen> createState() => _StoreProductScreenState();
 }
 
 class _StoreProductScreenState extends State<StoreProductScreen> {
+  StoreCatalogStrings get _s =>
+      widget.strings ?? StoreCatalogStrings.forAppLanguage;
+
   String? _size;
   String? _color;
   int _quantity = 1;
@@ -68,7 +75,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
         // strip and never read «اتضاف للسلة».
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.fromLTRB(16, 0, 16, _buyBarHeight + 12),
-        content: Text(added ? 'اتضاف للسلة' : 'مقدرناش نضيف للسلة، جرّب تاني'),
+        content: Text(added ? _s.addedToCart : _s.addToCartFailed),
       ),
     );
   }
@@ -92,7 +99,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
               child: Center(
                 child: state.detailStatus == StoreCatalogStatus.failure
                     ? ErrorRetry(
-                        message: state.errorMessage ?? 'حصل خطأ',
+                        message: state.errorMessage ?? _s.error,
                         onRetry: context.read<StoreCatalogCubit>().retry,
                       )
                     : const CircularProgressIndicator(),
@@ -104,6 +111,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
           return MidnightScaffold(
             tint: MidnightTint.app,
             bottom: _BuyBar(
+              s: _s,
               productName: p.name,
               quantity: _quantity,
               total: formatPrice(p.price * _quantity),
@@ -114,6 +122,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
             child: Column(
               children: [
                 _Bar(
+                  s: _s,
                   cartRoute: context.read<StoreCatalogCubit>().cartRoute,
                   cartCount: context.read<StoreCatalogCubit>().cartCount,
                 ),
@@ -160,7 +169,12 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                                     8,
                                     20,
                                   ),
-                                  children: _sideColumn(context, state, p),
+                                  children: _sideColumn(
+                                    context,
+                                    state,
+                                    p,
+                                    s: _s,
+                                  ),
                                 ),
                               ),
                             ],
@@ -241,7 +255,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
               // twice and the state not at all. The product's name belongs in
               // it: measured live, the page's switch read «المفضلة» alone while
               // every card's heart said which product it belonged to.
-              label: '${p.name} في المفضلة',
+              label: _s.inFavorites(p.name),
               child: GestureDetector(
                 key: const Key('store_product.heart'),
                 behavior: HitTestBehavior.opaque,
@@ -297,7 +311,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
         ),
       ),
       const SizedBox(height: 10),
-      _RatingLine(product: p),
+      _RatingLine(product: p, s: _s),
       const SizedBox(height: 14),
       Row(
         crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -326,7 +340,11 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
           if (p.oldPrice != null && p.oldPrice! > p.price) ...[
             const SizedBox(width: 10),
             Text(
-              'وفّر ${arabicDigits('${p.discountPercent ?? (100 - (p.price / p.oldPrice!) * 100).round()}')}٪',
+              _s.savePercent(
+                arabicDigits(
+                  '${p.discountPercent ?? (100 - (p.price / p.oldPrice!) * 100).round()}',
+                ),
+              ),
               key: const Key('product.discount'),
               style: MidnightType.label.copyWith(color: Midnight.action),
             ),
@@ -338,7 +356,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
         Divider(height: 1, thickness: 1, color: Midnight.line),
         const SizedBox(height: 14),
         Text(
-          'المقاس EU — اختر مقاسك',
+          _s.sizePicker,
           style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
         ),
         const SizedBox(height: 12),
@@ -380,7 +398,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
         Row(
           children: [
             Text(
-              'اللون',
+              _s.color,
               style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
             ),
             if ((_color ?? '').isNotEmpty) ...[
@@ -404,7 +422,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                 container: true,
                 button: true,
                 selected: _color == c,
-                label: 'اللون $c',
+                label: _s.colorOption(c),
                 excludeSemantics: true,
                 child: GestureDetector(
                   onTap: () => setState(() => _color = c),
@@ -436,7 +454,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
       Divider(height: 1, thickness: 1, color: Midnight.line),
       const SizedBox(height: 14),
       Text(
-        'الوصف',
+        _s.description,
         style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
       ),
       const SizedBox(height: 8),
@@ -451,13 +469,17 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
 /// The product app bar: the title in the text face, a plain cart glyph, and
 /// the hairline rule that separates it from the page.
 class _Bar extends StatelessWidget {
-  const _Bar({this.cartRoute, this.cartCount});
+  const _Bar({this.cartRoute, this.cartCount, this.s});
+
+  /// Null reads the app's own language.
+  final StoreCatalogStrings? s;
 
   final String? cartRoute;
   final ValueListenable<int>? cartCount;
 
   @override
   Widget build(BuildContext context) {
+    final t = s ?? StoreCatalogStrings.forAppLanguage;
     return Container(
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: Midnight.line)),
@@ -467,7 +489,7 @@ class _Bar extends StatelessWidget {
         children: [
           Semantics(
             button: true,
-            label: 'رجوع',
+            label: t.back,
             excludeSemantics: true,
             onTap: () => Navigator.of(context).maybePop(),
             child: GestureDetector(
@@ -487,14 +509,14 @@ class _Bar extends StatelessWidget {
           ),
           Expanded(
             child: Text(
-              'تفاصيل المنتج',
+              t.productDetails,
               style: MidnightType.section.copyWith(color: Midnight.ink),
             ),
           ),
           if (cartRoute != null)
             Semantics(
               button: true,
-              label: 'السلة',
+              label: t.cart,
               excludeSemantics: true,
               onTap: () => Navigator.of(context).pushNamed(cartRoute!),
               child: GestureDetector(
@@ -564,7 +586,11 @@ class _BuyBar extends StatelessWidget {
     required this.onMinus,
     required this.onPlus,
     required this.onAdd,
+    this.s,
   });
+
+  /// Null reads the app's own language.
+  final StoreCatalogStrings? s;
 
   /// The product's name, so the bar's add button says what it adds: measured
   /// live, it read «أضف للسلة — ٢٬٨٩٩ ج.م» with no product in it.
@@ -577,6 +603,7 @@ class _BuyBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = s ?? StoreCatalogStrings.forAppLanguage;
     final side = AppFrameInsets.of(context, maxWidth: 1120);
     return Container(
       padding: EdgeInsets.fromLTRB(side, 12, side, 12),
@@ -596,7 +623,7 @@ class _BuyBar extends StatelessWidget {
                 child: Row(
                   textDirection: TextDirection.ltr,
                   children: [
-                    _Step(Icons.remove, onMinus, label: 'قلّل الكمية'),
+                    _Step(Icons.remove, onMinus, label: t.fewer),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       child: Text(
@@ -606,7 +633,7 @@ class _BuyBar extends StatelessWidget {
                         ),
                       ),
                     ),
-                    _Step(Icons.add, onPlus, label: 'زوّد الكمية'),
+                    _Step(Icons.add, onPlus, label: t.more),
                   ],
                 ),
               ),
@@ -629,10 +656,10 @@ class _BuyBar extends StatelessWidget {
                           height: _buyBarButtonHeight,
                           child: Center(
                             child: Semantics(
-                              label: 'أضف $productName للسلة — $total',
+                              label: t.addToCartTotal(productName, total),
                               child: ExcludeSemantics(
                                 child: Text(
-                                  'أضف للسلة — $total',
+                                  t.addToCartTotalPlain(total),
                                   style: MidnightType.bodyStrong.copyWith(
                                     color: Midnight.bg,
                                   ),
@@ -660,8 +687,10 @@ class _BuyBar extends StatelessWidget {
 List<Widget> _sideColumn(
   BuildContext context,
   StoreCatalogState state,
-  StoreProduct p,
-) {
+  StoreProduct p, {
+  StoreCatalogStrings? s,
+}) {
+  final t = s ?? StoreCatalogStrings.forAppLanguage;
   final related = <StoreProduct>[];
   void add(Iterable<StoreProduct> items) {
     for (final x in items) {
@@ -681,33 +710,33 @@ List<Widget> _sideColumn(
 
   return [
     _SideSection(
-      title: 'الشحن والاسترجاع',
-      rows: const [
-        (Icons.schedule, 'توصيل من ٢ لـ ٤ أيام عمل لكل المحافظات'),
-        (Icons.payments_outlined, 'الدفع عند الاستلام متاح'),
-        (Icons.assignment_return_outlined, 'إرجاع مجاني خلال ١٤ يوم'),
-        (Icons.verified_outlined, 'ضمان سنة على عيوب الصناعة'),
+      title: t.shippingTitle,
+      rows: [
+        (Icons.schedule, t.shippingDelivery),
+        (Icons.payments_outlined, t.cashOnDelivery),
+        (Icons.assignment_return_outlined, t.freeReturns),
+        (Icons.verified_outlined, t.warranty),
       ],
     ),
     const SizedBox(height: 18),
     _SideSection(
-      title: 'المواصفات',
+      title: t.specsTitle,
       rows: [
-        (Icons.sell_outlined, 'العلامة: ${p.brand.isEmpty ? '—' : p.brand}'),
+        (Icons.sell_outlined, t.brand(p.brand.isEmpty ? '—' : p.brand)),
         if (p.sizes.isNotEmpty)
           (
             Icons.straighten,
-            'المقاسات المتاحة: ${arabicDigits('${p.sizes.length}')}',
+            t.sizesAvailable(arabicDigits('${p.sizes.length}')),
           ),
         if (p.colors.isNotEmpty)
           (
             Icons.palette_outlined,
-            'الألوان المتاحة: ${arabicDigits('${p.colors.length}')}',
+            t.colorsAvailable(arabicDigits('${p.colors.length}')),
           ),
         if (p.soldCount > 0)
           (
             Icons.local_fire_department_outlined,
-            'اتباع: ${arabicDigits('${p.soldCount}')} مرة',
+            t.soldTimes(arabicDigits('${p.soldCount}')),
           ),
       ],
     ),
@@ -716,7 +745,7 @@ List<Widget> _sideColumn(
       Divider(height: 1, thickness: 1, color: Midnight.line),
       const SizedBox(height: 14),
       Text(
-        'منتجات مشابهة',
+        t.similarProducts,
         style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
       ),
       const SizedBox(height: 10),
@@ -847,25 +876,29 @@ class _Step extends StatelessWidget {
 /// route, so the count a customer reads is the way to the reviews; plain text
 /// when reviews are off.
 class _RatingLine extends StatelessWidget {
-  const _RatingLine({required this.product});
+  const _RatingLine({required this.product, this.s});
+
+  /// Null reads the app's own language.
+  final StoreCatalogStrings? s;
 
   final StoreProduct product;
 
   @override
   Widget build(BuildContext context) {
+    final t = s ?? StoreCatalogStrings.forAppLanguage;
     final cubit = context.read<StoreCatalogCubit>();
     final route = cubit.reviewsRoute;
     final line = Row(
       children: [
         Icon(Icons.star_rounded, size: 13, color: Midnight.muted),
         Text(
-          ' ${arabicDigits(product.rating.toStringAsFixed(1)).replaceAll('.', '٫')} '
-          '(${formatCount(product.ratingCount)} تقييم)',
+          ' ${arabicDigits(product.rating.toStringAsFixed(1)).replaceAll('.', t.decimalSeparator)} '
+          '${t.ratingCount(formatCount(product.ratingCount))}',
           style: MidnightType.label.copyWith(color: Midnight.muted),
         ),
         const SizedBox(width: 10),
         Text(
-          'بيع ${formatCount(product.soldCount)}+ مرة',
+          t.soldPlus(formatCount(product.soldCount)),
           style: MidnightType.label.copyWith(color: Midnight.muted),
         ),
       ],
@@ -873,7 +906,7 @@ class _RatingLine extends StatelessWidget {
     if (route == null) return line;
     return Semantics(
       button: true,
-      label: 'التقييمات',
+      label: t.reviews,
       child: InkWell(
         onTap: () {
           cubit.reviewsLoader?.call(product.id);
