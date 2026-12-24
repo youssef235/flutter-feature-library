@@ -5,25 +5,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/store_support_message.dart';
 import '../../store_support_config.dart';
 import '../cubit/store_support_cubit.dart';
-
-/// Western digits -> Arabic-Indic, matching the design's numbers.
-String _arabicDigits(String value) {
-  const digits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-  return value.split('').map((c) {
-    final i = '0123456789'.indexOf(c);
-    return i < 0 ? c : digits[i];
-  }).join();
-}
-
-/// ٧:٠٢ م style clock, like the design's bubble timestamps.
-String _arabicTime(DateTime at) {
-  final hour12 = at.hour % 12 == 0 ? 12 : at.hour % 12;
-  final minute = at.minute.toString().padLeft(2, '0');
-  final suffix = at.hour < 12 ? 'ص' : 'م';
-  return '${_arabicDigits('$hour12:$minute')} $suffix';
-}
+import '../../store_support_strings.dart';
 
 /// The design's quick-reply chips (so3).
+///
+/// These are the words a message stores, so they stay as they are whatever
+/// language the app speaks; the chip on screen reads
+/// `StoreSupportStrings.quickReply`, which maps each stored word to the app's
+/// own.
 const storeQuickReplies = [
   'تتبع طلبي',
   'إرجاع منتج',
@@ -36,9 +25,12 @@ const storeQuickReplies = [
 /// timestamps, quick replies, and a composer. Arabic-first RTL, pure UI
 /// (rule 12).
 class StoreSupportScreen extends StatefulWidget {
-  const StoreSupportScreen({super.key, required this.config});
+  const StoreSupportScreen({super.key, required this.config, this.strings});
 
   final StoreSupportConfig config;
+
+  /// Null reads the app's own language at build time.
+  final StoreSupportStrings? strings;
 
   @override
   State<StoreSupportScreen> createState() => _StoreSupportScreenState();
@@ -46,6 +38,9 @@ class StoreSupportScreen extends StatefulWidget {
 
 class _StoreSupportScreenState extends State<StoreSupportScreen> {
   final TextEditingController _composer = TextEditingController();
+
+  StoreSupportStrings get _s =>
+      widget.strings ?? StoreSupportStrings.forAppLanguage;
 
   @override
   void dispose() {
@@ -60,7 +55,7 @@ class _StoreSupportScreenState extends State<StoreSupportScreen> {
     if (_composer.text.trim().isEmpty) {
       ScaffoldMessenger.maybeOf(
         context,
-      )?.showSnackBar(const SnackBar(content: Text('اكتب رسالتك الأول')));
+      )?.showSnackBar(SnackBar(content: Text(_s.emptyMessage)));
       return;
     }
     _send(_composer.text);
@@ -78,8 +73,10 @@ class _StoreSupportScreenState extends State<StoreSupportScreen> {
       tint: MidnightTint.app,
       child: Column(
         children: [
-          const MidnightAppBar(title: 'الدعم الفني'),
-          const _AgentHeader(),
+          MidnightAppBar(
+            title: (widget.strings ?? StoreSupportStrings.forAppLanguage).title,
+          ),
+          _AgentHeader(s: _s),
           Expanded(
             child: BlocBuilder<StoreSupportCubit, StoreSupportState>(
               builder: (context, state) {
@@ -90,7 +87,7 @@ class _StoreSupportScreenState extends State<StoreSupportScreen> {
                 if (state.status == StoreSupportStatus.failure &&
                     state.messages.isEmpty) {
                   return ErrorRetry(
-                    message: state.errorMessage ?? 'حصل خطأ',
+                    message: state.errorMessage ?? _s.error,
                     onRetry: context.read<StoreSupportCubit>().retry,
                   );
                 }
@@ -104,14 +101,15 @@ class _StoreSupportScreenState extends State<StoreSupportScreen> {
                       child: Padding(
                         padding: EdgeInsets.symmetric(vertical: 6),
                         child: Text(
-                          'النهاردة',
+                          _s.today,
                           style: MidnightType.micro.copyWith(
                             color: Midnight.muted,
                           ),
                         ),
                       ),
                     ),
-                    for (final m in state.messages) _MessageBubble(message: m),
+                    for (final m in state.messages)
+                      _MessageBubble(message: m, s: _s),
                   ],
                 );
               },
@@ -126,7 +124,7 @@ class _StoreSupportScreenState extends State<StoreSupportScreen> {
                 itemCount: storeQuickReplies.length,
                 separatorBuilder: (_, __) => const SizedBox(width: 6),
                 itemBuilder: (context, i) => GestureDetector(
-                  onTap: () => _send(storeQuickReplies[i]),
+                  onTap: () => _send(_s.quickReply(storeQuickReplies[i])),
                   child: Container(
                     alignment: Alignment.center,
                     padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -134,7 +132,7 @@ class _StoreSupportScreenState extends State<StoreSupportScreen> {
                       border: Border.all(color: Midnight.line),
                     ),
                     child: Text(
-                      storeQuickReplies[i],
+                      _s.quickReply(storeQuickReplies[i]),
                       style: MidnightType.micro.copyWith(
                         color: Midnight.ink,
                         fontWeight: FontWeight.w600,
@@ -155,7 +153,7 @@ class _StoreSupportScreenState extends State<StoreSupportScreen> {
                     onSubmitted: _send,
                     style: MidnightType.body.copyWith(color: Midnight.ink),
                     decoration: InputDecoration(
-                      hintText: 'اكتب رسالتك...',
+                      hintText: _s.hint,
                       hintStyle: MidnightType.body.copyWith(
                         color: Midnight.muted,
                       ),
@@ -184,7 +182,7 @@ class _StoreSupportScreenState extends State<StoreSupportScreen> {
                 // Sending is this one square: with no name on the node a
                 // screen reader announces a bare «زر» beside the field.
                 Semantics(
-                  label: 'إرسال',
+                  label: _s.send,
                   button: true,
                   onTap: _sendFromComposer,
                   excludeSemantics: true,
@@ -210,7 +208,9 @@ class _StoreSupportScreenState extends State<StoreSupportScreen> {
 /// The agent header (so3): the ر avatar, ريهام — فريق الدعم, and the
 /// presence line متاحة الآن — بترد في دقايق.
 class _AgentHeader extends StatelessWidget {
-  const _AgentHeader();
+  const _AgentHeader({required this.s});
+
+  final StoreSupportStrings s;
 
   @override
   Widget build(BuildContext context) {
@@ -229,7 +229,7 @@ class _AgentHeader extends StatelessWidget {
                 border: Border.all(color: Midnight.line),
               ),
               child: Text(
-                'ر',
+                s.agentInitial,
                 style: MidnightType.bodyStrong.copyWith(color: Midnight.action),
               ),
             ),
@@ -239,14 +239,14 @@ class _AgentHeader extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'ريهام — فريق الدعم',
+                    s.agentName,
                     style: MidnightType.bodyStrong.copyWith(
                       color: Midnight.ink,
                     ),
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    'متاحة الآن — بترد في دقايق',
+                    s.agentPresence,
                     style: MidnightType.micro.copyWith(
                       color: Midnight.positive,
                     ),
@@ -264,9 +264,10 @@ class _AgentHeader extends StatelessWidget {
 /// One chat bubble (so3): agent bubbles hug the start edge, user
 /// bubbles hug the end edge on the store violet gradient.
 class _MessageBubble extends StatelessWidget {
-  const _MessageBubble({required this.message});
+  const _MessageBubble({required this.message, required this.s});
 
   final StoreSupportMessage message;
+  final StoreSupportStrings s;
 
   @override
   Widget build(BuildContext context) {
@@ -295,7 +296,7 @@ class _MessageBubble extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            isUser ? '${_arabicTime(message.at)} ✓✓' : _arabicTime(message.at),
+            isUser ? '${s.clock(message.at)} ✓✓' : s.clock(message.at),
             style: MidnightType.micro.copyWith(
               color: isUser
                   ? Midnight.bg.withValues(alpha: .75)

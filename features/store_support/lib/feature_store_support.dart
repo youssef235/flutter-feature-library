@@ -8,6 +8,7 @@ library;
 export 'src/store_support_config.dart';
 export 'src/store_support_events.dart';
 export 'src/store_support_feature.dart';
+export 'src/store_support_strings.dart';
 export 'src/domain/entities/store_support_message.dart';
 export 'src/domain/repositories/store_support_repository.dart';
 export 'src/data/dto/store_support_dto.dart';
