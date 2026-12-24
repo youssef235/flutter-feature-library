@@ -94,22 +94,26 @@ void main() {
     await tester.tap(chooseTime);
     await tester.pumpAndSettle(const Duration(seconds: 6));
 
-    // A day the clinic is closed shows no times, so try the days in order and
-    // take the first one that has a free time.
+    // A closed day shows no times, and a taken time does nothing when pressed:
+    // the app only offers «تأكيد الموعد» once a free time is chosen. So walk the
+    // days and their times until that button appears, instead of assuming the
+    // first of either is free.
     final days = keyPrefix('booking_flow.day.', 'day on the times screen');
     expect(days, findsWidgets,
         reason: 'no day to pick. ${await texts(tester)}');
-    var slots = keyPrefix('booking_flow.slot.', 'time');
-    for (var i = 0; i < days.evaluate().length; i++) {
-      await tester.tap(days.at(i));
+    var picked = false;
+    for (var d = 0; d < days.evaluate().length && !picked; d++) {
+      await tester.tap(days.at(d));
       await tester.pumpAndSettle(const Duration(seconds: 3));
-      slots = keyPrefix('booking_flow.slot.', 'time');
-      if (slots.evaluate().isNotEmpty) break;
+      final slots = keyPrefix('booking_flow.slot.', 'time');
+      for (var s = 0; s < slots.evaluate().length && !picked; s++) {
+        await tester.tap(slots.at(s));
+        await tester.pumpAndSettle(const Duration(seconds: 2));
+        picked = find.text('تأكيد الموعد').evaluate().isNotEmpty;
+      }
     }
-    expect(slots, findsWidgets,
-        reason: 'no day had a free time to book. ${await texts(tester)}');
-    await tester.tap(slots.first);
-    await tester.pumpAndSettle(const Duration(seconds: 3));
+    expect(picked, isTrue,
+        reason: 'no free time could be chosen on any day. ${await texts(tester)}');
 
     final confirmSlot = find.text('تأكيد الموعد');
     expect(confirmSlot, findsOneWidget,
