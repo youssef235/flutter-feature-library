@@ -87,6 +87,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v4
         with:
           name: walkthrough-apk
@@ -111,25 +112,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
-            set -x
-            mkdir -p "$GITHUB_WORKSPACE/walkthrough"
-            adb install -r "$GITHUB_WORKSPACE/walkthrough.apk"
-            adb shell monkey -p "${{ inputs.package_id }}" -c android.intent.category.LAUNCHER 1
-            while IFS= read -r line; do
-              set -- $line
-              case "$1" in
-                wait)  sleep "$2" ;;
-                tap)   adb shell input tap "$2" "$3" ;;
-                swipe) adb shell input swipe "$2" "$3" "$4" "$5" 300 ;;
-                type)  adb shell input text "$2" ;;
-                back)  adb shell input keyevent 4 ;;
-                dump)  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml || true ;;
-                shot)  adb exec-out screencap -p > "$GITHUB_WORKSPACE/walkthrough/$2.png"; echo "shot $2" ;;
-                ""|\#*) : ;;
-                *) echo "unknown step: $line" ;;
-              esac
-            done < "$GITHUB_WORKSPACE/steps.txt"
-            ls -l "$GITHUB_WORKSPACE/walkthrough"
+            bash tools/walkthrough.sh "$GITHUB_WORKSPACE/steps.txt" "$GITHUB_WORKSPACE/walkthrough"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
