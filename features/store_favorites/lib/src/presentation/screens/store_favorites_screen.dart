@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/store_favorite.dart';
+import '../../store_favorites_strings.dart';
 import '../cubit/store_favorites_cubit.dart';
 
 /// Western digits -> Arabic-Indic, matching the designs' numbers.
@@ -11,12 +12,9 @@ String _digits(String value) => AppMoney.digits(value);
 
 String _price(num price) => AppMoney.price(price);
 
-/// "٦ منتجات" / "منتج واحد" / "منتجين".
-String countLabel(int n) {
-  if (n == 1) return 'منتج واحد';
-  if (n == 2) return 'منتجين';
-  return '${_digits('$n')} منتجات';
-}
+/// "٦ منتجات" / "منتج واحد" / "منتجين" — in the app's own language.
+String countLabel(int n, [StoreFavoritesStrings? strings]) =>
+    (strings ?? StoreFavoritesStrings.forAppLanguage).count(n, _digits('$n'));
 
 /// The so1 favorites screen: the المفضلة header with the product count
 /// and the 2-column product grid; the heart removes a card.
@@ -26,7 +24,11 @@ class StoreFavoritesScreen extends StatelessWidget {
     super.key,
     required this.userId,
     this.gridColumns = 2,
+    this.strings,
   });
+
+  /// Null reads the app's own language at build time.
+  final StoreFavoritesStrings? strings;
 
   final String userId;
 
@@ -35,6 +37,7 @@ class StoreFavoritesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = strings ?? StoreFavoritesStrings.forAppLanguage;
     return BlocBuilder<StoreFavoritesCubit, StoreFavoritesState>(
       builder: (context, state) {
         final cubit = context.read<StoreFavoritesCubit>();
@@ -44,7 +47,7 @@ class StoreFavoritesScreen extends StatelessWidget {
           // of spinning forever.
           body = Center(
             child: Text(
-              'سجّل دخولك عشان تشوف مفضلتك',
+              s.signInToSee,
               style: MidnightType.body.copyWith(color: Midnight.muted),
             ),
           );
@@ -52,13 +55,13 @@ class StoreFavoritesScreen extends StatelessWidget {
           body = const Center(child: CircularProgressIndicator());
         } else if (state.status == StoreFavoritesStatus.failure) {
           body = ErrorRetry(
-            message: state.errorMessage ?? 'حصل خطأ',
+            message: state.errorMessage ?? s.error,
             onRetry: context.read<StoreFavoritesCubit>().retry,
           );
         } else if (state.favorites.isEmpty) {
           body = Center(
             child: Text(
-              'لسه مضفتش حاجة للمفضلة',
+              s.empty,
               style: MidnightType.body.copyWith(color: Midnight.muted),
             ),
           );
@@ -73,6 +76,7 @@ class StoreFavoritesScreen extends StatelessWidget {
             ),
             itemCount: state.favorites.length,
             itemBuilder: (context, i) => _FavoriteCard(
+              s: s,
               product: state.favorites[i],
               removing: state.removingId == state.favorites[i].productId,
               onHeart: () => cubit.remove(userId, state.favorites[i].productId),
@@ -85,11 +89,11 @@ class StoreFavoritesScreen extends StatelessWidget {
           child: Column(
             children: [
               MidnightAppBar(
-                title: 'المفضلة',
+                title: s.title,
                 trailing: state.favorites.isEmpty
                     ? null
                     : Text(
-                        countLabel(state.count),
+                        countLabel(state.count, s),
                         style: MidnightType.micro.copyWith(
                           color: Midnight.muted,
                         ),
@@ -106,12 +110,15 @@ class StoreFavoritesScreen extends StatelessWidget {
 
 class _FavoriteCard extends StatelessWidget {
   const _FavoriteCard({
+    this.s,
     required this.product,
     required this.removing,
     required this.onHeart,
     required this.onTap,
   });
 
+  /// Null reads the app's own language.
+  final StoreFavoritesStrings? s;
   final StoreFavoriteProduct product;
   final bool removing;
   final VoidCallback onHeart;
@@ -119,12 +126,13 @@ class _FavoriteCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = s ?? StoreFavoritesStrings.forAppLanguage;
     // Measured live on the store preview: the row's tap target reached the
     // tree as a nameless button under a named group, so a reader heard the
     // product and then a button with nothing to say.
     return Semantics(
       button: true,
-      label: 'افتح ${product.name}',
+      label: t.open(product.name),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
@@ -160,7 +168,7 @@ class _FavoriteCard extends StatelessWidget {
                       child: Semantics(
                         button: true,
                         container: true,
-                        label: 'شيل ${product.name} من المفضلة',
+                        label: t.removeNamed(product.name),
                         onTap: removing ? null : onHeart,
                         excludeSemantics: true,
                         child: GestureDetector(
@@ -233,7 +241,7 @@ class _FavoriteCard extends StatelessWidget {
                       vertical: 6,
                     ),
                     child: Text(
-                      'مسح',
+                      t.remove,
                       key: Key('favorite.remove.${product.productId}'),
                       style: MidnightType.body.copyWith(
                         fontSize: 11,
