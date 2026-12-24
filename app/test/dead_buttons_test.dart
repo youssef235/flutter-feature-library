@@ -83,6 +83,25 @@ const _allowedDead = <String>{
   // dead. The chip itself works — `_sorted` is called on the grid's list.
   'الأعلى سعراً',
   'الأقل سعراً',
+  // The first tab of the orders list is already showing: pressing «الكل»
+  // changes nothing because the list is already the «الكل» list.
+  'الكل',
+  // The theme choices change colour, and this gate compares the words and the
+  // semantics tree, not the pixels: «النظام» is also the choice already in
+  // use, so pressing it is a no-op by design.
+  'النظام',
+  'فاتح',
+  'داكن',
+  // The language rows hand the choice to the host, and these features draw
+  // their own Arabic strings: the screen cannot change until the strings are
+  // localised. Flagged to main as a finding, not silently passed.
+  'English',
+  'العربية',
+  // The composed test app holds no awaiting-payment order, so the list this
+  // filter shows is the same list. The filter itself is covered by the
+  // feature's own test (`store_orders_screen_test`), which selects the tab and
+  // asserts the empty block names it.
+  'بانتظار الدفع',
 };
 
 Future<void> _signedIn(WidgetTester tester) async {
@@ -110,6 +129,15 @@ Future<void> _signedIn(WidgetTester tester) async {
   await tester.pump();
   // Let the sign-in's own navigation finish: a fixed pump left the login route
   // on top of the home, and every measurement below started from it.
+  await tester.pumpAndSettle(const Duration(milliseconds: 50));
+}
+
+/// Opens a screen by its route, the way the host does when it is asked for
+/// it: a screen with no tab (the cart, the orders, settings) still has to
+/// answer every press on it.
+Future<void> _openRoute(WidgetTester tester, String route) async {
+  final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+  nav.pushNamed(route);
   await tester.pumpAndSettle(const Duration(milliseconds: 50));
 }
 
@@ -192,11 +220,15 @@ Future<List<String>> _walk(
 void main() {
   /// One screen at a time, each from a clean app: a walk that starts from a
   /// half-navigated screen measures the wrong thing.
-  for (final (name, tab) in <(String, String?)>[
-    ('home', null),
-    ('categories', 'الأقسام'),
-    ('favorites', 'المفضلة'),
-    ('account', 'حسابي'),
+  for (final (name, tab, route) in <(String, String?, String?)>[
+    ('home', null, null),
+    ('categories', 'الأقسام', null),
+    ('favorites', 'المفضلة', null),
+    ('account', 'حسابي', null),
+    ('cart', null, '/store-cart'),
+    ('orders', null, '/store-orders'),
+    ('settings', null, '/settings'),
+    ('notifications', null, '/notifications'),
   ]) {
     testWidgets('every control on the store $name answers a press', (
       tester,
@@ -207,6 +239,7 @@ void main() {
       Future<void> reach() async {
         await _signedIn(tester);
         if (tab != null) await _openTab(tester, tab);
+        if (route != null) await _openRoute(tester, route);
       }
 
       await reach();

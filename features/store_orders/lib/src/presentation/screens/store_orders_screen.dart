@@ -137,7 +137,13 @@ class StoreOrdersScreen extends StatelessWidget {
           child: EmptyState(
             keyName: 'orders.empty',
             icon: Icons.receipt_long_outlined,
-            title: 'لسه مفيش طلبات',
+            // Which filter is showing, in the words of the chip that was
+            // pressed: with one message for every tab, pressing «بانتظار
+            // الدفع» on an empty list answered with the same screen it was
+            // already on, and the customer could not tell it did anything.
+            title: state.tab == StoreOrdersTab.all
+                ? 'لسه مفيش طلبات'
+                : 'مفيش طلبات ${state.tab.arabicLabel}',
             message: 'أول ما تطلب حاجة هتلاقيها هنا ومتابعة توصيلها.',
             hint: 'ارجع للمتجر واختار اللي يعجبك.',
             actionLabel: 'ارجع للمتجر',

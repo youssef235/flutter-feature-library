@@ -122,7 +122,10 @@ void main() {
     );
     await pumpOrders(tester);
     await tester.pump();
-    expect(find.text('لسه مفيش طلبات'), findsOneWidget);
+    // The empty block names the tab that is showing: one message for every
+    // tab meant pressing a filter on an empty list changed nothing at all.
+    expect(find.text('مفيش طلبات ملغية'), findsOneWidget);
+    expect(find.text('لسه مفيش طلبات'), findsNothing);
     expect(find.text('ارجع للمتجر'), findsOneWidget);
   });
 }
