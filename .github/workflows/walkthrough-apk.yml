@@ -26,6 +26,7 @@ on:
       package_id: { description: "Package id", required: true, default: "com.walkthrough.app" }
       api_base_url: { description: "Backend base URL", required: true, default: "https://binaa-api-proxy.ynader2017.workers.dev" }
       primary_color: { description: "Theme primary #RRGGBB", required: true, default: "111418" }
+      currency:  { description: "The app's currency code (EGP, SAR, AED, USD)", required: true, default: "EGP" }
       walk_email: { description: "Account the walk signs in with", required: false, default: "" }
       walk_password: { description: "Its password", required: false, default: "" }
       steps:     { description: "Script, one instruction per line", required: true, default: "wait 25\nshot 00-launch\ndump" }
@@ -67,9 +68,11 @@ jobs:
           TEMPLATE: ${{ inputs.template }}
           FEATURES: ${{ inputs.features }}
           PRIMARY: ${{ inputs.primary_color }}
+          CURRENCY: ${{ inputs.currency }}
         run: |
           flutter pub get
           flutter build apk --release -t lib/main_generated.dart \
+            --dart-define=BANNA_CURRENCY="$CURRENCY" \
             --target-platform android-arm,android-arm64,android-x64 \
             --dart-define=BANNA_AUTH_MODE=app \
             --dart-define=API_BASE_URL="$API_BASE_URL" \
@@ -190,6 +193,7 @@ jobs:
           PRIMARY: ${{ inputs.primary_color }}
           WALK_EMAIL: ${{ inputs.walk_email }}
           WALK_PASSWORD: ${{ inputs.walk_password }}
+          CURRENCY: ${{ inputs.currency }}
         with:
           api-level: 33
           target: default
@@ -199,4 +203,4 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           # One line on purpose: the emulator action runs the script line by line,
           # so a `cd` on its own line does not survive to the next one.
-          script: cd "$GITHUB_WORKSPACE/app" && flutter pub get && flutter test integration_test/template_walk_test.dart -d emulator-5554 --dart-define=API_BASE_URL="$API_BASE_URL" --dart-define=BANNA_APP_ID="$APP_ID" --dart-define=BANNA_APP_NAME="$APP_NAME" --dart-define=BANNA_TEMPLATE="$TEMPLATE" --dart-define=BANNA_FEATURES="$FEATURES" --dart-define=BANNA_PRIMARY="$PRIMARY" --dart-define=BANNA_AUTH_MODE=app --dart-define=WALK_EMAIL="$WALK_EMAIL" --dart-define=WALK_PASSWORD="$WALK_PASSWORD" --dart-define=WALK_FLOW="$TEMPLATE"
+          script: cd "$GITHUB_WORKSPACE/app" && flutter pub get && flutter test integration_test/template_walk_test.dart -d emulator-5554 --dart-define=API_BASE_URL="$API_BASE_URL" --dart-define=BANNA_APP_ID="$APP_ID" --dart-define=BANNA_APP_NAME="$APP_NAME" --dart-define=BANNA_TEMPLATE="$TEMPLATE" --dart-define=BANNA_FEATURES="$FEATURES" --dart-define=BANNA_PRIMARY="$PRIMARY" --dart-define=BANNA_AUTH_MODE=app --dart-define=WALK_EMAIL="$WALK_EMAIL" --dart-define=WALK_PASSWORD="$WALK_PASSWORD" --dart-define=WALK_FLOW="$TEMPLATE" --dart-define=WALK_CURRENCY="$CURRENCY" --dart-define=BANNA_CURRENCY="$CURRENCY"
