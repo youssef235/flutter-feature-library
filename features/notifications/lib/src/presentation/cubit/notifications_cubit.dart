@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/entities/app_notification.dart';
+import '../../notifications_strings.dart';
 import '../../domain/repositories/notifications_repository.dart';
 import '../../notifications_events.dart';
 import 'notifications_state.dart';
@@ -91,5 +92,5 @@ final class NotificationsCubit extends Cubit<NotificationsState> {
 
   String _describe(Exception error) => error is NotificationsException
       ? error.message
-      : 'الإشعارات غير متاحة دلوقتي.';
+      : NotificationsStrings.forAppLanguage.unavailable;
 }

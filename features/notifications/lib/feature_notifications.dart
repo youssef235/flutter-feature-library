@@ -21,6 +21,7 @@
 library;
 
 export 'src/notification_config.dart';
+export 'src/notifications_strings.dart';
 export 'src/notifications_events.dart';
 export 'src/notifications_feature.dart';
 export 'src/presentation/cubit/notifications_cubit.dart';
