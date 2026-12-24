@@ -1,13 +1,17 @@
 import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../cart_strings.dart';
 
 /// The promo-code row in the Atelier language: an underlined field and an
 /// accent "تطبيق", no box. Pure UI (rule 12).
 class CouponField extends StatefulWidget {
-  const CouponField({super.key, required this.onApply, this.errorText});
+  const CouponField({super.key, required this.onApply, this.errorText, this.s});
 
   final ValueChanged<String> onApply;
   final String? errorText;
+
+  /// Null reads the app's own language.
+  final CartStrings? s;
 
   @override
   State<CouponField> createState() => _CouponFieldState();
@@ -48,7 +52,8 @@ class _CouponFieldState extends State<CouponField> {
                     controller: _controller,
                     style: MidnightType.body.copyWith(color: Midnight.ink),
                     decoration: InputDecoration(
-                      hintText: 'عندك كود خصم؟',
+                      hintText:
+                          (widget.s ?? CartStrings.forAppLanguage).couponHint,
                       hintStyle: MidnightType.body.copyWith(
                         color: Midnight.muted,
                       ),
@@ -68,7 +73,7 @@ class _CouponFieldState extends State<CouponField> {
                 behavior: HitTestBehavior.opaque,
                 onTap: () => widget.onApply(_controller.text),
                 child: Text(
-                  'تطبيق',
+                  (widget.s ?? CartStrings.forAppLanguage).apply,
                   style: MidnightType.bodyStrong.copyWith(
                     color: Midnight.action,
                   ),

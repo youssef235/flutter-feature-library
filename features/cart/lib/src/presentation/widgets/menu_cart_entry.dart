@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../cubit/cart_cubit.dart';
 import '../cubit/cart_state.dart';
 import 'cart_format.dart';
+import '../../cart_strings.dart';
 
 /// The restaurant menu's two cart entry points, drawn by the cart feature so
 /// every host draws the same ones: the pinned bar over the menu and the
@@ -18,10 +19,18 @@ import 'cart_format.dart';
 /// generated restaurant app shipped a cart screen with nothing that opened
 /// it: no bar, no header button and no row in «المزيد».
 class MenuCartIcon extends StatelessWidget {
-  const MenuCartIcon({super.key, required this.cubit, required this.onOpen});
+  const MenuCartIcon({
+    super.key,
+    required this.cubit,
+    required this.onOpen,
+    this.s,
+  });
 
   final CartCubit? cubit;
   final VoidCallback onOpen;
+
+  /// Null reads the app's own language.
+  final CartStrings? s;
 
   @override
   Widget build(BuildContext context) {
@@ -39,65 +48,72 @@ class MenuCartIcon extends StatelessWidget {
         // to know it opens the cart (or how many items are in it).
         return Semantics(
           button: true,
-          label: count > 0 ? 'السلة، ${cartDigits('$count')} صنف' : 'السلة',
+          label: count > 0
+              ? (s ?? CartStrings.forAppLanguage).cartLabel(
+                  cartDigits('$count'),
+                  count,
+                )
+              : (s ?? CartStrings.forAppLanguage).cartLabelEmpty,
           onTap: onOpen,
           excludeSemantics: true,
           child: GestureDetector(
-          key: const Key('menu.cart'),
-          behavior: HitTestBehavior.opaque,
-          onTap: onOpen,
-          child: SizedBox(
-            width: 40,
-            height: 40,
-            child: Stack(
-              clipBehavior: Clip.none,
-              alignment: Alignment.center,
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: Midnight.brandInk.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(MidnightAppRadius.x10),
-                  ),
-                  child: Center(
-                    child: AppIcon(
-                      'ui_bag',
-                      size: 20,
-                      color: Midnight.brandInk,
+            key: const Key('menu.cart'),
+            behavior: HitTestBehavior.opaque,
+            onTap: onOpen,
+            child: SizedBox(
+              width: 40,
+              height: 40,
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.center,
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: Midnight.brandInk.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(
+                        MidnightAppRadius.x10,
+                      ),
                     ),
-                  ),
-                ),
-                if (count > 0)
-                  PositionedDirectional(
-                    top: -4,
-                    start: -4,
-                    child: Container(
-                      key: const Key('menu.cart.count'),
-                      constraints: const BoxConstraints(minWidth: 18),
-                      height: 18,
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
+                    child: Center(
+                      child: AppIcon(
+                        'ui_bag',
+                        size: 20,
                         color: Midnight.brandInk,
-                        borderRadius: BorderRadius.circular(
-                          MidnightAppRadius.pill,
-                        ),
-                      ),
-                      child: Text(
-                        cartDigits('$count'),
-                        style: TextStyle(
-                          color: Midnight.brand,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 11,
-                          height: 1,
-                        ),
                       ),
                     ),
                   ),
-              ],
+                  if (count > 0)
+                    PositionedDirectional(
+                      top: -4,
+                      start: -4,
+                      child: Container(
+                        key: const Key('menu.cart.count'),
+                        constraints: const BoxConstraints(minWidth: 18),
+                        height: 18,
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: Midnight.brandInk,
+                          borderRadius: BorderRadius.circular(
+                            MidnightAppRadius.pill,
+                          ),
+                        ),
+                        child: Text(
+                          cartDigits('$count'),
+                          style: TextStyle(
+                            color: Midnight.brand,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 11,
+                            height: 1,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
-          ),
           ),
         );
       },
@@ -108,10 +124,18 @@ class MenuCartIcon extends StatelessWidget {
 /// The pinned "عرض السلة" bar under the menu. Hidden while the cart is empty,
 /// so an empty cart never takes space from the menu.
 class MenuCartBar extends StatelessWidget {
-  const MenuCartBar({super.key, required this.cubit, required this.onOpen});
+  const MenuCartBar({
+    super.key,
+    required this.cubit,
+    required this.onOpen,
+    this.s,
+  });
 
   final CartCubit? cubit;
   final VoidCallback onOpen;
+
+  /// Null reads the app's own language.
+  final CartStrings? s;
 
   @override
   Widget build(BuildContext context) {
@@ -138,19 +162,28 @@ class MenuCartBar extends StatelessWidget {
                   color: MidnightTint.amber.acc,
                   borderRadius: BorderRadius.circular(18),
                 ),
+                // The label gives way to the price: English says the same
+                // thing in more letters than Arabic, and a fixed row let the
+                // two run off the bar.
                 child: Row(
                   children: [
-                    Text(
-                      'عرض السلة — ${cartDigits('$count')} ${count == 1 ? 'صنف' : 'أصناف'}',
-                      style: TextStyle(
-                        color: MidnightTint.amber.ink,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 15,
+                    Expanded(
+                      child: Text(
+                        (s ?? CartStrings.forAppLanguage).viewCart(
+                          cartDigits('$count'),
+                          count,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: MidnightTint.amber.ink,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 15,
+                        ),
                       ),
                     ),
-                    const Spacer(),
                     Text(
-                      '${cartDigits('${state.cart.total.round()}')} ج',
+                      '${cartDigits('${state.cart.total.round()}')} '
+                      '${(s ?? CartStrings.forAppLanguage).currencySuffix}',
                       style: TextStyle(
                         color: MidnightTint.amber.ink,
                         fontWeight: FontWeight.w800,
