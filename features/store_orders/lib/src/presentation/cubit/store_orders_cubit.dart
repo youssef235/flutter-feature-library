@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../store_orders_strings.dart';
 import '../../domain/entities/store_order.dart';
 import '../../domain/repositories/store_orders_repository.dart';
 import '../../store_orders_events.dart';
@@ -25,7 +26,7 @@ final class StoreOrdersCubit extends Cubit<StoreOrdersState> {
   /// The last resort: anything the repository did not turn into a
   /// StoreOrdersException still ends on the screen's error state instead of
   /// leaving the spinner up.
-  static const String _failed = 'حصل خطأ في تحميل الطلبات. جرّب تاني.';
+  static String get _failed => StoreOrdersStrings.forAppLanguage.loadFailed;
 
   Future<void> Function()? _retryLoad;
 

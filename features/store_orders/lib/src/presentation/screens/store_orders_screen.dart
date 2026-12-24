@@ -3,6 +3,7 @@ import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/store_order.dart';
+import '../../store_orders_strings.dart';
 import '../cubit/store_orders_cubit.dart';
 
 /// The app's digits, from its own language setting.
@@ -49,7 +50,11 @@ class StoreOrdersScreen extends StatelessWidget {
     this.showCanceledTab = true,
     this.onOrderTap,
     this.onPrescriptionTap,
+    this.strings,
   });
+
+  /// Null reads the app's own language at build time.
+  final StoreOrdersStrings? strings;
 
   final String userId;
 
@@ -68,6 +73,7 @@ class StoreOrdersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = strings ?? StoreOrdersStrings.forAppLanguage;
     final tabs = StoreOrdersTab.values
         .where((t) => showCanceledTab || t != StoreOrdersTab.canceled)
         .toList(growable: false);
@@ -78,7 +84,7 @@ class StoreOrdersScreen extends StatelessWidget {
           tint: MidnightTint.app,
           child: Column(
             children: [
-              const MidnightAppBar(title: 'طلباتي'),
+              MidnightAppBar(title: s.myOrders),
               // Every tab stays on screen at phone width: a scrolled row hid
               // the delivered tab, so an order the shop had already delivered
               // could not be reached without discovering a sideways swipe.
@@ -90,7 +96,7 @@ class StoreOrdersScreen extends StatelessWidget {
                       if (i > 0) const SizedBox(width: 6),
                       Expanded(
                         child: _TabBox(
-                          label: tabs[i].arabicLabel,
+                          label: s.tabLabel(tabs[i]),
                           selected: tabs[i] == state.tab,
                           onTap: () => cubit.selectTab(userId, tabs[i]),
                         ),
@@ -103,7 +109,7 @@ class StoreOrdersScreen extends StatelessWidget {
               Expanded(
                 child: _AutoLoad(
                   userId: userId,
-                  child: _body(context, state, cubit),
+                  child: _body(context, state, cubit, s),
                 ),
               ),
             ],
@@ -117,6 +123,7 @@ class StoreOrdersScreen extends StatelessWidget {
     BuildContext context,
     StoreOrdersState state,
     StoreOrdersCubit cubit,
+    StoreOrdersStrings s,
   ) {
     if (state.status == StoreOrdersStatus.loading ||
         state.status == StoreOrdersStatus.idle) {
@@ -124,7 +131,7 @@ class StoreOrdersScreen extends StatelessWidget {
     }
     if (state.status == StoreOrdersStatus.failure) {
       return ErrorRetry(
-        message: state.errorMessage ?? 'حصل خطأ',
+        message: state.errorMessage ?? s.error,
         onRetry: context.read<StoreOrdersCubit>().retry,
       );
     }
@@ -142,11 +149,11 @@ class StoreOrdersScreen extends StatelessWidget {
             // الدفع» on an empty list answered with the same screen it was
             // already on, and the customer could not tell it did anything.
             title: state.tab == StoreOrdersTab.all
-                ? 'لسه مفيش طلبات'
-                : 'مفيش طلبات ${state.tab.arabicLabel}',
-            message: 'أول ما تطلب حاجة هتلاقيها هنا ومتابعة توصيلها.',
-            hint: 'ارجع للمتجر واختار اللي يعجبك.',
-            actionLabel: 'ارجع للمتجر',
+                ? s.emptyAll
+                : s.emptyTab(s.tabLabel(state.tab)),
+            message: s.emptyMessage,
+            hint: s.emptyHint,
+            actionLabel: s.emptyAction,
             onAction: () => ShellHome.backToHome(context),
             badge: true,
           ),
@@ -160,6 +167,7 @@ class StoreOrdersScreen extends StatelessWidget {
       itemBuilder: (context, i) {
         final order = state.orders[i];
         return _OrderCard(
+          s: s,
           order: order,
           onTap: () => onOrderTap != null
               ? onOrderTap!(order.number)
@@ -205,11 +213,14 @@ class _AutoLoadState extends State<_AutoLoad> {
 
 class _OrderCard extends StatelessWidget {
   const _OrderCard({
+    this.s,
     required this.order,
     required this.onTap,
     this.onPrescription,
   });
 
+  /// Null reads the app's own language.
+  final StoreOrdersStrings? s;
   final StoreOrder order;
   final VoidCallback onTap;
 
@@ -218,6 +229,7 @@ class _OrderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = s ?? StoreOrdersStrings.forAppLanguage;
     return InkWell(
       onTap: onTap,
       child: Container(
@@ -232,7 +244,7 @@ class _OrderCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    'طلب رقم ${order.number}',
+                    t.orderNumber(order.number),
                     style: MidnightType.bodyStrong.copyWith(
                       color: Midnight.ink,
                     ),
@@ -281,7 +293,7 @@ class _OrderCard extends StatelessWidget {
                   onPressed: onPrescription,
                   icon: const Icon(Icons.upload_file, size: 16),
                   label: Text(
-                    'ارفع صورة الروشتة',
+                    t.uploadPrescription,
                     style: MidnightType.label.copyWith(
                       color: Midnight.action,
                       fontWeight: FontWeight.w600,

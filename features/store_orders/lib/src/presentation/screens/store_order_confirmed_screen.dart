@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../store_orders_strings.dart';
 import 'store_orders_screen.dart' show arabicDigits, formatPrice;
 
 /// The order confirmation in the Atelier language: a square accent mark, type
@@ -18,7 +19,11 @@ class StoreOrderConfirmedScreen extends StatelessWidget {
     required this.courier,
     this.onTrack,
     this.onContinueShopping,
+    this.strings,
   });
+
+  /// Null reads the app's own language at build time.
+  final StoreOrdersStrings? strings;
 
   final String customerName;
   final String orderNumber;
@@ -34,6 +39,7 @@ class StoreOrderConfirmedScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = strings ?? StoreOrdersStrings.forAppLanguage;
     Widget row(String k, String v, {bool accent = false, bool last = false}) =>
         Column(
           children: [
@@ -77,7 +83,7 @@ class StoreOrderConfirmedScreen extends StatelessWidget {
                   height: 48,
                   child: Center(
                     child: Text(
-                      'تتبع الطلب',
+                      s.trackOrder,
                       style: MidnightType.bodyStrong.copyWith(
                         color: Midnight.bg,
                       ),
@@ -90,7 +96,7 @@ class StoreOrderConfirmedScreen extends StatelessWidget {
             TextButton(
               onPressed: onContinueShopping,
               child: Text(
-                'متابعة التسوق',
+                s.continueShopping,
                 style: MidnightType.link.copyWith(color: Midnight.ink),
               ),
             ),
@@ -114,15 +120,13 @@ class StoreOrderConfirmedScreen extends StatelessWidget {
           const SizedBox(height: 22),
           Center(
             child: Text(
-              'طلبك اتأكد!',
+              s.confirmed,
               style: MidnightType.displayXl.copyWith(color: Midnight.ink),
             ),
           ),
           const SizedBox(height: 10),
           Text(
-            customerName.trim().isEmpty
-                ? 'شكرًا! هنجهز طلبك ونشحنه في أقرب وقت، وهيوصلك إشعار أول ما يتحرك.'
-                : 'شكرًا يا $customerName، هنجهز طلبك ونشحنه في أقرب وقت، وهيوصلك إشعار أول ما يتحرك.',
+            s.thanks(customerName.trim()),
             textAlign: TextAlign.center,
             style: MidnightType.body.copyWith(
               color: Midnight.muted,
@@ -131,12 +135,12 @@ class StoreOrderConfirmedScreen extends StatelessWidget {
           ),
           const SizedBox(height: 26),
           Divider(height: 1, thickness: 1, color: Midnight.line),
-          row('رقم الطلب', orderNumber, accent: true),
+          row(s.orderNumberRow, orderNumber, accent: true),
           // The host passes pieces, not lines: say pieces so the count never
           // contradicts the product rows above it.
-          row('عدد القطع', arabicDigits('$itemCount')),
-          row('الإجمالي المدفوع', formatPrice(total)),
-          row('التوصيل المتوقع', etaLabel, last: true),
+          row(s.itemsCountRow, arabicDigits('$itemCount')),
+          row(s.paidTotalRow, formatPrice(total)),
+          row(s.expectedDeliveryRow, etaLabel, last: true),
           Divider(height: 1, thickness: 1, color: Midnight.line),
           const SizedBox(height: 18),
           GestureDetector(
@@ -155,14 +159,14 @@ class StoreOrderConfirmedScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'تتبع شحنتك لحظة بلحظة',
+                        s.trackLive,
                         style: MidnightType.bodyStrong.copyWith(
                           color: Midnight.ink,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'من التجهيز لحد باب البيت',
+                        s.fromPackingToDoor,
                         style: MidnightType.label.copyWith(
                           color: Midnight.muted,
                         ),

@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 
 import '../../domain/entities/store_order.dart';
+import '../../store_orders_strings.dart';
 import '../../domain/repositories/store_orders_repository.dart';
 import '../dto/store_order_dto.dart';
 
@@ -16,13 +17,16 @@ final class SpringBootStoreOrdersRepository implements StoreOrdersRepository {
   /// that never ends.
   static const Duration _timeout = Duration(seconds: 25);
 
-  static const StoreOrdersException _unreachable = StoreOrdersException(
+  static StoreOrdersException get _unreachable => StoreOrdersException(
     'unreachable',
-    'مش قادرين نحمّل طلباتك دلوقتي. اتأكد من النت وجرّب تاني.',
+    StoreOrdersStrings.forAppLanguage.loadFailedNetwork,
   );
 
   StoreOrdersException _failure(ApiException e) => switch (e.statusCode) {
-    404 => const StoreOrdersException('not_found', 'الطلب ده مش موجود'),
+    404 => StoreOrdersException(
+      'not_found',
+      StoreOrdersStrings.forAppLanguage.notFound,
+    ),
     400 => StoreOrdersException('invalid', e.message),
     _ => StoreOrdersException('server', e.message),
   };
