@@ -2,6 +2,7 @@
 /// picker and confirmation for the booking template.
 library;
 
+export 'src/booking_flow_strings.dart';
 export 'src/booking_flow_config.dart';
 export 'src/booking_flow_events.dart';
 export 'src/booking_flow_feature.dart';

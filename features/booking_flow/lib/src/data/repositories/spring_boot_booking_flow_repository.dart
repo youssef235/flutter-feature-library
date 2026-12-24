@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:app_core/app_core.dart';
 
+import '../../booking_flow_strings.dart';
 import '../../domain/entities/booking_availability.dart';
 import '../../domain/entities/booking_settings.dart';
 import '../../domain/entities/confirmed_booking.dart';
@@ -21,36 +22,39 @@ final class SpringBootBookingFlowRepository implements BookingFlowRepository {
   BookingFlowException _failure(ApiException e) {
     switch (e.code) {
       case 'SLOT_TAKEN':
-        return const BookingFlowException(
+        return BookingFlowException(
           'slot_taken',
-          'الميعاد ده اتحجز قبل كده. اختار ميعاد تاني.',
+          BookingFlowStrings.forAppLanguage.slotTaken,
         );
       case 'DAY_CLOSED':
-        return const BookingFlowException(
+        return BookingFlowException(
           'day_closed',
-          'اليوم ده إجازة. اختار يوم تاني.',
+          BookingFlowStrings.forAppLanguage.dayOff,
         );
       case 'NOT_RESCHEDULABLE':
-        return const BookingFlowException(
+        return BookingFlowException(
           'not_reschedulable',
-          'الحجز ده مينفعش يتأجل.',
+          BookingFlowStrings.forAppLanguage.cannotReschedule,
         );
       case 'PACKAGE_NOT_FOUND':
-        return const BookingFlowException(
+        return BookingFlowException(
           'package_not_found',
-          'الباقة دي مش موجودة. ارجع واختار الباقة تاني.',
+          BookingFlowStrings.forAppLanguage.packageGone,
         );
     }
     return switch (e.statusCode) {
-      401 => const BookingFlowException(
+      401 => BookingFlowException(
         'unauthorized',
-        'سجّل دخولك تاني وجرّب.',
+        BookingFlowStrings.forAppLanguage.signInAgain,
       ),
-      403 => const BookingFlowException('forbidden', 'الحجز ده مش بتاعك.'),
+      403 => BookingFlowException(
+        'forbidden',
+        BookingFlowStrings.forAppLanguage.notYourBooking,
+      ),
       404 => BookingFlowException('not_found', e.message),
-      409 => const BookingFlowException(
+      409 => BookingFlowException(
         'slot_taken',
-        'الميعاد ده اتحجز قبل كده. اختار ميعاد تاني.',
+        BookingFlowStrings.forAppLanguage.slotTaken,
       ),
       _ => BookingFlowException('server', e.message),
     };

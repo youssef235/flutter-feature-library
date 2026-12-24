@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../booking_flow_config.dart';
+import '../../booking_flow_strings.dart';
 import '../cubit/booking_flow_cubit.dart';
 import '../widgets/flow_format.dart';
 
@@ -14,7 +15,11 @@ class BookingConfirmScreen extends StatelessWidget {
     super.key,
     required this.config,
     required this.userId,
+    this.strings,
   });
+
+  /// Null reads the app's own language at build time.
+  final BookingFlowStrings? strings;
 
   final BookingFlowConfig config;
 
@@ -24,6 +29,7 @@ class BookingConfirmScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = strings ?? BookingFlowStrings.forAppLanguage;
     return MidnightScaffold(
       tint: MidnightTint.app,
       bottom: BlocBuilder<BookingFlowCubit, BookingFlowState>(
@@ -40,16 +46,17 @@ class BookingConfirmScreen extends StatelessWidget {
             _ => cubit.displayDepositEgp,
           };
           final label = switch (state.paymentChoice) {
-            'onsite' => 'أكّد الحجز — الدفع في المكان',
-            'deposit' when depositAllowed =>
-              'أكّد الحجز — العربون المطلوب ${flowArabicPrice(payNow)}',
-            _ => 'أكّد الحجز — المطلوب ${flowArabicPrice(payNow)}',
+            'onsite' => s.confirmOnsite,
+            'deposit' when depositAllowed => s.confirmDeposit(
+              flowArabicPrice(payNow),
+            ),
+            _ => s.confirmPay(flowArabicPrice(payNow)),
           };
           return SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
               child: _FilledAction(
-                label: state.confirming ? 'بنأكد الحجز...' : label,
+                label: state.confirming ? s.confirming : label,
                 onTap: state.confirming || state.selectedTimeLabel == null
                     ? null
                     : () => cubit.confirm(userId),
@@ -61,13 +68,13 @@ class BookingConfirmScreen extends StatelessWidget {
       child: SafeArea(
         child: Column(
           children: [
-            const MidnightAppBar(title: 'تأكيد الحجز'),
+            MidnightAppBar(title: s.confirmTitle),
             Expanded(
               child: BlocBuilder<BookingFlowCubit, BookingFlowState>(
                 builder: (context, state) {
                   if (state.status == BookingFlowStatus.confirmed &&
                       state.confirmed != null) {
-                    return _ConfirmedPane(state: state);
+                    return _ConfirmedPane(state: state, s: s);
                   }
                   final cubit = context.read<BookingFlowCubit>();
                   final dateLabel = cubit.selectedDateLabel;
@@ -88,6 +95,7 @@ class BookingConfirmScreen extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
                     children: [
                       _DetailsCard(
+                        s: s,
                         state: state,
                         dateLabel: dateLabel,
                         timeLabel: timeLabel,
@@ -96,13 +104,14 @@ class BookingConfirmScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 20),
                       _PaymentChoice(
+                        s: s,
                         state: state,
                         deposit: deposit,
                         depositAllowed: depositAllowed,
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'تقدر تلغي حجزك من «حجوزاتي» قبل الموعد.',
+                        s.cancelFromMyBookings,
                         style: MidnightType.body.copyWith(
                           fontSize: 11,
                           color: Midnight.muted,
@@ -111,21 +120,21 @@ class BookingConfirmScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 18),
                       _TotalLine(
-                        label: 'سعر الخدمة',
+                        label: s.servicePrice,
                         value: flowArabicPrice(state.priceEgp),
                       ),
-                      if (depositAllowed &&
-                          state.paymentChoice == 'deposit')
+                      if (depositAllowed && state.paymentChoice == 'deposit')
                         _TotalLine(
-                          label:
-                              'عربون مقدم (${_arabicNumber(state.settings.depositPercent)}٪)',
+                          label: s.depositPercent(
+                            _arabicNumber(state.settings.depositPercent),
+                          ),
                           value: flowArabicPrice(deposit),
                         ),
                       const SizedBox(height: 6),
                       Container(height: 1, color: Midnight.line),
                       const SizedBox(height: 6),
                       _TotalLine(
-                        label: 'المطلوب',
+                        label: s.dueNow,
                         value: flowArabicPrice(payNow),
                         emphasized: true,
                       ),
@@ -198,6 +207,7 @@ class _SectionTitle extends StatelessWidget {
 class _DetailsCard extends StatelessWidget {
   const _DetailsCard({
     required this.state,
+    this.s,
     required this.dateLabel,
     required this.timeLabel,
     required this.period,
@@ -205,6 +215,9 @@ class _DetailsCard extends StatelessWidget {
   });
 
   final BookingFlowState state;
+
+  /// Null reads the app's own language.
+  final BookingFlowStrings? s;
   final String dateLabel;
   final String timeLabel;
 
@@ -219,14 +232,17 @@ class _DetailsCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _SectionTitle('تفاصيل الحجز'),
-        _DetailLine(label: 'الخدمة', value: state.packageName),
+        _SectionTitle((s ?? BookingFlowStrings.forAppLanguage).bookingDetails),
         _DetailLine(
-          label: 'الأخصائي',
+          label: (s ?? BookingFlowStrings.forAppLanguage).service,
+          value: state.packageName,
+        ),
+        _DetailLine(
+          label: (s ?? BookingFlowStrings.forAppLanguage).specialist,
           value: '${state.specialistName} — ${state.venueName}',
         ),
         _DetailLine(
-          label: 'الموعد',
+          label: (s ?? BookingFlowStrings.forAppLanguage).slot,
           value: flowArabicSlot(
             dateLabel,
             timeLabel,
@@ -235,7 +251,10 @@ class _DetailsCard extends StatelessWidget {
           ),
           accent: true,
         ),
-        _DetailLine(label: 'المدة', value: flowArabicDuration(state.durationMin)),
+        _DetailLine(
+          label: (s ?? BookingFlowStrings.forAppLanguage).duration,
+          value: flowArabicDuration(state.durationMin),
+        ),
       ],
     );
   }
@@ -290,11 +309,15 @@ String _arabicNumber(int n) {
 class _PaymentChoice extends StatelessWidget {
   const _PaymentChoice({
     required this.state,
+    this.s,
     required this.deposit,
     required this.depositAllowed,
   });
 
   final BookingFlowState state;
+
+  /// Null reads the app's own language.
+  final BookingFlowStrings? s;
   final int deposit;
 
   /// The owner allows a deposit (build config and server settings both).
@@ -306,21 +329,26 @@ class _PaymentChoice extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _SectionTitle('طريقة الدفع'),
+        _SectionTitle((s ?? BookingFlowStrings.forAppLanguage).paymentMethod),
         if (depositAllowed) ...[
           _PaymentOption(
             selected: state.paymentChoice == 'deposit',
-            title: 'عربون ${flowArabicPrice(deposit)}',
-            subtitle:
-                'والباقي ${flowArabicPrice(state.priceEgp - deposit)} كاش في المكان — بيثبت ميعادك',
+            title: (s ?? BookingFlowStrings.forAppLanguage).depositTitle(
+              flowArabicPrice(deposit),
+            ),
+            subtitle: (s ?? BookingFlowStrings.forAppLanguage).depositRest(
+              flowArabicPrice(state.priceEgp - deposit),
+            ),
             amount: '',
             onTap: () => cubit.choosePayment('deposit'),
           ),
           const SizedBox(height: 8),
           _PaymentOption(
             selected: state.paymentChoice == 'full',
-            title: 'المبلغ كامل ${flowArabicPrice(state.priceEgp)}',
-            subtitle: 'ومفيش حاجة مطلوبة في المكان',
+            title: (s ?? BookingFlowStrings.forAppLanguage).fullTitle(
+              flowArabicPrice(state.priceEgp),
+            ),
+            subtitle: (s ?? BookingFlowStrings.forAppLanguage).nothingAtVenue,
             amount: '',
             onTap: () => cubit.choosePayment('full'),
           ),
@@ -328,8 +356,8 @@ class _PaymentChoice extends StatelessWidget {
         ],
         _PaymentOption(
           selected: state.paymentChoice == 'onsite',
-          title: 'ادفع في المكان',
-          subtitle: 'الحجز بيتأكد من غير دفع — بتدفع في المكان',
+          title: (s ?? BookingFlowStrings.forAppLanguage).payAtVenue,
+          subtitle: (s ?? BookingFlowStrings.forAppLanguage).noPaymentNow,
           amount: '',
           onTap: () => cubit.choosePayment('onsite'),
         ),
@@ -361,9 +389,7 @@ class _PaymentOption extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
         decoration: BoxDecoration(
-          border: Border.all(
-            color: selected ? Midnight.ink : Midnight.line,
-          ),
+          border: Border.all(color: selected ? Midnight.ink : Midnight.line),
         ),
         child: Row(
           children: [
@@ -377,7 +403,11 @@ class _PaymentOption extends StatelessWidget {
               ),
               child: selected
                   ? Center(
-                      child: Container(width: 8, height: 8, color: Midnight.ink),
+                      child: Container(
+                        width: 8,
+                        height: 8,
+                        color: Midnight.ink,
+                      ),
                     )
                   : null,
             ),
@@ -464,9 +494,12 @@ class _TotalLine extends StatelessWidget {
 }
 
 class _ConfirmedPane extends StatelessWidget {
-  const _ConfirmedPane({required this.state});
+  const _ConfirmedPane({required this.state, this.s});
 
   final BookingFlowState state;
+
+  /// Null reads the app's own language.
+  final BookingFlowStrings? s;
 
   @override
   Widget build(BuildContext context) {
@@ -475,7 +508,7 @@ class _ConfirmedPane extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 40, 20, 24),
       children: [
         Text(
-          'تم تأكيد الحجز!',
+          (s ?? BookingFlowStrings.forAppLanguage).bookingConfirmed,
           style: MidnightType.displayXl.copyWith(color: Midnight.ink),
         ),
         const SizedBox(height: 12),
@@ -490,13 +523,19 @@ class _ConfirmedPane extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          'العربون المطلوب ${flowArabicPrice(booking.payNowEgp)}'
-          '${booking.remainingEgp > 0 ? ' والباقي ${flowArabicPrice(booking.remainingEgp)} في المكان' : ''}',
+          (s ?? BookingFlowStrings.forAppLanguage).depositDue(
+                flowArabicPrice(booking.payNowEgp),
+              ) +
+              (booking.remainingEgp > 0
+                  ? (s ?? BookingFlowStrings.forAppLanguage).restAtVenue(
+                      flowArabicPrice(booking.remainingEgp),
+                    )
+                  : ''),
           style: MidnightType.body.copyWith(color: Midnight.muted),
         ),
         const SizedBox(height: 26),
         _FilledAction(
-          label: 'تمام',
+          label: (s ?? BookingFlowStrings.forAppLanguage).ok,
           onTap: () => context.read<BookingFlowCubit>().finish(),
         ),
       ],

@@ -1,4 +1,6 @@
 import 'package:app_core/app_core.dart';
+
+import '../../booking_flow_strings.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/booking_availability.dart';
@@ -147,7 +149,9 @@ class _WeekArrow extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     button: true,
     enabled: enabled,
-    label: tipRight ? 'الأسبوع اللي فات' : 'الأسبوع اللي جاي',
+    label: tipRight
+        ? BookingFlowStrings.forAppLanguage.lastWeek
+        : BookingFlowStrings.forAppLanguage.nextWeek,
     excludeSemantics: true,
     child: GestureDetector(
       behavior: HitTestBehavior.opaque,

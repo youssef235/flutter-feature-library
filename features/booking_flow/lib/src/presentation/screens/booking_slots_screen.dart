@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../booking_flow_config.dart';
 import '../../domain/entities/booking_availability.dart';
+import '../../booking_flow_strings.dart';
 import '../cubit/booking_flow_cubit.dart';
 import '../widgets/flow_format.dart';
 import '../widgets/week_strip.dart';
@@ -17,13 +18,18 @@ class BookingSlotsScreen extends StatelessWidget {
     super.key,
     required this.config,
     required this.userId,
+    this.strings,
   });
+
+  /// Null reads the app's own language at build time.
+  final BookingFlowStrings? strings;
 
   final BookingFlowConfig config;
   final String userId;
 
   @override
   Widget build(BuildContext context) {
+    final s = strings ?? BookingFlowStrings.forAppLanguage;
     return MidnightScaffold(
       tint: MidnightTint.app,
       bottom: BlocBuilder<BookingFlowCubit, BookingFlowState>(
@@ -40,14 +46,14 @@ class BookingSlotsScreen extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'تم تغيير ميعاد الحجز.',
+                      s.slotChanged,
                       textAlign: TextAlign.center,
                       style: MidnightType.bodyStrong.copyWith(
                         color: Midnight.ink,
                       ),
                     ),
                     const SizedBox(height: 12),
-                    _FilledAction(label: 'تمام', onTap: cubit.finish),
+                    _FilledAction(label: s.ok, onTap: cubit.finish),
                   ],
                 ),
               ),
@@ -112,9 +118,9 @@ class BookingSlotsScreen extends StatelessWidget {
                   _FilledAction(
                     label: state.isReschedule
                         ? (state.rescheduling
-                              ? 'بنأجّل...'
-                              : 'تأكيد الموعد الجديد')
-                        : 'تأكيد الموعد',
+                              ? s.rescheduling
+                              : s.confirmNewSlot)
+                        : s.confirmSlot,
                     onTap: () {
                       if (state.isReschedule) {
                         if (!state.rescheduling) cubit.reschedule(userId);
@@ -143,7 +149,7 @@ class BookingSlotsScreen extends StatelessWidget {
       child: SafeArea(
         child: Column(
           children: [
-            const MidnightAppBar(title: 'اختار الموعد'),
+            MidnightAppBar(title: s.chooseSlot),
             Expanded(
               child: BlocBuilder<BookingFlowCubit, BookingFlowState>(
                 builder: (context, state) {
@@ -173,7 +179,7 @@ class BookingSlotsScreen extends StatelessWidget {
                             ),
                             const Spacer(),
                             Text(
-                              'الخطوة ٢ من ٣',
+                              s.step2of3,
                               style: MidnightType.label.copyWith(
                                 color: Midnight.muted,
                               ),
@@ -187,11 +193,11 @@ class BookingSlotsScreen extends StatelessWidget {
                         onSelect: (dateId) =>
                             context.read<BookingFlowCubit>().selectDay(dateId),
                       ),
-                      if (_closedNote(availability).isNotEmpty)
+                      if (_closedNote(availability, s).isNotEmpty)
                         Padding(
                           padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
                           child: Text(
-                            _closedNote(availability),
+                            _closedNote(availability, s),
                             style: MidnightType.body.copyWith(
                               fontSize: 11,
                               color: Midnight.muted,
@@ -214,18 +220,21 @@ class BookingSlotsScreen extends StatelessWidget {
                                 day.slots.isEmpty ||
                                 allBooked)
                               _NoSlotsNote(
+                                s: s,
                                 closed: day?.closed ?? false,
                                 allBooked: allBooked,
                               ),
                             if (day != null && !day.closed) ...[
                               _SlotSection(
-                                title: 'صباحًا',
+                                s: s,
+                                title: s.morning,
                                 period: 'morning',
                                 day: day,
                                 state: state,
                               ),
                               _SlotSection(
-                                title: 'مساءً',
+                                s: s,
+                                title: s.evening,
                                 period: 'night',
                                 day: day,
                                 state: state,
@@ -248,11 +257,17 @@ class BookingSlotsScreen extends StatelessWidget {
 
 /// The weekly closed-day note, derived from the same days the strip draws so
 /// the two can never disagree.
-String _closedNote(BookingAvailability availability) {
+String _closedNote(
+  BookingAvailability availability, [
+  BookingFlowStrings? strings,
+]) {
   final closed = availability.days.where((d) => d.closed).toList();
   if (closed.isEmpty) return '';
   final first = closed.first;
-  return 'يوم ${first.weekdayLabel} ${first.dayNum} المكان مقفول — إجازة أسبوعية';
+  return (strings ?? BookingFlowStrings.forAppLanguage).closedWeek(
+    first.weekdayLabel,
+    first.dayNum,
+  );
 }
 
 /// A slot label ("١٠:٣٠") as minutes from midnight, so the cells read in
@@ -329,18 +344,22 @@ class _SummaryRow extends StatelessWidget {
 /// Shown instead of the slot sections when the chosen day has nothing to
 /// pick: closed, no slots at all, or every slot already booked.
 class _NoSlotsNote extends StatelessWidget {
-  const _NoSlotsNote({required this.closed, required this.allBooked});
+  const _NoSlotsNote({required this.closed, required this.allBooked, this.s});
 
   final bool closed;
   final bool allBooked;
 
+  /// Null reads the app's own language.
+  final BookingFlowStrings? s;
+
   @override
   Widget build(BuildContext context) {
+    final t = s ?? BookingFlowStrings.forAppLanguage;
     final title = closed
-        ? 'المكان مقفول في اليوم ده'
+        ? t.closedThatDay
         : allBooked
-        ? 'كل المواعيد في اليوم ده محجوزة'
-        : 'مفيش مواعيد متاحة في اليوم ده';
+        ? t.allBooked
+        : t.noSlots;
     return Container(
       key: const Key('no_slots_state'),
       padding: const EdgeInsets.symmetric(vertical: 28),
@@ -353,7 +372,7 @@ class _NoSlotsNote extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'اختار يوم تاني من الشريط اللي فوق.',
+            (s ?? BookingFlowStrings.forAppLanguage).pickAnotherDay,
             textAlign: TextAlign.center,
             style: MidnightType.body.copyWith(color: Midnight.muted),
           ),
@@ -369,7 +388,11 @@ class _SlotSection extends StatelessWidget {
     required this.period,
     required this.day,
     required this.state,
+    this.s,
   });
+
+  /// Null reads the app's own language.
+  final BookingFlowStrings? s;
 
   final String title;
   final String period;
@@ -380,9 +403,10 @@ class _SlotSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final cubit = context.read<BookingFlowCubit>();
     final slots = day.slots.where((s) => s.period == period).toList()
-      ..sort((a, b) => _slotMinutes(a.timeLabel).compareTo(
-        _slotMinutes(b.timeLabel),
-      ));
+      ..sort(
+        (a, b) =>
+            _slotMinutes(a.timeLabel).compareTo(_slotMinutes(b.timeLabel)),
+      );
     if (slots.isEmpty) return const SizedBox.shrink();
     final rows = <Widget>[];
     for (var i = 0; i < slots.length; i += 3) {
@@ -397,6 +421,7 @@ class _SlotSection extends StatelessWidget {
                 Expanded(
                   child: c < chunk.length
                       ? _SlotTile(
+                          s: s,
                           slot: chunk[c],
                           selected:
                               chunk[c].timeLabel == state.selectedTimeLabel,
@@ -434,7 +459,11 @@ class _SlotTile extends StatelessWidget {
     required this.slot,
     required this.selected,
     required this.onTap,
+    this.s,
   });
+
+  /// Null reads the app's own language.
+  final BookingFlowStrings? s;
 
   final BookingSlot slot;
   final bool selected;
@@ -454,9 +483,7 @@ class _SlotTile extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: selected ? Midnight.ink : null,
-          border: Border.all(
-            color: selected ? Midnight.ink : Midnight.line,
-          ),
+          border: Border.all(color: selected ? Midnight.ink : Midnight.line),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -475,7 +502,9 @@ class _SlotTile extends StatelessWidget {
             ),
             const SizedBox(height: 3),
             Text(
-              booked ? 'محجوز' : 'متاح',
+              booked
+                  ? (s ?? BookingFlowStrings.forAppLanguage).booked
+                  : (s ?? BookingFlowStrings.forAppLanguage).available,
               style: MidnightType.label.copyWith(
                 height: 1.2,
                 color: selected
