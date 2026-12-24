@@ -1,3 +1,5 @@
+import '../../store_cart_strings.dart';
+
 import 'package:app_core/app_core.dart';
 
 import '../../domain/entities/store_cart.dart';
@@ -16,7 +18,8 @@ String cartFormatPrice(num price) => AppMoney.price(price);
 /// button, so a reader could not tell which line they were about to delete.
 String cartSpokenName(StoreCartEntry entry) {
   final variant = [
-    if (entry.sizeLabel.isNotEmpty) 'مقاس ${entry.sizeLabel}',
+    if (entry.sizeLabel.isNotEmpty)
+      StoreCartStrings.forAppLanguage.size(entry.sizeLabel),
     if (entry.colorLabel.isNotEmpty) entry.colorLabel,
   ].join(' ');
   return variant.isEmpty ? entry.name : '${entry.name} $variant';
