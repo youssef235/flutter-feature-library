@@ -64,14 +64,17 @@ final class StorePaymentState {
   final String? intentError;
 
   /// The selected option's display label for the completion event.
-  String get selectedLabel => switch (choice) {
-    // The card is typed on Paymob's own checkout page, so the label names the
-    // card payment, not a saved card the app would have charged.
-    StorePaymentChoice.savedCard => 'البطاقة',
-    StorePaymentChoice.cashOnDelivery => 'الدفع عند الاستلام',
-    StorePaymentChoice.wallet => 'محفظة إلكترونية',
-    StorePaymentChoice.installments => 'تقسيط',
-  };
+  String get selectedLabel {
+    final t = StorePaymentStrings.forAppLanguage;
+    return switch (choice) {
+      // The card is typed on Paymob's own checkout page, so the label names the
+      // card payment, not a saved card the app would have charged.
+      StorePaymentChoice.savedCard => t.choiceSavedCard,
+      StorePaymentChoice.cashOnDelivery => t.cashOnDelivery,
+      StorePaymentChoice.wallet => t.choiceWallet,
+      StorePaymentChoice.installments => t.choiceInstallments,
+    };
+  }
 
   StorePaymentState copyWith({
     StorePaymentStatus? status,

@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../store_payment_strings.dart';
 import '../cubit/store_payment_cubit.dart';
 
 /// What the screen shows while a payment intent is open: waiting for the
@@ -16,7 +17,11 @@ class PaymentStatusPanel extends StatelessWidget {
     required this.phase,
     this.error,
     this.onRetry,
+    this.strings,
   });
+
+  /// Null reads the app's own language.
+  final StorePaymentStrings? strings;
 
   final PaymentIntentPhase phase;
 
@@ -28,49 +33,49 @@ class PaymentStatusPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = strings ?? StorePaymentStrings.forAppLanguage;
     final accent = MidnightTint.app.acc;
-    final failedToStart =
-        phase == PaymentIntentPhase.none && error != null;
+    final failedToStart = phase == PaymentIntentPhase.none && error != null;
     final (icon, title, note) = switch (phase) {
       PaymentIntentPhase.none when failedToStart => (
         Icons.error_outline,
-        'الدفع ما اتعملش',
-        'مفيش مبلغ اتخصم، تقدر تحاول تاني',
+        t.paymentFailed,
+        t.nothingCharged,
       ),
       PaymentIntentPhase.none => (
         Icons.credit_card_outlined,
-        'لسه مفيش عملية دفع',
-        'اختار طريقة الدفع واضغط ادفع',
+        t.noPaymentYet,
+        t.chooseAndPay,
       ),
       PaymentIntentPhase.creating => (
         Icons.hourglass_empty,
-        'بنجهز الدفع...',
-        'ثانية واحدة',
+        t.preparing,
+        t.oneSecond,
       ),
       PaymentIntentPhase.waiting => (
         Icons.schedule,
-        'جاري الدفع',
-        'مستنيين تأكيد البوابة، الشاشة بتتحدث لوحدها',
+        t.payingNow,
+        t.waitingGateway,
       ),
       PaymentIntentPhase.paid => (
         Icons.check_circle_outline,
-        'تم الدفع بنجاح',
-        'الطلب اتأكد',
+        t.paidConfirmed,
+        t.orderConfirmedShort,
       ),
       PaymentIntentPhase.failed => (
         Icons.error_outline,
-        'الدفع ما تمّش',
-        'البوابة رفضت العملية، تقدر تحاول تاني',
+        t.paymentRejected,
+        t.gatewayRejected,
       ),
       PaymentIntentPhase.canceled => (
         Icons.cancel_outlined,
-        'اتلغى الدفع',
-        'مفيش مبلغ اتخصم',
+        t.paymentCanceled,
+        t.noAmountCharged,
       ),
       PaymentIntentPhase.timedOut => (
         Icons.hourglass_bottom,
-        'لسه مستنيين التأكيد',
-        'لو دفعت بالفعل، الحالة هتظهر في الطلبات',
+        t.stillWaiting,
+        t.checkOrders,
       ),
     };
     final busy =
@@ -124,10 +129,7 @@ class PaymentStatusPanel extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 6),
-          Text(
-            note,
-            style: TextStyle(fontSize: 12, color: noteInk),
-          ),
+          Text(note, style: TextStyle(fontSize: 12, color: noteInk)),
           if (error != null) ...[
             const SizedBox(height: 6),
             Text(
@@ -144,7 +146,7 @@ class PaymentStatusPanel extends StatelessWidget {
             OutlinedButton(
               key: const Key('payment-retry'),
               onPressed: onRetry,
-              child: const Text('حاول تاني'),
+              child: Text(t.retry),
             ),
           ],
         ],

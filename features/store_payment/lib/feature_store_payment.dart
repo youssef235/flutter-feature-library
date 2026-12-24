@@ -5,6 +5,7 @@
 /// `StorePaymentCompleted` on the event bus — never by import (rule 11).
 library;
 
+export 'src/store_payment_strings.dart';
 export 'src/store_payment_config.dart';
 export 'src/store_payment_events.dart';
 export 'src/store_payment_feature.dart';

@@ -1,3 +1,4 @@
+import '../../store_payment_strings.dart';
 import 'package:app_core/app_core.dart';
 
 import '../../domain/entities/payment_intent.dart';
@@ -15,7 +16,10 @@ final class SpringBootStorePaymentRepository implements StorePaymentRepository {
   final ApiClient _apiClient;
 
   StorePaymentException _failure(ApiException e) => switch (e.statusCode) {
-    404 => const StorePaymentException('not_found', 'ده مش موجود'),
+    404 => StorePaymentException(
+      'not_found',
+      StorePaymentStrings.forAppLanguage.notFound,
+    ),
     400 => StorePaymentException('invalid', e.message),
     _ => StorePaymentException('server', e.message),
   };
@@ -106,37 +110,37 @@ final class SpringBootStorePaymentRepository implements StorePaymentRepository {
   StorePaymentException _intentFailure(ApiException e) => switch (e.code) {
     // The gateway's own refusals: the customer paid nothing, and the screen has
     // to say so in words they understand instead of "the server failed".
-    'PROVIDER_REFUSED' => const StorePaymentException(
+    'PROVIDER_REFUSED' => StorePaymentException(
       'provider_refused',
-      'البوابة رفضت العملية. مفيش مبلغ اتخصم، جرّب تاني أو اختار الدفع عند الاستلام',
+      StorePaymentStrings.forAppLanguage.gatewayDeclined,
     ),
-    'PROVIDER_BAD_RESPONSE' => const StorePaymentException(
+    'PROVIDER_BAD_RESPONSE' => StorePaymentException(
       'provider_bad_response',
-      'البوابة ردّت بشكل غير متوقع. مفيش مبلغ اتخصم، جرّب تاني',
+      StorePaymentStrings.forAppLanguage.gatewayUnexpected,
     ),
-    'PROVIDER_UNREACHABLE' => const StorePaymentException(
+    'PROVIDER_UNREACHABLE' => StorePaymentException(
       'provider_unreachable',
-      'مش قادرين نوصل للبوابة دلوقتي. مفيش مبلغ اتخصم، جرّب بعد شوية',
+      StorePaymentStrings.forAppLanguage.gatewayUnreachable,
     ),
-    'ORDER_NOT_FOUND' => const StorePaymentException(
+    'ORDER_NOT_FOUND' => StorePaymentException(
       'order_not_found',
-      'الأوردر مش موجود على السيرفر، فمش قادرين نبدأ الدفع',
+      StorePaymentStrings.forAppLanguage.orderNotOnServer,
     ),
-    'AMOUNT_INVALID' => const StorePaymentException(
+    'AMOUNT_INVALID' => StorePaymentException(
       'amount_invalid',
-      'المبلغ لازم يكون أكبر من صفر وأقل من الحد المسموح',
+      StorePaymentStrings.forAppLanguage.amountOutOfRange,
     ),
-    'CURRENCY_INVALID' => const StorePaymentException(
+    'CURRENCY_INVALID' => StorePaymentException(
       'currency_invalid',
-      'العملة لازم تكون 3 حروف',
+      StorePaymentStrings.forAppLanguage.currencyThree,
     ),
-    'DESCRIPTION_TOO_LONG' => const StorePaymentException(
+    'DESCRIPTION_TOO_LONG' => StorePaymentException(
       'description_too_long',
-      'الوصف أطول من 200 حرف',
+      StorePaymentStrings.forAppLanguage.descriptionTooLong,
     ),
-    'INTENT_NOT_FOUND' => const StorePaymentException(
+    'INTENT_NOT_FOUND' => StorePaymentException(
       'intent_not_found',
-      'النية مش موجودة',
+      StorePaymentStrings.forAppLanguage.intentNotFound,
     ),
     _ => _failure(e),
   };
@@ -162,9 +166,9 @@ final class SpringBootStorePaymentRepository implements StorePaymentRepository {
       // A missing intent endpoint (404 without a payment code) means the
       // platform does not serve payments yet; say that, not "not found".
       if (e.statusCode == 404 && e.code != 'INTENT_NOT_FOUND') {
-        throw const StorePaymentException(
+        throw StorePaymentException(
           'payment_unavailable',
-          'خدمة الدفع مش متاحة دلوقتي',
+          StorePaymentStrings.forAppLanguage.paymentServiceDown,
         );
       }
       throw _intentFailure(e);
