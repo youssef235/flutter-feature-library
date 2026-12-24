@@ -2,6 +2,7 @@
 /// online through the owner's Paymob setup.
 library;
 
+export 'src/booking_payment_strings.dart';
 export 'src/booking_payment_config.dart';
 export 'src/booking_payment_events.dart';
 export 'src/booking_payment_feature.dart';
