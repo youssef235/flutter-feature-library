@@ -90,7 +90,7 @@ class OrderDetailScreen extends StatelessWidget {
           body = Center(
             child: Text(
               'اختار طلب من السجل',
-              style: TextStyle(color: Midnight.muted),
+              style: MidnightType.body.copyWith(color: Midnight.muted),
             ),
           );
         } else {
