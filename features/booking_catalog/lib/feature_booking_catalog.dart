@@ -5,6 +5,7 @@
 /// the bus — never by import (rule 11).
 library;
 
+export 'src/booking_catalog_strings.dart';
 export 'src/booking_catalog_config.dart';
 export 'src/booking_catalog_events.dart';
 export 'src/booking_catalog_feature.dart';

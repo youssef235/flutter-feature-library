@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/booking_specialist.dart';
+import '../../booking_catalog_strings.dart';
 import '../cubit/booking_catalog_cubit.dart';
 import '../widgets/booking_format.dart';
 
@@ -12,13 +13,17 @@ Color get _accent => Midnight.action;
 /// stats row, خدماته, آخر التقييمات, and the احجز مع <name> CTA.
 /// Arabic-first RTL, pure UI (rule 12).
 class BookingSpecialistScreen extends StatelessWidget {
-  const BookingSpecialistScreen({super.key});
+  const BookingSpecialistScreen({super.key, this.strings});
+
+  /// Null reads the app's own language at build time.
+  final BookingCatalogStrings? strings;
 
   @override
   Widget build(BuildContext context) {
+    final s = strings ?? BookingCatalogStrings.forAppLanguage;
     return MidnightScaffold(
       tint: MidnightTint.app,
-      bottom: const _SpecialistFooter(),
+      bottom: _SpecialistFooter(s: s),
       child: SafeArea(
         child: BlocBuilder<BookingCatalogCubit, BookingCatalogState>(
           builder: (context, state) {
@@ -27,7 +32,7 @@ class BookingSpecialistScreen extends StatelessWidget {
                 sp == null) {
               if (state.specialistStatus == BookingCatalogStatus.failure) {
                 return ErrorRetry(
-                  message: state.errorMessage ?? 'حصل خطأ',
+                  message: state.errorMessage ?? s.error,
                   onRetry: context.read<BookingCatalogCubit>().retry,
                 );
               }
@@ -36,7 +41,7 @@ class BookingSpecialistScreen extends StatelessWidget {
             return Column(
               children: [
                 MidnightAppBar(
-                  title: 'ملف الأخصائي',
+                  title: s.specialistProfile,
                   onBack: () => Navigator.of(context).maybePop(),
                 ),
                 Expanded(
@@ -45,10 +50,10 @@ class BookingSpecialistScreen extends StatelessWidget {
                     children: [
                       _ProfileHeader(specialist: sp),
                       const SizedBox(height: 18),
-                      _StatsRow(specialist: sp),
+                      _StatsRow(specialist: sp, s: s),
                       const SizedBox(height: 22),
                       if (sp.services.isNotEmpty) ...[
-                        const _Title('خدماته'),
+                        _Title(s.hisServices),
                         for (final s in sp.services)
                           Padding(
                             padding: const EdgeInsets.only(bottom: 9),
@@ -104,7 +109,7 @@ class BookingSpecialistScreen extends StatelessWidget {
                         // No «الكل» link: the catalog has no reviews screen to
                         // open, and the count next to it was the literal 320
                         // for every specialist, not the server's number.
-                        const _Title('آخر التقييمات'),
+                        _Title(s.latestReviews),
                         for (var i = 0; i < sp.reviews.length; i++)
                           _ReviewCard(review: sp.reviews[i], index: i),
                       ],
@@ -197,12 +202,16 @@ class _ProfileHeader extends StatelessWidget {
 
 /// The four stats (design b3): التقييم / خبرة / حجز / التزام.
 class _StatsRow extends StatelessWidget {
-  const _StatsRow({required this.specialist});
+  const _StatsRow({required this.specialist, this.s});
 
   final BookingSpecialist specialist;
 
+  /// Null reads the app's own language.
+  final BookingCatalogStrings? s;
+
   @override
   Widget build(BuildContext context) {
+    final t = s ?? BookingCatalogStrings.forAppLanguage;
     Widget cell(String value, String label, {bool last = false}) => Expanded(
       child: Container(
         decoration: BoxDecoration(
@@ -230,15 +239,20 @@ class _StatsRow extends StatelessWidget {
       child: IntrinsicHeight(
         child: Row(
           children: [
-            cell(bookingArabicRating(specialist.rating), 'التقييم'),
+            cell(bookingArabicRating(specialist.rating), t.rating),
             cell(
-              bookingArabicDigits('${specialist.yearsExperience} سنين'),
-              'خبرة',
+              t.years(bookingArabicDigits('${specialist.yearsExperience}')),
+              t.experience,
             ),
-            cell(bookingCountLabel(specialist.bookingsLabel), 'حجز'),
             cell(
-              '${bookingArabicDigits('${specialist.commitmentPct}')}٪',
-              'التزام',
+              bookingCountLabel(specialist.bookingsLabel, t),
+              t.bookingsCell,
+            ),
+            cell(
+              t.commitmentPct(
+                bookingArabicDigits('${specialist.commitmentPct}'),
+              ),
+              t.commitment,
               last: true,
             ),
           ],
@@ -295,11 +309,7 @@ class _ReviewCard extends StatelessWidget {
                 ),
                 const Spacer(),
                 for (var s = 0; s < review.stars; s++)
-                  Icon(
-                    Icons.star_rounded,
-                    size: 11,
-                    color: Midnight.action,
-                  ),
+                  Icon(Icons.star_rounded, size: 11, color: Midnight.action),
               ],
             ),
             const SizedBox(height: 9),
@@ -320,7 +330,10 @@ class _ReviewCard extends StatelessWidget {
 
 /// The sticky احجز مع <name> CTA (design b3).
 class _SpecialistFooter extends StatelessWidget {
-  const _SpecialistFooter();
+  const _SpecialistFooter({this.s});
+
+  /// Null reads the app's own language.
+  final BookingCatalogStrings? s;
 
   @override
   Widget build(BuildContext context) {
@@ -339,7 +352,8 @@ class _SpecialistFooter extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
               child: Text(
-                'الحجز من صفحة الأخصائي مش متاح دلوقتي — احجز من صفحة الخدمة.',
+                (s ?? BookingCatalogStrings.forAppLanguage)
+                    .specialistBookingUnavailable,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
@@ -353,7 +367,9 @@ class _SpecialistFooter extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
             child: PrimaryButton(
-              label: 'احجز مع $firstName',
+              label: (s ?? BookingCatalogStrings.forAppLanguage).bookWith(
+                firstName,
+              ),
               onPressed: () => context
                   .read<BookingCatalogCubit>()
                   .requestBookingWithSpecialist(),
