@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../profile_feature.dart';
+import '../../profile_strings.dart';
 import '../cubit/profile_cubit.dart';
 import '../cubit/profile_state.dart';
 import '../widgets/profile_header.dart';
@@ -11,7 +12,10 @@ import '../widgets/profile_header.dart';
 /// rows, one accent action. Pure UI (standing rule 12): renders [ProfileState]
 /// and forwards taps.
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key, this.footer});
+  const ProfileScreen({super.key, this.footer, this.strings});
+
+  /// Null reads the app's own language at build time.
+  final ProfileStrings? strings;
 
   /// Rendered after the profile's own actions. The host uses it to keep the
   /// destinations that have no tab (orders, settings, notifications...) one tap
@@ -20,6 +24,7 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = strings ?? ProfileStrings.forAppLanguage;
     final tint = MidnightTint.app;
     final embedded = EmbeddedInShell.of(context);
     return MidnightScaffold(
@@ -33,7 +38,7 @@ class ProfileScreen extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
                   child: Text(
-                    'الملف الشخصي',
+                    s.title,
                     style: TextStyle(
                       color: Midnight.ink,
                       fontSize: 17,
@@ -43,7 +48,7 @@ class ProfileScreen extends StatelessWidget {
                 ),
               )
             else
-              const MidnightAppBar(title: 'الملف الشخصي'),
+              MidnightAppBar(title: s.title),
             Expanded(
               child: BlocBuilder<ProfileCubit, ProfileState>(
                 builder: (context, state) {
@@ -56,17 +61,17 @@ class ProfileScreen extends StatelessWidget {
                     case ProfileStatus.error:
                       if (state.profile == null) {
                         return ErrorRetry(
-                          message: state.message ?? 'حصل خطأ. جرّب مرة تانية.',
+                          message: state.message ?? s.error,
                           onRetry: () => context.read<ProfileCubit>().retry(),
                         );
                       }
-                      return _Body(state: state, footer: rows);
+                      return _Body(state: state, footer: rows, s: s);
                     case ProfileStatus.ready:
                     case ProfileStatus.saving:
                       if (state.profile == null) {
                         return const Center(child: CircularProgressIndicator());
                       }
-                      return _Body(state: state, footer: rows);
+                      return _Body(state: state, footer: rows, s: s);
                   }
                 },
               ),
@@ -79,13 +84,17 @@ class ProfileScreen extends StatelessWidget {
 }
 
 class _Body extends StatelessWidget {
-  const _Body({required this.state, this.footer});
+  const _Body({required this.state, this.footer, this.s});
 
   final ProfileState state;
   final Widget? footer;
 
+  /// Null reads the app's own language.
+  final ProfileStrings? s;
+
   @override
   Widget build(BuildContext context) {
+    final s = this.s ?? ProfileStrings.forAppLanguage;
     final profile = state.profile!;
     final hasPhone = profile.phone != null && profile.phone!.isNotEmpty;
     final hasBio = profile.bio != null && profile.bio!.isNotEmpty;
@@ -104,20 +113,22 @@ class _Body extends StatelessWidget {
           child: Column(
             children: [
               _InfoRow(
+                s: s,
                 icon: Icons.phone_outlined,
-                label: 'رقم الهاتف',
-                addLabel: 'أضف رقم موبايل',
+                label: s.phone,
+                addLabel: s.addPhone,
                 value: hasPhone ? profile.phone! : null,
-                emptyHint: 'لم تضف رقم هاتف بعد',
+                emptyHint: s.noPhoneYet,
                 onAdd: edit,
               ),
               Divider(height: 1, thickness: 1, color: Midnight.line),
               _InfoRow(
+                s: s,
                 icon: Icons.notes_rounded,
-                label: 'نبذة',
-                addLabel: 'أضف نبذة',
+                label: s.bio,
+                addLabel: s.addBio,
                 value: hasBio ? profile.bio! : null,
-                emptyHint: 'لم تكتب نبذة بعد',
+                emptyHint: s.noBioYet,
                 onAdd: edit,
               ),
               Divider(height: 1, thickness: 1, color: Midnight.line),
@@ -136,7 +147,7 @@ class _Body extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
           child: _Action(
             key: const Key('profile_edit'),
-            label: 'تعديل الملف الشخصي',
+            label: s.editProfile,
             icon: Icons.edit_outlined,
             primary: true,
             onTap: state.status == ProfileStatus.saving ? null : edit,
@@ -146,7 +157,7 @@ class _Body extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
           child: _Action(
             key: const Key('profile_sign_out'),
-            label: 'تسجيل الخروج',
+            label: s.signOut,
             icon: Icons.logout,
             primary: false,
             onTap: () => context.read<ProfileCubit>().requestSignOut(),
@@ -214,6 +225,7 @@ class _Action extends StatelessWidget {
 
 class _InfoRow extends StatelessWidget {
   const _InfoRow({
+    this.s,
     required this.icon,
     required this.label,
     required this.addLabel,
@@ -222,6 +234,8 @@ class _InfoRow extends StatelessWidget {
     required this.onAdd,
   });
 
+  /// Null reads the app's own language.
+  final ProfileStrings? s;
   final IconData icon;
   final String label;
 
@@ -280,7 +294,7 @@ class _InfoRow extends StatelessWidget {
               child: GestureDetector(
                 onTap: onAdd,
                 child: Text(
-                  'أضف',
+                  (s ?? ProfileStrings.forAppLanguage).add,
                   style: MidnightType.bodyStrong.copyWith(
                     color: Midnight.action,
                   ),

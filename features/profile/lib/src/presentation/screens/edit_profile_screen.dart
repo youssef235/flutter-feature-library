@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../profile_config.dart';
 
+import '../../profile_strings.dart';
 import '../cubit/profile_cubit.dart';
 import '../cubit/profile_state.dart';
 
@@ -15,10 +16,14 @@ class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({
     super.key,
     this.config = const ProfileConfig(),
+    this.strings,
   });
 
   /// Which fields this app lets a customer change.
   final ProfileConfig config;
+
+  /// Null reads the app's own language at build time.
+  final ProfileStrings? strings;
 
   @override
   State<EditProfileScreen> createState() => _EditProfileScreenState();
@@ -63,6 +68,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Widget _form() {
+    final t = widget.strings ?? ProfileStrings.forAppLanguage;
     return BlocConsumer<ProfileCubit, ProfileState>(
       listener: (context, state) {
         if (state.status == ProfileStatus.ready) {
@@ -83,32 +89,31 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               _Field(
                 fieldKey: const Key('profile_name_field'),
                 controller: _nameController,
-                label: 'الاسم',
-                hint: 'اسمك كما يظهر للعملاء',
-                validator: (value) =>
-                    (value == null || value.trim().isEmpty)
-                    ? 'الاسم مطلوب'
+                label: t.name,
+                hint: t.nameHint,
+                validator: (value) => (value == null || value.trim().isEmpty)
+                    ? t.nameRequired
                     : null,
               ),
               if (widget.config.editableFields != EditableFields.nameOnly) ...[
-              Divider(height: 1, thickness: 1, color: Midnight.line),
-              _Field(
-                fieldKey: const Key('profile_phone_field'),
-                controller: _phoneController,
-                label: 'رقم الهاتف',
-                hint: 'أضف رقم هاتفك',
-                keyboardType: TextInputType.phone,
-              ),
+                Divider(height: 1, thickness: 1, color: Midnight.line),
+                _Field(
+                  fieldKey: const Key('profile_phone_field'),
+                  controller: _phoneController,
+                  label: t.phone,
+                  hint: t.phoneHint,
+                  keyboardType: TextInputType.phone,
+                ),
               ],
               if (widget.config.editableFields == EditableFields.full) ...[
-              Divider(height: 1, thickness: 1, color: Midnight.line),
-              _Field(
-                fieldKey: const Key('profile_bio_field'),
-                controller: _bioController,
-                label: 'نبذة',
-                hint: 'اكتب سطرين عنك',
-                maxLines: 3,
-              ),
+                Divider(height: 1, thickness: 1, color: Midnight.line),
+                _Field(
+                  fieldKey: const Key('profile_bio_field'),
+                  controller: _bioController,
+                  label: t.bio,
+                  hint: t.bioHint,
+                  maxLines: 3,
+                ),
               ],
               Divider(height: 1, thickness: 1, color: Midnight.line),
               if (state.status == ProfileStatus.error && state.message != null)
@@ -153,7 +158,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             ),
                           )
                         : Text(
-                            'حفظ',
+                            t.save,
                             style: MidnightType.bodyStrong.copyWith(
                               color: Midnight.bg,
                             ),
