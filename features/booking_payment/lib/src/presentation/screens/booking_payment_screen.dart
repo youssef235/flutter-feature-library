@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../booking_payment_strings.dart';
 import '../cubit/booking_payment_cubit.dart';
 
 /// The deposit step: the booking it belongs to, one figure, the rest on
@@ -11,10 +12,14 @@ import '../cubit/booking_payment_cubit.dart';
 /// The figure is the server's own deposit for the confirmed booking. The
 /// screen never computes it and never says paid before the server does.
 class BookingPaymentScreen extends StatelessWidget {
-  const BookingPaymentScreen({super.key});
+  const BookingPaymentScreen({super.key, this.strings});
+
+  /// Null reads the app's own language at build time.
+  final BookingPaymentStrings? strings;
 
   @override
   Widget build(BuildContext context) {
+    final s = strings ?? BookingPaymentStrings.forAppLanguage;
     return BlocBuilder<BookingPaymentCubit, BookingPaymentState>(
       builder: (context, state) {
         final cubit = context.read<BookingPaymentCubit>();
@@ -26,7 +31,7 @@ class BookingPaymentScreen extends StatelessWidget {
                 children: [
                   // A money screen still has to let the customer change
                   // their mind: the bar carries the way back.
-                  const MidnightAppBar(title: 'دفع العربون'),
+                  MidnightAppBar(title: s.title),
                   Expanded(
                     child: Center(
                       child: SingleChildScrollView(
@@ -40,13 +45,15 @@ class BookingPaymentScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               Text(
-                                'حجز رقم ${arabicDigits(state.bookingNumber)}',
+                                s.bookingNumber(
+                                  arabicDigits(state.bookingNumber),
+                                ),
                                 style: MidnightType.meta.copyWith(
                                   color: Midnight.muted,
                                 ),
                               ),
                               const SizedBox(height: MidnightSpace.x4),
-                              _Card(state: state, cubit: cubit),
+                              _Card(state: state, cubit: cubit, s: s),
                             ],
                           ),
                         ),
@@ -85,22 +92,26 @@ String egp(int minor) {
 }
 
 final class _Card extends StatelessWidget {
-  const _Card({required this.state, required this.cubit});
+  const _Card({required this.state, required this.cubit, this.s});
 
   final BookingPaymentState state;
   final BookingPaymentCubit cubit;
 
+  /// Null reads the app's own language.
+  final BookingPaymentStrings? s;
+
   @override
   Widget build(BuildContext context) {
+    final t = s ?? BookingPaymentStrings.forAppLanguage;
     final when = [
       state.dateLabel,
       state.timeLabel,
     ].where((v) => v.isNotEmpty).join(' — ');
     final rows = <(String, String)>[
-      if (state.serviceName.isNotEmpty) ('الخدمة', state.serviceName),
-      if (state.specialistName.isNotEmpty) ('الأخصائي', state.specialistName),
-      if (state.venueName.isNotEmpty) ('المكان', state.venueName),
-      if (when.isNotEmpty) ('الموعد', when),
+      if (state.serviceName.isNotEmpty) (t.service, state.serviceName),
+      if (state.specialistName.isNotEmpty) (t.specialist, state.specialistName),
+      if (state.venueName.isNotEmpty) (t.venue, state.venueName),
+      if (when.isNotEmpty) (t.slot, when),
     ];
     return Container(
       padding: const EdgeInsets.all(MidnightSpace.x4),
@@ -121,22 +132,22 @@ final class _Card extends StatelessWidget {
             const SizedBox(height: MidnightSpace.x4),
           ],
           _Row(
-            label: 'العربون المطلوب دلوقتي',
+            label: t.depositDueNow,
             value: '${egp(state.payNowEgp * 100)} ج.م',
             strong: true,
           ),
           if (state.remainingEgp > 0) ...[
             const SizedBox(height: MidnightSpace.x3),
             _Row(
-              label: 'الباقي عند الوصول',
+              label: t.restOnArrival,
               value: '${egp(state.remainingEgp * 100)} ج.م',
               muted: true,
             ),
           ],
           const SizedBox(height: MidnightSpace.x4),
-          _Status(state: state),
+          _Status(state: state, s: s),
           const SizedBox(height: MidnightSpace.x4),
-          _Action(state: state, cubit: cubit),
+          _Action(state: state, cubit: cubit, s: s),
         ],
       ),
     );
@@ -174,11 +185,7 @@ final class _Row extends StatelessWidget {
         ),
         const SizedBox(width: MidnightSpace.x3),
         Flexible(
-          child: Text(
-            value,
-            textAlign: TextAlign.end,
-            style: style,
-          ),
+          child: Text(value, textAlign: TextAlign.end, style: style),
         ),
       ],
     );
@@ -186,16 +193,20 @@ final class _Row extends StatelessWidget {
 }
 
 final class _Action extends StatelessWidget {
-  const _Action({required this.state, required this.cubit});
+  const _Action({required this.state, required this.cubit, this.s});
 
   final BookingPaymentState state;
   final BookingPaymentCubit cubit;
 
+  /// Null reads the app's own language.
+  final BookingPaymentStrings? s;
+
   @override
   Widget build(BuildContext context) {
+    final t = s ?? BookingPaymentStrings.forAppLanguage;
     if (state.status == BookingPaymentStatus.nothingToPay) {
       return PrimaryButton(
-        label: 'تمام',
+        label: t.ok,
         onPressed: () => Navigator.of(context).maybePop(),
       );
     }
@@ -204,21 +215,21 @@ final class _Action extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PrimaryButton(
-            label: 'تمام',
+            label: t.ok,
             onPressed: () => Navigator.of(context).maybePop(),
           ),
           const SizedBox(height: MidnightSpace.x2),
           TextButton(
             onPressed: cubit.done,
             child: Text(
-              'شوف حجوزاتي',
+              t.myBookings,
               style: MidnightType.meta.copyWith(color: Midnight.action),
             ),
           ),
           TextButton(
             onPressed: cubit.reminders,
             child: Text(
-              'ضبط التذكير',
+              t.setReminder,
               style: MidnightType.meta.copyWith(color: Midnight.action),
             ),
           ),
@@ -226,7 +237,7 @@ final class _Action extends StatelessWidget {
       );
     }
     return PrimaryButton(
-      label: state.paying ? 'بندفع…' : 'ادفع العربون أونلاين',
+      label: state.paying ? t.paying : t.payOnline,
       loading: state.paying,
       onPressed: state.paying ? null : cubit.pay,
     );
@@ -234,51 +245,37 @@ final class _Action extends StatelessWidget {
 }
 
 final class _Status extends StatelessWidget {
-  const _Status({required this.state});
+  const _Status({required this.state, this.s});
+
+  /// Null reads the app's own language.
+  final BookingPaymentStrings? s;
 
   final BookingPaymentState state;
 
   @override
   Widget build(BuildContext context) {
+    final t = s ?? BookingPaymentStrings.forAppLanguage;
     final (title, message) = switch (state.status) {
-      BookingPaymentStatus.paid => ('تم دفع العربون', 'الحجز مؤكد والعربون اتسجل.'),
-      BookingPaymentStatus.creating => ('بنجهّز الدفع…', 'لحظة واحدة.'),
-      BookingPaymentStatus.waiting => (
-        'مستنيين تأكيد الدفع',
-        'لو صفحة الدفع اتقفلت قبل ما تخلص، اضغط ادفع تاني.',
-      ),
-      BookingPaymentStatus.timedOut => (
-        'لسه مفيش تأكيد',
-        'الدفع ما وصلناش. لو اتخصم منك، هيتأكد لوحده بعد شوية.',
-      ),
-      BookingPaymentStatus.failed => ('الدفع مكتملش', 'تحاول تاني؟'),
-      BookingPaymentStatus.amountMismatch => (
-        'مبلغ العربون مش مطابق',
-        'السيرفر رجّع مبلغ مختلف عن الحجز. مش هنسحب أي مبلغ قبل ما يتراضوا.',
-      ),
+      BookingPaymentStatus.paid => (t.paidTitle, t.paidBody),
+      BookingPaymentStatus.creating => (t.creatingTitle, t.creatingBody),
+      BookingPaymentStatus.waiting => (t.waitingTitle, t.waitingBody),
+      BookingPaymentStatus.timedOut => (t.timedOutTitle, t.timedOutBody),
+      BookingPaymentStatus.failed => (t.failedTitle, t.failedBody),
+      BookingPaymentStatus.amountMismatch => (t.mismatchTitle, t.mismatchBody),
       BookingPaymentStatus.failure => (
-        'مش قادرين نبدأ الدفع',
-        state.errorMessage ?? 'جرّب تاني.',
+        t.startFailedTitle,
+        state.errorMessage ?? t.tryAgain,
       ),
-      BookingPaymentStatus.nothingToPay => (
-        'مفيش عربون مطلوب',
-        'الحجز ده مش محتاج دفع دلوقتي.',
-      ),
+      BookingPaymentStatus.nothingToPay => (t.nothingTitle, t.nothingBody),
       BookingPaymentStatus.ready => ('', ''),
     };
     if (title.isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          title,
-          style: MidnightType.body.copyWith(color: Midnight.ink),
-        ),
+        Text(title, style: MidnightType.body.copyWith(color: Midnight.ink)),
         const SizedBox(height: MidnightSpace.x1),
-        Text(
-          message,
-          style: MidnightType.meta.copyWith(color: Midnight.muted),
-        ),
+        Text(message, style: MidnightType.meta.copyWith(color: Midnight.muted)),
       ],
     );
   }

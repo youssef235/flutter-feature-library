@@ -1,3 +1,4 @@
+import '../../booking_payment_strings.dart';
 import 'package:app_core/app_core.dart';
 
 import '../../domain/entities/deposit_intent.dart';
@@ -19,25 +20,28 @@ final class SpringBootBookingPaymentRepository
   BookingPaymentException _failure(ApiException e) {
     final code = e.code;
     if (e.statusCode == 404 || code == 'BOOKING_NOT_FOUND') {
-      return const BookingPaymentException(
+      return BookingPaymentException(
         'booking_not_found',
-        'الحجز مش موجود',
+        BookingPaymentStrings.forAppLanguage.notFound,
       );
     }
     if (code == 'AMOUNT_INVALID') {
-      return const BookingPaymentException(
+      return BookingPaymentException(
         'amount_invalid',
-        'الحجز ده مش عليه عربون، مفيش مبلغ يتدفع',
+        BookingPaymentStrings.forAppLanguage.noDeposit,
       );
     }
     if (code == 'REFERENCE_AMBIGUOUS') {
-      return const BookingPaymentException(
+      return BookingPaymentException(
         'reference_ambiguous',
-        'الطلب فيه أكتر من مرجع، مش قادرين نبدأ الدفع',
+        BookingPaymentStrings.forAppLanguage.multiRef,
       );
     }
     if (e.statusCode == 403) {
-      return const BookingPaymentException('forbidden', 'مش مسموح بالدفع ده');
+      return BookingPaymentException(
+        'forbidden',
+        BookingPaymentStrings.forAppLanguage.forbidden,
+      );
     }
     return BookingPaymentException('server', e.message);
   }
