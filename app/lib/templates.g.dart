@@ -136,6 +136,35 @@ const AppTemplate pharmacyTemplate = AppTemplate(
   pickerLines: ['منتجات صيدلية وأقسام', 'ارفع صورة الروشتة على الطلب', 'توصيل للعنوان أو استلام من الفرع'],
 );
 
+const AppTemplate clinicTemplate = AppTemplate(
+  id: 'clinic',
+  title: 'عيادة ومواعيد',
+  kind: 'عيادة ومواعيد',
+  blurb: 'خدمات العيادة وأطباؤها، حجز ميعاد بخطوات، تذكير قبل الميعاد، تقييم بعد الزيارة، وفروع العيادة.',
+  screens: 22,
+  iconKey: 'book',
+  colorValue: 0xFF111418,
+  components: [
+    'auth',
+    'booking_catalog',
+    'booking_flow',
+    'my_bookings',
+    'booking_rating',
+    'booking_reminders',
+    'booking_search',
+    'booking_branches',
+    'notifications',
+    'profile',
+    'settings',
+  ],
+  previewFeature: 'booking_catalog',
+  openComponents: false,
+  pickerOrder: 4,
+  pickerName: 'عيادة',
+  pickerBackdrop: 0xFFCFE3F7,
+  pickerLines: ['خدمات العيادة والأطباء', 'حجز ميعاد من التطبيق', 'تذكير قبل الميعاد وتقييم بعده'],
+);
+
 /// Every template, in the order of `order` in the preset data.
 const List<AppTemplate> builtInTemplates = [
   restaurantTemplate,
@@ -143,4 +172,5 @@ const List<AppTemplate> builtInTemplates = [
   bookingsTemplate,
   blankTemplate,
   pharmacyTemplate,
+  clinicTemplate,
 ];

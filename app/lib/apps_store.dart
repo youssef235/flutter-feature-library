@@ -96,7 +96,7 @@ class AppTemplate {
   /// The types the platform builds today, in the order the carousel names
   /// them. A new template joins the end, so the card the wheel opens on does
   /// not change under the owner's hand.
-  static const readyOrder = ['store', 'restaurant', 'bookings', 'pharmacy'];
+  static const readyOrder = ['store', 'restaurant', 'bookings', 'pharmacy', 'clinic'];
 
   /// The order the carousel shows: the templates the platform builds,
   /// in the order the carousel names them. The blank start is the button under
@@ -161,27 +161,6 @@ const AppTemplate deliveryTemplate = AppTemplate(
     'support',
   ],
   previewFeature: 'orders',
-  available: false,
-);
-
-const AppTemplate clinicTemplate = AppTemplate(
-  id: 'clinic',
-  title: 'طبي وحجز عيادات',
-  kind: 'طبي وحجز عيادات',
-  blurb: 'العثور على مقدم رعاية وحجز موعد وإدارة التواصل والخدمات غير الطارئة.',
-  screens: 24,
-  iconKey: 'clinic',
-  colorValue: 0xFF19A7A0,
-  components: [
-    'auth',
-    'profile',
-    'booking_catalog',
-    'booking_flow',
-    'my_bookings',
-    'booking_reminders',
-    'booking_rating',
-  ],
-  previewFeature: 'booking_catalog',
   available: false,
 );
 
@@ -385,7 +364,6 @@ const AppTemplate travelTemplate = AppTemplate(
 /// nowhere (not in [AppTemplate.all], not in the carousel).
 const List<AppTemplate> unbuiltTemplates = [
   deliveryTemplate,
-  clinicTemplate,
   realEstateTemplate,
   educationTemplate,
   marketplaceTemplate,
