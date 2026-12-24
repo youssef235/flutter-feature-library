@@ -53,6 +53,34 @@ final class StoreCatalogStrings {
     required this.addToFavoritesForTpl,
     required this.removeFromFavoritesForTpl,
     required this.decimalSeparator,
+    required this.addedToCart,
+    required this.addToCartFailed,
+    required this.inFavoritesTpl,
+    required this.savePercentTpl,
+    required this.sizePicker,
+    required this.color,
+    required this.colorOptionTpl,
+    required this.description,
+    required this.back,
+    required this.productDetails,
+    required this.fewer,
+    required this.more,
+    required this.addToCartTotalTpl,
+    required this.addToCartTotalPlainTpl,
+    required this.shippingTitle,
+    required this.shippingDelivery,
+    required this.cashOnDelivery,
+    required this.freeReturns,
+    required this.warranty,
+    required this.specsTitle,
+    required this.brandTpl,
+    required this.sizesAvailableTpl,
+    required this.colorsAvailableTpl,
+    required this.soldTimesTpl,
+    required this.similarProducts,
+    required this.ratingCountTpl,
+    required this.soldPlusTpl,
+    required this.reviews,
     required this.discountTpl,
   });
 
@@ -112,6 +140,36 @@ final class StoreCatalogStrings {
   /// English. Digits already follow the language; the point did not.
   final String decimalSeparator;
 
+  // The product page.
+  final String addedToCart;
+  final String addToCartFailed;
+  final String inFavoritesTpl;
+  final String savePercentTpl;
+  final String sizePicker;
+  final String color;
+  final String colorOptionTpl;
+  final String description;
+  final String back;
+  final String productDetails;
+  final String fewer;
+  final String more;
+  final String addToCartTotalTpl;
+  final String addToCartTotalPlainTpl;
+  final String shippingTitle;
+  final String shippingDelivery;
+  final String cashOnDelivery;
+  final String freeReturns;
+  final String warranty;
+  final String specsTitle;
+  final String brandTpl;
+  final String sizesAvailableTpl;
+  final String colorsAvailableTpl;
+  final String soldTimesTpl;
+  final String similarProducts;
+  final String ratingCountTpl;
+  final String soldPlusTpl;
+  final String reviews;
+
   /// «خصم ٢٦٪» on a card's corner badge.
   final String discountTpl;
 
@@ -123,6 +181,20 @@ final class StoreCatalogStrings {
   String discountsUpTo(String n) => '$discountsUpToPrefix $n$discountSuffix';
   String discountPercent(String n) => '$n$discountSuffix';
   String discount(String n) => discountTpl.replaceAll('{n}', n);
+  String inFavorites(String name) => inFavoritesTpl.replaceAll('{name}', name);
+  String savePercent(String n) => savePercentTpl.replaceAll('{n}', n);
+  String colorOption(String c) => colorOptionTpl.replaceAll('{c}', c);
+  String addToCartTotal(String name, String total) => addToCartTotalTpl
+      .replaceAll('{name}', name)
+      .replaceAll('{total}', total);
+  String addToCartTotalPlain(String total) =>
+      addToCartTotalPlainTpl.replaceAll('{total}', total);
+  String brand(String b) => brandTpl.replaceAll('{b}', b);
+  String sizesAvailable(String n) => sizesAvailableTpl.replaceAll('{n}', n);
+  String colorsAvailable(String n) => colorsAvailableTpl.replaceAll('{n}', n);
+  String soldTimes(String n) => soldTimesTpl.replaceAll('{n}', n);
+  String ratingCount(String n) => ratingCountTpl.replaceAll('{n}', n);
+  String soldPlus(String n) => soldPlusTpl.replaceAll('{n}', n);
   String cartPieces(String n) => '$n $cartPiecesSuffix';
   String pickSizeAndColorFor(String name) =>
       pickSizeAndColorForTpl.replaceAll('{name}', name);
@@ -174,6 +246,34 @@ final class StoreCatalogStrings {
     addToFavoritesForTpl: 'ضيف {name} للمفضلة',
     removeFromFavoritesForTpl: 'شيل {name} من المفضلة',
     decimalSeparator: '٫',
+    addedToCart: 'اتضاف للسلة',
+    addToCartFailed: 'مقدرناش نضيف للسلة، جرّب تاني',
+    inFavoritesTpl: '{name} في المفضلة',
+    savePercentTpl: 'وفّر {n}٪',
+    sizePicker: 'المقاس EU — اختر مقاسك',
+    color: 'اللون',
+    colorOptionTpl: 'اللون {c}',
+    description: 'الوصف',
+    back: 'رجوع',
+    productDetails: 'تفاصيل المنتج',
+    fewer: 'قلّل الكمية',
+    more: 'زوّد الكمية',
+    addToCartTotalTpl: 'أضف {name} للسلة — {total}',
+    addToCartTotalPlainTpl: 'أضف للسلة — {total}',
+    shippingTitle: 'الشحن والاسترجاع',
+    shippingDelivery: 'توصيل من ٢ لـ ٤ أيام عمل لكل المحافظات',
+    cashOnDelivery: 'الدفع عند الاستلام متاح',
+    freeReturns: 'إرجاع مجاني خلال ١٤ يوم',
+    warranty: 'ضمان سنة على عيوب الصناعة',
+    specsTitle: 'المواصفات',
+    brandTpl: 'العلامة: {b}',
+    sizesAvailableTpl: 'المقاسات المتاحة: {n}',
+    colorsAvailableTpl: 'الألوان المتاحة: {n}',
+    soldTimesTpl: 'اتباع: {n} مرة',
+    similarProducts: 'منتجات مشابهة',
+    ratingCountTpl: '({n} تقييم)',
+    soldPlusTpl: 'بيع {n}+ مرة',
+    reviews: 'التقييمات',
     discountTpl: 'خصم {n}٪',
   );
 
@@ -220,6 +320,34 @@ final class StoreCatalogStrings {
     addToFavoritesForTpl: 'Add {name} to favourites',
     removeFromFavoritesForTpl: 'Remove {name} from favourites',
     decimalSeparator: '.',
+    addedToCart: 'Added to cart',
+    addToCartFailed: 'Could not add to cart, try again',
+    inFavoritesTpl: '{name} is in favourites',
+    savePercentTpl: 'Save {n}%',
+    sizePicker: 'Size EU — pick your size',
+    color: 'Colour',
+    colorOptionTpl: 'Colour {c}',
+    description: 'Description',
+    back: 'Back',
+    productDetails: 'Product details',
+    fewer: 'Fewer',
+    more: 'More',
+    addToCartTotalTpl: 'Add {name} to cart — {total}',
+    addToCartTotalPlainTpl: 'Add to cart — {total}',
+    shippingTitle: 'Shipping and returns',
+    shippingDelivery: 'Delivery in 2-4 working days to every governorate',
+    cashOnDelivery: 'Cash on delivery available',
+    freeReturns: 'Free returns within 14 days',
+    warranty: 'A year of warranty on manufacturing defects',
+    specsTitle: 'Specifications',
+    brandTpl: 'Brand: {b}',
+    sizesAvailableTpl: 'Sizes available: {n}',
+    colorsAvailableTpl: 'Colours available: {n}',
+    soldTimesTpl: 'Sold {n} times',
+    similarProducts: 'Similar products',
+    ratingCountTpl: '({n} reviews)',
+    soldPlusTpl: 'Sold {n}+ times',
+    reviews: 'Reviews',
     discountTpl: 'Save {n}%',
   );
 }
