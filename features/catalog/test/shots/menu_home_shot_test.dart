@@ -77,8 +77,9 @@ void main() {
       );
       final img = await b.toImage(pixelRatio: 1);
       final d = await img.toByteData(format: ImageByteFormat.png);
-      await File('/tmp/shots/menu_home.png')
-          .writeAsBytes(d!.buffer.asUint8List());
+      await File(
+        '/tmp/shots/menu_home.png',
+      ).writeAsBytes(d!.buffer.asUint8List());
     });
   });
 }

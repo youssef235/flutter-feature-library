@@ -5,6 +5,7 @@ library;
 export 'src/catalog_config.dart';
 export 'src/catalog_events.dart';
 export 'src/catalog_feature.dart';
+export 'src/catalog_strings.dart';
 export 'src/domain/entities/dish_selection.dart';
 export 'src/domain/entities/menu.dart';
 export 'src/domain/repositories/catalog_repository.dart';

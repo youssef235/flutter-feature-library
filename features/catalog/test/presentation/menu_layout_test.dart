@@ -81,7 +81,9 @@ void main() {
       expect(size.width, lessThan(1200));
     });
 
-    testWidgets('a shelf card keeps its shape on a wide screen', (tester) async {
+    testWidgets('a shelf card keeps its shape on a wide screen', (
+      tester,
+    ) async {
       await _pumpMenu(tester, 5);
 
       // The "newest" shelf holds the dishes the owner marked as new.

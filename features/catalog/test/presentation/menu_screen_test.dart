@@ -37,10 +37,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(
-        find.bySemanticsLabel(RegExp('^افتح برجر كلاسيك')),
-        findsWidgets,
-      );
+      expect(find.bySemanticsLabel(RegExp('^افتح برجر كلاسيك')), findsWidgets);
       expect(
         find.bySemanticsLabel(RegExp('ضيف برجر كلاسيك للسلة')),
         findsWidgets,
@@ -298,8 +295,14 @@ void main() {
       // marked as newly added, so both shelves are on the home.
       expect(find.text('أضيف حديثًا'), findsOneWidget);
       expect(find.text('خصومات'), findsOneWidget);
-      expect(find.byKey(const Key('catalog.deal.item-double-cheese')), findsOneWidget);
-      expect(find.byKey(const Key('catalog.new.item-shawarma-arabi')), findsOneWidget);
+      expect(
+        find.byKey(const Key('catalog.deal.item-double-cheese')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('catalog.new.item-shawarma-arabi')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a discounted dish opens the deals section', (tester) async {

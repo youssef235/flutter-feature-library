@@ -6,6 +6,7 @@ import '../../domain/entities/dish_selection.dart';
 import '../../domain/entities/menu.dart';
 import '../../domain/repositories/catalog_repository.dart';
 import 'catalog_state.dart';
+import '../../catalog_strings.dart';
 
 /// Menu browsing and dish customization: loads a restaurant's menu,
 /// filters by category, and holds the open dish's selection. Emits
@@ -57,7 +58,7 @@ final class CatalogCubit extends Cubit<CatalogState> {
       emit(
         state.copyWith(
           status: CatalogStatus.failure,
-          errorMessage: 'تعذّر تحميل القائمة، جرّب مرة تانية',
+          errorMessage: CatalogStrings.forAppLanguage.loadFailed,
         ),
       );
     }
