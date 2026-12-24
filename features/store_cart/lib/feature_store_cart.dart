@@ -7,6 +7,7 @@
 library;
 
 export 'src/store_cart_config.dart';
+export 'src/store_cart_strings.dart';
 export 'src/store_cart_events.dart';
 export 'src/store_cart_feature.dart';
 export 'src/domain/entities/store_cart.dart';
