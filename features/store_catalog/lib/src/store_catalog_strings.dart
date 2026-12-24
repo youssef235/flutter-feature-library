@@ -184,9 +184,8 @@ final class StoreCatalogStrings {
   String inFavorites(String name) => inFavoritesTpl.replaceAll('{name}', name);
   String savePercent(String n) => savePercentTpl.replaceAll('{n}', n);
   String colorOption(String c) => colorOptionTpl.replaceAll('{c}', c);
-  String addToCartTotal(String name, String total) => addToCartTotalTpl
-      .replaceAll('{name}', name)
-      .replaceAll('{total}', total);
+  String addToCartTotal(String name, String total) =>
+      addToCartTotalTpl.replaceAll('{name}', name).replaceAll('{total}', total);
   String addToCartTotalPlain(String total) =>
       addToCartTotalPlainTpl.replaceAll('{total}', total);
   String brand(String b) => brandTpl.replaceAll('{b}', b);
