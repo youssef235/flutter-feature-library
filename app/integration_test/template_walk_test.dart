@@ -18,6 +18,9 @@ void main() {
   const email = String.fromEnvironment('WALK_EMAIL');
   const password = String.fromEnvironment('WALK_PASSWORD');
   const flow = String.fromEnvironment('WALK_FLOW', defaultValue: 'clinic');
+  // The app's currency, so a run can prove the setting reaches the screen and
+  // not only the build's dart-defines.
+  const currency = String.fromEnvironment('WALK_CURRENCY', defaultValue: 'EGP');
 
   testWidgets('sign in, then walk the $flow app', (tester) async {
     app.main();
@@ -193,6 +196,13 @@ void main() {
     }
 
     await tapFirst('venue_card_', 'venue on the home screen');
+
+    // A price on the venue screen has to be written in the app's own currency.
+    if (currency == 'SAR') {
+      final sar = find.textContaining('ر.س');
+      expect(sar, findsWidgets,
+          reason: 'prices should read ر.س in an app set to SAR. ${await texts(tester)}');
+    }
     await tapFirst('venue_service_', 'service on the venue screen');
 
     final chooseTime = find.text('اختار الموعد');
