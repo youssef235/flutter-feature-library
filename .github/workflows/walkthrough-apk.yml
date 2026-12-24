@@ -125,9 +125,10 @@ jobs:
             adb install -r "$GITHUB_WORKSPACE/walkthrough.apk"
             adb shell monkey -p "${{ inputs.package_id }}" -c android.intent.category.LAUNCHER 1 >/dev/null
             sleep 20
-            python3 tools/dead_button_gate.py --out "$GITHUB_WORKSPACE/dead-buttons" \
-              --package "${{ inputs.package_id }}" --screens 12 --max-per-screen 8 || \
-              echo "::warning::the dead-button gate reported a problem; it does not decide this walk"
+            # One line: a `run: |` block keeps a trailing backslash literally, and
+            # the gate then died on "unrecognized arguments: \" before measuring
+            # anything (run 51574155123).
+            python3 tools/dead_button_gate.py --out "$GITHUB_WORKSPACE/dead-buttons" --package "${{ inputs.package_id }}" --screens 12 --max-per-screen 8 || echo "::warning::the dead-button gate reported a problem; it does not decide this walk"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
