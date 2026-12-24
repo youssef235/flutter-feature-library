@@ -3,7 +3,6 @@
 // The dashboard used to ask anyway, so every page that showed such an app
 // fired a failing request. The store now answers from the app's own
 // components and never sends the request.
-import 'package:banna_app/apps_api.dart';
 import 'package:banna_app/apps_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 
