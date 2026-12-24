@@ -23,7 +23,7 @@ on:
       features:  { description: "Comma separated feature ids", required: true, default: "auth,booking_catalog,booking_flow,my_bookings,booking_rating,booking_reminders,booking_search,booking_branches,notifications,profile,settings" }
       app_id:    { description: "App id the build talks to", required: true }
       app_name:  { description: "App display name", required: true, default: "Walkthrough" }
-      package_id: { description: "Package id", required: true, default: "com.banna.walkthrough" }
+      package_id: { description: "Package id", required: true, default: "com.walkthrough.app" }
       api_base_url: { description: "Backend base URL", required: true, default: "https://binaa-api-proxy.ynader2017.workers.dev" }
       primary_color: { description: "Theme primary #RRGGBB", required: true, default: "111418" }
       steps:     { description: "Script, one instruction per line", required: true, default: "wait 25\nshot 00-launch\ndump" }
