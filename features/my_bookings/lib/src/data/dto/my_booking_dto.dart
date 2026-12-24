@@ -1,3 +1,5 @@
+import '../../my_bookings_strings.dart';
+
 import '../../domain/entities/my_booking.dart';
 
 /// camelCase mirror of the backend BookingResponse.
@@ -14,7 +16,9 @@ final class MyBookingDto {
     final periodLabel = (json['periodLabel'] as String? ?? '').trim();
     final suffix = periodLabel.isNotEmpty
         ? periodLabel
-        : (period == 'morning' ? 'صباحًا' : 'مساءً');
+        : (period == 'morning'
+              ? MyBookingsStrings.forAppLanguage.morning
+              : MyBookingsStrings.forAppLanguage.evening);
     final status = json['status'] as String;
     // The customer the booking belongs to, joined by the server. A missing
     // block or a null field reads as empty, never as the account id.
@@ -41,7 +45,9 @@ final class MyBookingDto {
         durationMin: (json['durationMin'] as num?)?.toInt() ?? 0,
         reviewed: json['reviewed'] as bool? ?? false,
         address: json['address'] as String? ?? '',
-        note: status == 'canceled' ? 'تم إلغاء الحجز' : null,
+        note: status == 'canceled'
+            ? MyBookingsStrings.forAppLanguage.canceledNote
+            : null,
         customerName: customerField('name'),
         customerPhone: customerField('phone'),
         startsAt: DateTime.tryParse(json['startsAt'] as String? ?? ''),

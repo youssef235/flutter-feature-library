@@ -1,3 +1,5 @@
+import '../../my_bookings_strings.dart';
+
 /// The tabs of حجوزاتي (design b7).
 enum MyBookingsTab { upcoming, past, canceled }
 
@@ -87,9 +89,9 @@ final class MyBooking {
   /// The booking's state as a chip: مؤكد / مكتمل / ملغي. [badge] is a note
   /// about the timing ("بكرة"), never the state itself.
   String get statusText => switch (status) {
-    'completed' => 'مكتمل',
-    'canceled' => 'ملغي',
-    _ => 'مؤكد',
+    'completed' => MyBookingsStrings.forAppLanguage.statusCompleted,
+    'canceled' => MyBookingsStrings.forAppLanguage.statusCanceled,
+    _ => MyBookingsStrings.forAppLanguage.statusConfirmed,
   };
 
   /// "حلاقة + ذقن — كريم عادل".

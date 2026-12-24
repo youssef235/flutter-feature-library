@@ -1,3 +1,5 @@
+import '../../my_bookings_strings.dart';
+
 import 'package:app_core/app_core.dart';
 
 import '../../domain/entities/my_booking.dart';
@@ -15,18 +17,21 @@ final class SpringBootMyBookingsRepository implements MyBookingsRepository {
   /// the HTTP status; messages are Arabic, never the raw server text.
   MyBookingsException _failure(ApiException e) {
     if (e.code == 'NOT_CANCELABLE' || e.statusCode == 409) {
-      return const MyBookingsException(
+      return MyBookingsException(
         'not_cancelable',
-        'الحجز ده مينفعش يتلغى.',
+        MyBookingsStrings.forAppLanguage.cannotCancel,
       );
     }
     if (e.code == 'BOOKING_NOT_FOUND' || e.statusCode == 404) {
-      return const MyBookingsException('not_found', 'الحجز ده مش موجود.');
+      return MyBookingsException(
+        'not_found',
+        MyBookingsStrings.forAppLanguage.notFound,
+      );
     }
     if (e.statusCode == 401) {
-      return const MyBookingsException(
+      return MyBookingsException(
         'unauthorized',
-        'سجّل دخولك تاني وجرّب.',
+        MyBookingsStrings.forAppLanguage.signInAgain,
       );
     }
     return MyBookingsException('server', e.message);
