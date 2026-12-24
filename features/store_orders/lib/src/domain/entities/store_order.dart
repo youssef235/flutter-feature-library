@@ -61,19 +61,18 @@ enum StoreOrderStatus {
 
 /// The s11 tabs, in the design's order.
 enum StoreOrdersTab {
-  all('all', 'الكل'),
-  preparing('preparing', 'قيد التحضير'),
+  all('all'),
+  preparing('preparing'),
   // An order whose card checkout is still open after the window: the server
   // keeps it PREPARING and parks it here instead of the active list.
-  awaitingPayment('awaiting_payment', 'بانتظار الدفع'),
-  onTheWay('on_the_way', 'قيد التوصيل'),
-  delivered('delivered', 'اتسلمت'),
-  canceled('canceled', 'ملغية');
+  awaitingPayment('awaiting_payment'),
+  onTheWay('on_the_way'),
+  delivered('delivered'),
+  canceled('canceled');
 
-  const StoreOrdersTab(this.wire, this.arabicLabel);
+  const StoreOrdersTab(this.wire);
 
   final String wire;
-  final String arabicLabel;
 }
 
 /// One product line inside the tracking detail (design s12).

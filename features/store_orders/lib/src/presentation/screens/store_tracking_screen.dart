@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/store_order.dart';
+import '../../store_orders_strings.dart';
 import '../cubit/store_orders_cubit.dart';
 import 'store_orders_screen.dart' show arabicDigits, formatPrice;
 
@@ -10,14 +11,20 @@ import 'store_orders_screen.dart' show arabicDigits, formatPrice;
 /// row, the timeline as square marks on a hairline rail, the lines and the
 /// totals as hairline rows. Pure UI (rule 12).
 class StoreTrackingScreen extends StatelessWidget {
-  const StoreTrackingScreen({super.key});
+  const StoreTrackingScreen({super.key, this.strings});
+
+  /// Null reads the app's own language at build time.
+  final StoreOrdersStrings? strings;
 
   @override
   Widget build(BuildContext context) {
+    final s = strings ?? StoreOrdersStrings.forAppLanguage;
     return BlocBuilder<StoreOrdersCubit, StoreOrdersState>(
       builder: (context, state) {
         final order = state.detail;
-        final title = order == null ? 'تتبع الطلب' : 'طلب رقم ${order.number}';
+        final title = order == null
+            ? s.trackOrder
+            : s.orderNumber(order.number);
         Widget body;
         if (state.detailStatus == StoreOrdersStatus.loading ||
             state.detailStatus == StoreOrdersStatus.idle) {
@@ -25,7 +32,7 @@ class StoreTrackingScreen extends StatelessWidget {
         } else if (state.detailStatus == StoreOrdersStatus.failure ||
             order == null) {
           body = ErrorRetry(
-            message: state.errorMessage ?? 'حصل خطأ',
+            message: state.errorMessage ?? s.error,
             onRetry: context.read<StoreOrdersCubit>().retry,
           );
         } else {
@@ -36,9 +43,7 @@ class StoreTrackingScreen extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   decoration: BoxDecoration(
-                    border: Border(
-                      bottom: BorderSide(color: Midnight.line),
-                    ),
+                    border: Border(bottom: BorderSide(color: Midnight.line)),
                   ),
                   child: Row(
                     children: [
@@ -53,14 +58,14 @@ class StoreTrackingScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'شحنتك ${order.statusLabel}',
+                              s.shipmentStatus(order.statusLabel),
                               style: MidnightType.bodyStrong.copyWith(
                                 color: Midnight.ink,
                               ),
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'رقم التتبع ${order.trackingNumber}',
+                              s.trackingNumber(order.trackingNumber),
                               style: MidnightType.label.copyWith(
                                 color: Midnight.muted,
                               ),
@@ -81,7 +86,7 @@ class StoreTrackingScreen extends StatelessWidget {
               if (order.steps.isNotEmpty) ...[
                 const SizedBox(height: 18),
                 Text(
-                  'حالة الشحنة',
+                  s.shipmentStatusTitle,
                   style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
                 ),
                 const SizedBox(height: 12),
@@ -94,8 +99,8 @@ class StoreTrackingScreen extends StatelessWidget {
               if (order.lines.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 Divider(height: 1, thickness: 1, color: Midnight.line),
-                for (final line in order.lines) _LineTile(line: line),
-                _Totals(order: order),
+                for (final line in order.lines) _LineTile(line: line, s: s),
+                _Totals(order: order, s: s),
               ],
             ],
           );
@@ -150,9 +155,7 @@ class _StepTile extends StatelessWidget {
                   ),
                 ),
                 if (!last)
-                  Expanded(
-                    child: Container(width: 1, color: Midnight.line),
-                  ),
+                  Expanded(child: Container(width: 1, color: Midnight.line)),
               ],
             ),
           ),
@@ -174,9 +177,7 @@ class _StepTile extends StatelessWidget {
                     const SizedBox(height: 3),
                     Text(
                       step.subtitle,
-                      style: MidnightType.label.copyWith(
-                        color: Midnight.muted,
-                      ),
+                      style: MidnightType.label.copyWith(color: Midnight.muted),
                     ),
                   ],
                   if (step.atLabel.isNotEmpty) ...[
@@ -200,12 +201,16 @@ class _StepTile extends StatelessWidget {
 }
 
 class _LineTile extends StatelessWidget {
-  const _LineTile({required this.line});
+  const _LineTile({required this.line, this.s});
 
   final StoreOrderLine line;
 
+  /// Null reads the app's own language.
+  final StoreOrdersStrings? s;
+
   @override
   Widget build(BuildContext context) {
+    final t = s ?? StoreOrdersStrings.forAppLanguage;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
@@ -236,9 +241,8 @@ class _LineTile extends StatelessWidget {
                   // price is spelled out when the quantity is above one.
                   [
                     if (line.optionsLabel.isNotEmpty) line.optionsLabel,
-                    '${arabicDigits('${line.quantity}')} قطع',
-                    if (line.quantity > 1)
-                      '${formatPrice(line.unitPrice)} للقطعة',
+                    t.pieces(arabicDigits('${line.quantity}')),
+                    if (line.quantity > 1) t.each(formatPrice(line.unitPrice)),
                   ].join(' — '),
                   style: MidnightType.label.copyWith(color: Midnight.muted),
                 ),
@@ -256,12 +260,16 @@ class _LineTile extends StatelessWidget {
 }
 
 class _Totals extends StatelessWidget {
-  const _Totals({required this.order});
+  const _Totals({required this.order, this.s});
+
+  /// Null reads the app's own language.
+  final StoreOrdersStrings? s;
 
   final StoreOrderDetail order;
 
   @override
   Widget build(BuildContext context) {
+    final t = s ?? StoreOrdersStrings.forAppLanguage;
     Widget row(String label, String value, {bool bold = false}) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),
       child: Row(
@@ -290,13 +298,13 @@ class _Totals extends StatelessWidget {
       padding: const EdgeInsets.only(top: 8, bottom: 8),
       child: Column(
         children: [
-          row('المجموع الفرعي', formatPrice(order.subtotal)),
-          row('خصم التخفيضات', '${formatPrice(order.seasonDiscount)}'),
-          row('الشحن', formatPrice(order.shippingCost)),
+          row(t.subtotal, formatPrice(order.subtotal)),
+          row(t.seasonDiscount, '${formatPrice(order.seasonDiscount)}'),
+          row(t.shipping, formatPrice(order.shippingCost)),
           const SizedBox(height: 4),
           Divider(height: 1, thickness: 1, color: Midnight.line),
           const SizedBox(height: 4),
-          row('الإجمالي', formatPrice(order.total), bold: true),
+          row(t.total, formatPrice(order.total), bold: true),
         ],
       ),
     );
