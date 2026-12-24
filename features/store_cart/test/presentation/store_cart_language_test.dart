@@ -63,4 +63,29 @@ void main() {
       expect(find.text(arabic), findsNothing, reason: arabic);
     }
   });
+
+  testWidgets('the checkout speaks the app language', (tester) async {
+    addTearDown(AppMoney.reset);
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() => cubit.loadFor('u1'));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StoreCheckoutScreen(strings: StoreCartStrings.en),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.text('Shipping address'), findsOneWidget);
+    expect(find.text('Payment method'), findsOneWidget);
+    expect(find.text('Checkout'), findsWidgets);
+    for (final arabic in ['عنوان الشحن', 'طريقة الدفع', 'إتمام الشراء']) {
+      expect(find.text(arabic), findsNothing, reason: arabic);
+    }
+  });
 }
