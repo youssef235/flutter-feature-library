@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme_mode_config.dart';
+import '../theme_mode_strings.dart';
 
 /// Pure UI: three options, the callback does the work (rule 12).
 class ThemeModeScreen extends StatelessWidget {
@@ -10,31 +11,42 @@ class ThemeModeScreen extends StatelessWidget {
     super.key,
     required this.mode,
     required this.onSelect,
+    this.strings,
   });
 
   final ValueListenable<AppearanceMode> mode;
   final void Function(AppearanceMode) onSelect;
 
-  static const _labels = {
-    AppearanceMode.light: ('فاتح', Icons.light_mode_outlined),
-    AppearanceMode.dark: ('داكن', Icons.dark_mode_outlined),
-    AppearanceMode.system: ('حسب الجهاز', Icons.phone_android_outlined),
+  /// Null reads the app's own language at build time.
+  final ThemeModeStrings? strings;
+
+  static const _icons = {
+    AppearanceMode.light: Icons.light_mode_outlined,
+    AppearanceMode.dark: Icons.dark_mode_outlined,
+    AppearanceMode.system: Icons.phone_android_outlined,
+  };
+
+  static String _label(AppearanceMode m, ThemeModeStrings s) => switch (m) {
+    AppearanceMode.light => s.light,
+    AppearanceMode.dark => s.dark,
+    AppearanceMode.system => s.system,
   };
 
   @override
   Widget build(BuildContext context) {
+    final s = strings ?? ThemeModeStrings.forAppLanguage;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('المظهر'),
+          title: Text(s.title),
           centerTitle: true,
           // Flutter's own back button names itself «Back» in English, in an
           // app that speaks Arabic. Measured live: the theme page was the one
           // screen whose back control said «Back».
           leading: Navigator.of(context).canPop()
               ? IconButton(
-                  tooltip: 'رجوع',
+                  tooltip: s.back,
                   icon: const Icon(Icons.arrow_back),
                   onPressed: () => Navigator.of(context).maybePop(),
                 )
@@ -56,9 +68,9 @@ class ThemeModeScreen extends StatelessWidget {
                         color: m == current ? Midnight.action : Midnight.line,
                       ),
                     ),
-                    leading: Icon(_labels[m]!.$2, color: Midnight.ink),
+                    leading: Icon(_icons[m], color: Midnight.ink),
                     title: Text(
-                      _labels[m]!.$1,
+                      _label(m, s),
                       style: TextStyle(color: Midnight.ink),
                     ),
                     trailing: m == current
