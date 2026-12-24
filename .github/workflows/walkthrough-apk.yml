@@ -113,8 +113,14 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
             bash tools/walkthrough.sh "$GITHUB_WORKSPACE/steps.txt" "$GITHUB_WORKSPACE/walkthrough"
+            # Then the same walk, as a gate: every clickable control the screen
+            # reports is tapped, and one whose press changes nothing twice is a
+            # dead button and fails this run.
+            python3 tools/dead_button_gate.py --out "$GITHUB_WORKSPACE/dead-buttons" --screens 12 --max-per-screen 8
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: walkthrough-screenshots
-          path: ${{ github.workspace }}/walkthrough/*.png
+          path: |
+            ${{ github.workspace }}/walkthrough/*.png
+            ${{ github.workspace }}/dead-buttons/*.txt
