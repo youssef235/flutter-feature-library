@@ -1,3 +1,5 @@
+import 'package:app_core/app_core.dart';
+
 /// The words the settings screen shows. Passed at mount time (rule 9), so
 /// the screen itself holds no language: the platform and the generated apps
 /// are Arabic products and use [ar] by default; [en] is for a host that
@@ -41,6 +43,12 @@ final class SettingsStrings {
     unavailable: 'الإعدادات مش متاحة دلوقتي.',
     back: 'رجوع',
   );
+
+  /// The words for the app's own language. The owner picks Arabic or English
+  /// per app; the screen follows that choice instead of always answering in
+  /// Arabic while the setting says English.
+  static SettingsStrings get forAppLanguage =>
+      AppMoney.language.isArabic ? ar : en;
 
   static const SettingsStrings en = SettingsStrings(
     title: 'Settings',

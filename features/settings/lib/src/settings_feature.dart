@@ -22,8 +22,9 @@ final class SettingsFeature extends FeatureModule {
   SettingsFeature({
     SettingsRepository? repository,
     this.config = const SettingsConfig(),
-    this.strings = SettingsStrings.ar,
-  }) : _repositoryOverride = repository;
+    SettingsStrings? strings,
+  }) : strings = strings ?? SettingsStrings.forAppLanguage,
+       _repositoryOverride = repository;
 
   static const String settingsRoute = '/settings';
 
