@@ -1560,8 +1560,9 @@ class AppsStore extends ChangeNotifier {
     if (app == null) return;
     // Before the answer: the page is asking, not "no build yet". A page that
     // draws the default first shows the owner a state that was never true.
+    // No notify here: this is called from initState, and notifying mid-build
+    // is an error. The build that follows reads the flag.
     app.buildsLoading = true;
-    notifyListeners();
     try {
       await _refreshBuild(app);
     } finally {

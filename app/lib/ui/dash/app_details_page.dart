@@ -609,22 +609,16 @@ class _BuildChoicesRow extends StatelessWidget {
     // running (or the state is not known yet) it stays visible and says why it
     // is off, so the owner is never left without a way to build and never
     // presses a button that would queue a second build.
-    final label = app.buildsLoading
-        ? 'بنجيب حالة البناء…'
-        : app.building
-        ? 'فيه بناء شغال'
-        : (app.build == null && app.buildUnknown)
-        ? 'مش قادر أجيب حالة البناء'
-        : app.deliverable != null
-        ? 'إعادة البناء'
-        : 'ابدأ البناء';
+    // Off means the row is gone, not greyed: the primary action above already
+    // says why («فيه بناء شغال» / «بنجيب حالة البناء…»), and two copies of the
+    // same sentence read as two problems.
+    if (blocked) return const SizedBox.shrink();
     return Align(
       alignment: AlignmentDirectional.centerStart,
       child: DashPrimaryButton(
         t,
         key: const Key('dash_build_choices'),
-        label: label,
-        enabled: !blocked,
+        label: app.deliverable != null ? 'إعادة البناء' : 'ابدأ البناء',
         onTap: () => showBuildSheet(context, store: store, app: app),
       ),
     );
