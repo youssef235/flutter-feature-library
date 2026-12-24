@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/entities/store_cart.dart';
 import '../../domain/repositories/store_cart_repository.dart';
 import '../../store_cart_events.dart';
+import '../../store_cart_strings.dart';
 
 part 'store_cart_state.dart';
 
@@ -166,7 +167,7 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
         state.copyWith(
           addressLabel: text,
           errorMessage: () =>
-              'العنوان اتحط للأوردر ده، بس مش اتحفظ في قايمة العناوين (${e.message})',
+              StoreCartStrings.forAppLanguage.addressNotSaved(e.message),
         ),
       );
     }
@@ -199,7 +200,11 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
     if (trimmed.isEmpty) {
       // Measured live: tapping تطبيق with nothing typed did nothing at all, so
       // the customer could not tell the button from a broken one.
-      emit(state.copyWith(couponError: () => 'اكتب كود الخصم الأول'));
+      emit(
+        state.copyWith(
+          couponError: () => StoreCartStrings.forAppLanguage.writeCouponFirst,
+        ),
+      );
       return;
     }
     emit(state.copyWith(couponBusy: true, couponError: () => null));
@@ -416,13 +421,17 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
     if (state.addressLabel.trim().isEmpty) {
       emit(
         state.copyWith(
-          errorMessage: () => 'اكتب عنوان الشحن الأول، عشان الأوردر يوصل صح.',
+          errorMessage: () => StoreCartStrings.forAppLanguage.writeAddressFirst,
         ),
       );
       return;
     }
     if (state.cart?.needsCity == true && state.selectedCity == null) {
-      emit(state.copyWith(errorMessage: () => 'اختار مدينة التوصيل الأول.'));
+      emit(
+        state.copyWith(
+          errorMessage: () => StoreCartStrings.forAppLanguage.pickCityFirst,
+        ),
+      );
       return;
     }
     final total = state.cart?.total ?? 0;
@@ -430,7 +439,7 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
       // A tap always answers: an empty cart says so instead of a dead button.
       emit(
         state.copyWith(
-          errorMessage: () => 'السلة فاضية. ضيف منتج الأول وبعدين أكد الطلب.',
+          errorMessage: () => StoreCartStrings.forAppLanguage.emptyCartAddFirst,
         ),
       );
       return;
@@ -472,13 +481,17 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
     if (state.addressLabel.trim().isEmpty) {
       emit(
         state.copyWith(
-          errorMessage: () => 'اكتب عنوان الشحن الأول، عشان الأوردر يوصل صح.',
+          errorMessage: () => StoreCartStrings.forAppLanguage.writeAddressFirst,
         ),
       );
       return;
     }
     if (state.cart?.needsCity == true && state.selectedCity == null) {
-      emit(state.copyWith(errorMessage: () => 'اختار مدينة التوصيل الأول.'));
+      emit(
+        state.copyWith(
+          errorMessage: () => StoreCartStrings.forAppLanguage.pickCityFirst,
+        ),
+      );
       return;
     }
     final userId = state.userId;
@@ -488,8 +501,7 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
       emit(
         state.copyWith(
           checkingOut: false,
-          errorMessage: () =>
-              'مش قادرين نأكد الطلب دلوقتي. اقفل التطبيق وافتحه وجرّب تاني.',
+          errorMessage: () => StoreCartStrings.forAppLanguage.cannotConfirmNow,
         ),
       );
       return;
@@ -514,7 +526,7 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
       emit(
         state.copyWith(
           checkingOut: false,
-          errorMessage: () => 'السيرفر مردّش على الطلب. جرّب تأكيد الطلب تاني.',
+          errorMessage: () => StoreCartStrings.forAppLanguage.serverNoAnswer,
         ),
       );
     }

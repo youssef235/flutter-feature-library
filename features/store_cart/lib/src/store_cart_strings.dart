@@ -70,6 +70,13 @@ final class StoreCartStrings {
     required this.cancel,
     required this.newAddressHint,
     required this.save,
+    required this.addressNotSavedTpl,
+    required this.writeCouponFirst,
+    required this.writeAddressFirst,
+    required this.pickCityFirst,
+    required this.emptyCartAddFirst,
+    required this.cannotConfirmNow,
+    required this.serverNoAnswer,
   });
 
   final String error;
@@ -132,6 +139,15 @@ final class StoreCartStrings {
   final String newAddressHint;
   final String save;
 
+  // The words the cubit says when a tap cannot go through.
+  final String addressNotSavedTpl;
+  final String writeCouponFirst;
+  final String writeAddressFirst;
+  final String pickCityFirst;
+  final String emptyCartAddFirst;
+  final String cannotConfirmNow;
+  final String serverNoAnswer;
+
   /// The strings for the app's own language.
   static StoreCartStrings get forAppLanguage =>
       AppMoney.language.isArabic ? ar : en;
@@ -144,6 +160,7 @@ final class StoreCartStrings {
   String more(String name) => moreTpl.replaceAll('{name}', name);
   String couponCode(String code) => couponCodeTpl.replaceAll('{code}', code);
   String orderNumber(String n) => orderNumberTpl.replaceAll('{n}', n);
+  String addressNotSaved(String e) => addressNotSavedTpl.replaceAll('{e}', e);
   String totalWith(String v) => totalWithTpl.replaceAll('{v}', v);
   String confirmOrderWithTotal(String v) =>
       confirmOrderWithTotalTpl.replaceAll('{v}', v);
@@ -210,6 +227,13 @@ final class StoreCartStrings {
     cancel: 'إلغاء',
     newAddressHint: 'عنوان جديد: الشارع، رقم المبنى، علامة مميزة',
     save: 'حفظ',
+    addressNotSavedTpl: 'العنوان اتحط للأوردر ده، بس مش اتحفظ في قايمة العناوين ({e})',
+    writeCouponFirst: 'اكتب كود الخصم الأول',
+    writeAddressFirst: 'اكتب عنوان الشحن الأول، عشان الأوردر يوصل صح.',
+    pickCityFirst: 'اختار مدينة التوصيل الأول.',
+    emptyCartAddFirst: 'السلة فاضية. ضيف منتج الأول وبعدين أكد الطلب.',
+    cannotConfirmNow: 'مش قادرين نأكد الطلب دلوقتي. اقفل التطبيق وافتحه وجرّب تاني.',
+    serverNoAnswer: 'السيرفر مردّش على الطلب. جرّب تأكيد الطلب تاني.',
   );
 
   static const StoreCartStrings en = StoreCartStrings(
@@ -270,5 +294,12 @@ final class StoreCartStrings {
     cancel: 'Cancel',
     newAddressHint: 'New address: street, building number, a landmark',
     save: 'Save',
+    addressNotSavedTpl: 'The address is on this order but did not join the saved list ({e})',
+    writeCouponFirst: 'Type the coupon code first',
+    writeAddressFirst: 'Type the shipping address first so the order arrives.',
+    pickCityFirst: 'Pick the delivery city first.',
+    emptyCartAddFirst: 'The cart is empty. Add a product first, then confirm the order.',
+    cannotConfirmNow: 'We cannot confirm the order now. Close the app, open it, and try again.',
+    serverNoAnswer: 'The server did not answer the order. Try confirming again.',
   );
 }
