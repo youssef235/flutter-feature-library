@@ -8,7 +8,7 @@ import 'package:feature_notifications/feature_notifications.dart';
 import 'package:feature_profile/feature_profile.dart';
 import 'package:feature_cart/feature_cart.dart';
 import 'package:feature_prescription/feature_prescription.dart';
-import '../../prescription_picker.dart';
+import '../prescription_picker.dart';
 import 'package:feature_store_orders/feature_store_orders.dart';
 import 'package:feature_catalog/feature_catalog.dart';
 

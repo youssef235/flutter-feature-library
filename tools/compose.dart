@@ -527,7 +527,7 @@ String renderHostHooks(List<String> ids) {
   }
   if (rx) {
     b.writeln("import 'package:feature_prescription/feature_prescription.dart';");
-    b.writeln("import '../../prescription_picker.dart';");
+    b.writeln("import '../prescription_picker.dart';");
   }
   if (storeRx) {
     b.writeln("import 'package:feature_store_orders/feature_store_orders.dart';");
