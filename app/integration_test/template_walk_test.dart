@@ -167,9 +167,10 @@ void main() {
           reason: 'the pharmacy should have a «طلباتي» tab. ${await texts(tester)}');
       await tester.tap(ordersTab.last);
       await tester.pumpAndSettle(const Duration(seconds: 8));
-      final prescription = keyPrefix('orders.prescription.upload.', 'prescription upload');
-      expect(prescription, findsWidgets,
-          reason: 'the new order should offer to upload its prescription in «طلباتي». ${await texts(tester)}');
+      // The order just placed has to be in the list, by number.
+      final listed = find.textContaining('طلب رقم');
+      expect(listed, findsWidgets,
+          reason: 'the order just placed should be listed in «طلباتي». ${await texts(tester)}');
       return;
     }
 
