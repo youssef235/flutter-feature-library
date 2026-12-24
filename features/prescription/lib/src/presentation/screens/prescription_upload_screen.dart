@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/repositories/prescription_repository.dart';
 import '../cubit/prescription_cubit.dart';
+import '../../prescription_strings.dart';
 
 /// One image the customer picked, already read into bytes: the feature never
 /// touches a file path or a URL.
@@ -34,7 +35,11 @@ class PrescriptionUploadScreen extends StatelessWidget {
     required this.number,
     required this.pick,
     this.alreadySent = false,
+    this.strings,
   });
+
+  /// Null reads the app's own language at build time.
+  final PrescriptionStrings? strings;
 
   final PrescriptionRepository repository;
   final String userId;
@@ -56,15 +61,24 @@ class PrescriptionUploadScreen extends StatelessWidget {
           // Ask the route itself: the flag on the order is not set, so the
           // screen used to open on the invitation even after a photo went.
           ..loadSent(),
-    child: _PrescriptionUploadBody(number: number, pick: pick),
+    child: _PrescriptionUploadBody(
+      number: number,
+      pick: pick,
+      s: strings ?? PrescriptionStrings.forAppLanguage,
+    ),
   );
 }
 
 class _PrescriptionUploadBody extends StatelessWidget {
-  const _PrescriptionUploadBody({required this.number, required this.pick});
+  const _PrescriptionUploadBody({
+    required this.number,
+    required this.pick,
+    required this.s,
+  });
 
   final String number;
   final PrescriptionPicker pick;
+  final PrescriptionStrings s;
 
   @override
   Widget build(BuildContext context) {
@@ -81,13 +95,12 @@ class _PrescriptionUploadBody extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'صورة الروشتة',
+                  s.uploadTitle,
                   style: MidnightType.section.copyWith(color: Midnight.ink),
                 ),
                 const SizedBox(height: MidnightSpace.x2),
                 Text(
-                  'ارفع صورة واضحة للروشتة على الطلب $number، '
-                  'والصيدلي هيشوفها ويجهّز الطلب.',
+                  s.uploadBody(number),
                   style: t.copyWith(color: Midnight.muted, height: 1.7),
                 ),
                 const SizedBox(height: MidnightSpace.x4),
@@ -103,7 +116,7 @@ class _PrescriptionUploadBody extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'الروشتة وصلت للصيدلي.',
+                          s.sent,
                           style: t.copyWith(color: Midnight.ink),
                         ),
                       ),
@@ -137,9 +150,7 @@ class _PrescriptionUploadBody extends StatelessWidget {
                     },
                     icon: const Icon(Icons.upload_file, size: 18),
                     label: Text(
-                      state.hasPrescription
-                          ? 'ارفع صورة تانية'
-                          : 'ارفع صورة الروشتة',
+                      state.hasPrescription ? s.uploadAgain : s.uploadPhoto,
                     ),
                   ),
               ],

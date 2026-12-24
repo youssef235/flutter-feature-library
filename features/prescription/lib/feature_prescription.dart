@@ -9,5 +9,6 @@ export 'src/domain/entities/prescription.dart';
 export 'src/domain/repositories/prescription_repository.dart';
 export 'src/presentation/cubit/prescription_cubit.dart';
 export 'src/prescription_feature.dart';
+export 'src/prescription_strings.dart';
 export 'src/presentation/screens/prescription_upload_screen.dart';
 export 'src/presentation/widgets/prescription_entry_card.dart';
