@@ -5,25 +5,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/support_message.dart';
 import '../../support_config.dart';
 import '../cubit/support_cubit.dart';
-
-/// Western digits -> Arabic-Indic, matching the design's numbers.
-String _arabicDigits(String value) {
-  const digits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-  return value.split('').map((c) {
-    final i = '0123456789'.indexOf(c);
-    return i < 0 ? c : digits[i];
-  }).join();
-}
-
-/// ٧:٠٢ م style clock, like the design's bubble timestamps.
-String _arabicTime(DateTime at) {
-  final hour12 = at.hour % 12 == 0 ? 12 : at.hour % 12;
-  final minute = at.minute.toString().padLeft(2, '0');
-  final suffix = at.hour < 12 ? 'ص' : 'م';
-  return '${_arabicDigits('$hour12:$minute')} $suffix';
-}
+import '../../support_strings.dart';
 
 /// The design's quick-reply chips (ro4).
+/// The design's quick-reply chips, as a message stores them.
+///
+/// The chip on screen reads `SupportStrings.quickReply`, which maps each stored
+/// word to the app's own language.
 const quickReplies = ['وين طلبي؟', 'مشكلة في الدفع', 'تعديل الطلب', 'إلغاء'];
 
 /// The store support chat screen (design store/so3): the ريهام header
@@ -31,7 +19,15 @@ const quickReplies = ['وين طلبي؟', 'مشكلة في الدفع', 'تعد
 /// timestamps, quick replies, and a composer. Arabic-first RTL, pure UI
 /// (rule 12).
 class SupportScreen extends StatefulWidget {
-  const SupportScreen({super.key, required this.config, this.nameOf});
+  const SupportScreen({
+    super.key,
+    required this.config,
+    this.nameOf,
+    this.strings,
+  });
+
+  /// Null reads the app's own language at build time.
+  final SupportStrings? strings;
 
   final SupportConfig config;
 
@@ -47,6 +43,8 @@ class SupportScreen extends StatefulWidget {
 class _SupportScreenState extends State<SupportScreen> {
   final TextEditingController _composer = TextEditingController();
 
+  SupportStrings get _s => widget.strings ?? SupportStrings.forAppLanguage;
+
   @override
   void dispose() {
     _composer.dispose();
@@ -60,7 +58,7 @@ class _SupportScreenState extends State<SupportScreen> {
     if (_composer.text.trim().isEmpty) {
       ScaffoldMessenger.maybeOf(
         context,
-      )?.showSnackBar(const SnackBar(content: Text('اكتب رسالتك الأول')));
+      )?.showSnackBar(SnackBar(content: Text(_s.emptyMessage)));
       return;
     }
     _send(_composer.text);
@@ -79,7 +77,7 @@ class _SupportScreenState extends State<SupportScreen> {
       child: Column(
         children: [
           const SizedBox(height: 12),
-          _AgentHeader(nameOf: widget.nameOf),
+          _AgentHeader(nameOf: widget.nameOf, s: _s),
           Expanded(
             child: BlocBuilder<SupportCubit, SupportState>(
               builder: (context, state) {
@@ -90,7 +88,7 @@ class _SupportScreenState extends State<SupportScreen> {
                 if (state.status == SupportStatus.failure &&
                     state.messages.isEmpty) {
                   return ErrorRetry(
-                    message: state.errorMessage ?? 'حصل خطأ',
+                    message: state.errorMessage ?? _s.error,
                     onRetry: context.read<SupportCubit>().retry,
                   );
                 }
@@ -104,12 +102,13 @@ class _SupportScreenState extends State<SupportScreen> {
                       child: Padding(
                         padding: EdgeInsets.symmetric(vertical: 6),
                         child: Text(
-                          'اليوم',
+                          _s.today,
                           style: TextStyle(fontSize: 11, color: Midnight.muted),
                         ),
                       ),
                     ),
-                    for (final m in state.messages) _MessageBubble(message: m),
+                    for (final m in state.messages)
+                      _MessageBubble(message: m, s: _s),
                   ],
                 );
               },
@@ -124,7 +123,7 @@ class _SupportScreenState extends State<SupportScreen> {
                 itemCount: quickReplies.length,
                 separatorBuilder: (_, __) => const SizedBox(width: 6),
                 itemBuilder: (context, i) => GestureDetector(
-                  onTap: () => _send(quickReplies[i]),
+                  onTap: () => _send(_s.quickReply(quickReplies[i])),
                   child: Container(
                     alignment: Alignment.center,
                     padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -136,7 +135,7 @@ class _SupportScreenState extends State<SupportScreen> {
                       ),
                     ),
                     child: Text(
-                      quickReplies[i],
+                      _s.quickReply(quickReplies[i]),
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
@@ -158,7 +157,7 @@ class _SupportScreenState extends State<SupportScreen> {
                     onSubmitted: _send,
                     style: TextStyle(fontSize: 12, color: Midnight.ink),
                     decoration: InputDecoration(
-                      hintText: 'اكتب رسالتك...',
+                      hintText: _s.hint,
                       hintStyle: TextStyle(fontSize: 12, color: Midnight.muted),
                       filled: true,
                       fillColor: Midnight.glass,
@@ -181,7 +180,7 @@ class _SupportScreenState extends State<SupportScreen> {
                 // Measured on the live restaurant template's support chat:
                 // the send square reached the tree as a bare «button».
                 Semantics(
-                  label: 'إرسال',
+                  label: _s.send,
                   button: true,
                   onTap: _sendFromComposer,
                   excludeSemantics: true,
@@ -210,16 +209,14 @@ class _SupportScreenState extends State<SupportScreen> {
 /// The agent header (ro4): دعم مطعم الشرق, and the
 /// presence line متصل الآن — بيرد خلال دقيقة.
 class _AgentHeader extends StatelessWidget {
-  const _AgentHeader({this.nameOf});
+  const _AgentHeader({this.nameOf, required this.s});
 
   final String Function()? nameOf;
+  final SupportStrings s;
 
   /// «دعم <the business>», or «الدعم» when the host has no name yet: the
   /// header never guesses a business name.
-  String get _title {
-    final name = (nameOf?.call() ?? '').trim();
-    return name.isEmpty ? 'الدعم' : 'دعم $name';
-  }
+  String get _title => s.supportName(nameOf?.call() ?? '');
 
   @override
   Widget build(BuildContext context) {
@@ -267,7 +264,7 @@ class _AgentHeader extends StatelessWidget {
                       const SizedBox(width: 5),
                       Flexible(
                         child: Text(
-                          'متصل الآن — بيرد خلال دقيقة',
+                          s.presence,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(fontSize: 11, color: Midnight.muted),
@@ -288,9 +285,10 @@ class _AgentHeader extends StatelessWidget {
 /// One chat bubble (ro4): agent bubbles hug the start edge, user
 /// bubbles hug the end edge on the amber gradient.
 class _MessageBubble extends StatelessWidget {
-  const _MessageBubble({required this.message});
+  const _MessageBubble({required this.message, required this.s});
 
   final SupportMessage message;
+  final SupportStrings s;
 
   @override
   Widget build(BuildContext context) {
@@ -332,7 +330,7 @@ class _MessageBubble extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            isUser ? '${_arabicTime(message.at)} ✓✓' : _arabicTime(message.at),
+            isUser ? '${s.clock(message.at)} ✓✓' : s.clock(message.at),
             style: TextStyle(fontSize: 11, color: Midnight.muted),
           ),
         ],
