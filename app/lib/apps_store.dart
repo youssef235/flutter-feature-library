@@ -2099,6 +2099,13 @@ String friendlyApiMessage(Object e) {
         'خلص عدد مرات البناء المتاح الشهر ده. بيتجدد أول الشهر الجاي.',
     'ENGINE_REQUIRED': 'الطلب محتاج يحدد محرك البناء. حدّث الصفحة وجرّب تاني.',
     'BUILD_ALREADY_RUNNING': 'في بناء شغال دلوقتي لهذا التطبيق. بنتابعه.',
+    // The server names the pair in its own ids ("store_orders needs
+    // store_cart"); the owner never sees those words, so the refusal points
+    // him at the screen that fixes it instead.
+    'FEATURE_DEPENDENCY_MISSING':
+        'في مميزات مختارة محتاجة مميزات تانية. افتح «تعديل المكوّنات» وضيف الناقص، وبعدها ابني.',
+    'FEATURE_NOT_ENABLED':
+        'الميزة دي مش مفعّلة في التطبيق ده. فعّلها من «تعديل المكوّنات» الأول.',
     'CLOUD_BUILD_BUSY':
         'فيه بناء شغال بالفعل على حسابك. استنى يخلص وبعدها ابدأ البناء.',
     'APP_NOT_FOUND': 'التطبيق ده مش موجود. يمكن اتحذف. حدّث الصفحة.',

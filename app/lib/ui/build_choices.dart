@@ -60,22 +60,23 @@ const kBuildChoices = <BuildChoice>[
 
 /// Starts [choice] on [app] and says what happened. One place, so a build
 /// started from any screen asks the server for the same thing.
-Future<bool> startBuildChoice(
+/// Null when the build started; the refusal's own words when it did not.
+///
+/// The answer is returned rather than shown: the sheet covers the bottom of
+/// the screen, so a snackbar raised from inside it was drawn behind the sheet
+/// and the owner saw a button that did nothing (24 Dec 2026, refused for a
+/// missing feature). The caller shows it where the eye already is.
+Future<String?> startBuildChoice(
   BuildContext context, {
   required AppsStore store,
   required AppProject app,
   required BuildChoice choice,
 }) async {
-  final messenger = ScaffoldMessenger.maybeOf(context);
   try {
     await store.startBuild(app.id, abi: choice.abi, target: choice.target);
-    messenger?.showSnackBar(
-      SnackBar(content: Text('بدأ بناء ${choice.label}. المراحل هتظهر هنا.')),
-    );
-    return true;
+    return null;
   } on AppsFailure catch (e) {
-    messenger?.showSnackBar(SnackBar(content: Text(e.message)));
-    return false;
+    return e.message;
   }
 }
 
@@ -111,17 +112,25 @@ class _BuildSheetState extends State<_BuildSheet> {
       widget.initial ?? kBuildChoices.firstWhere((c) => !c.advanced);
   bool _busy = false;
 
+  String? _error;
+
   Future<void> _start() async {
-    setState(() => _busy = true);
-    final started = await startBuildChoice(
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final refused = await startBuildChoice(
       context,
       store: widget.store,
       app: widget.app,
       choice: _choice,
     );
     if (!mounted) return;
-    setState(() => _busy = false);
-    if (started) Navigator.of(context).pop();
+    setState(() {
+      _busy = false;
+      _error = refused;
+    });
+    if (refused == null) Navigator.of(context).pop();
   }
 
   Widget _choiceRow(BuildChoice c, ColorScheme scheme) => InkWell(
@@ -211,6 +220,23 @@ class _BuildSheetState extends State<_BuildSheet> {
                   ],
                 ),
               ),
+              // A refusal is shown where the press happened, in the sheet the
+              // owner is looking at, and it stays until he acts on it.
+              if (_error != null) ...[
+                const SizedBox(height: 12),
+                Container(
+                  key: const Key('build_sheet_error'),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: scheme.errorContainer,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    _error!,
+                    style: TextStyle(fontSize: 13, color: scheme.onErrorContainer),
+                  ),
+                ),
+              ],
               const SizedBox(height: 12),
               FilledButton(
                 key: const Key('build_sheet_start'),
