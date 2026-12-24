@@ -64,5 +64,87 @@ void main() {
         flow == 'pharmacy' ? find.textContaining('طلباتي') : find.textContaining('مواعيدي');
     expect(home, findsWidgets,
         reason: 'after sign-in the $flow app should show its own tabs');
+
+    if (flow != 'clinic') return;
+
+    // ---- home -> venue -> service -> time -> confirm -> my bookings ----
+    // Each hop is found by a key the app itself carries, so a failure names the
+    // screen it stopped on instead of a pixel.
+
+    Finder keyPrefix(String prefix, String what) => find.byWidgetPredicate(
+          (w) =>
+              w.key is ValueKey<String> &&
+              (w.key as ValueKey<String>).value.startsWith(prefix),
+          description: what,
+        );
+
+    Future<void> tapFirst(String prefix, String what) async {
+      final target = keyPrefix(prefix, what);
+      expect(target, findsWidgets, reason: 'no $what on screen. ${await texts(tester)}');
+      await tester.tap(target.first);
+      await tester.pumpAndSettle(const Duration(seconds: 6));
+    }
+
+    await tapFirst('venue_card_', 'venue on the home screen');
+    await tapFirst('venue_service_', 'service on the venue screen');
+
+    final chooseTime = find.text('اختار الموعد');
+    expect(chooseTime, findsOneWidget,
+        reason: 'the service screen should offer «اختار الموعد». ${await texts(tester)}');
+    await tester.tap(chooseTime);
+    await tester.pumpAndSettle(const Duration(seconds: 6));
+
+    // A day the clinic is closed shows no times, so try the days in order and
+    // take the first one that has a free time.
+    final days = keyPrefix('booking_flow.day.', 'day on the times screen');
+    expect(days, findsWidgets,
+        reason: 'no day to pick. ${await texts(tester)}');
+    var slots = keyPrefix('booking_flow.slot.', 'time');
+    for (var i = 0; i < days.evaluate().length; i++) {
+      await tester.tap(days.at(i));
+      await tester.pumpAndSettle(const Duration(seconds: 3));
+      slots = keyPrefix('booking_flow.slot.', 'time');
+      if (slots.evaluate().isNotEmpty) break;
+    }
+    expect(slots, findsWidgets,
+        reason: 'no day had a free time to book. ${await texts(tester)}');
+    await tester.tap(slots.first);
+    await tester.pumpAndSettle(const Duration(seconds: 3));
+
+    final confirmSlot = find.text('تأكيد الموعد');
+    expect(confirmSlot, findsOneWidget,
+        reason: 'the times screen should offer «تأكيد الموعد». ${await texts(tester)}');
+    await tester.tap(confirmSlot);
+    await tester.pumpAndSettle(const Duration(seconds: 6));
+
+    final confirmBooking = find.textContaining('أكّد الحجز');
+    expect(confirmBooking, findsOneWidget,
+        reason: 'the confirm screen should offer «أكّد الحجز». ${await texts(tester)}');
+    await tester.tap(confirmBooking);
+    await tester.pumpAndSettle(const Duration(seconds: 12));
+
+    expect(find.textContaining('تم تأكيد الحجز'), findsWidgets,
+        reason: 'the app should confirm the booking. ${await texts(tester)}');
+
+    // Back to the app's own tabs, then the booking has to be in «مواعيدي».
+    await tester.tap(find.text('تمام').last);
+    await tester.pumpAndSettle(const Duration(seconds: 6));
+    await tester.tap(find.text('مواعيدي').last);
+    await tester.pumpAndSettle(const Duration(seconds: 8));
+
+    final booked = keyPrefix('bookings.card.tile.', 'booking card');
+    expect(booked, findsWidgets,
+        reason: 'the booking just made should be listed in «مواعيدي». ${await texts(tester)}');
   });
+}
+
+/// Every word on screen, so a failed run says what the person would have seen.
+Future<String> texts(WidgetTester tester) async {
+  await tester.pump();
+  final shown = tester
+      .widgetList<Text>(find.byType(Text))
+      .map((t) => t.data ?? '')
+      .where((s) => s.trim().isNotEmpty)
+      .toList();
+  return 'The screen says: $shown';
 }

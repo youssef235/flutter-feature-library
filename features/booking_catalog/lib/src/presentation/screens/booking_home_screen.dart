@@ -200,6 +200,10 @@ class BookingHomeScreen extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 9),
                       child: GestureDetector(
+                        // Keyed so a walk can open a venue without knowing its
+                        // name: the names are the owner's data, the key is the
+                        // server's id.
+                        key: Key('venue_card_${v.id}'),
                         onTap: () => openBookingVenue(context, v.id),
                         child: _VenueRow(venue: v),
                       ),

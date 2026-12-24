@@ -444,6 +444,9 @@ class _SlotTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final booked = !slot.available;
     return GestureDetector(
+      // The time is the server's own label, so a walk can name the slot it
+      // pressed instead of guessing an index.
+      key: Key('booking_flow.slot.${slot.timeLabel}'),
       onTap: booked ? null : onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
