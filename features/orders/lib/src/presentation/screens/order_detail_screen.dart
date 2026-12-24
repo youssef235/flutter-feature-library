@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/order.dart';
+import '../../orders_strings.dart';
 import '../cubit/orders_cubit.dart';
 import '../cubit/orders_state.dart';
 import '../widgets/checkout_sections.dart';
@@ -22,7 +23,11 @@ class OrderDetailScreen extends StatelessWidget {
     required this.onTrack,
     this.onReorder,
     this.onHelp,
+    this.strings,
   });
+
+  /// Null reads the app's own language at build time.
+  final OrdersStrings? strings;
 
   /// Host navigation to the tracking screen for an ongoing order.
   final VoidCallback onTrack;
@@ -82,6 +87,7 @@ class OrderDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = strings ?? OrdersStrings.forAppLanguage;
     return BlocBuilder<OrdersCubit, OrdersState>(
       builder: (context, state) {
         final order = state.selected;
@@ -89,7 +95,7 @@ class OrderDetailScreen extends StatelessWidget {
         if (order == null) {
           body = Center(
             child: Text(
-              'اختار طلب من السجل',
+              s.pickOrder,
               style: MidnightType.body.copyWith(color: Midnight.muted),
             ),
           );
@@ -100,7 +106,7 @@ class OrderDetailScreen extends StatelessWidget {
               Row(
                 children: [
                   Text(
-                    'طلب',
+                    s.orderWord,
                     style: MidnightType.label.copyWith(color: Midnight.muted),
                   ),
                   const SizedBox(width: 6),
@@ -127,7 +133,7 @@ class OrderDetailScreen extends StatelessWidget {
                 style: MidnightType.body.copyWith(color: Midnight.muted),
               ),
               const SizedBox(height: 18),
-              OrdersHeading('الأصناف (${ordersDigits('${order.itemCount}')})'),
+              OrdersHeading(s.itemsHeading(ordersDigits('${order.itemCount}'))),
               Column(
                 children: [
                   for (final line in order.lines)
@@ -141,42 +147,42 @@ class OrderDetailScreen extends StatelessWidget {
                       child: Row(
                         children: [
                           Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  line.label,
+                                  style: MidnightType.bodyStrong.copyWith(
+                                    color: Midnight.ink,
+                                  ),
+                                ),
+                                if (line.customization != null)
                                   Text(
-                                    line.label,
-                                    style: MidnightType.bodyStrong.copyWith(
-                                      color: Midnight.ink,
+                                    line.customization!,
+                                    style: MidnightType.label.copyWith(
+                                      color: Midnight.muted,
                                     ),
                                   ),
-                                  if (line.customization != null)
-                                    Text(
-                                      line.customization!,
-                                      style: MidnightType.label.copyWith(
-                                        color: Midnight.muted,
-                                      ),
-                                    ),
-                                ],
-                              ),
+                              ],
                             ),
-                            Text(
-                              ordersPrice(line.lineTotal),
-                              style: MidnightType.bodyStrong.copyWith(
-                                color: Midnight.ink,
-                                fontFeatures: MidnightType.tabular,
-                              ),
+                          ),
+                          Text(
+                            ordersPrice(line.lineTotal),
+                            style: MidnightType.bodyStrong.copyWith(
+                              color: Midnight.ink,
+                              fontFeatures: MidnightType.tabular,
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
+                    ),
                 ],
               ),
               const SizedBox(height: 16),
               OrderTotalsCard(order: order),
               const SizedBox(height: 14),
-              _fact('العنوان', order.addressLabel),
-              _fact('الدفع', order.paymentLabel),
+              _fact(s.addressFact, order.addressLabel),
+              _fact(s.paymentFact, order.paymentLabel),
               // Only the gateway's own paid step makes an order paid; a
               // delivered order on cash on delivery says nothing here.
               if (order.steps.any(
@@ -184,13 +190,13 @@ class OrderDetailScreen extends StatelessWidget {
                     s.label == paidOnlineStep &&
                     s.state == TrackingStepState.done,
               ))
-                _fact('حالة الدفع', 'تم الدفع بنجاح'),
-              if (order.notes != null) _fact('ملاحظات', order.notes!),
+                _fact(s.paymentStatusFact, s.paidOk),
+              if (order.notes != null) _fact(s.notesFact, order.notes!),
               const SizedBox(height: 16),
               if (order.status.isOngoing) ...[
                 _bar(
                   key: const Key('orders.track'),
-                  label: 'تتبع الطلب',
+                  label: s.trackOrder,
                   filled: true,
                   onTap: onTrack,
                 ),
@@ -204,7 +210,7 @@ class OrderDetailScreen extends StatelessWidget {
                         padding: const EdgeInsetsDirectional.only(end: 10),
                         child: _bar(
                           key: const Key('orders.reorder'),
-                          label: 'إعادة الطلب',
+                          label: s.reorder,
                           onTap: () => onReorder!(order),
                         ),
                       ),
@@ -213,7 +219,7 @@ class OrderDetailScreen extends StatelessWidget {
                     Expanded(
                       child: _bar(
                         key: const Key('orders.help'),
-                        label: 'مساعدة',
+                        label: s.help,
                         onTap: () => onHelp!(order),
                       ),
                     ),
@@ -226,7 +232,7 @@ class OrderDetailScreen extends StatelessWidget {
           tint: MidnightTint.app,
           child: Column(
             children: [
-              const MidnightAppBar(title: 'تفاصيل الطلب'),
+              MidnightAppBar(title: s.orderDetailTitle),
               Expanded(child: body),
             ],
           ),

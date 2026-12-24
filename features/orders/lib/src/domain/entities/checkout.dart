@@ -1,16 +1,33 @@
+import '../../orders_strings.dart';
+
 import 'order.dart';
 
 /// Delivery speed options from the design (r6). They set the window only:
 /// the delivery price is the chosen city's price, never the speed's.
 enum DeliverySpeed {
-  fast('سريع', 'من ٢٥ لـ ٣٥ دقيقة'),
-  normal('عادي', 'من ٤٥ لـ ٦٠ دقيقة'),
-  pickup('استلام من الفرع', '١٥ دقيقة');
+  fast,
+  normal,
+  pickup;
 
-  const DeliverySpeed(this.label, this.timeLabel);
+  /// The speed's name, in the app's own language.
+  String get label {
+    final t = OrdersStrings.forAppLanguage;
+    return switch (this) {
+      DeliverySpeed.fast => t.speedFast,
+      DeliverySpeed.normal => t.speedNormal,
+      DeliverySpeed.pickup => t.speedPickup,
+    };
+  }
 
-  final String label;
-  final String timeLabel;
+  /// The window it promises, in the app's own language.
+  String get timeLabel {
+    final t = OrdersStrings.forAppLanguage;
+    return switch (this) {
+      DeliverySpeed.fast => t.speedFastEta,
+      DeliverySpeed.normal => t.speedNormalEta,
+      DeliverySpeed.pickup => t.speedPickupEta,
+    };
+  }
 }
 
 /// The cart snapshot the host hands the orders feature when checkout
@@ -45,14 +62,19 @@ final class CheckoutDraft {
   const CheckoutDraft({
     required this.cart,
     this.speed = DeliverySpeed.fast,
-    this.paymentLabel = defaultPaymentLabel,
+    String? paymentLabel,
     this.addressLabel,
     this.notes = '',
-  });
+  }) : _paymentLabel = paymentLabel;
 
   final CheckoutCart cart;
   final DeliverySpeed speed;
-  final String paymentLabel;
+
+  /// Null reads the app's own default at build time.
+  final String? _paymentLabel;
+
+  String get paymentLabel =>
+      _paymentLabel ?? OrdersStrings.forAppLanguage.paymentCash;
 
   /// The user's delivery address, supplied by the host from the addresses
   /// feature. Null until the user has one: checkout cannot be confirmed.
@@ -60,7 +82,8 @@ final class CheckoutDraft {
   final String notes;
 
   /// Cash on delivery is the only payment method until a provider exists.
-  static const String defaultPaymentLabel = 'الدفع عند الاستلام';
+  static String get defaultPaymentLabel =>
+      OrdersStrings.forAppLanguage.cashOnDelivery;
 
   /// Pickup needs no address: the customer collects the order themselves.
   bool get canConfirm =>
@@ -71,7 +94,8 @@ final class CheckoutDraft {
   double get deliveryFee =>
       speed == DeliverySpeed.pickup ? 0 : cart.deliveryFee;
 
-  double get total => cart.subtotal - cart.discount + deliveryFee + cart.serviceFee;
+  double get total =>
+      cart.subtotal - cart.discount + deliveryFee + cart.serviceFee;
 
   CheckoutDraft copyWith({DeliverySpeed? speed, String? notes}) =>
       CheckoutDraft(

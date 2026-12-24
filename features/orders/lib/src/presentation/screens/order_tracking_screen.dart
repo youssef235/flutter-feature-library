@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/order.dart';
+import '../../orders_strings.dart';
 import '../cubit/orders_cubit.dart';
 import '../cubit/orders_state.dart';
 import '../widgets/orders_format.dart';
@@ -12,13 +13,22 @@ import '../widgets/orders_format.dart';
 /// square marking the current step. Arabic-first RTL, pure UI (rule 12).
 /// The host may wire [onCall] / [onChat] (rule 11).
 class OrderTrackingScreen extends StatelessWidget {
-  const OrderTrackingScreen({super.key, this.onCall, this.onChat});
+  const OrderTrackingScreen({
+    super.key,
+    this.onCall,
+    this.onChat,
+    this.strings,
+  });
+
+  /// Null reads the app's own language at build time.
+  final OrdersStrings? strings;
 
   final VoidCallback? onCall;
   final VoidCallback? onChat;
 
   @override
   Widget build(BuildContext context) {
+    final s = strings ?? OrdersStrings.forAppLanguage;
     return MidnightScaffold(
       tint: MidnightTint.app,
       child: BlocBuilder<OrdersCubit, OrdersState>(
@@ -27,12 +37,12 @@ class OrderTrackingScreen extends StatelessWidget {
           if (order == null) {
             return Center(
               child: Text(
-                'اختار طلب من السجل',
+                s.pickOrder,
                 style: MidnightType.body.copyWith(color: Midnight.muted),
               ),
             );
           }
-          return _Body(order: order, onCall: onCall, onChat: onChat);
+          return _Body(order: order, onCall: onCall, onChat: onChat, s: s);
         },
       ),
     );
@@ -40,7 +50,10 @@ class OrderTrackingScreen extends StatelessWidget {
 }
 
 class _Body extends StatelessWidget {
-  const _Body({required this.order, this.onCall, this.onChat});
+  const _Body({required this.order, this.onCall, this.onChat, this.s});
+
+  /// Null reads the app's own language.
+  final OrdersStrings? s;
 
   final Order order;
   final VoidCallback? onCall;
@@ -79,6 +92,7 @@ class _Body extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = s ?? OrdersStrings.forAppLanguage;
     final courier = order.courier;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
@@ -86,7 +100,7 @@ class _Body extends StatelessWidget {
         Row(
           children: [
             Text(
-              'تتبع الطلب',
+              t.trackOrder,
               style: MidnightType.label.copyWith(color: Midnight.muted),
             ),
             const Spacer(),
@@ -104,7 +118,7 @@ class _Body extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Text(
-          order.isPickup ? 'طلبك جاهز للاستلام من الفرع' : 'الطيار في الطريق إليك',
+          order.isPickup ? t.readyPickupBranch : t.courierOnWay,
           style: MidnightType.displayXl.copyWith(color: Midnight.ink),
         ),
         const SizedBox(height: 18),
@@ -137,10 +151,10 @@ class _Body extends StatelessWidget {
                   ),
                 ),
                 if (onChat != null)
-                  _action('راسل', onChat, const Key('orders.chat')),
+                  _action(t.chat, onChat, const Key('orders.chat')),
                 if (onCall != null) ...[
                   const SizedBox(width: 20),
-                  _action('اتصل', onCall, const Key('orders.call')),
+                  _action(t.call, onCall, const Key('orders.call')),
                 ],
               ],
             ),
@@ -151,7 +165,7 @@ class _Body extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 14),
             child: Text(
-              'مفيش تتبع متاح للطلب ده',
+              t.noTracking,
               style: MidnightType.body.copyWith(color: Midnight.muted),
             ),
           )

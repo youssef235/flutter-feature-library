@@ -2,6 +2,7 @@
 /// (design restaurant/r6-checkout, r9-confirm, r12-orders).
 library;
 
+export 'src/orders_strings.dart';
 export 'src/orders_config.dart';
 export 'src/orders_events.dart';
 export 'src/orders_feature.dart';

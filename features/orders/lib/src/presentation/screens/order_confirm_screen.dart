@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../orders_strings.dart';
 import '../cubit/orders_cubit.dart';
 import '../cubit/orders_state.dart';
 import '../widgets/orders_format.dart';
@@ -11,7 +12,15 @@ import '../widgets/orders_format.dart';
 /// and one filled action. Arabic-first RTL, pure UI (rule 12). The host
 /// wires [onTrack] (rule 11).
 class OrderConfirmScreen extends StatelessWidget {
-  const OrderConfirmScreen({super.key, required this.onBackHome, this.onTrack});
+  const OrderConfirmScreen({
+    super.key,
+    required this.onBackHome,
+    this.onTrack,
+    this.strings,
+  });
+
+  /// Null reads the app's own language at build time.
+  final OrdersStrings? strings;
 
   /// Host navigation back to the app's home.
   final VoidCallback onBackHome;
@@ -49,10 +58,7 @@ class OrderConfirmScreen extends StatelessWidget {
           style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
         ),
         const SizedBox(height: 4),
-        Text(
-          label,
-          style: MidnightType.label.copyWith(color: Midnight.muted),
-        ),
+        Text(label, style: MidnightType.label.copyWith(color: Midnight.muted)),
       ],
     ),
   );
@@ -88,6 +94,7 @@ class OrderConfirmScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = strings ?? OrdersStrings.forAppLanguage;
     return BlocBuilder<OrdersCubit, OrdersState>(
       builder: (context, state) {
         final order = state.lastPlaced;
@@ -95,7 +102,7 @@ class OrderConfirmScreen extends StatelessWidget {
           return MidnightScaffold(
             child: Center(
               child: Text(
-                'مفيش طلب حديث',
+                s.noRecentOrder,
                 style: MidnightType.body.copyWith(color: Midnight.muted),
               ),
             ),
@@ -116,7 +123,7 @@ class OrderConfirmScreen extends StatelessWidget {
                       height: 48,
                       child: Center(
                         child: Text(
-                          'تتبع الطلب مباشرة',
+                          s.trackNow,
                           style: MidnightType.bodyStrong.copyWith(
                             color: Midnight.bg,
                           ),
@@ -132,10 +139,8 @@ class OrderConfirmScreen extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.only(top: 16),
                   child: Text(
-                    'العودة للرئيسية',
-                    style: MidnightType.body.copyWith(
-                      color: Midnight.muted,
-                    ),
+                    s.backHome,
+                    style: MidnightType.body.copyWith(color: Midnight.muted),
                   ),
                 ),
               ),
@@ -158,23 +163,19 @@ class OrderConfirmScreen extends StatelessWidget {
                   Expanded(
                     child: Text(
                       order.restaurantName,
-                      style: MidnightType.label.copyWith(
-                        color: Midnight.muted,
-                      ),
+                      style: MidnightType.label.copyWith(color: Midnight.muted),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 10),
               Text(
-                'تم استلام طلبك!',
+                s.orderReceived,
                 style: MidnightType.displayXl.copyWith(color: Midnight.ink),
               ),
               const SizedBox(height: 10),
               Text(
-                order.isPickup
-                    ? 'أكّد المطعم طلبك وبدأ التحضير.\nهنبعتلك إشعار أول ما طلبك يبقى جاهز للاستلام.'
-                    : 'أكّد المطعم طلبك وبدأ التحضير.\nهنبعتلك إشعار أول ما الطيار يتحرك.',
+                order.isPickup ? s.confirmPickupBody : s.confirmDeliveryBody,
                 style: MidnightType.body.copyWith(
                   color: Midnight.muted,
                   height: 1.7,
@@ -184,28 +185,28 @@ class OrderConfirmScreen extends StatelessWidget {
               Row(
                 children: order.isPickup
                     ? [
-                        _step('تم الطلب', done: true),
-                        _step('جاهز للاستلام', done: false),
+                        _step(s.stepOrdered, done: true),
+                        _step(s.stepReadyPickup, done: false),
                       ]
                     : [
-                        _step('تم الطلب', done: true),
-                        _step('التحضير', done: true),
-                        _step('التوصيل', done: false),
+                        _step(s.stepOrdered, done: true),
+                        _step(s.stepPreparing, done: true),
+                        _step(s.stepDelivering, done: false),
                       ],
               ),
               const SizedBox(height: 24),
               _row(
-                'عدد الأصناف',
-                '${ordersDigits('${order.itemCount}')} أصناف',
+                s.itemsCount,
+                s.itemsCountValue(ordersDigits('${order.itemCount}')),
               ),
               _row(
-                'الإجمالي المدفوع',
+                s.paidTotal,
                 '${ordersPrice(order.total)} — ${order.paymentLabel}',
               ),
               if (order.isPickup)
-                _row('الاستلام من', 'الفرع')
+                _row(s.pickupFrom, s.branch)
               else
-                _row('التوصيل إلى', order.addressLabel),
+                _row(s.deliverTo, order.addressLabel),
               const SizedBox(height: 18),
               Container(
                 padding: const EdgeInsets.symmetric(vertical: 14),
@@ -217,10 +218,10 @@ class OrderConfirmScreen extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    _stat('١٥ دقيقة', 'وقت التحضير'),
+                    _stat(s.fifteenMin, s.prepTime),
                     if (!order.isPickup) ...[
-                      _stat('٣٠ دقيقة', 'الوصول المتوقع'),
-                      _stat('يُخصص قريبًا', 'الطيار'),
+                      _stat(s.thirtyMin, s.expectedArrival),
+                      _stat(s.courierSoon, s.courier),
                     ],
                   ],
                 ),

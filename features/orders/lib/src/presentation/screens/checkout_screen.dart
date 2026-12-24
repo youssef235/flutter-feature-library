@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/checkout.dart';
 import '../../orders_config.dart';
+import '../../orders_strings.dart';
 import '../cubit/orders_cubit.dart';
 import '../cubit/orders_state.dart';
 import '../widgets/checkout_sections.dart';
@@ -20,7 +21,11 @@ class CheckoutScreen extends StatelessWidget {
     this.config = const OrdersConfig(),
     this.onChangeAddress,
     this.onChangePayment,
+    this.strings,
   });
+
+  /// Null reads the app's own language at build time.
+  final OrdersStrings? strings;
 
   final OrdersConfig config;
   final VoidCallback? onChangeAddress;
@@ -28,6 +33,7 @@ class CheckoutScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = strings ?? OrdersStrings.forAppLanguage;
     return BlocBuilder<OrdersCubit, OrdersState>(
       builder: (context, state) {
         final draft = state.draft;
@@ -35,7 +41,7 @@ class CheckoutScreen extends StatelessWidget {
         if (draft == null) {
           body = Center(
             child: Text(
-              'ابدأ الطلب من السلة',
+              s.startFromCart,
               style: MidnightType.body.copyWith(color: Midnight.muted),
             ),
           );
@@ -50,17 +56,18 @@ class CheckoutScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
             children: [
               if (!pickup) ...[
-                OrdersHeading('عنوان التوصيل', number: addressNumber),
+                OrdersHeading(s.deliveryAddress, number: addressNumber),
                 _InfoRow(
-                  title: draft.canConfirm ? parts.first : 'أضف عنوان التوصيل',
+                  title: draft.canConfirm ? parts.first : s.addDeliveryAddress,
                   subtitle: draft.canConfirm
                       ? (parts.length > 1 ? parts.sublist(1).join(' — ') : '')
-                      : 'مطلوب لإتمام الطلب',
+                      : s.requiredToOrder,
                   onChange: onChangeAddress,
                 ),
                 const SizedBox(height: 20),
               ],
               DeliverySpeedPicker(
+                strings: s,
                 number: speedNumber,
                 selected: draft.speed,
                 pickupEnabled: config.pickupEnabled,
@@ -68,12 +75,12 @@ class CheckoutScreen extends StatelessWidget {
                     context.read<OrdersCubit>().selectSpeed(speed),
               ),
               const SizedBox(height: 22),
-              OrdersHeading('طريقة الدفع', number: paymentNumber),
+              OrdersHeading(s.paymentMethod, number: paymentNumber),
               _InfoRow(
                 title: draft.paymentLabel,
                 subtitle:
                     draft.paymentLabel == CheckoutDraft.defaultPaymentLabel
-                    ? 'ادفع نقدًا عند وصول الطلب'
+                    ? s.cashOnDelivery
                     : '',
                 onChange: onChangePayment,
               ),
@@ -82,15 +89,13 @@ class CheckoutScreen extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.only(bottom: 6),
                   decoration: BoxDecoration(
-                    border: Border(
-                      bottom: BorderSide(color: Midnight.line),
-                    ),
+                    border: Border(bottom: BorderSide(color: Midnight.line)),
                   ),
                   child: TextField(
                     key: const Key('orders.notes'),
                     style: MidnightType.body.copyWith(color: Midnight.ink),
                     decoration: InputDecoration(
-                      hintText: 'ملاحظات للمطعم أو الطيار (اختياري)...',
+                      hintText: s.notesHint,
                       hintStyle: MidnightType.body.copyWith(
                         color: Midnight.muted,
                       ),
@@ -107,7 +112,7 @@ class CheckoutScreen extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: 20),
-              CheckoutSummary(draft: draft),
+              CheckoutSummary(draft: draft, strings: s),
             ],
           );
         }
@@ -134,37 +139,39 @@ class CheckoutScreen extends StatelessWidget {
                           ),
                         ),
                       Material(
-                    key: const Key('orders.confirm'),
-                    color: state.status == OrdersStatus.placing ||
-                            !draft.canConfirm
-                        ? Midnight.action.withValues(alpha: .4)
-                        : Midnight.action,
-                    borderRadius: BorderRadius.circular(2),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(2),
-                      onTap: state.status == OrdersStatus.placing ||
-                              !draft.canConfirm
-                          ? null
-                          : () => context.read<OrdersCubit>().confirm(),
-                      child: SizedBox(
-                        height: 48,
-                        child: Center(
-                          child: Text(
-                            'تأكيد الطلب — ${ordersPrice(draft.total)}',
-                            style: MidnightType.bodyStrong.copyWith(
-                              color: Midnight.bg,
+                        key: const Key('orders.confirm'),
+                        color:
+                            state.status == OrdersStatus.placing ||
+                                !draft.canConfirm
+                            ? Midnight.action.withValues(alpha: .4)
+                            : Midnight.action,
+                        borderRadius: BorderRadius.circular(2),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(2),
+                          onTap:
+                              state.status == OrdersStatus.placing ||
+                                  !draft.canConfirm
+                              ? null
+                              : () => context.read<OrdersCubit>().confirm(),
+                          child: SizedBox(
+                            height: 48,
+                            child: Center(
+                              child: Text(
+                                s.confirmOrder(ordersPrice(draft.total)),
+                                style: MidnightType.bodyStrong.copyWith(
+                                  color: Midnight.bg,
+                                ),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ),
                       ),
                     ],
                   ),
                 ),
           child: Column(
             children: [
-              const MidnightAppBar(title: 'إتمام الطلب'),
+              MidnightAppBar(title: s.checkoutTitle),
               Expanded(child: body),
             ],
           ),
@@ -176,11 +183,7 @@ class CheckoutScreen extends StatelessWidget {
 
 /// A hairline row: a title, a muted second line and an optional accent link.
 class _InfoRow extends StatelessWidget {
-  const _InfoRow({
-    required this.title,
-    required this.subtitle,
-    this.onChange,
-  });
+  const _InfoRow({required this.title, required this.subtitle, this.onChange});
 
   final String title;
   final String subtitle;
@@ -223,7 +226,7 @@ class _InfoRow extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsetsDirectional.only(start: 12),
                 child: Text(
-                  'تغيير',
+                  OrdersStrings.forAppLanguage.change,
                   style: MidnightType.body.copyWith(color: Midnight.action),
                 ),
               ),
