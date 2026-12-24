@@ -39,7 +39,9 @@ class OrderGlyph extends StatelessWidget {
     width: size,
     height: size,
     decoration: BoxDecoration(
-      color: const Color(0x33FBBF24),
+      // The same amber the glyph is drawn in, as a tint instead of a literal:
+      // 0x33FBBF24 was the warning colour at 20% written out by hand.
+      color: SemanticColors.warning.withValues(alpha: .2),
       borderRadius: BorderRadius.circular(size * .3),
     ),
     child: Icon(icon, size: size * .5, color: ordersAmber),
@@ -56,14 +58,19 @@ class StatusPill extends StatelessWidget {
   Widget build(BuildContext context) {
     // r12: a filled chip, not an outline — soft tint behind, strong ink on
     // top, 9/800, radius 8.
+    // The dark inks below were picked against a white page: on the dark canvas
+    // the delivered and cancelled pills came out as near-black text on a
+    // near-black chip. The ink follows the mode now, the tint stays the same
+    // colour in both.
+    final dark = !MidnightThemeConfig.light;
     final (Color bg, Color fg) = switch (status) {
       OrderStatus.delivered => (
         const Color(0xFF30A46C).withValues(alpha: .13),
-        const Color(0xFF1E7A4B),
+        dark ? SemanticColors.success : const Color(0xFF1E7A4B),
       ),
       OrderStatus.cancelled => (
         const Color(0xFFE5484D).withValues(alpha: .12),
-        const Color(0xFFB3261E),
+        dark ? SemanticColors.danger : const Color(0xFFB3261E),
       ),
       _ => (
         Midnight.action.withValues(alpha: .13),
