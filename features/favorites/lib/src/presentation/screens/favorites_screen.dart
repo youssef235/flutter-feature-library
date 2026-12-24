@@ -6,16 +6,9 @@ import '../../domain/entities/favorite_item.dart';
 import '../../favorites_config.dart';
 import '../cubit/favorites_cubit.dart';
 import '../cubit/favorites_state.dart';
+import '../../favorites_strings.dart';
 
 Color get _amber => Midnight.action;
-
-String _ar(String v) {
-  const d = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-  return v.split('').map((c) {
-    final i = '0123456789'.indexOf(c);
-    return i < 0 ? c : d[i];
-  }).join();
-}
 
 IconData _glyph(String name) {
   if (name.contains('برجر')) return Icons.lunch_dining;
@@ -30,13 +23,17 @@ IconData _glyph(String name) {
 /// two-column grid of dish cards with price, rating and "أضف للسلة".
 /// Arabic-first RTL, pure UI (rule 12).
 class FavoritesScreen extends StatelessWidget {
-  const FavoritesScreen({super.key, required this.config});
+  const FavoritesScreen({super.key, required this.config, this.strings});
+
+  /// Null reads the app's own language at build time.
+  final FavoritesStrings? strings;
 
   final FavoritesConfig config;
 
   @override
   Widget build(BuildContext context) {
     final tint = MidnightTint.app;
+    final s = strings ?? FavoritesStrings.forAppLanguage;
     return MidnightScaffold(
       tint: tint,
       child: BlocBuilder<FavoritesCubit, FavoritesState>(
@@ -47,10 +44,7 @@ class FavoritesScreen extends StatelessWidget {
             body = const Center(child: CircularProgressIndicator());
           } else if (state.items.isEmpty) {
             body = Center(
-              child: Text(
-                'لسه مفيش أصناف في المفضلة',
-                style: TextStyle(color: Midnight.muted),
-              ),
+              child: Text(s.empty, style: TextStyle(color: Midnight.muted)),
             );
           } else {
             final cubit = context.read<FavoritesCubit>();
@@ -68,6 +62,7 @@ class FavoritesScreen extends StatelessWidget {
               children: [
                 for (final item in state.items)
                   _FavoriteCard(
+                    s: s,
                     item: item,
                     ratingsVisible: config.ratingsVisible,
                     onAddToCart: () => cubit.addToCart(item),
@@ -79,11 +74,11 @@ class FavoritesScreen extends StatelessWidget {
           return Column(
             children: [
               MidnightAppBar(
-                title: 'المفضلة',
+                title: s.title,
                 trailing: state.items.isEmpty
                     ? null
                     : Text(
-                        '${_ar('${state.items.length}')} أصناف',
+                        s.count(state.items.length),
                         style: TextStyle(fontSize: 11, color: Midnight.muted),
                       ),
               ),
@@ -102,9 +97,11 @@ class _FavoriteCard extends StatelessWidget {
     required this.ratingsVisible,
     required this.onAddToCart,
     required this.onRemove,
+    required this.s,
   });
 
   final FavoriteItem item;
+  final FavoritesStrings s;
   final bool ratingsVisible;
   final VoidCallback onAddToCart;
   final VoidCallback onRemove;
@@ -138,7 +135,7 @@ class _FavoriteCard extends StatelessWidget {
                     child: Semantics(
                       button: true,
                       container: true,
-                      label: 'شيل ${item.itemName} من المفضلة',
+                      label: s.remove(item.itemName),
                       onTap: onRemove,
                       excludeSemantics: true,
                       child: GestureDetector(
@@ -193,7 +190,7 @@ class _FavoriteCard extends StatelessWidget {
               if (ratingsVisible)
                 Flexible(
                   child: Text(
-                    '★ ${_ar('${item.rating}')}',
+                    '★ ${AppMoney.digits('${item.rating}')}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 11, color: Midnight.muted),
@@ -207,7 +204,7 @@ class _FavoriteCard extends StatelessWidget {
           Semantics(
             button: true,
             container: true,
-            label: 'ضيف ${item.itemName} للسلة',
+            label: s.addToCartNamed(item.itemName),
             onTap: onAddToCart,
             excludeSemantics: true,
             child: GestureDetector(
@@ -222,7 +219,7 @@ class _FavoriteCard extends StatelessWidget {
                   border: Border.all(color: Midnight.line),
                 ),
                 child: Text(
-                  'أضف للسلة',
+                  s.addToCart,
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
