@@ -54,6 +54,10 @@ final class OrderRating {
 
   /// The quick-tag catalog from design r13; the backend enforces the
   /// same list.
+  ///
+  /// These are the words a rating stores, so they stay as they are whatever
+  /// language the app speaks. The chip's word on screen comes from
+  /// `RatingStrings.tag`, which maps each stored word to the app's own.
   static const List<String> allowedTags = [
     'الأكل طازج',
     'وصل ساخن',
