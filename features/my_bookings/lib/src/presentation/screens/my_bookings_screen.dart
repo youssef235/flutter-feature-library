@@ -78,7 +78,7 @@ class MyBookingsScreen extends StatelessWidget {
                   builder: (context, state) {
                     if (state.status == MyBookingsStatus.failure) {
                       return ErrorRetry(
-                        message: state.errorMessage ?? 'حصل خطأ',
+                        message: state.errorMessage ?? s.error,
                         onRetry: context.read<MyBookingsCubit>().retry,
                       );
                     }
