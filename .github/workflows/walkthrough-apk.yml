@@ -137,11 +137,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: flow-screenshots
-          path: ${{ github.workspace }}/shots/*.png
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
           name: walkthrough-screenshots
           path: |
             ${{ github.workspace }}/walkthrough/*.png
@@ -212,3 +207,13 @@ jobs:
           # One line on purpose: the emulator action runs the script line by line,
           # so a `cd` on its own line does not survive to the next one.
           script: APP_DIR="$GITHUB_WORKSPACE/app" OUT="$GITHUB_WORKSPACE/shots" bash "$GITHUB_WORKSPACE/tools/flow_with_shots.sh"
+
+      # The frames the run took. They live in the flow job's workspace, so the
+      # upload has to live here too: the first version sat in the walk job,
+      # found an empty folder and uploaded nothing (run 51664878580).
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: flow-screenshots
+          path: ${{ github.workspace }}/shots/*.png
+          if-no-files-found: warn
