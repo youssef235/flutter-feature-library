@@ -41,6 +41,35 @@ final class StoreCartStrings {
     required this.couponHint,
     required this.checking,
     required this.apply,
+    required this.orderConfirmed,
+    required this.orderNumberTpl,
+    required this.totalWithTpl,
+    required this.backToHome,
+    required this.emptyCart,
+    required this.confirmOrder,
+    required this.confirmOrderWithTotalTpl,
+    required this.shippingAddress,
+    required this.homeAddress,
+    required this.noAddressYet,
+    required this.change,
+    required this.pickupMethod,
+    required this.deliveryCity,
+    required this.ownerNoCities,
+    required this.noCityChosen,
+    required this.ownerNoCitiesNoDelivery,
+    required this.pickCityForPrice,
+    required this.pickupNeedsNoCity,
+    required this.deliveryPrice,
+    required this.choose,
+    required this.paymentMethod,
+    required this.cashOnDeliveryOption,
+    required this.productsCountTpl,
+    required this.piecesEachTpl,
+    required this.pickupFromBranch,
+    required this.noCitiesYet,
+    required this.cancel,
+    required this.newAddressHint,
+    required this.save,
   });
 
   final String error;
@@ -72,6 +101,37 @@ final class StoreCartStrings {
   final String checking;
   final String apply;
 
+  // The checkout.
+  final String orderConfirmed;
+  final String orderNumberTpl;
+  final String totalWithTpl;
+  final String backToHome;
+  final String emptyCart;
+  final String confirmOrder;
+  final String confirmOrderWithTotalTpl;
+  final String shippingAddress;
+  final String homeAddress;
+  final String noAddressYet;
+  final String change;
+  final String pickupMethod;
+  final String deliveryCity;
+  final String ownerNoCities;
+  final String noCityChosen;
+  final String ownerNoCitiesNoDelivery;
+  final String pickCityForPrice;
+  final String pickupNeedsNoCity;
+  final String deliveryPrice;
+  final String choose;
+  final String paymentMethod;
+  final String cashOnDeliveryOption;
+  final String productsCountTpl;
+  final String piecesEachTpl;
+  final String pickupFromBranch;
+  final String noCitiesYet;
+  final String cancel;
+  final String newAddressHint;
+  final String save;
+
   /// The strings for the app's own language.
   static StoreCartStrings get forAppLanguage =>
       AppMoney.language.isArabic ? ar : en;
@@ -83,6 +143,14 @@ final class StoreCartStrings {
   String fewer(String name) => fewerTpl.replaceAll('{name}', name);
   String more(String name) => moreTpl.replaceAll('{name}', name);
   String couponCode(String code) => couponCodeTpl.replaceAll('{code}', code);
+  String orderNumber(String n) => orderNumberTpl.replaceAll('{n}', n);
+  String totalWith(String v) => totalWithTpl.replaceAll('{v}', v);
+  String confirmOrderWithTotal(String v) =>
+      confirmOrderWithTotalTpl.replaceAll('{v}', v);
+  String productsCount(String n) => productsCountTpl.replaceAll('{n}', n);
+  String piecesEach(String q, String p) => piecesEachTpl
+      .replaceAll('{q}', q)
+      .replaceAll('{p}', p);
 
   static const StoreCartStrings ar = StoreCartStrings(
     error: 'حصل خطأ',
@@ -113,6 +181,35 @@ final class StoreCartStrings {
     couponHint: 'كود الخصم',
     checking: 'بيتأكد…',
     apply: 'تطبيق',
+    orderConfirmed: 'تم تأكيد طلبك',
+    orderNumberTpl: 'رقم الطلب {n}',
+    totalWithTpl: 'الإجمالي {v}',
+    backToHome: 'العودة للرئيسية',
+    emptyCart: 'السلة فاضية',
+    confirmOrder: 'تأكيد الطلب',
+    confirmOrderWithTotalTpl: 'تأكيد الطلب — {v}',
+    shippingAddress: 'عنوان الشحن',
+    homeAddress: 'المنزل',
+    noAddressYet: 'مفيش عنوان لسه — دوس تغيير',
+    change: 'تغيير',
+    pickupMethod: 'طريقة الاستلام',
+    deliveryCity: 'مدينة التوصيل',
+    ownerNoCities: 'المالك لسه مضيفش مدن توصيل، فالأوردر هيبقى استلام من الفرع.',
+    noCityChosen: 'مفيش مدينة مختارة',
+    ownerNoCitiesNoDelivery: 'المالك لسه مضيفش مدن توصيل، والتوصيل مش هيشتغل من غير مدينة.',
+    pickCityForPrice: 'اختار المدينة عشان نحسب سعر التوصيل.',
+    pickupNeedsNoCity: 'الاستلام من الفرع مش محتاج مدينة.',
+    deliveryPrice: 'سعر التوصيل',
+    choose: 'اختار',
+    paymentMethod: 'طريقة الدفع',
+    cashOnDeliveryOption: 'الدفع عند الاستلام',
+    productsCountTpl: 'المنتجات ({n})',
+    piecesEachTpl: '{q} قطع · {p} للقطعة',
+    pickupFromBranch: 'استلام من الفرع',
+    noCitiesYet: 'مفيش مدن توصيل لسه. صاحب المتجر لازم يضيف مدينة الأول.',
+    cancel: 'إلغاء',
+    newAddressHint: 'عنوان جديد: الشارع، رقم المبنى، علامة مميزة',
+    save: 'حفظ',
   );
 
   static const StoreCartStrings en = StoreCartStrings(
@@ -144,5 +241,34 @@ final class StoreCartStrings {
     couponHint: 'Coupon code',
     checking: 'Checking…',
     apply: 'Apply',
+    orderConfirmed: 'Your order is confirmed',
+    orderNumberTpl: 'Order number {n}',
+    totalWithTpl: 'Total {v}',
+    backToHome: 'Back to the home page',
+    emptyCart: 'Your cart is empty',
+    confirmOrder: 'Confirm the order',
+    confirmOrderWithTotalTpl: 'Confirm the order — {v}',
+    shippingAddress: 'Shipping address',
+    homeAddress: 'Home',
+    noAddressYet: 'No address yet — tap change',
+    change: 'Change',
+    pickupMethod: 'Pickup method',
+    deliveryCity: 'Delivery city',
+    ownerNoCities: 'The owner has not added delivery cities, so the order is picked up at the branch.',
+    noCityChosen: 'No city chosen',
+    ownerNoCitiesNoDelivery: 'The owner has not added delivery cities, and delivery needs one.',
+    pickCityForPrice: 'Pick the city so the delivery price is known.',
+    pickupNeedsNoCity: 'Picking up from the branch needs no city.',
+    deliveryPrice: 'Delivery costs',
+    choose: 'Choose',
+    paymentMethod: 'Payment method',
+    cashOnDeliveryOption: 'Cash on delivery',
+    productsCountTpl: 'Products ({n})',
+    piecesEachTpl: '{q} items · {p} each',
+    pickupFromBranch: 'Pick up from the branch',
+    noCitiesYet: 'No delivery cities yet. The store owner has to add one first.',
+    cancel: 'Cancel',
+    newAddressHint: 'New address: street, building number, a landmark',
+    save: 'Save',
   );
 }
