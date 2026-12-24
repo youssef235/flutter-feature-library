@@ -8,6 +8,7 @@ import 'package:feature_notifications/feature_notifications.dart';
 import 'package:feature_profile/feature_profile.dart';
 import 'package:feature_cart/feature_cart.dart';
 import 'package:feature_prescription/feature_prescription.dart';
+import '../prescription_picker.dart';
 import 'package:feature_store_orders/feature_store_orders.dart';
 import 'package:feature_catalog/feature_catalog.dart';
 
@@ -63,6 +64,8 @@ void wireStorePrescription(
   List<FeatureModule> features, {
   required NavigatorState? Function() navigator,
 }) {
+  // The feature carries no picker plugin: the app hands it the phone's.
+  PrescriptionFeature.pickerOverride = pickPrescriptionPhoto;
   final orders = features.whereType<StoreOrdersFeature>().firstOrNull;
   if (orders == null) return;
   orders.onPrescriptionTap = (order) => navigator()?.pushNamed(
