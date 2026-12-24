@@ -1,3 +1,5 @@
+import '../../store_coupons_strings.dart';
+
 /// One coupon in the store wallet (design so2).
 final class StoreCoupon {
   const StoreCoupon({
@@ -28,14 +30,20 @@ final class StoreCoupon {
 }
 
 enum StoreCouponState {
-  active('active', 'استخدام'),
-  used('used', 'مستخدم'),
-  expired('expired', 'منتهي');
+  active('active'),
+  used('used'),
+  expired('expired');
 
-  const StoreCouponState(this.wire, this.arabicLabel);
+  const StoreCouponState(this.wire);
 
   final String wire;
-  final String arabicLabel;
+
+  /// The state's word in the app's own language.
+  String get label => switch (this) {
+    StoreCouponState.active => StoreCouponsStrings.forAppLanguage.stateActive,
+    StoreCouponState.used => StoreCouponsStrings.forAppLanguage.stateUsed,
+    StoreCouponState.expired => StoreCouponsStrings.forAppLanguage.stateExpired,
+  };
 
   static StoreCouponState parse(String? wire) => StoreCouponState.values
       .firstWhere((s) => s.wire == wire, orElse: () => StoreCouponState.active);
