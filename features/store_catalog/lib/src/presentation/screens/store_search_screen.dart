@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/repositories/store_catalog_repository.dart';
+import '../../store_catalog_strings.dart';
 import '../cubit/store_catalog_cubit.dart';
 import '../widgets/store_format.dart';
 import '../widgets/store_sign_in_prompt.dart';
@@ -13,7 +14,10 @@ import 'store_product_screen.dart';
 /// Free-text search (design s5): search field, sort chips, the
 /// "ترند دلوقتي" chips, and the suggested-results rows.
 class StoreSearchScreen extends StatefulWidget {
-  const StoreSearchScreen({super.key});
+  const StoreSearchScreen({super.key, this.strings});
+
+  /// Null reads the app's own language at build time.
+  final StoreCatalogStrings? strings;
 
   @override
   State<StoreSearchScreen> createState() => _StoreSearchScreenState();
@@ -36,6 +40,7 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = widget.strings ?? StoreCatalogStrings.forAppLanguage;
     return ScreenRefresh(
       onRefresh: () => context.read<StoreCatalogCubit>().refreshSearch(),
       color: Midnight.action,
@@ -44,7 +49,7 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
         tint: MidnightTint.app,
         child: Column(
           children: [
-            const MidnightAppBar(title: 'البحث'),
+            MidnightAppBar(title: s.searchTitle),
             Expanded(
               child: BlocBuilder<StoreCatalogCubit, StoreCatalogState>(
                 builder: (context, state) {
@@ -82,7 +87,7 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
                                   contentPadding: const EdgeInsets.symmetric(
                                     vertical: 10,
                                   ),
-                                  hintText: 'دوّر على منتج…',
+                                  hintText: s.searchFieldHint,
                                   hintStyle: MidnightType.body.copyWith(
                                     color: Midnight.muted.withValues(
                                       alpha: 0.62,
@@ -106,7 +111,7 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
                               onTap: () =>
                                   cubit.search(state.searchQuery, sort: sort),
                               child: _Chip(
-                                sort.arabicLabel,
+                                sort.label(s),
                                 on: state.searchSort == sort,
                               ),
                             ),
@@ -116,7 +121,7 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
                           state.searchTrends.isNotEmpty) ...[
                         const SizedBox(height: 20),
                         Text(
-                          'ترند دلوقتي',
+                          s.trending,
                           style: MidnightType.section.copyWith(
                             color: Midnight.ink,
                           ),
@@ -142,7 +147,7 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
                         const Center(child: CircularProgressIndicator())
                       else if (state.searchStatus == StoreCatalogStatus.failure)
                         ErrorRetry(
-                          message: state.errorMessage ?? 'حصل خطأ',
+                          message: state.errorMessage ?? s.error,
                           onRetry: context.read<StoreCatalogCubit>().retry,
                         )
                       else if (state.searchQuery.isNotEmpty) ...[
@@ -151,14 +156,16 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
                         Row(
                           children: [
                             Text(
-                              'نتائج البحث',
+                              s.searchResults,
                               style: MidnightType.section.copyWith(
                                 color: Midnight.ink,
                               ),
                             ),
                             const Spacer(),
                             Text(
-                              '${formatCount(state.searchResults.length)} نتيجة',
+                              s.resultCount(
+                                formatCount(state.searchResults.length),
+                              ),
                               style: MidnightType.label.copyWith(
                                 color: Midnight.muted,
                               ),
@@ -167,12 +174,12 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
                         ),
                         const SizedBox(height: 12),
                         if (state.searchResults.isEmpty)
-                          const EmptyState(
+                          EmptyState(
                             keyName: 'search.empty',
                             icon: Icons.search_off_rounded,
-                            title: 'مفيش نتائج مطابقة',
-                            message: 'جرّب كلمة أقصر أو اسم ماركة.',
-                            hint: 'أو اتفرج على الأقسام وترند دلوقتي فوق.',
+                            title: s.noResults,
+                            message: s.tryShorter,
+                            hint: s.orBrowse,
                           )
                         else
                           GridView.count(

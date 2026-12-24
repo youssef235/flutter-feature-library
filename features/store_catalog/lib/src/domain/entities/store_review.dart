@@ -1,3 +1,5 @@
+import '../../store_catalog_strings.dart';
+
 /// One product review card (design s13).
 final class StoreReview {
   const StoreReview({
@@ -50,12 +52,18 @@ final class StoreReviewSummary {
 /// The s13 tabs: الأحدث / الأعلى تقييم / بالصور (plus the مقاس chip,
 /// which is a size filter, not a sort).
 enum StoreReviewFilter {
-  newest('newest', 'الأحدث'),
-  top('top', 'الأعلى تقييم'),
-  withPhotos('with_photos', 'بالصور');
+  newest('newest'),
+  top('top'),
+  withPhotos('with_photos');
 
-  const StoreReviewFilter(this.wire, this.arabicLabel);
+  const StoreReviewFilter(this.wire);
 
   final String wire;
-  final String arabicLabel;
+
+  /// The word on the chip, in the app's own language.
+  String label(StoreCatalogStrings strings) => switch (this) {
+    StoreReviewFilter.newest => strings.sortNewest,
+    StoreReviewFilter.top => strings.sortTopRated,
+    StoreReviewFilter.withPhotos => strings.sortWithPhotos,
+  };
 }

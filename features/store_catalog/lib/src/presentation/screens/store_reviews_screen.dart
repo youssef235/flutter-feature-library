@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/store_review.dart';
+import '../../store_catalog_strings.dart';
 import '../cubit/store_reviews_cubit.dart';
 import '../widgets/store_format.dart';
 
@@ -10,13 +11,21 @@ import '../widgets/store_format.dart';
 /// stars, count, distribution), the filter chips, the review rows separated
 /// by hairlines and the اكتب تقييمك button.
 class StoreReviewsScreen extends StatelessWidget {
-  const StoreReviewsScreen({super.key, this.productSizes = const ['٤٢']});
+  const StoreReviewsScreen({
+    super.key,
+    this.productSizes = const ['٤٢'],
+    this.strings,
+  });
+
+  /// Null reads the app's own language at build time.
+  final StoreCatalogStrings? strings;
 
   /// The مقاس chips offered as filters.
   final List<String> productSizes;
 
   @override
   Widget build(BuildContext context) {
+    final s = strings ?? StoreCatalogStrings.forAppLanguage;
     return BlocBuilder<StoreReviewsCubit, StoreReviewsState>(
       builder: (context, state) {
         final cubit = context.read<StoreReviewsCubit>();
@@ -27,14 +36,15 @@ class StoreReviewsScreen extends StatelessWidget {
           body = const Center(child: CircularProgressIndicator());
         } else if (state.status == StoreReviewsStatus.failure) {
           body = ErrorRetry(
-            message: state.errorMessage ?? 'حصل خطأ',
+            message: state.errorMessage ?? s.error,
             onRetry: cubit.retry,
           );
         } else {
           body = ListView(
             padding: EdgeInsets.fromLTRB(inset, 4, inset, 24),
             children: [
-              if (state.summary != null) _Overview(summary: state.summary!),
+              if (state.summary != null)
+                _Overview(summary: state.summary!, s: s),
               const SizedBox(height: 14),
               SizedBox(
                 height: 34,
@@ -43,13 +53,13 @@ class StoreReviewsScreen extends StatelessWidget {
                   children: [
                     for (final filter in StoreReviewFilter.values)
                       _Chip(
-                        label: filter.arabicLabel,
+                        label: filter.label(s),
                         on: state.filter == filter,
                         onTap: () => cubit.selectFilter(filter),
                       ),
                     for (final size in productSizes)
                       _Chip(
-                        label: 'مقاس $size',
+                        label: s.size(size),
                         on: state.sizeLabel == size,
                         onTap: () => cubit.toggleSize(size),
                       ),
@@ -62,13 +72,14 @@ class StoreReviewsScreen extends StatelessWidget {
                   padding: const EdgeInsets.all(24),
                   child: Center(
                     child: Text(
-                      'مفيش تقييمات مطابقة',
+                      s.noMatchingReviews,
                       style: MidnightType.body.copyWith(color: Midnight.muted),
                     ),
                   ),
                 )
               else
-                for (final review in state.reviews) _ReviewRow(review: review),
+                for (final review in state.reviews)
+                  _ReviewRow(review: review, s: s),
             ],
           );
         }
@@ -83,7 +94,7 @@ class StoreReviewsScreen extends StatelessWidget {
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 520),
                       child: _Cta(
-                        label: 'اكتب تقييمك',
+                        label: s.writeReview,
                         onTap: () => _openComposer(context, cubit),
                       ),
                     ),
@@ -92,7 +103,7 @@ class StoreReviewsScreen extends StatelessWidget {
               : null,
           child: Column(
             children: [
-              const MidnightAppBar(title: 'التقييمات'),
+              MidnightAppBar(title: s.reviews),
               Expanded(child: body),
             ],
           ),
@@ -166,15 +177,19 @@ class _Chip extends StatelessWidget {
 /// Average, stars and count beside the 5..1 distribution, closed by a
 /// hairline instead of sitting on a card.
 class _Overview extends StatelessWidget {
-  const _Overview({required this.summary});
+  const _Overview({required this.summary, this.s});
 
   final StoreReviewSummary summary;
 
+  /// Null reads the app's own language.
+  final StoreCatalogStrings? s;
+
   @override
   Widget build(BuildContext context) {
+    final t = s ?? StoreCatalogStrings.forAppLanguage;
     final averageText = arabicDigits(
       summary.average.toStringAsFixed(1),
-    ).replaceAll('.', '٫');
+    ).replaceAll('.', t.decimalSeparator);
     return Column(
       children: [
         Padding(
@@ -194,7 +209,7 @@ class _Overview extends StatelessWidget {
                   _Stars(stars: summary.average.round(), size: 12),
                   const SizedBox(height: 6),
                   Text(
-                    '${formatCount(summary.count)} تقييم',
+                    t.reviewCount(formatCount(summary.count)),
                     style: MidnightType.label.copyWith(color: Midnight.muted),
                   ),
                 ],
@@ -265,7 +280,10 @@ class _DistributionRow extends StatelessWidget {
 /// reply when there is one, and the helpful count. Rows are separated by a
 /// hairline, not boxed in a card.
 class _ReviewRow extends StatelessWidget {
-  const _ReviewRow({required this.review});
+  const _ReviewRow({required this.review, this.s});
+
+  /// Null reads the app's own language.
+  final StoreCatalogStrings? s;
 
   final StoreReview review;
 
@@ -310,7 +328,10 @@ class _ReviewRow extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'مقاس ${review.sizeLabel} — ${review.ago}',
+                          (s ?? StoreCatalogStrings.forAppLanguage).reviewSize(
+                            review.sizeLabel,
+                            review.ago,
+                          ),
                           style: MidnightType.label.copyWith(
                             color: Midnight.muted,
                           ),
@@ -339,7 +360,7 @@ class _ReviewRow extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'رد المتجر',
+                        (s ?? StoreCatalogStrings.forAppLanguage).storeReply,
                         style: MidnightType.label.copyWith(
                           color: Midnight.muted,
                         ),
@@ -357,7 +378,9 @@ class _ReviewRow extends StatelessWidget {
               ],
               const SizedBox(height: 10),
               Text(
-                '${formatCount(review.helpfulCount)} مفيد',
+                (s ?? StoreCatalogStrings.forAppLanguage).helpful(
+                  formatCount(review.helpfulCount),
+                ),
                 style: MidnightType.label.copyWith(color: Midnight.action),
               ),
             ],
@@ -400,13 +423,18 @@ Future<void> _openComposer(BuildContext context, StoreReviewsCubit cubit) {
     context: context,
     isScrollControlled: true,
     backgroundColor: Midnight.surface,
-    builder: (sheetContext) =>
-        BlocProvider.value(value: cubit, child: const _ReviewComposer()),
+    builder: (sheetContext) => BlocProvider.value(
+      value: cubit,
+      child: _ReviewComposer(s: StoreCatalogStrings.forAppLanguage),
+    ),
   );
 }
 
 class _ReviewComposer extends StatefulWidget {
-  const _ReviewComposer();
+  const _ReviewComposer({this.s});
+
+  /// Null reads the app's own language.
+  final StoreCatalogStrings? s;
 
   @override
   State<_ReviewComposer> createState() => _ReviewComposerState();
@@ -431,9 +459,9 @@ class _ReviewComposerState extends State<_ReviewComposer> {
     if (ok) {
       navigator.pop();
       messenger.showSnackBar(
-        const SnackBar(
+        SnackBar(
           behavior: SnackBarBehavior.floating,
-          content: Text('شكرًا، تقييمك اتنشر'),
+          content: Text(StoreCatalogStrings.forAppLanguage.thanksPublished),
         ),
       );
     }
@@ -441,6 +469,7 @@ class _ReviewComposerState extends State<_ReviewComposer> {
 
   @override
   Widget build(BuildContext context) {
+    final t = widget.s ?? StoreCatalogStrings.forAppLanguage;
     return BlocBuilder<StoreReviewsCubit, StoreReviewsState>(
       builder: (context, state) {
         final sending = state.submitStatus == StoreReviewSubmitStatus.sending;
@@ -456,7 +485,7 @@ class _ReviewComposerState extends State<_ReviewComposer> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'اكتب تقييمك',
+                t.writeReview,
                 style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
               ),
               const SizedBox(height: 12),
@@ -468,7 +497,7 @@ class _ReviewComposerState extends State<_ReviewComposer> {
                       onPressed: sending
                           ? null
                           : () => setState(() => _stars = i),
-                      tooltip: '${arabicDigits('$i')} نجوم',
+                      tooltip: t.stars(arabicDigits('$i')),
                       icon: Icon(
                         i <= _stars ? Icons.star_rounded : Icons.star_border,
                         color: i <= _stars ? Midnight.action : Midnight.muted,
@@ -483,9 +512,9 @@ class _ReviewComposerState extends State<_ReviewComposer> {
                 enabled: !sending,
                 maxLines: 3,
                 style: MidnightType.body.copyWith(color: Midnight.ink),
-                decoration: const InputDecoration(
-                  hintText: 'قولنا رأيك في المنتج',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  hintText: t.reviewHint,
+                  border: const OutlineInputBorder(),
                 ),
               ),
               if (state.submitStatus == StoreReviewSubmitStatus.failed) ...[
@@ -495,16 +524,15 @@ class _ReviewComposerState extends State<_ReviewComposer> {
                       // Measured: the server took the review on an order that
                       // is still قيد التحضير, so the condition is a purchase,
                       // not a delivery.
-                      ? 'لازم تشتري المنتج الأول عشان تكتب تقييم.'
-                      : state.submitMessage ??
-                            'مقدرناش ننشر التقييم، جرّب تاني',
+                      ? t.mustBuyFirst
+                      : state.submitMessage ?? t.reviewFailed,
                   key: const Key('review.error'),
                   style: MidnightType.label.copyWith(color: Midnight.action),
                 ),
               ],
               const SizedBox(height: 14),
               _Cta(
-                label: sending ? 'بننشر…' : 'انشر التقييم',
+                label: sending ? t.publishing : t.publishReview,
                 onTap: sending || _stars == 0 ? () {} : _send,
               ),
             ],

@@ -1,3 +1,4 @@
+import '../../store_catalog_strings.dart';
 import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,13 +31,14 @@ class StoreProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = StoreCatalogStrings.forAppLanguage;
     final discount = product.discountPercent;
     // Measured live: the card's tap target reached the tree as a nameless
     // button under a named group, so a reader heard the name and then a
     // button with nothing to say.
     return Semantics(
       button: true,
-      label: 'افتح ${product.name}، ${formatPrice(product.price)}',
+      label: t.openProduct(product.name, formatPrice(product.price)),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
@@ -79,8 +81,8 @@ class StoreProductCard extends StatelessWidget {
                           // saying «ضيف للمفضلة» tells a reader nothing about
                           // which product they are about to save.
                           label: isFavorite
-                              ? 'شيل ${product.name} من المفضلة'
-                              : 'ضيف ${product.name} للمفضلة',
+                              ? t.removeFromFavoritesFor(product.name)
+                              : t.addToFavoritesFor(product.name),
                           excludeSemantics: true,
                           child: GestureDetector(
                             key: Key('store_card.heart.${product.id}'),

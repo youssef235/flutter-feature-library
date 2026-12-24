@@ -58,7 +58,7 @@ class StoreListingScreen extends StatelessWidget {
                             child: GestureDetector(
                               onTap: () => cubit.changeSort(sort),
                               child: _SortChip(
-                                label: sort.arabicLabel,
+                                label: sort.label(s),
                                 on: state.listingSort == sort,
                               ),
                             ),

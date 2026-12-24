@@ -1,3 +1,4 @@
+import '../../store_catalog_strings.dart';
 import 'package:app_core/app_core.dart';
 
 import '../../domain/entities/store_product.dart';
@@ -14,7 +15,10 @@ final class SpringBootStoreCatalogRepository implements StoreCatalogRepository {
   final ApiClient _apiClient;
 
   StoreCatalogException _failure(ApiException e) => switch (e.statusCode) {
-    404 => const StoreCatalogException('not_found', 'ده مش موجود'),
+    404 => StoreCatalogException(
+      'not_found',
+      StoreCatalogStrings.forAppLanguage.notFound,
+    ),
     _ => StoreCatalogException('server', e.message),
   };
 
@@ -112,13 +116,17 @@ final class SpringBootStoreCatalogRepository implements StoreCatalogRepository {
       if (e.statusCode == 403) {
         throw StoreCatalogException(
           'not_purchased',
-          e.message.isEmpty ? 'لازم تشتري المنتج الأول' : e.message,
+          e.message.isEmpty
+              ? StoreCatalogStrings.forAppLanguage.mustBuyProduct
+              : e.message,
         );
       }
       if (e.statusCode == 400) {
         throw StoreCatalogException(
           'invalid_rating',
-          e.message.isEmpty ? 'اختار تقييم من ١ لـ ٥ نجوم' : e.message,
+          e.message.isEmpty
+              ? StoreCatalogStrings.forAppLanguage.pickRating
+              : e.message,
         );
       }
       throw _failure(e);

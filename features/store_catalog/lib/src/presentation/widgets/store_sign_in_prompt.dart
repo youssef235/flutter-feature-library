@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../store_catalog_strings.dart';
+
 /// «سجّل دخولك الأول عشان تضيف للمفضلة»: the answer to a heart tapped with
 /// nobody signed in. Measured on the live store: the tap flipped the heart
 /// and the host reverted it in the same frame, so the button read as dead.
@@ -14,11 +16,11 @@ void showFavoriteSignInPrompt(BuildContext context, {String? signInRoute}) {
     ..showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
-        content: const Text('سجّل دخولك الأول عشان تضيف للمفضلة'),
+        content: Text(StoreCatalogStrings.forAppLanguage.signInToFavorite),
         action: route == null
             ? null
             : SnackBarAction(
-                label: 'تسجيل الدخول',
+                label: StoreCatalogStrings.forAppLanguage.signIn,
                 onPressed: () => Navigator.of(context).pushNamed(route),
               ),
       ),

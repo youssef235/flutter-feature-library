@@ -511,10 +511,16 @@ class _Bar extends StatelessWidget {
                   children: [
                     AppIcon('ui_search', size: 20, color: Midnight.muted),
                     const SizedBox(width: MidnightSpace.x2),
-                    Text(
-                      searchHint ?? storeSearchHintFallback,
-                      style: MidnightType.searchHint.copyWith(
-                        color: Midnight.muted,
+                    // Expanded and ellipsised: the English hint is longer than
+                    // the Arabic one and overflowed the 44px bar at 390 wide.
+                    Expanded(
+                      child: Text(
+                        searchHint ?? storeSearchHintFallback,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: MidnightType.searchHint.copyWith(
+                          color: Midnight.muted,
+                        ),
                       ),
                     ),
                   ],

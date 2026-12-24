@@ -82,6 +82,43 @@ final class StoreCatalogStrings {
     required this.soldPlusTpl,
     required this.reviews,
     required this.discountTpl,
+    required this.sizeTpl,
+    required this.noMatchingReviews,
+    required this.writeReview,
+    required this.reviewCountTpl,
+    required this.reviewSizeTpl,
+    required this.storeReply,
+    required this.helpfulTpl,
+    required this.thanksPublished,
+    required this.starTpl,
+    required this.reviewHint,
+    required this.mustBuyFirst,
+    required this.reviewFailed,
+    required this.publishing,
+    required this.publishReview,
+    required this.searchTitle,
+    required this.searchFieldHint,
+    required this.trending,
+    required this.searchResults,
+    required this.resultCountTpl,
+    required this.noResults,
+    required this.tryShorter,
+    required this.orBrowse,
+    required this.openProductTpl,
+    required this.signInToFavorite,
+    required this.signIn,
+    required this.newBadge,
+    required this.discountMinusTpl,
+    required this.sortBestSelling,
+    required this.sortPriceDesc,
+    required this.sortNewest,
+    required this.sortTopRated,
+    required this.sortWithPhotos,
+    required this.notFound,
+    required this.mustBuyProduct,
+    required this.pickRating,
+    required this.loadFailed,
+    required this.searchPlaceholder,
   });
 
   final String error;
@@ -173,6 +210,49 @@ final class StoreCatalogStrings {
   /// «خصم ٢٦٪» on a card's corner badge.
   final String discountTpl;
 
+  // The reviews and search screens.
+  final String sizeTpl;
+  final String noMatchingReviews;
+  final String writeReview;
+  final String reviewCountTpl;
+  final String reviewSizeTpl;
+  final String storeReply;
+  final String helpfulTpl;
+  final String thanksPublished;
+  final String starTpl;
+  final String reviewHint;
+  final String mustBuyFirst;
+  final String reviewFailed;
+  final String publishing;
+  final String publishReview;
+  final String searchTitle;
+  final String searchFieldHint;
+  final String trending;
+  final String searchResults;
+  final String resultCountTpl;
+  final String noResults;
+  final String tryShorter;
+  final String orBrowse;
+  final String openProductTpl;
+  final String signInToFavorite;
+  final String signIn;
+  final String newBadge;
+  final String discountMinusTpl;
+  final String sortBestSelling;
+  final String sortPriceDesc;
+  final String sortNewest;
+  final String sortTopRated;
+  final String sortWithPhotos;
+  final String notFound;
+  final String mustBuyProduct;
+  final String pickRating;
+  final String loadFailed;
+
+  /// The words inside the home's search bar. Its own string: the bar says
+  /// «دور على قطعة أو ماركة», while the button's spoken name says «ابحث في
+  /// المتجر» — two different sentences that must not be swapped.
+  final String searchPlaceholder;
+
   /// The strings for the app's own language.
   static StoreCatalogStrings get forAppLanguage =>
       AppMoney.language.isArabic ? ar : en;
@@ -181,6 +261,16 @@ final class StoreCatalogStrings {
   String discountsUpTo(String n) => '$discountsUpToPrefix $n$discountSuffix';
   String discountPercent(String n) => '$n$discountSuffix';
   String discount(String n) => discountTpl.replaceAll('{n}', n);
+  String size(String v) => sizeTpl.replaceAll('{s}', v);
+  String reviewCount(String n) => reviewCountTpl.replaceAll('{n}', n);
+  String reviewSize(String v, String ago) =>
+      reviewSizeTpl.replaceAll('{s}', v).replaceAll('{ago}', ago);
+  String helpful(String n) => helpfulTpl.replaceAll('{n}', n);
+  String stars(String n) => starTpl.replaceAll('{n}', n);
+  String resultCount(String n) => resultCountTpl.replaceAll('{n}', n);
+  String openProduct(String name, String price) =>
+      openProductTpl.replaceAll('{name}', name).replaceAll('{price}', price);
+  String discountMinus(String n) => discountMinusTpl.replaceAll('{n}', n);
   String inFavorites(String name) => inFavoritesTpl.replaceAll('{name}', name);
   String savePercent(String n) => savePercentTpl.replaceAll('{n}', n);
   String colorOption(String c) => colorOptionTpl.replaceAll('{c}', c);
@@ -274,6 +364,43 @@ final class StoreCatalogStrings {
     soldPlusTpl: 'بيع {n}+ مرة',
     reviews: 'التقييمات',
     discountTpl: 'خصم {n}٪',
+    sizeTpl: 'مقاس {s}',
+    noMatchingReviews: 'مفيش تقييمات مطابقة',
+    writeReview: 'اكتب تقييمك',
+    reviewCountTpl: '{n} تقييم',
+    reviewSizeTpl: 'مقاس {s} — {ago}',
+    storeReply: 'رد المتجر',
+    helpfulTpl: '{n} مفيد',
+    thanksPublished: 'شكرًا، تقييمك اتنشر',
+    starTpl: '{n} نجوم',
+    reviewHint: 'قولنا رأيك في المنتج',
+    mustBuyFirst: 'لازم تشتري المنتج الأول عشان تكتب تقييم.',
+    reviewFailed: 'مقدرناش ننشر التقييم، جرّب تاني',
+    publishing: 'بننشر…',
+    publishReview: 'انشر التقييم',
+    searchTitle: 'البحث',
+    searchFieldHint: 'دوّر على منتج…',
+    trending: 'ترند دلوقتي',
+    searchResults: 'نتائج البحث',
+    resultCountTpl: '{n} نتيجة',
+    noResults: 'مفيش نتائج مطابقة',
+    tryShorter: 'جرّب كلمة أقصر أو اسم ماركة.',
+    orBrowse: 'أو اتفرج على الأقسام وترند دلوقتي فوق.',
+    openProductTpl: 'افتح {name}، {price}',
+    signInToFavorite: 'سجّل دخولك الأول عشان تضيف للمفضلة',
+    signIn: 'تسجيل الدخول',
+    newBadge: 'جديد',
+    discountMinusTpl: '-{n}٪',
+    sortBestSelling: 'الأكثر مبيعًا',
+    sortPriceDesc: 'السعر ↓',
+    sortNewest: 'الأحدث',
+    sortTopRated: 'الأعلى تقييم',
+    sortWithPhotos: 'بالصور',
+    notFound: 'ده مش موجود',
+    mustBuyProduct: 'لازم تشتري المنتج الأول',
+    pickRating: 'اختار تقييم من ١ لـ ٥ نجوم',
+    loadFailed: 'تعذّر التحميل، جرّب مرة تانية',
+    searchPlaceholder: 'دور على قطعة أو ماركة',
   );
 
   static const StoreCatalogStrings en = StoreCatalogStrings(
@@ -348,5 +475,42 @@ final class StoreCatalogStrings {
     soldPlusTpl: 'Sold {n}+ times',
     reviews: 'Reviews',
     discountTpl: 'Save {n}%',
+    sizeTpl: 'Size {s}',
+    noMatchingReviews: 'No matching reviews',
+    writeReview: 'Write your review',
+    reviewCountTpl: '{n} reviews',
+    reviewSizeTpl: 'Size {s} — {ago}',
+    storeReply: 'The store replied',
+    helpfulTpl: '{n} found it helpful',
+    thanksPublished: 'Thank you, your review is published',
+    starTpl: '{n} stars',
+    reviewHint: 'Tell us what you think of the product',
+    mustBuyFirst: 'You have to buy the product before reviewing it.',
+    reviewFailed: 'We could not publish the review; try again',
+    publishing: 'Publishing…',
+    publishReview: 'Publish the review',
+    searchTitle: 'Search',
+    searchFieldHint: 'Search for a product…',
+    trending: 'Trending now',
+    searchResults: 'Search results',
+    resultCountTpl: '{n} results',
+    noResults: 'No matching results',
+    tryShorter: 'Try a shorter word or a brand name.',
+    orBrowse: 'Or browse the categories and what is trending above.',
+    openProductTpl: 'Open {name}, {price}',
+    signInToFavorite: 'Sign in first to add to favourites',
+    signIn: 'Sign in',
+    newBadge: 'New',
+    discountMinusTpl: '-{n}%',
+    sortBestSelling: 'Best selling',
+    sortPriceDesc: 'Price ↓',
+    sortNewest: 'Newest',
+    sortTopRated: 'Top rated',
+    sortWithPhotos: 'With photos',
+    notFound: 'That does not exist',
+    mustBuyProduct: 'You have to buy the product first',
+    pickRating: 'Pick a rating from 1 to 5 stars',
+    loadFailed: 'Loading failed, try again',
+    searchPlaceholder: 'Look for a piece or a brand',
   );
 }

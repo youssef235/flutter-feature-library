@@ -1,3 +1,4 @@
+import '../../store_catalog_strings.dart';
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
@@ -100,7 +101,7 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
       emit(
         state.copyWith(
           status: StoreCatalogStatus.failure,
-          errorMessage: () => 'تعذّر التحميل، جرّب مرة تانية',
+          errorMessage: () => StoreCatalogStrings.forAppLanguage.loadFailed,
         ),
       );
     }

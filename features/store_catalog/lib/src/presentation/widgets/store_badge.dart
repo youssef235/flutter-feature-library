@@ -1,3 +1,4 @@
+import '../../store_catalog_strings.dart';
 import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,11 +32,13 @@ class StoreBadge extends StatelessWidget {
         border: Border.all(color: Midnight.line),
       ),
       child: isNew
-          ? Text('جديد', style: style)
+          ? Text(StoreCatalogStrings.forAppLanguage.newBadge, style: style)
           : Directionality(
               textDirection: TextDirection.ltr,
               child: Text(
-                '-${arabicDigits('${discountPercent ?? 0}')}٪',
+                StoreCatalogStrings.forAppLanguage.discountMinus(
+                  arabicDigits('${discountPercent ?? 0}'),
+                ),
                 style: style,
               ),
             ),
