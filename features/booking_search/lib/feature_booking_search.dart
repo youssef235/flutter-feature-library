@@ -4,6 +4,7 @@ library;
 export 'src/booking_search_config.dart';
 export 'src/booking_search_events.dart';
 export 'src/booking_search_feature.dart';
+export 'src/booking_search_strings.dart';
 export 'src/domain/entities/search_venue.dart';
 export 'src/domain/repositories/booking_search_repository.dart';
 export 'src/data/dto/search_dto.dart';
