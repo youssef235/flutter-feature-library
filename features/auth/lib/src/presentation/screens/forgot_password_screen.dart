@@ -5,6 +5,7 @@ import '../../auth_config.dart';
 import '../../domain/digits.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../widgets/auth_fields.dart';
+import '../../auth_strings.dart';
 
 /// The customer's half of a password reset, in the two steps the backend
 /// asks for:
@@ -106,37 +107,33 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = AuthStrings.forAppLanguage;
     return AuthShell(
       appName: widget.config.appName,
-      switchPrompt: 'فاكر كلمة المرور؟',
-      switchAction: 'سجّل دخولك',
+      switchPrompt: s.forgotSwitchPrompt,
+      switchAction: s.forgotSwitchAction,
       onSwitch: _backToLogin,
-      notes: const [(Icons.shield_outlined, 'جلسة آمنة ومشفّرة')],
+      notes: [(Icons.shield_outlined, s.secureNote)],
       child: Form(
         key: _formKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (_step == 1) ...[
-              const AuthHeading(
-                title: 'نسيت كلمة المرور؟',
-                subtitle: 'اكتب إيميلك، وصاحب التطبيق يبعتلك كود تغيّر بيه كلمة المرور.',
-              ),
+              AuthHeading(title: s.forgotTitle, subtitle: s.forgotSubtitle),
               AuthIdentifierField(
                 mode: IdentifierMode.email,
                 controller: _email,
               ),
             ] else if (_step == 2) ...[
               AuthHeading(
-                title: 'الكود وكلمة المرور الجديدة',
-                subtitle:
-                    'لو ${_email.text.trim()} مسجّل عندنا، صاحب التطبيق بياخد لك كود. '
-                    'اكتبه هنا مع كلمة المرور الجديدة.',
+                title: s.codeTitle,
+                subtitle: s.codeBody(_email.text.trim()),
               ),
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: Text(
-                  'طلبك وصل المتجر، هيوصلك كود منهم.',
+                  s.requestSent,
                   key: const Key('auth.forgot.sent'),
                   style: TextStyle(
                     color: Midnight.action,
@@ -149,43 +146,39 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               GlassField(
                 roomy: true,
                 fieldKey: const Key('auth.forgot.code'),
-                label: 'الكود',
-                hint: '١٢٣٤٥٦',
+                label: s.codeLabel,
+                hint: s.codeHint,
                 icon: Icons.pin_outlined,
                 controller: _code,
                 keyboardType: TextInputType.number,
                 validator: (value) =>
-                    (value ?? '').trim().isEmpty ? 'الكود مطلوب' : null,
+                    (value ?? '').trim().isEmpty ? s.codeRequired : null,
               ),
               AuthPasswordField(
                 fieldKey: const Key('auth.forgot.password'),
                 controller: _password,
-                labelText: 'كلمة المرور الجديدة',
+                labelText: s.newPassword,
               ),
             ] else ...[
-              const AuthHeading(
-                title: 'تم تغيير كلمة المرور',
-                subtitle:
-                    'كل الأجهزة اللي كانت داخلة بالكلمة القديمة خرجت. سجّل دخولك بالكلمة الجديدة.',
-              ),
+              AuthHeading(title: s.doneTitle, subtitle: s.doneBody),
             ],
             if (_error != null) AuthErrorBanner(message: _error!),
             const SizedBox(height: 14),
             if (_step == 1)
               AuthSubmitButton(
-                label: 'ابعت الكود ←',
+                label: s.sendCode,
                 submitting: _busy,
                 onPressed: _sendCode,
               )
             else if (_step == 2)
               AuthSubmitButton(
-                label: 'غيّر كلمة المرور ←',
+                label: s.changePassword,
                 submitting: _busy,
                 onPressed: _confirm,
               )
             else
               AuthSubmitButton(
-                label: 'رجوع لتسجيل الدخول',
+                label: s.backToLogin,
                 submitting: false,
                 onPressed: _backToLogin,
               ),

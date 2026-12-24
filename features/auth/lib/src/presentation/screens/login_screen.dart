@@ -8,6 +8,7 @@ import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
 import '../../domain/digits.dart';
 import '../widgets/auth_fields.dart';
+import '../../auth_strings.dart';
 
 /// Identifier + password login, shaped by the mounted [AuthConfig]:
 /// the identifier field follows `identifierMode`, and the social section
@@ -53,29 +54,31 @@ class _LoginScreenState extends State<LoginScreen> {
   void _submit() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     // A phone typed on an Arabic keyboard reaches the server as ASCII.
-    context
-        .read<AuthCubit>()
-        .signIn(normalizeDigits(_activeIdentifier.text.trim()), _password.text);
+    context.read<AuthCubit>().signIn(
+      normalizeDigits(_activeIdentifier.text.trim()),
+      _password.text,
+    );
   }
 
   void _socialNotAvailable() {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('الدخول بالحسابات الاجتماعية قريبًا.')),
+      SnackBar(content: Text(AuthStrings.forAppLanguage.socialSoon)),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final s = AuthStrings.forAppLanguage;
     final socialOnly = widget.config.identifierMode == IdentifierMode.social;
     final app = widget.config.appName;
     return AuthShell(
       appName: app,
       switchKey: const Key('auth.toRegister'),
-      switchPrompt: 'ليس عندك حساب؟',
-      switchAction: 'أنشئ حسابًا',
+      switchPrompt: s.loginSwitchPrompt,
+      switchAction: s.loginSwitchAction,
       onSwitch: () =>
           Navigator.of(context).pushNamed(AuthFeature.registerRoute),
-      notes: const [(Icons.shield_outlined, 'جلسة آمنة ومشفّرة')],
+      notes: [(Icons.shield_outlined, s.secureNote)],
       child: BlocBuilder<AuthCubit, AuthState>(
         builder: (context, state) {
           final submitting = state is AuthSubmitting;
@@ -87,16 +90,14 @@ class _LoginScreenState extends State<LoginScreen> {
               children: [
                 AuthHeading(
                   appName: app,
-                  title: 'أهلًا بعودتك',
-                  subtitle: app == null
-                      ? 'سجّل الدخول لمتابعة تطبيقاتك وبناءاتك'
-                      : 'سجّل الدخول لمتابعة حسابك في $app',
+                  title: s.loginTitle,
+                  subtitle: s.loginSubtitle(app),
                 ),
                 if (!socialOnly) ...[
                   if (_canSwitchMode) ...[
                     GlassSegmented(
                       roomy: true,
-                      labels: const ['بالإيميل', 'بالموبايل'],
+                      labels: [s.byEmail, s.byPhone],
                       index: _mode == IdentifierMode.email ? 0 : 1,
                       onChanged: (i) => setState(
                         () => _mode = i == 0
@@ -107,62 +108,76 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 16),
                   ],
                   AuthIdentifierField(
-                  // One field per tab: switching tabs must not carry the
-                  // other tab's text or its validation state across.
-                  key: ValueKey<IdentifierMode>(_mode),
-                  mode: _mode,
-                  controller: _activeIdentifier,
-                ),
+                    // One field per tab: switching tabs must not carry the
+                    // other tab's text or its validation state across.
+                    key: ValueKey<IdentifierMode>(_mode),
+                    mode: _mode,
+                    controller: _activeIdentifier,
+                  ),
                   AuthPasswordField(
                     fieldKey: const Key('auth.password'),
                     controller: _password,
                   ),
                   Row(
                     children: [
-                      GestureDetector(
-                        onTap: () => setState(() => _remember = !_remember),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 18,
-                              height: 18,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: _remember ? Midnight.action : null,
-                                borderRadius: BorderRadius.circular(2),
-                                border: Border.all(
-                                  color: _remember
-                                      ? Midnight.action
-                                      : Midnight.line,
+                      // The two labels are longer in English than in Arabic:
+                      // the remember-me side takes the room it needs and the
+                      // link keeps its own, so neither runs off the row.
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () => setState(() => _remember = !_remember),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 18,
+                                height: 18,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: _remember ? Midnight.action : null,
+                                  borderRadius: BorderRadius.circular(2),
+                                  border: Border.all(
+                                    color: _remember
+                                        ? Midnight.action
+                                        : Midnight.line,
+                                  ),
+                                ),
+                                child: _remember
+                                    ? Icon(
+                                        Icons.check,
+                                        size: 13,
+                                        color: Midnight.bg,
+                                      )
+                                    : null,
+                              ),
+                              const SizedBox(width: 8),
+                              // The two labels are longer in English than in
+                              // Arabic; each gives way instead of running off the
+                              // row.
+                              Flexible(
+                                child: Text(
+                                  s.rememberMe,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: Midnight.label,
+                                    fontSize: 12.5,
+                                  ),
                                 ),
                               ),
-                              child: _remember
-                                  ? Icon(
-                                      Icons.check,
-                                      size: 13,
-                                      color: Midnight.bg,
-                                    )
-                                  : null,
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              'تذكّرني',
-                              style: TextStyle(
-                                color: Midnight.label,
-                                fontSize: 12.5,
-                              ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
-                      const Spacer(),
+                      const SizedBox(width: 12),
                       GestureDetector(
                         key: const Key('auth.forgot'),
                         onTap: () => Navigator.of(
                           context,
                         ).pushNamed(AuthFeature.forgotRoute),
                         child: Text(
-                          'نسيت كلمة المرور؟',
+                          s.forgotPassword,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: Midnight.action,
                             fontSize: 12.5,
@@ -177,7 +192,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 14),
                 if (!socialOnly)
                   AuthSubmitButton(
-                    label: 'تسجيل الدخول ←',
+                    label: s.signIn,
                     submitting: submitting,
                     onPressed: _submit,
                   ),

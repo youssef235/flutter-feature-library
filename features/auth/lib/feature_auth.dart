@@ -21,6 +21,7 @@ library;
 export 'src/auth_config.dart';
 export 'src/auth_events.dart';
 export 'src/auth_feature.dart';
+export 'src/auth_strings.dart';
 export 'src/presentation/cubit/auth_cubit.dart';
 export 'src/presentation/cubit/auth_state.dart';
 export 'src/presentation/screens/forgot_password_screen.dart';
