@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/my_booking.dart';
 import '../../my_bookings_config.dart';
+import '../../my_bookings_strings.dart';
 import '../cubit/my_bookings_cubit.dart';
 import 'my_booking_detail_screen.dart';
 
@@ -15,7 +16,11 @@ class MyBookingsScreen extends StatelessWidget {
     required this.config,
     required this.userId,
     this.onReminders,
+    this.strings,
   });
+
+  /// Null reads the app's own language at build time.
+  final MyBookingsStrings? strings;
 
   final MyBookingsConfig config;
   final String userId;
@@ -23,10 +28,10 @@ class MyBookingsScreen extends StatelessWidget {
   /// Draws the bell in the bar when a host offers تذكيرات المواعيد.
   final VoidCallback? onReminders;
 
-  static const _tabs = [
-    (MyBookingsTab.upcoming, 'قادمة'),
-    (MyBookingsTab.past, 'سابقة'),
-    (MyBookingsTab.canceled, 'ملغية'),
+  List<(MyBookingsTab, String)> _tabs(MyBookingsStrings s) => [
+    (MyBookingsTab.upcoming, s.tabUpcoming),
+    (MyBookingsTab.past, s.tabPast),
+    (MyBookingsTab.canceled, s.tabCanceled),
   ];
 
   void _open(BuildContext context, MyBooking booking) {
@@ -44,6 +49,7 @@ class MyBookingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = strings ?? MyBookingsStrings.forAppLanguage;
     return ScreenRefresh(
       onRefresh: () => context.read<MyBookingsCubit>().refresh(),
       color: Midnight.action,
@@ -54,12 +60,12 @@ class MyBookingsScreen extends StatelessWidget {
           child: Column(
             children: [
               MidnightAppBar(
-                title: 'حجوزاتي',
+                title: s.title,
                 trailing: onReminders == null
                     ? null
                     : IconButton(
                         key: const Key('bookings.reminders'),
-                        tooltip: 'تذكيرات المواعيد',
+                        tooltip: s.reminders,
                         onPressed: onReminders,
                         icon: Icon(
                           Icons.notifications_none,
@@ -88,7 +94,7 @@ class MyBookingsScreen extends StatelessWidget {
                           padding: const EdgeInsets.fromLTRB(20, 4, 20, 10),
                           child: Row(
                             children: [
-                              for (final (tab, label) in _tabs) ...[
+                              for (final (tab, label) in _tabs(s)) ...[
                                 GestureDetector(
                                   key: Key('bookings.tab.$tab'),
                                   onTap: () => cubit.selectTab(tab),
@@ -132,7 +138,7 @@ class MyBookingsScreen extends StatelessWidget {
                           child: state.visible.isEmpty
                               ? Center(
                                   child: Text(
-                                    'مفيش حجوزات هنا',
+                                    s.empty,
                                     style: MidnightType.body.copyWith(
                                       color: Midnight.muted,
                                     ),
@@ -187,8 +193,9 @@ class _BookingCard extends StatelessWidget {
   final VoidCallback onRate;
 
   Color _statusColor(String label) {
-    if (label == 'ملغي') return Midnight.action;
-    if (label == 'مكتمل') return Midnight.muted;
+    final t = MyBookingsStrings.forAppLanguage;
+    if (label == t.statusCanceled) return Midnight.action;
+    if (label == t.statusCompleted) return Midnight.muted;
     return Midnight.ink;
   }
 
@@ -319,15 +326,26 @@ class _BookingCard extends StatelessWidget {
               child: Row(
                 children: [
                   if (booking.reschedulable)
-                    action('إعادة جدولة', onReschedule),
+                    action(
+                      MyBookingsStrings.forAppLanguage.reschedule,
+                      onReschedule,
+                    ),
                   if (booking.cancelable && config.cancelEnabled)
-                    action('إلغاء', onTap, accent: false),
+                    action(
+                      MyBookingsStrings.forAppLanguage.cancel,
+                      onTap,
+                      accent: false,
+                    ),
                   if (booking.rateable)
-                    action('قيّم', onRate)
+                    action(MyBookingsStrings.forAppLanguage.rate, onRate)
                   else if (booking.status == 'completed' && booking.reviewed)
                     // Opens the same screen on the review they wrote and the
                     // owner's reply under it.
-                    action('تقييمك', onRate, accent: false),
+                    action(
+                      MyBookingsStrings.forAppLanguage.yourRating,
+                      onRate,
+                      accent: false,
+                    ),
                   const Spacer(),
                   Flexible(
                     child: Text(

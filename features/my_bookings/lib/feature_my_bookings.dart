@@ -1,6 +1,7 @@
 /// The `my_bookings` feature module (designs b7-b8).
 library;
 
+export 'src/my_bookings_strings.dart';
 export 'src/my_bookings_config.dart';
 export 'src/my_bookings_events.dart';
 export 'src/my_bookings_feature.dart';
