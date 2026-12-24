@@ -188,13 +188,13 @@ class _StoreSearchScreenState extends State<StoreSearchScreen> {
                                   product: p,
                                   isFavorite: state.favoriteIds.contains(p.id),
                                   onFavorite: () {
-                            if (!cubit.toggleFavorite(p)) {
-                              showFavoriteSignInPrompt(
-                                context,
-                                signInRoute: cubit.signInRoute,
-                              );
-                            }
-                          },
+                                    if (!cubit.toggleFavorite(p)) {
+                                      showFavoriteSignInPrompt(
+                                        context,
+                                        signInRoute: cubit.signInRoute,
+                                      );
+                                    }
+                                  },
                                   onTap: () {
                                     cubit.openProduct(p.id);
                                     Navigator.of(context).push(

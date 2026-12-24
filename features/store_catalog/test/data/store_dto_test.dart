@@ -33,7 +33,9 @@ void main() {
     // The backend is moving rating/ratingCount to be computed from
     // store_reviews; a product nobody reviewed has no number to send, and the
     // whole product page must still draw «٠ (٠ تقييم)».
-    final json = _product()..remove('rating')..remove('ratingCount');
+    final json = _product()
+      ..remove('rating')
+      ..remove('ratingCount');
     final p = StoreProductDto.fromJson(json).product;
     expect(p.rating, 0);
     expect(p.ratingCount, 0);
@@ -110,14 +112,17 @@ void main() {
     expect(home.banner?.ctaLabel, 'تسوّق');
   });
 
-  test('home DTO reads the featured picks, and none when the key is absent', () {
-    final withPicks = StoreHomeDto.fromJson({
-      ...homeJson(),
-      'featuredProducts': [_product()],
-    }).home;
-    expect(withPicks.featuredProducts.single.id, 'sp-air-runner');
-    expect(StoreHomeDto.fromJson(homeJson()).home.featuredProducts, isEmpty);
-  });
+  test(
+    'home DTO reads the featured picks, and none when the key is absent',
+    () {
+      final withPicks = StoreHomeDto.fromJson({
+        ...homeJson(),
+        'featuredProducts': [_product()],
+      }).home;
+      expect(withPicks.featuredProducts.single.id, 'sp-air-runner');
+      expect(StoreHomeDto.fromJson(homeJson()).home.featuredProducts, isEmpty);
+    },
+  );
 
   test('home without a banner (or with an empty imageUrl) has none', () {
     expect(StoreHomeDto.fromJson(homeJson()).home.banner, isNull);

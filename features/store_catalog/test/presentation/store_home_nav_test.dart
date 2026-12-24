@@ -96,9 +96,7 @@ void main() {
     await tester.runAsync(() => cubit.load());
     await tester.pumpWidget(
       MaterialApp(
-        routes: {
-          '/store-cart': (_) => const Text('شاشة السلة'),
-        },
+        routes: {'/store-cart': (_) => const Text('شاشة السلة')},
         home: BlocProvider.value(
           value: cubit,
           child: const StoreHomeScreen(config: StoreCatalogConfig()),
@@ -174,7 +172,9 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('a store with no favourites screen shows no heart', (tester) async {
+  testWidgets('a store with no favourites screen shows no heart', (
+    tester,
+  ) async {
     // Measured on the live pharmacy app: it has no favourites feature, and
     // every card still carried a heart that did nothing when tapped.
     final handle = tester.ensureSemantics();
@@ -183,44 +183,45 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('the host word replaces the search hint, and the fallback stays', (
-    tester,
-  ) async {
-    // A pharmacy sells medicine, not pieces and brands: the template that
-    // mounted the catalog passes the word, and a host that says nothing keeps
-    // the feature's own hint rather than an empty bar.
-    final cubit = StoreCatalogCubit(
-      repository: _OneProduct(),
-      eventBus: bus,
-      cartRoute: '/store-cart',
-    );
-    addTearDown(cubit.close);
-    tester.view.physicalSize = const Size(390, 2400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.runAsync(() => cubit.load());
+  testWidgets(
+    'the host word replaces the search hint, and the fallback stays',
+    (tester) async {
+      // A pharmacy sells medicine, not pieces and brands: the template that
+      // mounted the catalog passes the word, and a host that says nothing keeps
+      // the feature's own hint rather than an empty bar.
+      final cubit = StoreCatalogCubit(
+        repository: _OneProduct(),
+        eventBus: bus,
+        cartRoute: '/store-cart',
+      );
+      addTearDown(cubit.close);
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.runAsync(() => cubit.load());
 
-    Future<void> pumpWith(String? hint) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: BlocProvider.value(
-            value: cubit,
-            child: StoreHomeScreen(
-              config: const StoreCatalogConfig(),
-              searchHint: hint,
+      Future<void> pumpWith(String? hint) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: BlocProvider.value(
+              value: cubit,
+              child: StoreHomeScreen(
+                config: const StoreCatalogConfig(),
+                searchHint: hint,
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
-    }
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 200));
+      }
 
-    await pumpWith('دور على دوا أو منتج');
-    expect(find.text('دور على دوا أو منتج'), findsOneWidget);
-    expect(find.text(storeSearchHintFallback), findsNothing);
+      await pumpWith('دور على دوا أو منتج');
+      expect(find.text('دور على دوا أو منتج'), findsOneWidget);
+      expect(find.text(storeSearchHintFallback), findsNothing);
 
-    await pumpWith(null);
-    expect(find.text(storeSearchHintFallback), findsOneWidget);
-  });
+      await pumpWith(null);
+      expect(find.text(storeSearchHintFallback), findsOneWidget);
+    },
+  );
 }

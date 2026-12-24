@@ -68,7 +68,8 @@ void main() {
     // control a screen reader cannot describe.
     final addButton = find.byWidgetPredicate((w) {
       final key = w.key;
-      return key is ValueKey<String> && key.value.startsWith('store_card.heart.');
+      return key is ValueKey<String> &&
+          key.value.startsWith('store_card.heart.');
     });
     expect(addButton, findsWidgets);
     final heartLabel = tester.getSemantics(addButton.first).label;

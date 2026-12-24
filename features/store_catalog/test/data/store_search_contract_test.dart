@@ -64,18 +64,21 @@ Map<String, dynamic> _product(String id, double price, int sold) => {
 };
 
 void main() {
-  test('the search request carries the text only, as the contract says', () async {
-    final api = _Api({
-      'products': [_product('a', 100, 5)],
-    });
-    final repo = SpringBootStoreCatalogRepository(apiClient: api);
+  test(
+    'the search request carries the text only, as the contract says',
+    () async {
+      final api = _Api({
+        'products': [_product('a', 100, 5)],
+      });
+      final repo = SpringBootStoreCatalogRepository(apiClient: api);
 
-    await repo.search('سنيكرز', StoreSort.priceDesc);
+      await repo.search('سنيكرز', StoreSort.priceDesc);
 
-    expect(api.paths, hasLength(1));
-    expect(api.paths.single, startsWith('store/search?q='));
-    expect(api.paths.single.contains('sort='), isFalse);
-  });
+      expect(api.paths, hasLength(1));
+      expect(api.paths.single, startsWith('store/search?q='));
+      expect(api.paths.single.contains('sort='), isFalse);
+    },
+  );
 
   test('the chips still order the rows the server sent', () async {
     final api = _Api({

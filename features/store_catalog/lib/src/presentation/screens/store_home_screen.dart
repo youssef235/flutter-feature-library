@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/store_product.dart';
+import '../../store_catalog_strings.dart';
 import '../../store_catalog_config.dart';
 import '../../store_catalog_feature.dart';
 import '../cubit/store_catalog_cubit.dart';
@@ -27,8 +28,12 @@ class StoreHomeScreen extends StatefulWidget {
     this.onAddToCart,
     this.onEmptyStoreAction,
     this.homeEntry,
+    this.strings,
     this.searchHint,
   });
+
+  /// Null reads the app's own language at build time.
+  final StoreCatalogStrings? strings;
 
   final StoreCatalogConfig config;
 
@@ -120,6 +125,7 @@ class _StoreHomeScreenState extends State<StoreHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = widget.strings ?? StoreCatalogStrings.forAppLanguage;
     return ScreenRefresh(
       onRefresh: () => context.read<StoreCatalogCubit>().refresh(),
       color: Midnight.action,
@@ -132,7 +138,7 @@ class _StoreHomeScreenState extends State<StoreHomeScreen> {
             if (home == null) {
               if (state.status == StoreCatalogStatus.failure) {
                 return ErrorRetry(
-                  message: state.errorMessage ?? 'حصل خطأ',
+                  message: state.errorMessage ?? s.error,
                   onRetry: context.read<StoreCatalogCubit>().retry,
                 );
               }
@@ -142,7 +148,7 @@ class _StoreHomeScreenState extends State<StoreHomeScreen> {
                 StoreCatalogFeature.storeNameOverride ?? home.storeName;
             // The newest row: the server's own new items, else the featured
             // picks, else the newest listing. Nothing is invented to fill it.
-            final hero = _HeroData.of(home);
+            final hero = _HeroData.of(home, s);
             final heroProductId = hero?.productId;
             List<StoreProduct> withoutHero(List<StoreProduct> items) =>
                 heroProductId == null
@@ -174,14 +180,13 @@ class _StoreHomeScreenState extends State<StoreHomeScreen> {
               for (final p in withoutHero(home.flashProducts))
                 if (!shownIds.contains(p.id)) p,
             ];
-            final heading = home.newProducts.isNotEmpty
-                ? 'وصل حديثًا'
-                : 'المنتجات';
+            final heading = home.newProducts.isNotEmpty ? s.newest : s.products;
             final list = ListView(
               padding: EdgeInsets.zero,
               children: [
                 _Bar(
                   storeName: storeName,
+                  s: s,
                   cartCount: cartCount,
                   searchHint: widget.searchHint,
                   onSearch: () => _push(context, const StoreSearchScreen()),
@@ -216,6 +221,7 @@ class _StoreHomeScreenState extends State<StoreHomeScreen> {
                 if (home.categories.isNotEmpty) ...[
                   const SizedBox(height: MidnightSpace.x4),
                   _CategoryRow(
+                    s: s,
                     categories: home.categories,
                     // A category circle shows the owner's own category photo,
                     // else the first real product photo inside it. Never a
@@ -231,6 +237,7 @@ class _StoreHomeScreenState extends State<StoreHomeScreen> {
                   const SizedBox(height: MidnightSpace.x3),
                   _SortChips(
                     value: _sort,
+                    s: s,
                     onChanged: (v) => setState(() => _sort = v),
                   ),
                 ],
@@ -238,10 +245,12 @@ class _StoreHomeScreenState extends State<StoreHomeScreen> {
                   const SizedBox(height: MidnightSpace.section),
                   _SectionHeader(
                     title: heading,
+                    s: s,
                     onSeeAll: () => _openAll(context),
                   ),
                   const SizedBox(height: MidnightSpace.x3),
                   _Grid(
+                    s: s,
                     categoryIcons: {
                       for (final c in home.categories) c.id: c.iconKey,
                     },
@@ -273,28 +282,27 @@ class _StoreHomeScreenState extends State<StoreHomeScreen> {
                       vertical: MidnightSpace.x8,
                     ),
                     child: widget.onEmptyStoreAction == null
-                        ? const EmptyState(
+                        ? EmptyState(
                             icon: Icons.storefront_outlined,
-                            title: 'لسه مفيش منتجات',
-                            message: 'المتجر لسه بيجهّز أول منتجاته.',
-                            hint: 'ارجع تاني قريب، أو اتفرج على الأقسام فوق.',
+                            title: s.emptyTitle,
+                            message: s.emptyMessage,
+                            hint: s.emptyHint,
                           )
                         : EmptyState(
                             keyName: 'store_home.empty',
                             icon: Icons.storefront_outlined,
-                            title: 'المتجر لسه مفيش فيه منتجات',
-                            message:
-                                'ضيف أول منتج من لوحة التحكم، وهيظهر هنا '
-                                'للعملاء على طول.',
-                            actionLabel: 'افتح صفحة المنتجات',
+                            title: s.emptyOwnerTitle,
+                            message: s.emptyOwnerHint,
+                            actionLabel: s.emptyOwnerAction,
                             onAction: widget.onEmptyStoreAction,
                           ),
                   ),
                 if (config.flashSaleEnabled && flash.isNotEmpty) ...[
                   const SizedBox(height: MidnightSpace.section),
-                  const _SectionHeader(title: 'عروض الفلاش'),
+                  _SectionHeader(title: s.flashOffers, s: s),
                   const SizedBox(height: MidnightSpace.x3),
                   _Rail(
+                    s: s,
                     categoryIcons: {
                       for (final c in home.categories) c.id: c.iconKey,
                     },
@@ -350,7 +358,7 @@ final class _HeroData {
   /// one, else the newest product the store actually has, with its own photo,
   /// name and brand. That product then leaves the sections below so the same
   /// thing is never shown twice.
-  static _HeroData? of(StoreHome home) {
+  static _HeroData? of(StoreHome home, StoreCatalogStrings s) {
     final banner = home.banner;
     if (banner != null) {
       return _HeroData(
@@ -358,7 +366,7 @@ final class _HeroData {
         iconKey: null,
         kicker: banner.subtitle,
         title: banner.title.isEmpty ? home.storeName : banner.title,
-        cta: banner.ctaLabel.isEmpty ? 'اكتشف المجموعة' : banner.ctaLabel,
+        cta: banner.ctaLabel.isEmpty ? s.discoverCollection : banner.ctaLabel,
         productId: null,
       );
     }
@@ -383,8 +391,8 @@ final class _HeroData {
         imageUrl: null,
         iconKey: null,
         kicker: '',
-        title: home.storeName.isEmpty ? 'المتجر' : home.storeName,
-        cta: 'تصفّح الأقسام',
+        title: home.storeName.isEmpty ? s.store : home.storeName,
+        cta: s.browseCategories,
         productId: null,
       );
     }
@@ -395,7 +403,7 @@ final class _HeroData {
       kicker: first.brand,
       title: first.name,
       // The hero is this product, so the link says so.
-      cta: 'شوف المنتج',
+      cta: s.seeProduct,
       productId: first.id,
     );
   }
@@ -414,9 +422,12 @@ class _Bar extends StatelessWidget {
     required this.storeName,
     required this.onSearch,
     required this.onCart,
+    required this.s,
     this.cartCount,
     this.searchHint,
   });
+
+  final StoreCatalogStrings s;
 
   final String storeName;
 
@@ -471,8 +482,8 @@ class _Bar extends StatelessWidget {
                     // The badge is a number on its own; a screen reader said
                     // «١» for the bag. The name says what the button opens.
                     semanticLabel: count > 0
-                        ? 'السلة، ${arabicDigits('$count')} قطعة'
-                        : 'السلة',
+                        ? '${s.cart}, ${s.cartPieces(arabicDigits('$count'))}'
+                        : s.cart,
                   ),
                 ),
               ],
@@ -484,7 +495,7 @@ class _Bar extends StatelessWidget {
           // so a reader could not find it. The clinic's is a named button.
           Semantics(
             button: true,
-            label: 'ابحث في المتجر',
+            label: s.searchHint,
             child: GestureDetector(
               key: const Key('home.search'),
               behavior: HitTestBehavior.opaque,
@@ -682,7 +693,11 @@ class _CategoryRow extends StatelessWidget {
     required this.products,
     required this.onAll,
     required this.onPick,
+    this.s,
   });
+
+  /// Null reads the app's own language.
+  final StoreCatalogStrings? s;
 
   final List<StoreCategory> categories;
   final List<StoreProduct> products;
@@ -710,7 +725,7 @@ class _CategoryRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: MidnightSpace.x4),
         children: [
           _CategoryItem(
-            label: 'الكل',
+            label: (s ?? StoreCatalogStrings.forAppLanguage).all,
             imageUrl: first,
             iconKey: 'catalog',
             onTap: onAll,
@@ -799,15 +814,21 @@ class _CategoryItem extends StatelessWidget {
 /// 10% tint with the brand text. Three real orders over the products this page
 /// already holds; it never asks the server for a second list.
 class _SortChips extends StatelessWidget {
-  const _SortChips({required this.value, required this.onChanged});
+  const _SortChips({
+    required this.value,
+    required this.onChanged,
+    required this.s,
+  });
+
+  final StoreCatalogStrings s;
 
   final _Sort value;
   final ValueChanged<_Sort> onChanged;
 
-  static const Map<_Sort, String> _labels = {
-    _Sort.featured: 'الأكثر طلباً',
-    _Sort.cheapest: 'الأقل سعراً',
-    _Sort.dearest: 'الأعلى سعراً',
+  Map<_Sort, String> get _labels => {
+    _Sort.featured: s.sortFeatured,
+    _Sort.cheapest: s.sortCheapest,
+    _Sort.dearest: s.sortDearest,
   };
 
   @override
@@ -857,7 +878,10 @@ class _SortChips extends StatelessWidget {
 
 /// A section heading: 14.5/600, with either the countdown or "عرض الكل".
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({required this.title, this.onSeeAll});
+  const _SectionHeader({required this.title, this.onSeeAll, this.s});
+
+  /// Null reads the app's own language.
+  final StoreCatalogStrings? s;
 
   final String title;
   final VoidCallback? onSeeAll;
@@ -879,7 +903,7 @@ class _SectionHeader extends StatelessWidget {
               behavior: HitTestBehavior.opaque,
               onTap: onSeeAll,
               child: Text(
-                'عرض الكل',
+                (s ?? StoreCatalogStrings.forAppLanguage).seeAll,
                 style: MidnightType.meta.copyWith(
                   fontWeight: FontWeight.w600,
                   color: Midnight.brandText,
@@ -895,6 +919,7 @@ class _SectionHeader extends StatelessWidget {
 /// The flash offers as a horizontal rail of 172-wide cards.
 class _Rail extends StatelessWidget {
   const _Rail({
+    this.s,
     required this.products,
     required this.categoryIcons,
     required this.onAdd,
@@ -905,6 +930,9 @@ class _Rail extends StatelessWidget {
   });
 
   final List<StoreProduct> products;
+
+  /// Null reads the app's own language.
+  final StoreCatalogStrings? s;
 
   /// Department id -> its glyph key, so a card with no photo can borrow it.
   final Map<String, String?> categoryIcons;
@@ -930,6 +958,7 @@ class _Rail extends StatelessWidget {
         itemBuilder: (_, i) => SizedBox(
           width: MidnightSize.railCard,
           child: _ProductCard(
+            s: s,
             product: products[i],
             categoryIconKey: categoryIcons[products[i].categoryId],
             onAdd: _addFromCard(
@@ -937,6 +966,7 @@ class _Rail extends StatelessWidget {
               products[i],
               onAdd: onAdd,
               onProduct: onProduct,
+              s: s,
             ),
             isFavorite: favoriteIds.contains(products[i].id),
             onTap: () => onProduct(products[i]),
@@ -966,20 +996,23 @@ VoidCallback? _addFromCard(
   StoreProduct p, {
   required void Function(StoreProduct)? onAdd,
   required void Function(StoreProduct) onProduct,
+  StoreCatalogStrings? s,
 }) {
   if (onAdd == null) return null;
   if (!_choosesVariant(p)) return () => onAdd(p);
+  final strings = s ?? StoreCatalogStrings.forAppLanguage;
   return () {
     onProduct(p);
     ScaffoldMessenger.maybeOf(
       context,
-    )?.showSnackBar(const SnackBar(content: Text('اختار المقاس واللون')));
+    )?.showSnackBar(SnackBar(content: Text(strings.pickSizeAndColor)));
   };
 }
 
 /// The two-column grid of the newest items.
 class _Grid extends StatelessWidget {
   const _Grid({
+    this.s,
     required this.products,
     required this.fill,
     required this.categoryIcons,
@@ -991,6 +1024,9 @@ class _Grid extends StatelessWidget {
   });
 
   final List<StoreProduct> products;
+
+  /// Null reads the app's own language.
+  final StoreCatalogStrings? s;
 
   /// Department id -> its glyph key, so a card with no photo can borrow it.
   final Map<String, String?> categoryIcons;
@@ -1048,6 +1084,7 @@ class _Grid extends StatelessWidget {
           children: [
             for (final p in shown)
               _ProductCard(
+                s: s,
                 product: p,
                 categoryIconKey: categoryIcons[p.categoryId],
                 onAdd: _addFromCard(
@@ -1055,6 +1092,7 @@ class _Grid extends StatelessWidget {
                   p,
                   onAdd: onAdd,
                   onProduct: onProduct,
+                  s: s,
                 ),
                 isFavorite: favoriteIds.contains(p.id),
                 onTap: () => onProduct(p),
@@ -1081,7 +1119,11 @@ class _ProductCard extends StatelessWidget {
     this.onAdd,
     required this.onTap,
     this.onFavorite,
+    this.s,
   });
+
+  /// Null reads the app's own language.
+  final StoreCatalogStrings? s;
 
   final StoreProduct product;
 
@@ -1100,6 +1142,7 @@ class _ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = s ?? StoreCatalogStrings.forAppLanguage;
     final discount = product.discountPercent;
     final oldPrice = product.oldPrice;
     final hasDiscount =
@@ -1155,7 +1198,7 @@ class _ProductCard extends StatelessWidget {
                             ),
                           ),
                           child: Text(
-                            'خصم ${arabicDigits('${discount ?? 0}')}٪',
+                            t.discountPercent(arabicDigits('${discount ?? 0}')),
                             style: MidnightType.badge.copyWith(
                               color: Midnight.brandInk,
                             ),
@@ -1175,8 +1218,8 @@ class _ProductCard extends StatelessWidget {
                           // card's plus otherwise said «أضف للسلة» and named
                           // no product.
                           label: _choosesVariant(product)
-                              ? 'اختار المقاس واللون لـ${product.name}'
-                              : 'ضيف ${product.name} للسلة',
+                              ? t.pickSizeAndColorFor(product.name)
+                              : t.addToCartFor(product.name),
                           // Its own node: without the boundary the card's
                           // name and price were read into this button too.
                           container: true,
@@ -1198,8 +1241,8 @@ class _ProductCard extends StatelessWidget {
                                   size: 15,
                                   color: Midnight.brandText,
                                   semanticLabel: _choosesVariant(product)
-                                      ? 'اختار المقاس واللون'
-                                      : 'أضف للسلة',
+                                      ? t.pickSizeAndColor
+                                      : t.addToCart,
                                 ),
                               ),
                             ),
@@ -1215,8 +1258,8 @@ class _ProductCard extends StatelessWidget {
                           // The product's name rides on the heart: every card's
                           // heart otherwise announced the same words.
                           label: isFavorite
-                              ? 'شيل ${product.name} من المفضلة'
-                              : 'ضيف ${product.name} للمفضلة',
+                              ? t.removeFromFavoritesFor(product.name)
+                              : t.addToFavoritesFor(product.name),
                           // Its own node, like the add button: otherwise the
                           // card's name and price were read into the heart.
                           container: true,
@@ -1240,8 +1283,8 @@ class _ProductCard extends StatelessWidget {
                                       ? Midnight.brandText
                                       : Midnight.ink,
                                   semanticLabel: isFavorite
-                                      ? 'شيل من المفضلة'
-                                      : 'ضيف للمفضلة',
+                                      ? t.removeFromFavorites
+                                      : t.addToFavorites,
                                 ),
                               ),
                             ),
@@ -1288,7 +1331,7 @@ class _ProductCard extends StatelessWidget {
                             // must never print as a bare zero.
                             arabicDigits(
                               product.rating.toStringAsFixed(1),
-                            ).replaceAll('.', '٫'),
+                            ).replaceAll('.', t.decimalSeparator),
                             style: MidnightType.meta.copyWith(
                               color: Midnight.ink,
                               fontFeatures: MidnightType.tabular,
