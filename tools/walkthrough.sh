@@ -17,7 +17,10 @@ for _ in $(seq 1 90); do
 done
 echo "device booted: $(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
 
-while IFS= read -r line; do
+# Read every step first: adb reads stdin, and a plain `while read` loop would
+# hand it the rest of the script (the install step swallowed the steps after it).
+mapfile -t steps_lines < "$steps"
+for line in "${steps_lines[@]}"; do
   case "$line" in ""|\#*) continue ;; esac
   # shellcheck disable=SC2086
   set -- $line
@@ -38,6 +41,6 @@ while IFS= read -r line; do
     shot)  adb exec-out screencap -p > "$shotdir/$2.png"; echo "shot $2" ;;
     *)     echo "unknown step: $line" ;;
   esac
-done < "$steps"
+done
 
 ls -l "$shotdir"
