@@ -151,8 +151,25 @@ void main() {
         await tester.pumpAndSettle(const Duration(seconds: 12));
       }
 
-      expect(find.textContaining('تم تأكيد طلبك'), findsWidgets,
+      // The app's own words for a placed order.
+      expect(find.textContaining('طلبك اتأكد'), findsWidgets,
           reason: 'the pharmacy should confirm the order. ${await texts(tester)}');
+
+      // And the order has to be in «طلباتي», where the prescription is
+      // uploaded: that is the pharmacy's whole point.
+      final shop = find.text('متابعة التسوق');
+      if (shop.evaluate().isNotEmpty) {
+        await tester.tap(shop.first);
+        await tester.pumpAndSettle(const Duration(seconds: 5));
+      }
+      final ordersTab = find.text('طلباتي');
+      expect(ordersTab, findsWidgets,
+          reason: 'the pharmacy should have a «طلباتي» tab. ${await texts(tester)}');
+      await tester.tap(ordersTab.last);
+      await tester.pumpAndSettle(const Duration(seconds: 8));
+      final prescription = keyPrefix('orders.prescription.upload.', 'prescription upload');
+      expect(prescription, findsWidgets,
+          reason: 'the new order should offer to upload its prescription in «طلباتي». ${await texts(tester)}');
       return;
     }
 
