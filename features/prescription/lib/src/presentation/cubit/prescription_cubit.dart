@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/entities/prescription.dart';
 import '../../domain/repositories/prescription_repository.dart';
+import '../../prescription_strings.dart';
 
 /// What the upload screen shows: the last state the server gave, whether it
 /// is working, and the reason when it refused.
@@ -57,13 +58,15 @@ class PrescriptionCubit extends Cubit<PrescriptionUploadState> {
   ];
 
   /// The refusal a file gets before it is sent, or null when it may go.
-  static String? reject(List<int> bytes, String contentType) {
-    if (!allowedTypes.contains(contentType)) {
-      return 'الملف لازم يكون صورة (JPG أو PNG أو WEBP).';
-    }
-    if (bytes.isEmpty) return 'الملف فاضي.';
-    if (bytes.length > maxBytes)
-      return 'الصورة أكبر من ١٠ ميجا. صوّرها أوضح وأصغر.';
+  static String? reject(
+    List<int> bytes,
+    String contentType, {
+    PrescriptionStrings? strings,
+  }) {
+    final s = strings ?? PrescriptionStrings.forAppLanguage;
+    if (!allowedTypes.contains(contentType)) return s.fileType;
+    if (bytes.isEmpty) return s.emptyFile;
+    if (bytes.length > maxBytes) return s.tooBig;
     return null;
   }
 

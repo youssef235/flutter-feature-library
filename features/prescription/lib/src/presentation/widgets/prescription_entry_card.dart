@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../prescription_strings.dart';
 
 /// The store home's way into the prescription: one card the host drops where
 /// it wants it. The card never guesses an order: with one in hand it opens the
@@ -12,7 +13,8 @@ class PrescriptionEntryCard extends StatelessWidget {
     this.onUpload,
     this.onOpenOrders,
     this.note,
-    this.title = 'ارفع روشتة',
+    this.title,
+    this.strings,
   });
 
   /// The order the photo would go on. Null means the customer has no order
@@ -31,10 +33,15 @@ class PrescriptionEntryCard extends StatelessWidget {
   /// yet" line, which is only true once the orders are known.
   final String? note;
 
-  final String title;
+  /// Null reads the app's own language.
+  final String? title;
+
+  /// Null reads the app's own language.
+  final PrescriptionStrings? strings;
 
   @override
   Widget build(BuildContext context) {
+    final s = strings ?? PrescriptionStrings.forAppLanguage;
     final hasOrder = orderNumber != null && orderNumber!.isNotEmpty;
     final action = hasOrder ? onUpload : onOpenOrders;
     return Semantics(
@@ -71,15 +78,14 @@ class PrescriptionEntryCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      title,
-                      style: MidnightType.cardName.copyWith(color: Midnight.ink),
+                      title ?? s.entryTitle,
+                      style: MidnightType.cardName.copyWith(
+                        color: Midnight.ink,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      hasOrder
-                          ? 'صوّر الروشتة وابعتها على طلبك، والصيدلية تجهّزها.'
-                          : note ??
-                                'لسه مفيش طلب. اعمل طلب من المتجر الأول، وبعدها ارفع الروشتة عليه.',
+                      hasOrder ? s.entryWithOrder : note ?? s.entryNoOrder,
                       style: MidnightType.meta.copyWith(color: Midnight.muted),
                     ),
                   ],
@@ -87,7 +93,7 @@ class PrescriptionEntryCard extends StatelessWidget {
               ),
               const SizedBox(width: MidnightSpace.x2),
               Text(
-                hasOrder ? 'ارفع' : 'طلباتي',
+                hasOrder ? s.entryActionUpload : s.entryActionOrders,
                 key: const Key('prescription.entry.action'),
                 style: MidnightType.link.copyWith(color: Midnight.action),
               ),

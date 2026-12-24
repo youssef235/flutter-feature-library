@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'data/repositories/fake_prescription_repository.dart';
 import 'domain/repositories/prescription_repository.dart';
 import 'presentation/screens/prescription_upload_screen.dart';
+import 'prescription_strings.dart';
 
 /// What the host passes on the route: whose order, and whether a photo is
 /// already there, so the screen says «وصلت» before a new one replaces it.
@@ -80,10 +81,14 @@ final class PrescriptionFeature extends FeatureModule {
 /// Reached without an order (a typed address, a stale link): say so instead
 /// of uploading a photo to an order that does not exist.
 class PrescriptionMissingOrderScreen extends StatelessWidget {
-  const PrescriptionMissingOrderScreen({super.key});
+  const PrescriptionMissingOrderScreen({super.key, this.strings});
+
+  /// Null reads the app's own language.
+  final PrescriptionStrings? strings;
 
   @override
   Widget build(BuildContext context) {
+    final s = strings ?? PrescriptionStrings.forAppLanguage;
     final t = MidnightType.body;
     return MidnightScaffold(
       tint: MidnightTint.app,
@@ -94,14 +99,13 @@ class PrescriptionMissingOrderScreen extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'افتح الشاشة من الطلب',
+              s.noOrderTitle,
               key: const Key('prescription.no-order'),
               style: MidnightType.section.copyWith(color: Midnight.ink),
             ),
             const SizedBox(height: MidnightSpace.x2),
             Text(
-              'صورة الروشتة بتترفع من جوه الطلب نفسه، '
-              'علشان تتربط بالطلب الصح.',
+              s.noOrderBody,
               style: t.copyWith(color: Midnight.muted, height: 1.7),
             ),
           ],
@@ -114,10 +118,14 @@ class PrescriptionMissingOrderScreen extends StatelessWidget {
 /// Reached when the host has no image picker (a build without one): say it
 /// plainly rather than draw a button that does nothing.
 class PrescriptionNoPickerScreen extends StatelessWidget {
-  const PrescriptionNoPickerScreen({super.key});
+  const PrescriptionNoPickerScreen({super.key, this.strings});
+
+  /// Null reads the app's own language.
+  final PrescriptionStrings? strings;
 
   @override
   Widget build(BuildContext context) {
+    final s = strings ?? PrescriptionStrings.forAppLanguage;
     final t = MidnightType.body;
     return MidnightScaffold(
       tint: MidnightTint.app,
@@ -128,14 +136,13 @@ class PrescriptionNoPickerScreen extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'رفع الصور مش متاح في النسخة دي',
+              s.noPickerTitle,
               key: const Key('prescription.no-picker'),
               style: MidnightType.section.copyWith(color: Midnight.ink),
             ),
             const SizedBox(height: MidnightSpace.x2),
             Text(
-              'التطبيق ده اتبني من غير اختيار صور، '
-              'فمفيش طريقة ترفع الروشتة منه. اطلب من صاحب المتجر نسخة فيها الرفع.',
+              s.noPickerBody,
               style: t.copyWith(color: Midnight.muted, height: 1.7),
             ),
           ],
