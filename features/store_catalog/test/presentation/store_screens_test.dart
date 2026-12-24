@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:feature_store_catalog/feature_store_catalog.dart';
+import 'package:feature_store_catalog/src/store_catalog_strings.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -579,6 +580,41 @@ void main() {
     ]) {
       expect(find.text(name), findsOneWidget, reason: name);
     }
+  });
+
+  testWidgets('the categories screen speaks the app language', (tester) async {
+    // The owner picks Arabic or English per app. The catalog used to answer in
+    // Arabic whatever that choice said.
+    addTearDown(AppMoney.reset);
+    await tester.runAsync(() => cubit.load());
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StoreCategoriesScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('الأقسام'), findsWidgets);
+
+    AppMoney.apply(languageCode: 'en');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: StoreCategoriesScreen(strings: StoreCatalogStrings.en),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('Categories'), findsWidgets);
+    expect(find.text('الأقسام'), findsNothing);
   });
 
   testWidgets('the season strip counts the products the store really has', (

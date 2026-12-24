@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/repositories/store_catalog_repository.dart';
+import '../../store_catalog_strings.dart';
 import '../cubit/store_catalog_cubit.dart';
 import '../widgets/store_format.dart';
 import '../widgets/store_sign_in_prompt.dart';
@@ -13,10 +14,14 @@ import 'store_product_screen.dart';
 /// One category's listing (design s3): title with count, sort chips
 /// (الأكثر مبيعًا / السعر ↓ / الأحدث), filters affordance, 2-col grid.
 class StoreListingScreen extends StatelessWidget {
-  const StoreListingScreen({super.key});
+  const StoreListingScreen({super.key, this.strings});
+
+  /// Null reads the app's own language at build time.
+  final StoreCatalogStrings? strings;
 
   @override
   Widget build(BuildContext context) {
+    final s = strings ?? StoreCatalogStrings.forAppLanguage;
     return ScreenRefresh(
       onRefresh: () => context.read<StoreCatalogCubit>().refreshListing(),
       color: Midnight.action,
@@ -32,7 +37,7 @@ class StoreListingScreen extends StatelessWidget {
               body = const Center(child: CircularProgressIndicator());
             } else if (state.listingStatus == StoreCatalogStatus.failure) {
               body = ErrorRetry(
-                message: state.errorMessage ?? 'حصل خطأ',
+                message: state.errorMessage ?? s.error,
                 onRetry: context.read<StoreCatalogCubit>().retry,
               );
             } else {
@@ -58,8 +63,8 @@ class StoreListingScreen extends StatelessWidget {
                               ),
                             ),
                           ),
-                        const _SortChip(
-                          label: 'فلاتر',
+                        _SortChip(
+                          label: s.filters,
                           on: false,
                           icon: Icons.tune,
                         ),
@@ -110,12 +115,12 @@ class StoreListingScreen extends StatelessWidget {
               children: [
                 MidnightAppBar(
                   title: state.listingAll
-                      ? 'كل المنتجات'
-                      : (c?.name ?? 'المنتجات'),
+                      ? s.allProducts
+                      : (c?.name ?? s.products),
                   trailing: c == null
                       ? null
                       : Text(
-                          '${formatCount(c.productCount)} منتج',
+                          s.productCount(formatCount(c.productCount)),
                           style: MidnightType.micro.copyWith(
                             color: Midnight.muted,
                           ),
