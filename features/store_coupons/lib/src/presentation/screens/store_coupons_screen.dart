@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/store_coupon.dart';
 import '../cubit/store_coupons_cubit.dart';
+import '../../store_coupons_strings.dart';
 
 /// The so2 coupons screen: the متاحة ليك cards with code chips and
 /// استخدام buttons, then the استخدمتها قبل كده history cards.
@@ -12,15 +13,20 @@ class StoreCouponsScreen extends StatelessWidget {
     super.key,
     required this.userId,
     this.historyEnabled = true,
+    this.strings,
   });
 
   final String userId;
+
+  /// Null reads the app's own language at build time.
+  final StoreCouponsStrings? strings;
 
   /// Mirrors StoreCouponsConfig.historyEnabled (rule 9).
   final bool historyEnabled;
 
   @override
   Widget build(BuildContext context) {
+    final s = strings ?? StoreCouponsStrings.forAppLanguage;
     return BlocBuilder<StoreCouponsCubit, StoreCouponsState>(
       builder: (context, state) {
         Widget body;
@@ -29,7 +35,7 @@ class StoreCouponsScreen extends StatelessWidget {
           body = const Center(child: CircularProgressIndicator());
         } else if (state.status == StoreCouponsStatus.failure) {
           body = ErrorRetry(
-            message: state.errorMessage ?? 'حصل خطأ',
+            message: state.errorMessage ?? s.error,
             onRetry: context.read<StoreCouponsCubit>().retry,
           );
         } else {
@@ -38,23 +44,22 @@ class StoreCouponsScreen extends StatelessWidget {
           body = ListView(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
             children: [
-              Text('متاحة ليك', style: heading),
+              Text(s.availableHeading, style: heading),
               const SizedBox(height: 10),
               if (state.available.isEmpty)
                 Padding(
                   padding: EdgeInsets.all(16),
                   child: Center(
                     child: Text(
-                      'مفيش كوبونات متاحة دلوقتي',
-                      style: MidnightType.body.copyWith(
-                        color: Midnight.muted,
-                      ),
+                      s.emptyAvailable,
+                      style: MidnightType.body.copyWith(color: Midnight.muted),
                     ),
                   ),
                 )
               else
                 for (final coupon in state.available)
                   _CouponCard(
+                    s: s,
                     coupon: coupon,
                     using: state.usingCode == coupon.code,
                     onUse: () => cubit.use(userId, coupon.code),
@@ -72,9 +77,10 @@ class StoreCouponsScreen extends StatelessWidget {
                 ),
               if (historyEnabled && state.history.isNotEmpty) ...[
                 const SizedBox(height: 18),
-                Text('اتستخدمتها قبل كده', style: heading),
+                Text(s.usedHeading, style: heading),
                 const SizedBox(height: 10),
-                for (final coupon in state.history) _CouponCard(coupon: coupon),
+                for (final coupon in state.history)
+                  _CouponCard(coupon: coupon, s: s),
               ],
             ],
           );
@@ -83,7 +89,7 @@ class StoreCouponsScreen extends StatelessWidget {
           tint: MidnightTint.app,
           child: Column(
             children: [
-              const MidnightAppBar(title: 'الكوبونات'),
+              MidnightAppBar(title: s.title),
               Expanded(child: body),
             ],
           ),
@@ -97,13 +103,23 @@ class StoreCouponsScreen extends StatelessWidget {
 /// chip beside it, and a square action closed by a hairline. No radius, no
 /// gradient, no violet fill — the Atelier language.
 class _CouponCard extends StatelessWidget {
-  const _CouponCard({required this.coupon, this.using = false, this.onUse});
+  const _CouponCard({
+    required this.coupon,
+    required this.s,
+    this.using = false,
+    this.onUse,
+  });
 
   final StoreCoupon coupon;
+  final StoreCouponsStrings s;
   final bool using;
   final VoidCallback? onUse;
 
   /// "٣٠٪ خصم" -> ("٣٠٪", "خصم"); "شحن مجاني" -> ("شحن", "مجاني").
+  ///
+  /// The split reads the coupon's own title, which the owner writes in the
+  /// dashboard, so it follows the words in that title rather than the app's
+  /// language.
   (String, String) get _split {
     final parts = coupon.title.split(' ');
     if (parts.length < 2) return (coupon.title, '');
@@ -147,9 +163,7 @@ class _CouponCard extends StatelessWidget {
             children: [
               Container(
                 width: 92,
-                padding: const EdgeInsets.symmetric(
-                  vertical: MidnightSpace.x3,
-                ),
+                padding: const EdgeInsets.symmetric(vertical: MidnightSpace.x3),
                 decoration: BoxDecoration(
                   border: BorderDirectional(
                     end: BorderSide(color: Midnight.line),
@@ -237,7 +251,7 @@ class _CouponCard extends StatelessWidget {
                                       ),
                                       color: Midnight.action,
                                       child: Text(
-                                        'استخدام',
+                                        s.use,
                                         style: MidnightType.label.copyWith(
                                           color: Midnight.bg,
                                           fontWeight: FontWeight.w700,
@@ -255,7 +269,7 @@ class _CouponCard extends StatelessWidget {
                                 border: Border.all(color: Midnight.line),
                               ),
                               child: Text(
-                                coupon.state.arabicLabel,
+                                coupon.state.label,
                                 style: MidnightType.label.copyWith(
                                   color: Midnight.muted,
                                   fontWeight: FontWeight.w600,

@@ -3,6 +3,7 @@ import 'package:app_core/app_core.dart';
 import '../../domain/entities/store_coupon.dart';
 import '../../domain/repositories/store_coupons_repository.dart';
 import '../dto/store_coupon_dto.dart';
+import '../../store_coupons_strings.dart';
 
 /// Store coupons against the platform backend
 /// (`/api/v1/store-coupons/...`).
@@ -12,15 +13,15 @@ final class SpringBootStoreCouponsRepository implements StoreCouponsRepository {
 
   final ApiClient _apiClient;
 
-  StoreCouponsException _failure(ApiException e) => switch (e.statusCode) {
-    404 => const StoreCouponsException('not_found', 'الكوبون ده مش موجود'),
-    409 => const StoreCouponsException(
-      'already_used',
-      'الكوبون ده اتستخدم قبل كده',
-    ),
-    410 => const StoreCouponsException('expired', 'الكوبون ده انتهى'),
-    _ => StoreCouponsException('server', e.message),
-  };
+  StoreCouponsException _failure(ApiException e) {
+    final s = StoreCouponsStrings.forAppLanguage;
+    return switch (e.statusCode) {
+      404 => StoreCouponsException('not_found', s.notFound),
+      409 => StoreCouponsException('already_used', s.alreadyUsed),
+      410 => StoreCouponsException('expired', s.expired),
+      _ => StoreCouponsException('server', e.message),
+    };
+  }
 
   Future<StoreCouponWalletDto> _wallet(String userId) async {
     final json = await _apiClient.getJson(
