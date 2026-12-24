@@ -15,7 +15,38 @@ BoxDecoration _decoration(WidgetTester tester, OrderStatus status) {
   return box.decoration! as BoxDecoration;
 }
 
+Color _ink(WidgetTester tester, OrderStatus status) {
+  final label = tester.widget<Text>(
+    find.descendant(
+      of: find.byKey(Key('orders.status.${status.name}')),
+      matching: find.byType(Text),
+    ),
+  );
+  return label.style!.color!;
+}
+
 void main() {
+  tearDown(MidnightThemeConfig.reset);
+
+  // The pill's ink used to be written by hand in the light page's colours. On
+  // the dark canvas «تم التسليم» came out #1E7A4B — a dark green on a near
+  // black chip — and the customer could not read his own order's status.
+  testWidgets('the pill ink follows the mode, not the page it was designed on', (
+    tester,
+  ) async {
+    MidnightThemeConfig.light = false;
+    await tester.pumpWidget(_host(OrderStatus.delivered));
+    expect(_ink(tester, OrderStatus.delivered), SemanticColors.success);
+    await tester.pumpWidget(_host(OrderStatus.cancelled));
+    expect(_ink(tester, OrderStatus.cancelled), SemanticColors.danger);
+
+    MidnightThemeConfig.light = true;
+    await tester.pumpWidget(_host(OrderStatus.delivered));
+    expect(_ink(tester, OrderStatus.delivered), const Color(0xFF1E7A4B));
+    await tester.pumpWidget(_host(OrderStatus.cancelled));
+    expect(_ink(tester, OrderStatus.cancelled), const Color(0xFFB3261E));
+  });
+
   testWidgets('r12 chip: filled soft tint, radius 8, label 9/800', (
     tester,
   ) async {
