@@ -7,6 +7,7 @@ library;
 export 'src/loyalty_config.dart';
 export 'src/loyalty_events.dart';
 export 'src/loyalty_feature.dart';
+export 'src/loyalty_strings.dart';
 export 'src/domain/entities/loyalty_account.dart';
 export 'src/domain/repositories/loyalty_repository.dart';
 export 'src/data/dto/loyalty_dto.dart';

@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 
 import '../../domain/repositories/loyalty_repository.dart';
 import '../dto/loyalty_dto.dart';
+import '../../loyalty_strings.dart';
 
 /// Loyalty repository against the platform backend
 /// (`/api/v1/loyalty/{userId}`).
@@ -12,7 +13,10 @@ final class SpringBootLoyaltyRepository implements LoyaltyRepository {
   final ApiClient _apiClient;
 
   LoyaltyException _failure(ApiException e) => switch (e.statusCode) {
-    404 => const LoyaltyException('not_found', 'المكافأة دي مش موجودة'),
+    404 => LoyaltyException(
+      'not_found',
+      LoyaltyStrings.forAppLanguage.notFound,
+    ),
     _ => LoyaltyException('server', e.message),
   };
 

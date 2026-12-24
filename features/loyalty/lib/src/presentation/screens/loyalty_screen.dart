@@ -5,15 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/loyalty_account.dart';
 import '../../loyalty_config.dart';
 import '../cubit/loyalty_cubit.dart';
-
-/// Western digits -> Arabic-Indic, matching the design's numbers.
-String _arabicDigits(num value) {
-  const digits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-  return value.toString().split('').map((c) {
-    final i = '0123456789'.indexOf(c);
-    return i < 0 ? c : digits[i];
-  }).join();
-}
+import '../../loyalty_strings.dart';
 
 /// The loyalty screen (design restaurant/ro3: نقاط الولاء): hero balance
 /// with tier badge, next-tier progress, the rewards list (استبدل نقاطك)
@@ -40,12 +32,16 @@ final _fine = TextStyle(
 );
 
 class LoyaltyScreen extends StatelessWidget {
-  const LoyaltyScreen({super.key, required this.config});
+  const LoyaltyScreen({super.key, required this.config, this.strings});
 
   final LoyaltyConfig config;
 
+  /// Null reads the app's own language at build time.
+  final LoyaltyStrings? strings;
+
   @override
   Widget build(BuildContext context) {
+    final s = strings ?? LoyaltyStrings.forAppLanguage;
     return MidnightScaffold(
       tint: MidnightTint.app,
       child: BlocBuilder<LoyaltyCubit, LoyaltyState>(
@@ -59,29 +55,37 @@ class LoyaltyScreen extends StatelessWidget {
             body = ListView(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
               children: [
-                _HeroCard(account: account),
+                _HeroCard(account: account, s: s),
                 const SizedBox(height: 10),
                 if (account.nextTierLabel != null)
-                  _TierProgressCard(account: account),
+                  _TierProgressCard(account: account, s: s),
                 const SizedBox(height: 18),
-                Text('استبدل نقاطك', style: _heading.copyWith(color: Midnight.ink)),
+                Text(
+                  s.redeemHeading,
+                  style: _heading.copyWith(color: Midnight.ink),
+                ),
                 const SizedBox(height: 10),
                 for (final reward in state.rewards)
                   _RewardRow(
                     reward: reward,
+                    s: s,
                     enabled: config.redeemEnabled && !reward.locked,
                     onRedeem: () => showDialog<void>(
                       context: context,
                       builder: (_) => BlocProvider.value(
                         value: cubit,
-                        child: _RedeemDialog(reward: reward),
+                        child: _RedeemDialog(reward: reward, s: s),
                       ),
                     ),
                   ),
                 const SizedBox(height: 14),
-                Text('آخر الحركات', style: _heading.copyWith(color: Midnight.ink)),
+                Text(
+                  s.historyHeading,
+                  style: _heading.copyWith(color: Midnight.ink),
+                ),
                 const SizedBox(height: 10),
-                for (final entry in state.history) _HistoryRow(entry: entry),
+                for (final entry in state.history)
+                  _HistoryRow(entry: entry, s: s),
                 if (state.status == LoyaltyStatus.failure &&
                     state.errorMessage != null)
                   Padding(
@@ -100,7 +104,7 @@ class LoyaltyScreen extends StatelessWidget {
           }
           return Column(
             children: [
-              const MidnightAppBar(title: 'نقاط الولاء'),
+              MidnightAppBar(title: s.title),
               Expanded(child: body),
             ],
           );
@@ -111,9 +115,10 @@ class LoyaltyScreen extends StatelessWidget {
 }
 
 class _HeroCard extends StatelessWidget {
-  const _HeroCard({required this.account});
+  const _HeroCard({required this.account, required this.s});
 
   final LoyaltyAccount account;
+  final LoyaltyStrings s;
 
   @override
   Widget build(BuildContext context) {
@@ -127,7 +132,7 @@ class _HeroCard extends StatelessWidget {
       child: Column(
         children: [
           Text(
-            _arabicDigits(account.points),
+            s.count(account.points),
             key: const Key('loyalty.points'),
             style: TextStyle(
               fontFamily: MidnightType.textFamily,
@@ -139,7 +144,7 @@ class _HeroCard extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            'نقطة متاحة',
+            s.availablePoints,
             style: TextStyle(
               fontFamily: MidnightType.textFamily,
               fontSize: 11,
@@ -180,9 +185,10 @@ class _HeroCard extends StatelessWidget {
 }
 
 class _TierProgressCard extends StatelessWidget {
-  const _TierProgressCard({required this.account});
+  const _TierProgressCard({required this.account, required this.s});
 
   final LoyaltyAccount account;
+  final LoyaltyStrings s;
 
   @override
   Widget build(BuildContext context) {
@@ -193,7 +199,10 @@ class _TierProgressCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'باقي ${_arabicDigits(account.pointsToNextTier)} نقطة للمستوى ${account.nextTierLabel!.replaceFirst('العضوية ', '')}',
+            s.pointsToNext(
+              s.count(account.pointsToNextTier),
+              account.nextTierLabel!,
+            ),
             style: TextStyle(
               fontFamily: MidnightType.textFamily,
               fontSize: 11,
@@ -206,8 +215,9 @@ class _TierProgressCard extends StatelessWidget {
           // The bar's own semantics announce a bare percentage in Latin
           // digits («0»), so it says its progress in the app's own digits.
           Semantics(
-            label:
-                'تقدّمك للمستوى ${_arabicDigits((account.tierProgress * 100).round())}٪',
+            label: s.tierProgress(
+              s.count((account.tierProgress * 100).round()),
+            ),
             excludeSemantics: true,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(4),
@@ -237,10 +247,12 @@ class _RewardRow extends StatelessWidget {
   const _RewardRow({
     required this.reward,
     required this.enabled,
+    required this.s,
     this.onRedeem,
   });
 
   final LoyaltyReward reward;
+  final LoyaltyStrings s;
   final bool enabled;
   final VoidCallback? onRedeem;
 
@@ -264,11 +276,7 @@ class _RewardRow extends StatelessWidget {
                 borderRadius: BorderRadius.circular(11),
               ),
               child: reward.locked
-                  ? Icon(
-                      Icons.lock_outline,
-                      size: 16,
-                      color: Midnight.muted,
-                    )
+                  ? Icon(Icons.lock_outline, size: 16, color: Midnight.muted)
                   : AppIcon('loyalty', size: 16, color: _accent),
             ),
             const SizedBox(width: 9),
@@ -295,7 +303,7 @@ class _RewardRow extends StatelessWidget {
               ),
             ),
             Text(
-              reward.locked ? 'مقفلة' : '${_arabicDigits(reward.cost)} نقطة',
+              reward.locked ? s.locked : s.cost(s.count(reward.cost)),
               style: TextStyle(
                 fontFamily: MidnightType.textFamily,
                 fontSize: reward.locked ? 9 : 11,
@@ -312,15 +320,15 @@ class _RewardRow extends StatelessWidget {
 }
 
 class _HistoryRow extends StatelessWidget {
-  const _HistoryRow({required this.entry});
+  const _HistoryRow({required this.entry, required this.s});
 
   final LoyaltyHistoryEntry entry;
+  final LoyaltyStrings s;
 
   @override
   Widget build(BuildContext context) {
     final positive = entry.pointsDelta >= 0;
-    final delta =
-        '${positive ? '+' : '-'}${_arabicDigits(entry.pointsDelta.abs())}';
+    final delta = '${positive ? '+' : '-'}${s.count(entry.pointsDelta.abs())}';
     return Padding(
       padding: const EdgeInsets.only(bottom: 5),
       child: GlassCard(
@@ -361,23 +369,22 @@ class _HistoryRow extends StatelessWidget {
 }
 
 class _RedeemDialog extends StatelessWidget {
-  const _RedeemDialog({required this.reward});
+  const _RedeemDialog({required this.reward, required this.s});
 
   final LoyaltyReward reward;
+  final LoyaltyStrings s;
 
   @override
   Widget build(BuildContext context) {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: AlertDialog(
-        title: const Text('استبدال النقاط'),
-        content: Text(
-          'هتخصم ${_arabicDigits(reward.cost)} نقطة مقابل "${reward.title}". متأكد؟',
-        ),
+        title: Text(s.redeemTitle),
+        content: Text(s.redeemBody(s.count(reward.cost), reward.title)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('إلغاء'),
+            child: Text(s.cancel),
           ),
           FilledButton(
             key: const Key('loyalty.confirmRedeem'),
@@ -385,7 +392,7 @@ class _RedeemDialog extends StatelessWidget {
               context.read<LoyaltyCubit>().redeem(reward.id);
               Navigator.of(context).pop();
             },
-            child: const Text('استبدال'),
+            child: Text(s.redeem),
           ),
         ],
       ),
