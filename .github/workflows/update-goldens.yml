@@ -1,0 +1,47 @@
+name: update-goldens
+
+# Regenerates the golden screenshots for one branch and commits them back.
+#
+# Why: the goldens are the record of what the app looks like. A change that
+# moves a pixel on purpose (a new mark on the sign-in screen) makes them fail,
+# and the agent sandbox has no Flutter to re-shoot them. This runs the same
+# tests with --update-goldens on a runner and pushes the new PNGs to the branch,
+# so the next CI run compares against the new truth instead of the old one.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Branch to update (defaults to this workflow branch)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  goldens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.inputs.ref || github.ref_name }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - name: Regenerate the goldens
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter test --update-goldens test/goldens/app_goldens_test.dart test/phone_field_shots_test.dart
+      - name: Commit them to the branch
+        run: |
+          git config user.email "agent@benaa.site"
+          git config user.name "platform agent"
+          git add -A app/test/goldens app/test
+          if git diff --cached --quiet; then
+            echo "no golden changed"
+          else
+            git commit -m "test(goldens): re-shoot the sign-in screens for this change"
+            git push origin "HEAD:${{ github.event.inputs.ref || github.ref_name }}"
+          fi
