@@ -1610,15 +1610,18 @@ class AppsStore extends ChangeNotifier {
         // list is asked and a running build wins, so the header and the build
         // list can never disagree about whether something is building.
         final all = await api.builds(uid, app.id);
-        // A running build is the one that matters, whatever order the server
-        // lists the history in: it is what the list and the page must show.
-        final running = all.where((b) => !b.status.terminal).toList();
-        app.build = running.isNotEmpty
-            ? running.first
-            : (all.isEmpty ? null : all.first);
-        app.lastSuccess = all
-            .where((b) => b.status == BuildStatus.success)
-            .firstOrNull;
+        // An empty answer never erases what the page already knows: a list
+        // that came back empty is not a build that was undone.
+        if (all.isNotEmpty) {
+          // A running build is the one that matters, whatever order the
+          // server lists the history in: it is what the list and the page
+          // must show.
+          final running = all.where((b) => !b.status.terminal).toList();
+          app.build = running.isNotEmpty ? running.first : all.first;
+          app.lastSuccess = all
+              .where((b) => b.status == BuildStatus.success)
+              .firstOrNull;
+        }
       }
       app.buildUnknown = false;
       if (app.build?.status == BuildStatus.success) {
