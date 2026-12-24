@@ -1,3 +1,4 @@
+import '../../orders_strings.dart';
 import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,7 +16,11 @@ class DeliverySpeedPicker extends StatelessWidget {
     required this.pickupEnabled,
     required this.onSelected,
     this.number,
+    this.strings,
   });
+
+  /// Null reads the app's own language.
+  final OrdersStrings? strings;
 
   final DeliverySpeed selected;
   final int? number;
@@ -24,13 +29,14 @@ class DeliverySpeedPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = strings ?? OrdersStrings.forAppLanguage;
     final speeds = DeliverySpeed.values
         .where((s) => pickupEnabled || s != DeliverySpeed.pickup)
         .toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        OrdersHeading('سرعة التوصيل', number: number),
+        OrdersHeading(t.deliverySpeed, number: number),
         Row(
           children: [
             for (final speed in speeds)
@@ -127,34 +133,38 @@ class _TotalsRow extends StatelessWidget {
 /// The checkout totals in the Atelier language: hairline rows and a rule
 /// before the total. Every number comes from [CheckoutDraft].
 class CheckoutSummary extends StatelessWidget {
-  const CheckoutSummary({super.key, required this.draft});
+  const CheckoutSummary({super.key, required this.draft, this.strings});
+
+  /// Null reads the app's own language.
+  final OrdersStrings? strings;
 
   final CheckoutDraft draft;
 
   @override
   Widget build(BuildContext context) {
+    final t = strings ?? OrdersStrings.forAppLanguage;
     final cart = draft.cart;
     return Column(
       children: [
-        _TotalsRow('المجموع الفرعي', ordersPrice(cart.subtotal)),
+        _TotalsRow(t.subtotal, ordersPrice(cart.subtotal)),
         if (cart.couponCode != null)
           _TotalsRow(
-            'الخصم (${cart.couponCode})',
+            t.discount(cart.couponCode ?? ''),
             ordersPrice(cart.discount),
             color: Midnight.action,
           ),
         _TotalsRow(
-          'التوصيل (${draft.speed.label})',
+          t.delivery(draft.speed.label),
           ordersPrice(draft.deliveryFee),
         ),
         // رسوم الخدمة come from the backend; a zero row says nothing to the
         // customer, so it is hidden the same way the cart hides it.
         if (cart.serviceFee > 0)
-          _TotalsRow('رسوم الخدمة', ordersPrice(cart.serviceFee)),
+          _TotalsRow(t.serviceFee, ordersPrice(cart.serviceFee)),
         const SizedBox(height: 8),
         Container(height: 1, color: Midnight.line),
         const SizedBox(height: 10),
-        _TotalsRow('الإجمالي', ordersPrice(draft.total), bold: true),
+        _TotalsRow(t.total, ordersPrice(draft.total), bold: true),
       ],
     );
   }
@@ -162,27 +172,33 @@ class CheckoutSummary extends StatelessWidget {
 
 /// The paid-totals card on the order detail (design r11).
 class OrderTotalsCard extends StatelessWidget {
-  const OrderTotalsCard({super.key, required this.order});
+  const OrderTotalsCard({super.key, required this.order, this.strings});
+
+  /// Null reads the app's own language.
+  final OrdersStrings? strings;
 
   final Order order;
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      _TotalsRow('المجموع الفرعي', ordersPrice(order.subtotal)),
-      if (order.couponCode != null)
-        _TotalsRow(
-          'الخصم (${order.couponCode})',
-          ordersPrice(order.discount),
-          color: Midnight.action,
-        ),
-      _TotalsRow('التوصيل + الخدمة', ordersPrice(order.deliveryAndService)),
-      const SizedBox(height: 6),
-      Container(height: 1, color: Midnight.line),
-      const SizedBox(height: 6),
-      _TotalsRow('الإجمالي المدفوع', ordersPrice(order.total), bold: true),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final t = strings ?? OrdersStrings.forAppLanguage;
+    return Column(
+      children: [
+        _TotalsRow(t.subtotal, ordersPrice(order.subtotal)),
+        if (order.couponCode != null)
+          _TotalsRow(
+            t.discount(order.couponCode ?? ''),
+            ordersPrice(order.discount),
+            color: Midnight.action,
+          ),
+        _TotalsRow(t.deliveryAndService, ordersPrice(order.deliveryAndService)),
+        const SizedBox(height: 6),
+        Container(height: 1, color: Midnight.line),
+        const SizedBox(height: 6),
+        _TotalsRow(t.paidTotal, ordersPrice(order.total), bold: true),
+      ],
+    );
+  }
 }
 
 /// One order card in the history list (design r12): glyph, title, time,
@@ -207,6 +223,7 @@ class OrderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = OrdersStrings.forAppLanguage;
     final ongoing = order.status.isOngoing;
     Widget link(String label, VoidCallback onTap, {bool accent = true}) =>
         GestureDetector(
@@ -353,7 +370,7 @@ class OrderCard extends StatelessWidget {
                     onTap: onTrack,
                     behavior: HitTestBehavior.opaque,
                     child: Text(
-                      'تتبع مباشر',
+                      t.liveTracking,
                       style: MidnightType.label.copyWith(
                         color: Midnight.action,
                       ),
@@ -365,7 +382,7 @@ class OrderCard extends StatelessWidget {
                     onTap: onReorder,
                     behavior: HitTestBehavior.opaque,
                     child: Text(
-                      'إعادة الطلب',
+                      t.reorder,
                       style: MidnightType.label.copyWith(
                         color: Midnight.action,
                       ),
@@ -381,14 +398,15 @@ class OrderCard extends StatelessWidget {
                       onTap: onRate,
                       behavior: HitTestBehavior.opaque,
                       child: Text(
-                        'قيم',
+                        t.rate,
                         style: MidnightType.label.copyWith(
                           color: Midnight.muted,
                         ),
                       ),
                     ),
                   ),
-                if (onTap != null && ongoing) link('التفاصيل', onTap!, accent: false),
+                if (onTap != null && ongoing)
+                  link(t.details, onTap!, accent: false),
               ],
             ),
           ],

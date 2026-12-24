@@ -72,10 +72,7 @@ class StatusPill extends StatelessWidget {
         const Color(0xFFE5484D).withValues(alpha: .12),
         dark ? SemanticColors.danger : const Color(0xFFB3261E),
       ),
-      _ => (
-        Midnight.action.withValues(alpha: .13),
-        Midnight.action,
-      ),
+      _ => (Midnight.action.withValues(alpha: .13), Midnight.action),
     };
     return Container(
       key: Key('orders.status.${status.name}'),
@@ -85,7 +82,7 @@ class StatusPill extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
-        status.arabicLabel,
+        status.label,
         style: MidnightType.bodyStrong.copyWith(
           fontSize: 11,
           fontWeight: FontWeight.w800,

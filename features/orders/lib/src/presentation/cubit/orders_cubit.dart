@@ -1,3 +1,4 @@
+import '../../orders_strings.dart';
 import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -45,7 +46,7 @@ final class OrdersCubit extends Cubit<OrdersState> {
       emit(
         state.copyWith(
           status: OrdersStatus.failure,
-          errorMessage: 'مش قادرين نجيب طلباتك دلوقتي. جرّب تاني.',
+          errorMessage: OrdersStrings.forAppLanguage.errorLoad,
         ),
       );
     }
@@ -136,7 +137,7 @@ final class OrdersCubit extends Cubit<OrdersState> {
       emit(
         state.copyWith(
           status: OrdersStatus.failure,
-          errorMessage: 'مش قادرين نأكد الطلب دلوقتي. جرّب تاني.',
+          errorMessage: OrdersStrings.forAppLanguage.errorConfirm,
         ),
       );
     }

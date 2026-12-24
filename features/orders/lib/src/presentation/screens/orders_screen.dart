@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/order.dart';
+import '../../orders_strings.dart';
 import '../cubit/orders_cubit.dart';
 import '../cubit/orders_state.dart';
 import '../widgets/checkout_sections.dart';
@@ -19,7 +20,11 @@ class OrdersScreen extends StatefulWidget {
     this.onReorder,
     this.onRate,
     this.isRated,
+    this.strings,
   });
+
+  /// Null reads the app's own language at build time.
+  final OrdersStrings? strings;
 
   /// Host navigation to the order detail screen.
   final ValueChanged<Order> onOpenOrder;
@@ -60,6 +65,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = widget.strings ?? OrdersStrings.forAppLanguage;
     final tint = MidnightTint.app;
     return MidnightScaffold(
       tint: tint,
@@ -78,16 +84,14 @@ class _OrdersScreenState extends State<OrdersScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          'مفيش طلبات هنا لسه',
+                          s.noOrders,
                           style: MidnightType.bodyStrong.copyWith(
                             color: Midnight.ink,
                           ),
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          _tab == 0
-                              ? 'لما تطلب من أي مطعم، الطلب هيظهر هنا.'
-                              : 'مفيش طلبات خلصت لحد دلوقتي.',
+                          _tab == 0 ? s.noOrdersHint : s.noPastOrders,
                           textAlign: TextAlign.center,
                           style: MidnightType.body.copyWith(
                             color: Midnight.muted,
@@ -103,7 +107,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                         Padding(
                           padding: EdgeInsets.fromLTRB(22, 4, 22, 8),
                           child: Text(
-                            'أحدث الطلبات السابقة',
+                            s.latestPast,
                             // A bare TextStyle carries no font family, so this
                             // heading fell back to the default font while the
                             // rest of the app drew in the app's own Arabic
@@ -126,8 +130,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                               ? null
                               : () => widget.onReorder!(order),
                           onRate:
-                              widget.onRate == null ||
-                                  _rated.contains(order.id)
+                              widget.onRate == null || _rated.contains(order.id)
                               ? null
                               : () {
                                   // Ask again after the form closes: the
@@ -155,7 +158,9 @@ class _OrdersScreenState extends State<OrdersScreen> {
                   decoration: BoxDecoration(
                     gradient: on ? tint.gradient : null,
                     color: on ? null : Midnight.ink.withValues(alpha: .04),
-                    borderRadius: BorderRadius.circular(MidnightAppRadius.image),
+                    borderRadius: BorderRadius.circular(
+                      MidnightAppRadius.image,
+                    ),
                     border: on ? null : Border.all(color: Midnight.line),
                   ),
                   child: Text(
@@ -170,16 +175,17 @@ class _OrdersScreenState extends State<OrdersScreen> {
               ),
             );
           }
+
           return Column(
             children: [
-              const MidnightAppBar(title: 'طلباتي'),
+              MidnightAppBar(title: s.myOrders),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 4, 20, 11),
                 child: Row(
                   children: [
-                    tab(0, 'جارية', const Key('orders.tab.ongoing')),
+                    tab(0, s.tabOngoing, const Key('orders.tab.ongoing')),
                     const SizedBox(width: 8),
-                    tab(1, 'سابقة', const Key('orders.tab.past')),
+                    tab(1, s.tabPast, const Key('orders.tab.past')),
                   ],
                 ),
               ),

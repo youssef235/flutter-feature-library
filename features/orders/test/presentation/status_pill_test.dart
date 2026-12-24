@@ -5,7 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 Widget _host(OrderStatus status) => MaterialApp(
-  home: Scaffold(body: Center(child: StatusPill(status: status))),
+  home: Scaffold(
+    body: Center(child: StatusPill(status: status)),
+  ),
 );
 
 BoxDecoration _decoration(WidgetTester tester, OrderStatus status) {
@@ -31,21 +33,22 @@ void main() {
   // The pill's ink used to be written by hand in the light page's colours. On
   // the dark canvas «تم التسليم» came out #1E7A4B — a dark green on a near
   // black chip — and the customer could not read his own order's status.
-  testWidgets('the pill ink follows the mode, not the page it was designed on', (
-    tester,
-  ) async {
-    MidnightThemeConfig.light = false;
-    await tester.pumpWidget(_host(OrderStatus.delivered));
-    expect(_ink(tester, OrderStatus.delivered), SemanticColors.success);
-    await tester.pumpWidget(_host(OrderStatus.cancelled));
-    expect(_ink(tester, OrderStatus.cancelled), SemanticColors.danger);
+  testWidgets(
+    'the pill ink follows the mode, not the page it was designed on',
+    (tester) async {
+      MidnightThemeConfig.light = false;
+      await tester.pumpWidget(_host(OrderStatus.delivered));
+      expect(_ink(tester, OrderStatus.delivered), SemanticColors.success);
+      await tester.pumpWidget(_host(OrderStatus.cancelled));
+      expect(_ink(tester, OrderStatus.cancelled), SemanticColors.danger);
 
-    MidnightThemeConfig.light = true;
-    await tester.pumpWidget(_host(OrderStatus.delivered));
-    expect(_ink(tester, OrderStatus.delivered), const Color(0xFF1E7A4B));
-    await tester.pumpWidget(_host(OrderStatus.cancelled));
-    expect(_ink(tester, OrderStatus.cancelled), const Color(0xFFB3261E));
-  });
+      MidnightThemeConfig.light = true;
+      await tester.pumpWidget(_host(OrderStatus.delivered));
+      expect(_ink(tester, OrderStatus.delivered), const Color(0xFF1E7A4B));
+      await tester.pumpWidget(_host(OrderStatus.cancelled));
+      expect(_ink(tester, OrderStatus.cancelled), const Color(0xFFB3261E));
+    },
+  );
 
   testWidgets('r12 chip: filled soft tint, radius 8, label 9/800', (
     tester,

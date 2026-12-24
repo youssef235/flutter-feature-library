@@ -1,3 +1,5 @@
+import '../../orders_strings.dart';
+
 /// One dish line on an order: "برجر كلاسيك ×٢ وسط + جبنة زيادة".
 final class OrderLine {
   const OrderLine({
@@ -32,15 +34,25 @@ final class OrderLine {
 
 /// Lifecycle shown on the orders screen: جارية then سابقة.
 enum OrderStatus {
-  preparing('قيد التحضير', true),
-  onTheWay('في الطريق', true),
-  delivered('تم التسليم', false),
-  cancelled('ملغي', false);
+  preparing(true),
+  onTheWay(true),
+  delivered(false),
+  cancelled(false);
 
-  const OrderStatus(this.arabicLabel, this.isOngoing);
+  const OrderStatus(this.isOngoing);
 
-  final String arabicLabel;
   final bool isOngoing;
+
+  /// The word on the card, in the app's own language.
+  String get label {
+    final t = OrdersStrings.forAppLanguage;
+    return switch (this) {
+      OrderStatus.preparing => t.statusPreparing,
+      OrderStatus.onTheWay => t.statusOnTheWay,
+      OrderStatus.delivered => t.statusDelivered,
+      OrderStatus.cancelled => t.statusCancelled,
+    };
+  }
 
   static OrderStatus parse(String value) => switch (value) {
     // The restaurant backend says CONFIRMED for an order it accepted and is
@@ -177,7 +189,7 @@ final class Order {
 
   /// The customer collects from the branch: the receipt and the tracking
   /// talk about pickup, not about a courier.
-  bool get isPickup => addressLabel == 'استلام من الفرع';
+  bool get isPickup => addressLabel == OrdersStrings.forAppLanguage.speedPickup;
 
   /// The steps the tracking screen shows. A pickup order ends at the branch,
   /// so the courier leg and the delivery ETA never appear.
@@ -187,7 +199,7 @@ final class Order {
     return [
       steps.first,
       TrackingStep(
-        label: 'جاهز للاستلام',
+        label: OrdersStrings.forAppLanguage.readyPickup,
         timeLabel: last.state == TrackingStepState.done ? last.timeLabel : '',
         state: last.state,
       ),
@@ -197,7 +209,9 @@ final class Order {
   int get itemCount => lines.fold(0, (sum, line) => sum + line.quantity);
 
   /// The card summary line: "برجر كلاسيك ×٢، شاورما عربي".
-  String get itemsSummary => lines.map((line) => line.label).join('، ');
+  String get itemsSummary => lines
+      .map((line) => line.label)
+      .join(OrdersStrings.forAppLanguage.itemsJoin);
 
   @override
   bool operator ==(Object other) => other is Order && other.id == id;
