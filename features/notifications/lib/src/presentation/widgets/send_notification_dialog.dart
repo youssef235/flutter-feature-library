@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../notifications_strings.dart';
 import '../cubit/notifications_cubit.dart';
 
 /// Owner side of the inbox: write one notification into the loaded user's
@@ -56,7 +57,7 @@ class _SendNotificationDialogState extends State<SendNotificationDialog> {
     if (sent == null) {
       setState(() {
         _sending = false;
-        _error = 'الإشعار مااتبعتش. جرّب تاني.';
+        _error = NotificationsStrings.forAppLanguage.sendFailed;
       });
       return;
     }
@@ -65,10 +66,11 @@ class _SendNotificationDialogState extends State<SendNotificationDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final t = NotificationsStrings.forAppLanguage;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: AlertDialog(
-        title: const Text('إرسال إشعار'),
+        title: Text(t.sendTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -76,7 +78,7 @@ class _SendNotificationDialogState extends State<SendNotificationDialog> {
               key: const Key('send-notification.title'),
               controller: _title,
               onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(labelText: 'العنوان'),
+              decoration: InputDecoration(labelText: t.sendSubject),
             ),
             const SizedBox(height: AppSpacing.sm),
             TextField(
@@ -84,7 +86,7 @@ class _SendNotificationDialogState extends State<SendNotificationDialog> {
               controller: _body,
               onChanged: (_) => setState(() {}),
               maxLines: 3,
-              decoration: const InputDecoration(labelText: 'النص'),
+              decoration: InputDecoration(labelText: t.sendBody),
             ),
             if (_error != null) ...[
               const SizedBox(height: AppSpacing.sm),
@@ -99,12 +101,12 @@ class _SendNotificationDialogState extends State<SendNotificationDialog> {
         actions: [
           TextButton(
             onPressed: _sending ? null : () => Navigator.of(context).pop(),
-            child: const Text('إلغاء'),
+            child: Text(t.cancel),
           ),
           FilledButton(
             key: const Key('send-notification.submit'),
             onPressed: _valid && !_sending ? _send : null,
-            child: Text(_sending ? 'بيتبعت…' : 'ابعت'),
+            child: Text(_sending ? t.sending : t.send),
           ),
         ],
       ),

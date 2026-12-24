@@ -2,42 +2,51 @@ import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/app_notification.dart';
+import '../../notifications_strings.dart';
 
-/// Arabic relative time, matching the design's "قبل ٥ د / قبل ٣ س / أمس".
-String relativeTimeAr(DateTime createdAt, DateTime now) {
+/// Relative time in the app's own language: «قبل ٥ د / قبل ٣ س / أمس» in
+/// Arabic, «5 min ago / 3 h ago / Yesterday» in English.
+String relativeTimeAr(
+  DateTime createdAt,
+  DateTime now, [
+  NotificationsStrings? strings,
+]) {
+  final t = strings ?? NotificationsStrings.forAppLanguage;
   final difference = now.difference(createdAt);
-  if (difference.inMinutes < 1) return 'دلوقتي';
-  if (difference.inMinutes < 60) return 'قبل ${difference.inMinutes} د';
+  if (difference.inMinutes < 1) return t.now;
+  if (difference.inMinutes < 60) return t.minutesAgo('${difference.inMinutes}');
   if (difference.inHours < 24 && createdAt.day == now.day) {
-    return 'قبل ${difference.inHours} س';
+    return t.hoursAgo('${difference.inHours}');
   }
   final yesterday = DateTime(now.year, now.month, now.day - 1);
   if (createdAt.year == yesterday.year &&
       createdAt.month == yesterday.month &&
       createdAt.day == yesterday.day) {
-    return 'أمس';
+    return t.yesterday;
   }
   return '${createdAt.year}/${createdAt.month}/${createdAt.day}';
 }
 
-/// One day section's label: اليوم / أمس / the date.
-String dayLabelAr(DateTime day, DateTime now) {
+/// One day section's label: اليوم / أمس / the date, in the app's language.
+String dayLabelAr(DateTime day, DateTime now, [NotificationsStrings? strings]) {
+  final t = strings ?? NotificationsStrings.forAppLanguage;
   final today = DateTime(now.year, now.month, now.day);
   final date = DateTime(day.year, day.month, day.day);
-  if (date == today) return 'اليوم';
-  if (date == today.subtract(const Duration(days: 1))) return 'أمس';
+  if (date == today) return t.today;
+  if (date == today.subtract(const Duration(days: 1))) return t.yesterday;
   return '${date.year}/${date.month}/${date.day}';
 }
 
 /// Groups a newest-first inbox into day sections, preserving order.
 List<({String label, List<AppNotification> items})> groupByDay(
   List<AppNotification> items,
-  DateTime now,
-) {
+  DateTime now, [
+  NotificationsStrings? strings,
+]) {
   final sections = <({String label, List<AppNotification> items})>[];
   final indexByLabel = <String, int>{};
   for (final item in items) {
-    final label = dayLabelAr(item.createdAt, now);
+    final label = dayLabelAr(item.createdAt, now, strings);
     final index = indexByLabel[label];
     if (index == null) {
       indexByLabel[label] = sections.length;
@@ -52,9 +61,12 @@ List<({String label, List<AppNotification> items})> groupByDay(
 /// One inbox row: unread dot, title, body, relative time. Pure UI
 /// (rule 12); tap handling belongs to the screen.
 class NotificationTile extends StatelessWidget {
-  const NotificationTile({super.key, required this.notification});
+  const NotificationTile({super.key, required this.notification, this.strings});
 
   final AppNotification notification;
+
+  /// Null reads the app's own language.
+  final NotificationsStrings? strings;
 
   @override
   Widget build(BuildContext context) {
@@ -97,7 +109,11 @@ class NotificationTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  relativeTimeAr(notification.createdAt, DateTime.now()),
+                  relativeTimeAr(
+                    notification.createdAt,
+                    DateTime.now(),
+                    strings,
+                  ),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: Midnight.muted,
                   ),

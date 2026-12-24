@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../notification_config.dart';
+import '../../notifications_strings.dart';
 import '../cubit/notifications_cubit.dart';
 import '../cubit/notifications_state.dart';
 import '../widgets/notification_list.dart';
@@ -18,23 +19,28 @@ class NotificationsScreen extends StatelessWidget {
   const NotificationsScreen({
     super.key,
     this.config = const NotificationConfig(),
+    this.strings,
   });
 
   final NotificationConfig config;
 
+  /// Null reads the app's own language at build time.
+  final NotificationsStrings? strings;
+
   @override
   Widget build(BuildContext context) {
+    final s = strings ?? NotificationsStrings.forAppLanguage;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('الإشعارات'),
+          title: Text(s.title),
           centerTitle: true,
           // Flutter's own back button names itself «Back» in English, in an
           // app that speaks Arabic.
           leading: Navigator.of(context).canPop()
               ? IconButton(
-                  tooltip: 'رجوع',
+                  tooltip: s.back,
                   icon: const Icon(Icons.arrow_back),
                   onPressed: () => Navigator.of(context).maybePop(),
                 )
@@ -51,7 +57,7 @@ class NotificationsScreen extends StatelessWidget {
                       ),
                       onPressed: () =>
                           context.read<NotificationsCubit>().markAllRead(),
-                      child: const Text('قراءة الكل'),
+                      child: Text(s.markAllRead),
                     )
                   : const SizedBox.shrink(),
             ),
@@ -63,8 +69,8 @@ class NotificationsScreen extends StatelessWidget {
               return switch (state.status) {
                 NotificationsStatus.initial || NotificationsStatus.loading =>
                   const Center(child: CircularProgressIndicator()),
-                _ when state.items.isEmpty => const _EmptyInbox(),
-                _ => _InboxList(state: state, config: config),
+                _ when state.items.isEmpty => _EmptyInbox(s: s),
+                _ => _InboxList(state: state, config: config, strings: strings),
               };
             },
           ),
@@ -75,22 +81,22 @@ class NotificationsScreen extends StatelessWidget {
 }
 
 class _EmptyInbox extends StatelessWidget {
-  const _EmptyInbox();
+  const _EmptyInbox({this.s});
+
+  /// Null reads the app's own language.
+  final NotificationsStrings? s;
 
   @override
   Widget build(BuildContext context) {
+    final t = s ?? NotificationsStrings.forAppLanguage;
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.notifications_none,
-            size: 48,
-            color: Midnight.muted,
-          ),
+          Icon(Icons.notifications_none, size: 48, color: Midnight.muted),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            'لا إشعارات بعد',
+            t.empty,
             style: Theme.of(
               context,
             ).textTheme.titleMedium?.copyWith(color: Midnight.muted),
@@ -102,7 +108,10 @@ class _EmptyInbox extends StatelessWidget {
 }
 
 class _InboxList extends StatelessWidget {
-  const _InboxList({required this.state, required this.config});
+  const _InboxList({required this.state, required this.config, this.strings});
+
+  /// Null reads the app's own language.
+  final NotificationsStrings? strings;
 
   final NotificationsState state;
   final NotificationConfig config;
@@ -121,11 +130,13 @@ class _InboxList extends StatelessWidget {
       return ListView.builder(
         padding: const EdgeInsets.all(AppSpacing.lg),
         itemCount: state.items.length,
-        itemBuilder: (context, index) =>
-            NotificationTile(notification: state.items[index]),
+        itemBuilder: (context, index) => NotificationTile(
+          notification: state.items[index],
+          strings: strings,
+        ),
       );
     }
-    final sections = groupByDay(state.items, DateTime.now());
+    final sections = groupByDay(state.items, DateTime.now(), strings);
     return ListView(
       padding: AppFrameInsets.list(context, top: 24, bottom: 24),
       children: [
