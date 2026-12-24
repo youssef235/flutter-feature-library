@@ -136,6 +136,13 @@ class _GeneratedAppState extends State<GeneratedApp> {
       widget.features,
       open: (route) => _navigatorKey.currentState?.pushNamed(route),
     );
+    // The pharmacy's order card: «ارفع صورة الروشتة» opens the upload screen
+    // here, because the navigator is the host's. A build without orders or
+    // prescription gets a no-op.
+    wireStorePrescription(
+      widget.features,
+      navigator: () => _navigatorKey.currentState,
+    );
     _connectorHost.mountAll(_ids);
     // Apply the saved appearance choice now that its listener exists.
     announceThemeMode(widget.features);

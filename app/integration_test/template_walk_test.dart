@@ -170,6 +170,12 @@ void main() {
       final prescription = keyPrefix('orders.prescription.upload.', 'prescription upload');
       expect(prescription, findsWidgets,
           reason: 'the new order should offer to upload its prescription in «طلباتي». ${await texts(tester)}');
+      // And the button has to open the upload screen, not sit there.
+      await tester.tap(prescription.first);
+      await tester.pumpAndSettle(const Duration(seconds: 6));
+      final pick = find.byKey(const Key('prescription.pick'));
+      expect(pick, findsWidgets,
+          reason: 'the prescription button should open the upload screen. ${await texts(tester)}');
       return;
     }
 

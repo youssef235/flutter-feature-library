@@ -7,6 +7,8 @@ import 'package:feature_settings/feature_settings.dart';
 import 'package:feature_notifications/feature_notifications.dart';
 import 'package:feature_profile/feature_profile.dart';
 import 'package:feature_cart/feature_cart.dart';
+import 'package:feature_prescription/feature_prescription.dart';
+import 'package:feature_store_orders/feature_store_orders.dart';
 import 'package:feature_catalog/feature_catalog.dart';
 
 /// The registry argument of theme_mode (null when it is not composed).
@@ -53,6 +55,24 @@ void wireMenuCart(
     cubit: cart.cubit, onOpen: () => open(CartFeature.cartRoute));
   catalog.headerActionBuilder = (context) => MenuCartIcon(
     cubit: cart.cubit, onOpen: () => open(CartFeature.cartRoute));
+}
+/// The order card's «ارفع صورة الروشتة» button: the orders screen
+/// draws it and the host owns the navigator, so the host wires it.
+/// A no-op unless orders and prescription are both composed.
+void wireStorePrescription(
+  List<FeatureModule> features, {
+  required NavigatorState? Function() navigator,
+}) {
+  final orders = features.whereType<StoreOrdersFeature>().firstOrNull;
+  if (orders == null) return;
+  orders.onPrescriptionTap = (order) => navigator()?.pushNamed(
+    PrescriptionUploadScreen.route,
+    arguments: PrescriptionUploadArgs(
+      userId: orders.userId,
+      number: order.number,
+      alreadySent: order.hasPrescription,
+    ),
+  );
 }
 /// Loads the per-user data of settings and notifications.
 void loadSessionFeatures(List<FeatureModule> features, String uid) {
