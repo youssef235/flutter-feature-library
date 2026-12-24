@@ -1198,7 +1198,7 @@ class _ProductCard extends StatelessWidget {
                             ),
                           ),
                           child: Text(
-                            t.discountPercent(arabicDigits('${discount ?? 0}')),
+                            t.discount(arabicDigits('${discount ?? 0}')),
                             style: MidnightType.badge.copyWith(
                               color: Midnight.brandInk,
                             ),

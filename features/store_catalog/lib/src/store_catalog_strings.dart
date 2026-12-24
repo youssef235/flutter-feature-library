@@ -53,6 +53,7 @@ final class StoreCatalogStrings {
     required this.addToFavoritesForTpl,
     required this.removeFromFavoritesForTpl,
     required this.decimalSeparator,
+    required this.discountTpl,
   });
 
   final String error;
@@ -111,6 +112,9 @@ final class StoreCatalogStrings {
   /// English. Digits already follow the language; the point did not.
   final String decimalSeparator;
 
+  /// «خصم ٢٦٪» on a card's corner badge.
+  final String discountTpl;
+
   /// The strings for the app's own language.
   static StoreCatalogStrings get forAppLanguage =>
       AppMoney.language.isArabic ? ar : en;
@@ -118,6 +122,7 @@ final class StoreCatalogStrings {
   String productCount(String n) => '$n $productCountSuffix';
   String discountsUpTo(String n) => '$discountsUpToPrefix $n$discountSuffix';
   String discountPercent(String n) => '$n$discountSuffix';
+  String discount(String n) => discountTpl.replaceAll('{n}', n);
   String cartPieces(String n) => '$n $cartPiecesSuffix';
   String pickSizeAndColorFor(String name) =>
       pickSizeAndColorForTpl.replaceAll('{name}', name);
@@ -169,6 +174,7 @@ final class StoreCatalogStrings {
     addToFavoritesForTpl: 'ضيف {name} للمفضلة',
     removeFromFavoritesForTpl: 'شيل {name} من المفضلة',
     decimalSeparator: '٫',
+    discountTpl: 'خصم {n}٪',
   );
 
   static const StoreCatalogStrings en = StoreCatalogStrings(
@@ -214,5 +220,6 @@ final class StoreCatalogStrings {
     addToFavoritesForTpl: 'Add {name} to favourites',
     removeFromFavoritesForTpl: 'Remove {name} from favourites',
     decimalSeparator: '.',
+    discountTpl: 'Save {n}%',
   );
 }
