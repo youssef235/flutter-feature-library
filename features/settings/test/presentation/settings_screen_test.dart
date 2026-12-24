@@ -6,6 +6,19 @@ import 'package:flutter_test/flutter_test.dart';
 /// Screen-level proof that the mounted [SettingsConfig] shapes the
 /// settings UI, per rule 9 (typed options at mount time).
 void main() {
+  // The owner picks Arabic or English for his app. The screen used to answer
+  // in Arabic whatever the setting said, so the language choice changed
+  // nothing the customer could see.
+  testWidgets('the screen follows the app language, not a fixed Arabic', (
+    tester,
+  ) async {
+    addTearDown(AppMoney.reset);
+    AppMoney.apply(languageCode: 'en');
+    expect(SettingsStrings.forAppLanguage.title, 'Settings');
+    AppMoney.apply(languageCode: 'ar');
+    expect(SettingsStrings.forAppLanguage.title, 'الإعدادات');
+  });
+
   Future<SettingsFeature> pumpScreen(
     WidgetTester tester,
     SettingsConfig config,
