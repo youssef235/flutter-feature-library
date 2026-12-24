@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/booking_venue_detail.dart';
+import '../../booking_catalog_strings.dart';
 import '../cubit/booking_catalog_cubit.dart';
 import '../widgets/booking_format.dart';
 import 'booking_service_screen.dart';
@@ -29,10 +30,14 @@ void openBookingVenue(BuildContext context, String venueId) {
 /// (rule 12). Area, rating and description appear only when the backend
 /// sends them; a venue with no services or specialists says so.
 class BookingVenueScreen extends StatelessWidget {
-  const BookingVenueScreen({super.key});
+  const BookingVenueScreen({super.key, this.strings});
+
+  /// Null reads the app's own language at build time.
+  final BookingCatalogStrings? strings;
 
   @override
   Widget build(BuildContext context) {
+    final s = strings ?? BookingCatalogStrings.forAppLanguage;
     return MidnightScaffold(
       tint: MidnightTint.app,
       child: SafeArea(
@@ -43,12 +48,12 @@ class BookingVenueScreen extends StatelessWidget {
               return Column(
                 children: [
                   MidnightAppBar(
-                    title: 'المكان',
+                    title: s.venueTitle,
                     onBack: () => Navigator.of(context).maybePop(),
                   ),
                   Expanded(
                     child: ErrorRetry(
-                      message: state.errorMessage ?? 'حصل خطأ',
+                      message: state.errorMessage ?? s.error,
                       onRetry: context.read<BookingCatalogCubit>().retry,
                     ),
                   ),
@@ -69,20 +74,21 @@ class BookingVenueScreen extends StatelessWidget {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                     children: [
-                      _Header(venue: venue),
+                      _Header(venue: venue, s: s),
                       const SizedBox(height: 20),
-                      const _Title('الخدمات'),
+                      _Title(s.servicesTitle),
                       if (venue.services.isEmpty)
-                        const _Empty('لا توجد خدمات متاحة في هذا المكان حاليًا')
+                        _Empty(s.noServicesHere)
                       else
-                        for (final s in venue.services) _ServiceRow(service: s),
+                        for (final service in venue.services)
+                          _ServiceRow(service: service, s: s),
                       const SizedBox(height: 12),
-                      const _Title('الأخصائيون'),
+                      _Title(s.specialistsTitle),
                       if (venue.specialists.isEmpty)
-                        const _Empty('لا يوجد أخصائيون مسجّلون في هذا المكان')
+                        _Empty(s.noSpecialistsHere)
                       else
                         for (final p in venue.specialists)
-                          _SpecialistRow(specialist: p),
+                          _SpecialistRow(specialist: p, s: s),
                     ],
                   ),
                 ),
@@ -130,16 +136,17 @@ class _Empty extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.venue});
+  const _Header({required this.venue, this.s});
+
+  /// Null reads the app's own language.
+  final BookingCatalogStrings? s;
   final BookingVenueDetail venue;
 
   @override
   Widget build(BuildContext context) {
     // No distance line: the number comes from what the owner typed in the
     // dashboard, not from the customer's location, so it is not shown.
-    final meta = <String>[
-      if (venue.area != null) venue.area!,
-    ].join(' · ');
+    final meta = <String>[if (venue.area != null) venue.area!].join(' · ');
     return GlassCard(
       radius: 20,
       padding: const EdgeInsets.all(16),
@@ -196,11 +203,7 @@ class _Header extends StatelessWidget {
             Row(
               children: [
                 if (venue.rating != null) ...[
-                  Icon(
-                    Icons.star_rounded,
-                    size: 15,
-                    color: Midnight.action,
-                  ),
+                  Icon(Icons.star_rounded, size: 15, color: Midnight.action),
                   const SizedBox(width: 3),
                   Text(
                     bookingArabicRating(venue.rating!),
@@ -244,7 +247,9 @@ class _Header extends StatelessWidget {
               children: [
                 if (venue.priceFrom > 0)
                   Text(
-                    'من ${bookingArabicPrice(venue.priceFrom)}',
+                    (s ?? BookingCatalogStrings.forAppLanguage).fromPrice(
+                      bookingArabicPrice(venue.priceFrom),
+                    ),
                     style: TextStyle(
                       color: _accent,
                       fontSize: 13,
@@ -267,7 +272,10 @@ class _Header extends StatelessWidget {
 }
 
 class _ServiceRow extends StatelessWidget {
-  const _ServiceRow({required this.service});
+  const _ServiceRow({required this.service, this.s});
+
+  /// Null reads the app's own language.
+  final BookingCatalogStrings? s;
   final VenueServiceItem service;
 
   @override
@@ -311,7 +319,10 @@ class _ServiceRow extends StatelessWidget {
                         if (service.durationMin > 0)
                           bookingArabicDuration(service.durationMin),
                         if (service.rating != null)
-                          'تقييم ${bookingArabicRating(service.rating!)}',
+                          (s ?? BookingCatalogStrings.forAppLanguage)
+                              .ratingValue(
+                                bookingArabicRating(service.rating!),
+                              ),
                       ].join(' · '),
                       style: TextStyle(color: Midnight.muted, fontSize: 11),
                     ),
@@ -319,7 +330,9 @@ class _ServiceRow extends StatelessWidget {
                 ),
               ),
               Text(
-                'من ${bookingArabicPrice(service.priceFrom)}',
+                (s ?? BookingCatalogStrings.forAppLanguage).fromPrice(
+                  bookingArabicPrice(service.priceFrom),
+                ),
                 style: TextStyle(
                   color: _accent,
                   fontSize: 12.5,
@@ -335,7 +348,10 @@ class _ServiceRow extends StatelessWidget {
 }
 
 class _SpecialistRow extends StatelessWidget {
-  const _SpecialistRow({required this.specialist});
+  const _SpecialistRow({required this.specialist, this.s});
+
+  /// Null reads the app's own language.
+  final BookingCatalogStrings? s;
   final VenueSpecialistItem specialist;
 
   @override
@@ -415,11 +431,7 @@ class _SpecialistRow extends StatelessWidget {
                 ),
               ),
               if (specialist.rating != null) ...[
-                Icon(
-                  Icons.star_rounded,
-                  size: 14,
-                  color: Midnight.action,
-                ),
+                Icon(Icons.star_rounded, size: 14, color: Midnight.action),
                 const SizedBox(width: 3),
                 Text(
                   bookingArabicRating(specialist.rating!),

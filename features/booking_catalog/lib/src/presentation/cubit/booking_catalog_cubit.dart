@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../booking_catalog_strings.dart';
 import '../../domain/entities/booking_home.dart';
 import '../../domain/entities/booking_service_detail.dart';
 import '../../domain/entities/booking_specialist.dart';
@@ -50,7 +51,7 @@ final class BookingCatalogCubit extends Cubit<BookingCatalogState> {
       emit(
         state.copyWith(
           status: BookingCatalogStatus.failure,
-          errorMessage: () => 'تعذّر التحميل، جرّب مرة تانية',
+          errorMessage: () => BookingCatalogStrings.forAppLanguage.loadFailed,
         ),
       );
     }
@@ -211,7 +212,8 @@ final class BookingCatalogCubit extends Cubit<BookingCatalogState> {
       emit(
         state.copyWith(
           venueStatus: BookingCatalogStatus.failure,
-          errorMessage: () => 'تعذّر تحميل المكان، جرّب مرة تانية',
+          errorMessage: () =>
+              BookingCatalogStrings.forAppLanguage.venueLoadFailed,
         ),
       );
     }

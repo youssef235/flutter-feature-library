@@ -8,6 +8,7 @@ import '../../booking_catalog_events.dart';
 import '../../domain/entities/booking_home.dart';
 import '../../domain/entities/booking_specialty.dart';
 import '../../domain/entities/booking_venue.dart';
+import '../../booking_catalog_strings.dart';
 import '../cubit/booking_catalog_cubit.dart';
 import '../widgets/booking_format.dart';
 import 'booking_venue_screen.dart';
@@ -23,7 +24,11 @@ class BookingHomeScreen extends StatelessWidget {
     this.userName,
     this.clock,
     this.profileEnabled = true,
+    this.strings,
   });
+
+  /// Null reads the app's own language at build time.
+  final BookingCatalogStrings? strings;
 
   /// Display name for the greeting; null shows a generic greeting.
   final ValueListenable<String?>? userName;
@@ -73,6 +78,7 @@ class BookingHomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = strings ?? BookingCatalogStrings.forAppLanguage;
     return ScreenRefresh(
       onRefresh: () => context.read<BookingCatalogCubit>().refresh(),
       color: Midnight.action,
@@ -82,6 +88,7 @@ class BookingHomeScreen extends StatelessWidget {
         bottom: EmbeddedInShell.of(context)
             ? null
             : _HomeNavBar(
+                s: s,
                 onTap: (i) {
                   final cubit = context.read<BookingCatalogCubit>();
                   if (i == 1) cubit.navigate(BookingNavDestination.myBookings);
@@ -95,7 +102,7 @@ class BookingHomeScreen extends StatelessWidget {
                   state.home == null) {
                 if (state.status == BookingCatalogStatus.failure) {
                   return ErrorRetry(
-                    message: state.errorMessage ?? 'حصل خطأ',
+                    message: state.errorMessage ?? s.error,
                     onRetry: context.read<BookingCatalogCubit>().retry,
                   );
                 }
@@ -106,6 +113,7 @@ class BookingHomeScreen extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
                 children: [
                   _GreetingHeader(
+                    s: s,
                     userName,
                     now: (clock ?? DateTime.now)(),
                     onTap: profileEnabled
@@ -116,6 +124,7 @@ class BookingHomeScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 14),
                   _SearchBar(
+                    s: s,
                     onTap: () => context.read<BookingCatalogCubit>().navigate(
                       BookingNavDestination.search,
                     ),
@@ -136,7 +145,7 @@ class BookingHomeScreen extends StatelessWidget {
                     ),
                   ],
                   const SizedBox(height: 16),
-                  const _SectionTitle('التخصصات'),
+                  _SectionTitle(s.specialties),
                   Row(
                     children: [
                       for (var i = 0; i < home.specialties.length; i++) ...[
@@ -158,7 +167,7 @@ class BookingHomeScreen extends StatelessWidget {
                   ),
                   if (home.featuredSpecialists.isNotEmpty) ...[
                     const SizedBox(height: 16),
-                    const _SectionTitle('أخصائيين مميزين'),
+                    _SectionTitle(s.featuredSpecialists),
                     SizedBox(
                       height: 112,
                       child: ListView(
@@ -188,13 +197,13 @@ class BookingHomeScreen extends StatelessWidget {
                   ],
                   if (home.nearbyVenues.isNotEmpty) ...[
                     const SizedBox(height: 16),
-                    const _SectionTitle('قريب منك'),
+                    _SectionTitle(s.nearYou),
                   ],
                   if (home.featuredSpecialists.isEmpty &&
                       home.nearbyVenues.isEmpty)
-                    const EmptyState(
+                    EmptyState(
                       icon: Icons.event_available,
-                      message: 'لسه مفيش خدمات متاحة هنا. ارجع تاني قريب.',
+                      message: s.noServices,
                     ),
                   for (final v in home.nearbyVenues)
                     Padding(
@@ -205,7 +214,7 @@ class BookingHomeScreen extends StatelessWidget {
                         // server's id.
                         key: Key('venue_card_${v.id}'),
                         onTap: () => openBookingVenue(context, v.id),
-                        child: _VenueRow(venue: v),
+                        child: _VenueRow(venue: v, s: s),
                       ),
                     ),
                 ],
@@ -244,7 +253,10 @@ class _SectionTitle extends StatelessWidget {
 }
 
 class _SearchBar extends StatelessWidget {
-  const _SearchBar({required this.onTap});
+  const _SearchBar({required this.onTap, this.s});
+
+  /// Null reads the app's own language.
+  final BookingCatalogStrings? s;
 
   final VoidCallback onTap;
 
@@ -265,7 +277,7 @@ class _SearchBar extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'دور على خدمة أو أخصائي...',
+              (s ?? BookingCatalogStrings.forAppLanguage).searchHint,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(color: Midnight.muted, fontSize: 12),
@@ -404,7 +416,10 @@ class _SpecialistCard extends StatelessWidget {
 }
 
 class _VenueRow extends StatelessWidget {
-  const _VenueRow({required this.venue});
+  const _VenueRow({required this.venue, this.s});
+
+  /// Null reads the app's own language.
+  final BookingCatalogStrings? s;
 
   final BookingVenue venue;
 
@@ -457,7 +472,9 @@ class _VenueRow extends StatelessWidget {
         Column(
           children: [
             Text(
-              'من ${bookingArabicPrice(venue.priceFrom)}',
+              (s ?? BookingCatalogStrings.forAppLanguage).fromPrice(
+                bookingArabicPrice(venue.priceFrom),
+              ),
               style: TextStyle(
                 color: _accent,
                 fontSize: 12,
@@ -480,17 +497,23 @@ class _VenueRow extends StatelessWidget {
 /// محتاج تحجز إيه النهاردة؟.
 /// صباح الخير before noon, مساء الخير after it: the greeting follows the
 /// clock, never a fixed string.
-String bookingGreeting(DateTime now) =>
-    now.hour < 12 ? 'صباح الخير' : 'مساء الخير';
+String bookingGreeting(DateTime now, [BookingCatalogStrings? strings]) {
+  final t = strings ?? BookingCatalogStrings.forAppLanguage;
+  return now.hour < 12 ? t.goodMorning : t.goodEvening;
+}
 
 class _GreetingHeader extends StatelessWidget {
   const _GreetingHeader(
     this.userName, {
     required this.onTap,
     required this.now,
+    this.s,
   });
 
   final ValueListenable<String?>? userName;
+
+  /// Null reads the app's own language.
+  final BookingCatalogStrings? s;
 
   /// Null when the app has no profile screen: the avatar is drawn, but it is
   /// not a button and nothing is promised by pressing it.
@@ -504,7 +527,8 @@ class _GreetingHeader extends StatelessWidget {
   );
 
   Widget _row(String name) {
-    final greeting = bookingGreeting(now);
+    final t = s ?? BookingCatalogStrings.forAppLanguage;
+    final greeting = bookingGreeting(now, s);
     return Row(
       children: [
         Expanded(
@@ -512,14 +536,12 @@ class _GreetingHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                name.isEmpty
-                    ? greeting
-                    : '$greeting يا ${name.split(' ').first}',
+                t.greeting(greeting, name.split(' ').first),
                 style: TextStyle(color: Midnight.muted, fontSize: 11),
               ),
               SizedBox(height: 2),
               Text(
-                'محتاج تحجز إيه النهاردة؟',
+                t.whatToBook,
                 style: TextStyle(
                   color: Midnight.ink,
                   fontSize: 16,
@@ -539,7 +561,7 @@ class _GreetingHeader extends StatelessWidget {
         Semantics(
           button: onTap != null,
           container: true,
-          label: onTap == null ? null : 'حسابي',
+          label: onTap == null ? null : t.account,
           excludeSemantics: true,
           child: GestureDetector(
             onTap: onTap,
@@ -682,15 +704,21 @@ class _PromoBanner extends StatelessWidget {
 
 /// The design's bottom nav with الرئيسية active (pure UI, rule 12).
 class _HomeNavBar extends StatelessWidget {
-  const _HomeNavBar({required this.onTap});
+  const _HomeNavBar({required this.onTap, this.s});
 
   final void Function(int index) onTap;
 
-  static const _items = <(String, IconData, String)>[
-    ('home', Icons.home_rounded, 'الرئيسية'),
-    ('my_bookings', Icons.calendar_month_rounded, 'حجوزاتي'),
-    ('profile', Icons.person_rounded, 'حسابي'),
-  ];
+  /// Null reads the app's own language.
+  final BookingCatalogStrings? s;
+
+  List<(String, IconData, String)> get _items {
+    final t = s ?? BookingCatalogStrings.forAppLanguage;
+    return [
+      ('home', Icons.home_rounded, t.tabHome),
+      ('my_bookings', Icons.calendar_month_rounded, t.tabMyBookings),
+      ('profile', Icons.person_rounded, t.tabProfile),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) => SafeArea(

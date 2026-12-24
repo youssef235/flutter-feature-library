@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/booking_service_detail.dart';
+import '../../booking_catalog_strings.dart';
 import '../cubit/booking_catalog_cubit.dart';
 import '../widgets/booking_format.dart';
 
@@ -12,13 +13,17 @@ Color get _accent => Midnight.action;
 /// package cards, the description, and the يبدأ من + اختار الموعد
 /// footer. Arabic-first RTL, pure UI (rule 12).
 class BookingServiceScreen extends StatelessWidget {
-  const BookingServiceScreen({super.key});
+  const BookingServiceScreen({super.key, this.strings});
+
+  /// Null reads the app's own language at build time.
+  final BookingCatalogStrings? strings;
 
   @override
   Widget build(BuildContext context) {
+    final s = strings ?? BookingCatalogStrings.forAppLanguage;
     return MidnightScaffold(
       tint: MidnightTint.app,
-      bottom: const _ServiceFooter(),
+      bottom: _ServiceFooter(s: s),
       child: BlocBuilder<BookingCatalogCubit, BookingCatalogState>(
         builder: (context, state) {
           final service = state.service;
@@ -26,7 +31,7 @@ class BookingServiceScreen extends StatelessWidget {
               service == null) {
             if (state.serviceStatus == BookingCatalogStatus.failure) {
               return ErrorRetry(
-                message: state.errorMessage ?? 'حصل خطأ',
+                message: state.errorMessage ?? s.error,
                 onRetry: context.read<BookingCatalogCubit>().retry,
               );
             }
@@ -35,7 +40,7 @@ class BookingServiceScreen extends StatelessWidget {
           return ListView(
             padding: EdgeInsets.zero,
             children: [
-              const _Hero(),
+              _Hero(s: s),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
                 child: Column(
@@ -87,8 +92,11 @@ class BookingServiceScreen extends StatelessWidget {
                                       ' ${bookingArabicRating(service.rating!)} ',
                                 ),
                                 TextSpan(
-                                  text:
-                                      '(${bookingArabicDigits('${service.reviewCount ?? 0}')} تقييم)',
+                                  text: s.reviewsCount(
+                                    bookingArabicDigits(
+                                      '${service.reviewCount ?? 0}',
+                                    ),
+                                  ),
                                   style: TextStyle(color: Midnight.muted),
                                 ),
                               ],
@@ -102,7 +110,7 @@ class BookingServiceScreen extends StatelessWidget {
                           TextSpan(
                             children: [
                               TextSpan(
-                                text: 'المدة: ',
+                                text: s.durationPrefix,
                                 style: TextStyle(color: Midnight.muted),
                               ),
                               TextSpan(
@@ -124,7 +132,7 @@ class BookingServiceScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 20),
                     Text(
-                      'اختار الباقة',
+                      s.choosePackage,
                       style: TextStyle(
                         color: Midnight.ink,
                         fontSize: 15,
@@ -168,7 +176,10 @@ class BookingServiceScreen extends StatelessWidget {
 /// Hero block: sky gradient panel with the service glyph and the
 /// back / favourite buttons.
 class _Hero extends StatelessWidget {
-  const _Hero();
+  const _Hero({this.s});
+
+  /// Null reads the app's own language.
+  final BookingCatalogStrings? s;
 
   @override
   Widget build(BuildContext context) {
@@ -194,6 +205,7 @@ class _Hero extends StatelessWidget {
         child: button,
       );
     }
+
     return Container(
       height: 255,
       decoration: BoxDecoration(
@@ -213,7 +225,7 @@ class _Hero extends StatelessWidget {
               child: roundBtn(
                 Icons.chevron_right,
                 () => Navigator.of(context).maybePop(),
-                label: 'رجوع',
+                label: (s ?? BookingCatalogStrings.forAppLanguage).back,
               ),
             ),
           ],
@@ -316,7 +328,10 @@ class _PackageCard extends StatelessWidget {
 
 /// The sticky footer (design b2): يبدأ من <price> + اختار الموعد.
 class _ServiceFooter extends StatelessWidget {
-  const _ServiceFooter();
+  const _ServiceFooter({this.s});
+
+  /// Null reads the app's own language.
+  final BookingCatalogStrings? s;
 
   @override
   Widget build(BuildContext context) {
@@ -331,7 +346,9 @@ class _ServiceFooter extends StatelessWidget {
         // «يبدأ من» is the cheapest package, not the selected one: the footer
         // read «يبدأ من ١٢٠» on a service whose first package is 80. With a
         // package chosen the number is that package's price and says so.
-        final label = index >= 0 ? 'سعر الباقة' : 'يبدأ من';
+        final label = index >= 0
+            ? (s ?? BookingCatalogStrings.forAppLanguage).packagePrice
+            : (s ?? BookingCatalogStrings.forAppLanguage).startsFrom;
         return SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
@@ -358,7 +375,8 @@ class _ServiceFooter extends StatelessWidget {
                 const SizedBox(width: 16),
                 Expanded(
                   child: PrimaryButton(
-                    label: 'اختار الموعد',
+                    label:
+                        (s ?? BookingCatalogStrings.forAppLanguage).chooseSlot,
                     onPressed: () => context
                         .read<BookingCatalogCubit>()
                         .requestSlotSelection(),
