@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import '../../profile_strings.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/user_profile.dart';
@@ -8,9 +9,12 @@ import '../../domain/entities/user_profile.dart';
 /// the first letter of the real name. Nothing here is invented. The Atelier
 /// language has no gradients or shadows: the avatar is a hairline circle.
 class ProfileHeader extends StatelessWidget {
-  const ProfileHeader({super.key, required this.profile});
+  const ProfileHeader({super.key, required this.profile, this.strings});
 
   final UserProfile profile;
+
+  /// Null reads the app's own language.
+  final ProfileStrings? strings;
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +66,7 @@ class ProfileHeader extends StatelessWidget {
             children: [
               Text(
                 profile.displayName.isEmpty
-                    ? 'مستخدم بدون اسم'
+                    ? (strings ?? ProfileStrings.forAppLanguage).noName
                     : profile.displayName,
                 overflow: TextOverflow.ellipsis,
                 style: MidnightType.bodyStrong.copyWith(
