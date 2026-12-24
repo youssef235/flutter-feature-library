@@ -189,18 +189,6 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: |
-            cd "$GITHUB_WORKSPACE/app" || cd app
-            pwd
-            flutter pub get
-            flutter test integration_test/template_walk_test.dart -d emulator-5554 \
-              --dart-define=API_BASE_URL="$API_BASE_URL" \
-              --dart-define=BANNA_APP_ID="$APP_ID" \
-              --dart-define=BANNA_APP_NAME="$APP_NAME" \
-              --dart-define=BANNA_TEMPLATE="$TEMPLATE" \
-              --dart-define=BANNA_FEATURES="$FEATURES" \
-              --dart-define=BANNA_PRIMARY="$PRIMARY" \
-              --dart-define=BANNA_AUTH_MODE=app \
-              --dart-define=WALK_EMAIL="$WALK_EMAIL" \
-              --dart-define=WALK_PASSWORD="$WALK_PASSWORD" \
-              --dart-define=WALK_FLOW="$TEMPLATE"
+          # One line on purpose: the emulator action runs the script line by line,
+          # so a `cd` on its own line does not survive to the next one.
+          script: cd "$GITHUB_WORKSPACE/app" && flutter pub get && flutter test integration_test/template_walk_test.dart -d emulator-5554 --dart-define=API_BASE_URL="$API_BASE_URL" --dart-define=BANNA_APP_ID="$APP_ID" --dart-define=BANNA_APP_NAME="$APP_NAME" --dart-define=BANNA_TEMPLATE="$TEMPLATE" --dart-define=BANNA_FEATURES="$FEATURES" --dart-define=BANNA_PRIMARY="$PRIMARY" --dart-define=BANNA_AUTH_MODE=app --dart-define=WALK_EMAIL="$WALK_EMAIL" --dart-define=WALK_PASSWORD="$WALK_PASSWORD" --dart-define=WALK_FLOW="$TEMPLATE"
