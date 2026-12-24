@@ -23,6 +23,14 @@ void main() {
     app.main();
     await tester.pumpAndSettle(const Duration(seconds: 3));
 
+    Finder keyPrefix(String prefix, String what) => find.byWidgetPredicate(
+          (w) =>
+              w.key is ValueKey<String> &&
+              (w.key as ValueKey<String>).value.startsWith(prefix),
+          description: what,
+        );
+
+
     final identifier = find.byKey(const Key('auth.identifier'));
     expect(identifier, findsOneWidget,
         reason: 'the sign-in screen should show the identifier field');
@@ -125,13 +133,6 @@ void main() {
     // ---- home -> venue -> service -> time -> confirm -> my bookings ----
     // Each hop is found by a key the app itself carries, so a failure names the
     // screen it stopped on instead of a pixel.
-
-    Finder keyPrefix(String prefix, String what) => find.byWidgetPredicate(
-          (w) =>
-              w.key is ValueKey<String> &&
-              (w.key as ValueKey<String>).value.startsWith(prefix),
-          description: what,
-        );
 
     Future<void> tapFirst(String prefix, String what) async {
       final target = keyPrefix(prefix, what);
