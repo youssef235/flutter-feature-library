@@ -1,7 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:feature_theme_mode/feature_theme_mode.dart';
 import 'package:feature_theme_mode/src/presentation/theme_mode_screen.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
