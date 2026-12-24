@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../booking_flow_strings.dart';
 import '../../domain/booking_start_time.dart';
 import '../../domain/entities/booking_availability.dart';
 import '../../domain/entities/booking_settings.dart';
@@ -84,7 +85,8 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
       emit(
         state.copyWith(
           status: BookingFlowStatus.failure,
-          errorMessage: () => 'مش قادر أوصل للسيرفر. جرّب تاني.',
+          errorMessage: () =>
+              BookingFlowStrings.forAppLanguage.serverUnreachable,
         ),
       );
     }
@@ -168,7 +170,8 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
       emit(
         state.copyWith(
           rescheduling: false,
-          errorMessage: () => 'مش قادر أوصل للسيرفر. جرّب تاني.',
+          errorMessage: () =>
+              BookingFlowStrings.forAppLanguage.serverUnreachable,
         ),
       );
     }
@@ -285,10 +288,11 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
         startsAt: bookingStartsAtIso(
           dateId: day.dateId,
           timeLabel: timeLabel,
-          period: day.slots
-              .where((s) => s.timeLabel == timeLabel)
-              .map((s) => s.period)
-              .firstOrNull ??
+          period:
+              day.slots
+                  .where((s) => s.timeLabel == timeLabel)
+                  .map((s) => s.period)
+                  .firstOrNull ??
               '',
         ),
       );
@@ -322,7 +326,8 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
       emit(
         state.copyWith(
           confirming: false,
-          errorMessage: () => 'مش قادر أوصل للسيرفر. جرّب تاني.',
+          errorMessage: () =>
+              BookingFlowStrings.forAppLanguage.serverUnreachable,
         ),
       );
     }

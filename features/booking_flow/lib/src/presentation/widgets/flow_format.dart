@@ -1,5 +1,7 @@
 import 'package:app_core/app_core.dart';
 
+import '../../booking_flow_strings.dart';
+
 /// The app's digits; in Arabic a dot becomes the Arabic decimal separator
 /// (٤٫٩), and in English the number keeps its own dot.
 String flowArabicDigits(String value) {
@@ -10,17 +12,22 @@ String flowArabicDigits(String value) {
 /// A price in the app's own currency.
 String flowArabicPrice(int amount) => AppMoney.price(amount);
 
-/// ٤٥ دقيقة style duration.
-String flowArabicDuration(int durationMin) =>
-    '${flowArabicDigits('$durationMin')} دقيقة';
+/// ٤٥ دقيقة style duration, in the app's own language.
+String flowArabicDuration(int durationMin, [BookingFlowStrings? strings]) =>
+    (strings ?? BookingFlowStrings.forAppLanguage).minutes(
+      flowArabicDigits('$durationMin'),
+    );
 
 /// The word for the half of the day a slot sits in, from the server's own
 /// `period`. Never guessed: an unknown period adds no word at all.
-String flowArabicPeriod(String period) => switch (period) {
-  'morning' => 'صباحًا',
-  'night' => 'مساءً',
-  _ => '',
-};
+String flowArabicPeriod(String period, [BookingFlowStrings? strings]) {
+  final t = strings ?? BookingFlowStrings.forAppLanguage;
+  return switch (period) {
+    'morning' => t.morning,
+    'night' => t.evening,
+    _ => '',
+  };
+}
 
 /// "خميس ١٠ ديسمبر — ١٠:٠٠ صباحًا": the one way a booking's time is written,
 /// so the slots, confirm and my-bookings screens can never disagree.
@@ -29,10 +36,15 @@ String flowArabicSlot(
   String timeLabel,
   String period, {
   String periodLabel = '',
+  BookingFlowStrings? strings,
 }) {
   final label = periodLabel.trim();
-  final word = label.isEmpty ? _flowFallbackPeriod(timeLabel, period) : label;
-  return word.isEmpty ? '$dateLabel — $timeLabel' : '$dateLabel — $timeLabel $word';
+  final word = label.isEmpty
+      ? _flowFallbackPeriod(timeLabel, period, strings)
+      : label;
+  return word.isEmpty
+      ? '$dateLabel — $timeLabel'
+      : '$dateLabel — $timeLabel $word';
 }
 
 final _flowClock = RegExp(r'([0-9\u0660-\u0669]{1,2})\s*:');
@@ -43,11 +55,16 @@ final _flowClock = RegExp(r'([0-9\u0660-\u0669]{1,2})\s*:');
 /// already reads it that way when it builds the booking's start instant, so
 /// writing «صباحًا» next to ١٢ would name a different hour than the one the
 /// reminder fires at.
-String _flowFallbackPeriod(String timeLabel, String period) {
-  final word = flowArabicPeriod(period);
-  if (word != 'صباحًا') return word;
+String _flowFallbackPeriod(
+  String timeLabel,
+  String period, [
+  BookingFlowStrings? strings,
+]) {
+  final t = strings ?? BookingFlowStrings.forAppLanguage;
+  final word = flowArabicPeriod(period, strings);
+  if (word != t.morning) return word;
   final clock = _flowClock.firstMatch(timeLabel);
   if (clock == null) return word;
   final hour = clock.group(1);
-  return hour == '12' || hour == '١٢' ? 'ظهرًا' : word;
+  return hour == '12' || hour == '١٢' ? t.noon : word;
 }
