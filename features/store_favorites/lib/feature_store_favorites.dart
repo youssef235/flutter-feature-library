@@ -9,6 +9,7 @@ export 'src/store_favorites_config.dart';
 export 'src/store_favorites_events.dart';
 export 'src/store_favorites_feature.dart';
 export 'src/domain/entities/store_favorite.dart';
+export 'src/store_favorites_strings.dart';
 export 'src/domain/repositories/store_favorites_repository.dart';
 export 'src/data/dto/store_favorite_dto.dart';
 export 'src/data/repositories/fake_store_favorites_repository.dart';

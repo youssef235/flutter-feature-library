@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 
 import '../../domain/entities/store_favorite.dart';
+import '../../store_favorites_strings.dart';
 import '../../domain/repositories/store_favorites_repository.dart';
 
 /// Store favorites against the platform backend: the generic favorites
@@ -16,13 +17,16 @@ final class SpringBootStoreFavoritesRepository
   final ApiClient _apiClient;
 
   StoreFavoritesException _failure(ApiException e) => switch (e.statusCode) {
-    404 => const StoreFavoritesException('not_found', 'المنتج ده مش موجود'),
+    404 => StoreFavoritesException(
+      'not_found',
+      StoreFavoritesStrings.forAppLanguage.notFound,
+    ),
     // A store that has no favorites feature answers 403 FEATURE_NOT_ENABLED.
     // That is the app's configuration, not a customer's failure: the heart
     // stays empty and says nothing.
-    _ when e.code == 'FEATURE_NOT_ENABLED' => const StoreFavoritesException(
+    _ when e.code == 'FEATURE_NOT_ENABLED' => StoreFavoritesException(
       'feature_disabled',
-      'المفضلة مش مفعّلة في المتجر ده',
+      StoreFavoritesStrings.forAppLanguage.disabled,
     ),
     _ => StoreFavoritesException('server', e.message),
   };
