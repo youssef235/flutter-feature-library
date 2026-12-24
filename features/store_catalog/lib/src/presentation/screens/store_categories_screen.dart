@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/store_product.dart';
+import '../../store_catalog_strings.dart';
 import '../cubit/store_catalog_cubit.dart';
 import '../widgets/store_format.dart';
 import '../widgets/store_grid.dart';
@@ -11,7 +12,10 @@ import 'store_listing_screen.dart';
 /// The categories directory (design s2): الأقسام, the season-offer strip,
 /// and one row per department with its product count.
 class StoreCategoriesScreen extends StatelessWidget {
-  const StoreCategoriesScreen({super.key});
+  const StoreCategoriesScreen({super.key, this.strings});
+
+  /// Null reads the app's own language at build time.
+  final StoreCatalogStrings? strings;
 
   void _open(BuildContext context, StoreCategory category) {
     final cubit = context.read<StoreCatalogCubit>();
@@ -19,13 +23,17 @@ class StoreCategoriesScreen extends StatelessWidget {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) =>
-            BlocProvider.value(value: cubit, child: const StoreListingScreen()),
+            BlocProvider.value(
+              value: cubit,
+              child: StoreListingScreen(strings: strings),
+            ),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final s = strings ?? StoreCatalogStrings.forAppLanguage;
     return ScreenRefresh(
       onRefresh: () => context.read<StoreCatalogCubit>().refresh(),
       color: Midnight.action,
@@ -34,7 +42,7 @@ class StoreCategoriesScreen extends StatelessWidget {
         tint: MidnightTint.app,
         child: Column(
           children: [
-            const MidnightAppBar(title: 'الأقسام'),
+            MidnightAppBar(title: s.categories),
             Expanded(
               child: BlocBuilder<StoreCatalogCubit, StoreCatalogState>(
                 builder: (context, state) {
@@ -68,7 +76,7 @@ class StoreCategoriesScreen extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'تخفيضات نهاية الموسم',
+                                    s.seasonSale,
                                     style: MidnightType.bodyStrong.copyWith(
                                       color: Midnight.ink,
                                       fontSize: 14,
@@ -76,7 +84,7 @@ class StoreCategoriesScreen extends StatelessWidget {
                                   ),
                                   const SizedBox(height: 6),
                                   Text(
-                                    _stripLine(home, totalProducts),
+                                    _stripLine(home, totalProducts, s),
                                     style: MidnightType.label.copyWith(
                                       color: Midnight.muted,
                                     ),
@@ -93,7 +101,7 @@ class StoreCategoriesScreen extends StatelessWidget {
                                 border: Border.all(color: Midnight.action),
                               ),
                               child: Text(
-                                'تسوّق',
+                                s.shop,
                                 style: MidnightType.label.copyWith(
                                   color: Midnight.action,
                                   fontWeight: FontWeight.w600,
@@ -155,7 +163,7 @@ class StoreCategoriesScreen extends StatelessWidget {
                                   ),
                                   const SizedBox(height: 6),
                                   Text(
-                                    '${formatCount(c.productCount)} منتج',
+                                    s.productCount(formatCount(c.productCount)),
                                     style: MidnightType.label.copyWith(
                                       color: Midnight.muted,
                                     ),
@@ -181,10 +189,14 @@ class StoreCategoriesScreen extends StatelessWidget {
 /// backs: the product count is the sum of the category rows below, and the
 /// discount is the highest one among the offers the home carries. A store
 /// with neither shows a plain line, never a made-up percentage.
-String _stripLine(StoreHome home, int totalProducts) {
+String _stripLine(
+  StoreHome home,
+  int totalProducts,
+  StoreCatalogStrings s,
+) {
   final parts = <String>[];
   if (totalProducts > 0) {
-    parts.add('${formatCount(totalProducts)} منتج');
+    parts.add(s.productCount(formatCount(totalProducts)));
   }
   final offers = <StoreProduct>[
     ...home.flashProducts,
@@ -195,8 +207,8 @@ String _stripLine(StoreHome home, int totalProducts) {
       .map((p) => p.discountPercent ?? 0)
       .fold<int>(0, (a, b) => a > b ? a : b);
   if (maxDiscount > 0) {
-    parts.add('خصومات لحد ${formatCount(maxDiscount)}٪');
+    parts.add(s.discountsUpTo(formatCount(maxDiscount)));
   }
-  if (parts.isEmpty) return 'تشكيلة مختارة';
+  if (parts.isEmpty) return s.curated;
   return parts.join(' · ');
 }
