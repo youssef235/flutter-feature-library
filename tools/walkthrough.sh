@@ -27,6 +27,9 @@ while IFS= read -r line; do
     swipe) adb shell input swipe "$2" "$3" "$4" "$5" 300 ;;
     type)  adb shell input text "$2" ;;
     back)  adb shell input keyevent 4 ;;
+    install) echo "installing $2"; adb install -r "$2" 2>&1 | tail -5
+             adb shell pm list packages | grep -i "$3" || echo "not installed: $3" ;;
+    launch) adb shell monkey -p "$2" -c android.intent.category.LAUNCHER 1 2>&1 | tail -3 ;;
     shell) shift; adb shell "$@" 2>&1 | tail -30 ;;
     start) adb shell am start -W -n "$2" 2>&1 | tail -5 ;;
     logcat) adb logcat -d -t "${2:-400}" 2>/dev/null | grep -iE 'flutter|AndroidRuntime|FATAL|ActivityManager.*(Start|crash)' | tail -60 || true ;;
