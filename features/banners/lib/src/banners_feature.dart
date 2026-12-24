@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'banners_config.dart';
 import 'data/home_banners_repository.dart';
 import 'presentation/home_banner_carousel.dart';
+import 'banners_strings.dart';
 
 /// The `banners` feature module: the home strip the owner fills from the
 /// dashboard.
@@ -27,7 +28,7 @@ final class BannersFeature extends FeatureModule {
   String get id => 'banners';
 
   @override
-  String get title => 'بانرات';
+  String get title => BannersStrings.forAppLanguage.title;
 
   @override
   String get initialRoute => stripRoute;
@@ -63,7 +64,7 @@ final class BannersFeature extends FeatureModule {
         // that speaks Arabic.
         leading: Navigator.of(context).canPop()
             ? IconButton(
-                tooltip: 'رجوع',
+                tooltip: BannersStrings.forAppLanguage.back,
                 icon: const Icon(Icons.arrow_back),
                 onPressed: () => Navigator.of(context).maybePop(),
               )
