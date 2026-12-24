@@ -113,17 +113,28 @@ void main() {
         await tester.pumpAndSettle(const Duration(seconds: 4));
       }
 
-      // Then the address the courier reads.
-      final address = find.byKey(const Key('checkout.address-field'));
-      if (address.evaluate().isNotEmpty) {
-        await tester.enterText(address.first, 'شارع الهرم ١٢، الجيزة');
-        await tester.pumpAndSettle();
-        final save = find.byKey(const Key('checkout.address-save'));
-        if (save.evaluate().isNotEmpty) {
-          await tester.tap(save.first);
+      // Then the address the courier reads. It is not a field on the checkout
+      // itself: the screen says «مفيش عنوان لسه — دوس تغيير» and the server
+      // answers «اكتب عنوان الشحن الأول» until one is saved, so open the sheet
+      // when the field is not already on screen.
+      var address = find.byKey(const Key('checkout.address-field'));
+      if (address.evaluate().isEmpty) {
+        final changeAddress = find.byKey(const Key('checkout.change-address'));
+        if (changeAddress.evaluate().isNotEmpty) {
+          await tester.tap(changeAddress.first);
           await tester.pumpAndSettle(const Duration(seconds: 4));
+          address = find.byKey(const Key('checkout.address-field'));
         }
       }
+      expect(address, findsWidgets,
+          reason: 'checkout should offer a way to write the address. ${await texts(tester)}');
+      await tester.enterText(address.first, 'شارع الهرم ١٢، الجيزة');
+      await tester.pumpAndSettle();
+      final save = find.byKey(const Key('checkout.address-save'));
+      expect(save, findsWidgets,
+          reason: 'the address sheet should have a save button. ${await texts(tester)}');
+      await tester.tap(save.first);
+      await tester.pumpAndSettle(const Duration(seconds: 4));
 
       final confirm = find.textContaining('تأكيد الطلب');
       expect(confirm, findsWidgets,
