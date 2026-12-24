@@ -9,6 +9,7 @@ import '../../booking_branches_config.dart';
 import '../../domain/entities/branch.dart';
 import '../../domain/pin_spots.dart';
 import '../cubit/booking_branches_cubit.dart';
+import '../../booking_branches_strings.dart';
 
 /// الفروع على الخريطة (design bo1): a pin canvas plus the selected branch
 /// card. Pure UI (rule 12); a real map is a host concern.
@@ -17,9 +18,13 @@ class BookingBranchesScreen extends StatefulWidget {
     super.key,
     required this.config,
     this.mapEnabled,
+    this.strings,
   });
 
   final BookingBranchesConfig config;
+
+  /// Null reads the app's own language at build time.
+  final BookingBranchesStrings? strings;
 
   /// Whether the real tile map is drawn. Off on web, where the browser cannot
   /// set the User-Agent the tiles ask for, and off for good after a tile
@@ -34,14 +39,10 @@ class BookingBranchesScreen extends StatefulWidget {
 class _BookingBranchesScreenState extends State<BookingBranchesScreen> {
   bool _tilesFailed = false;
 
-  static String _digits(String s) {
-    const d = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-    return s
-        .split('')
-        .map((c) => RegExp(r'\d').hasMatch(c) ? d[int.parse(c)] : c)
-        .join()
-        .replaceAll('.', '٫');
-  }
+  BookingBranchesStrings get _s =>
+      widget.strings ?? BookingBranchesStrings.forAppLanguage;
+
+  String _digits(String s) => _s.digits(s).replaceAll('.', _s.decimalSeparator);
 
   @override
   Widget build(BuildContext context) {
@@ -51,14 +52,14 @@ class _BookingBranchesScreenState extends State<BookingBranchesScreen> {
       child: SafeArea(
         child: Column(
           children: [
-            const MidnightAppBar(title: 'الفروع على الخريطة'),
+            MidnightAppBar(title: _s.title),
             Expanded(
               child: BlocBuilder<BookingBranchesCubit, BookingBranchesState>(
                 builder: (context, state) {
                   if (state.status == BookingBranchesStatus.failure) {
                     return Center(
                       child: Text(
-                        state.errorMessage ?? 'حصل خطأ',
+                        state.errorMessage ?? _s.error,
                         style: TextStyle(color: Midnight.muted),
                       ),
                     );
@@ -97,6 +98,7 @@ class _BookingBranchesScreenState extends State<BookingBranchesScreen> {
                                   selected: sel,
                                   onSelect: cubit.select,
                                   digits: _digits,
+                                  s: _s,
                                   directionsEnabled:
                                       widget.config.directionsEnabled,
                                   onBook: cubit.requestBooking,
@@ -106,7 +108,7 @@ class _BookingBranchesScreenState extends State<BookingBranchesScreen> {
                                   note:
                                       mapOn &&
                                           !state.branches.any((b) => b.hasPin)
-                                      ? 'الفروع مش متحدّدة على الخريطة'
+                                      ? _s.noPins
                                       : null,
                                 ),
                         ),
@@ -152,7 +154,7 @@ class _BookingBranchesScreenState extends State<BookingBranchesScreen> {
         Positioned(
           left: box.maxWidth * .5 - 20,
           top: box.maxHeight * .44,
-          child: _Pin(label: 'أنت', color: Midnight.muted, halo: true),
+          child: _Pin(label: _s.you, color: Midnight.muted, halo: true),
         ),
         for (var i = 0; i < state.branches.length; i++)
           if (!state.branches.any((b) => b.hasPin))
@@ -180,6 +182,7 @@ class _BookingBranchesScreenState extends State<BookingBranchesScreen> {
             right: 12,
             bottom: 12,
             child: _SelectedBranchCard(
+              s: _s,
               sel: sel,
               directionsEnabled: widget.config.directionsEnabled,
               onBook: cubit.requestBooking,
@@ -200,6 +203,7 @@ class _BranchList extends StatelessWidget {
     required this.selected,
     required this.onSelect,
     required this.digits,
+    required this.s,
     required this.directionsEnabled,
     required this.onBook,
     required this.onDirections,
@@ -214,6 +218,9 @@ class _BranchList extends StatelessWidget {
   final Branch? selected;
   final void Function(String id) onSelect;
   final String Function(String) digits;
+
+  /// The words this list draws.
+  final BookingBranchesStrings s;
   final bool directionsEnabled;
   final VoidCallback onBook;
   final VoidCallback onDirections;
@@ -222,7 +229,7 @@ class _BranchList extends StatelessWidget {
     // The distance is a number the owner types in the dashboard; the screen
     // leaves it out until there is one.
     final distance = b.distanceKm > 0
-        ? 'يبعد ${digits(b.distanceKm.toStringAsFixed(1))} كم'
+        ? s.distance(b.distanceKm.toStringAsFixed(1))
         : null;
     // An address the owner never wrote is left out instead of leaving a
     // separator with nothing in front of it.
@@ -300,7 +307,7 @@ class _BranchList extends StatelessWidget {
                     ),
                     const SizedBox(width: 5),
                     Text(
-                      b.open ? 'مفتوح' : 'مقفول',
+                      b.open ? s.open : s.closed,
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
@@ -317,6 +324,7 @@ class _BranchList extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
             child: _SelectedBranchCard(
+              s: s,
               sel: selected!,
               directionsEnabled: directionsEnabled,
               onBook: onBook,
@@ -332,12 +340,14 @@ class _BranchList extends StatelessWidget {
 class _SelectedBranchCard extends StatelessWidget {
   const _SelectedBranchCard({
     required this.sel,
+    required this.s,
     required this.directionsEnabled,
     required this.onBook,
     required this.onDirections,
   });
 
   final Branch sel;
+  final BookingBranchesStrings s;
   final bool directionsEnabled;
   final VoidCallback onBook;
   final VoidCallback onDirections;
@@ -377,7 +387,7 @@ class _SelectedBranchCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 5),
                   Text(
-                    sel.open ? 'مفتوح' : 'مقفول',
+                    sel.open ? s.open : s.closed,
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
@@ -391,18 +401,15 @@ class _SelectedBranchCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             sel.address.trim().isEmpty
-                ? 'يقفل ${sel.closesAt}'
-                : '${sel.address} — يقفل ${sel.closesAt}',
+                ? s.closes(sel.closesAt)
+                : s.addressCloses(sel.address, sel.closesAt),
             style: TextStyle(fontSize: 11, color: Midnight.muted),
           ),
           const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
-                child: PrimaryButton(
-                  label: 'احجز في الفرع ده',
-                  onPressed: onBook,
-                ),
+                child: PrimaryButton(label: s.bookHere, onPressed: onBook),
               ),
               // No address and no pin: a maps button would open nothing.
               if (directionsEnabled &&
@@ -411,7 +418,7 @@ class _SelectedBranchCard extends StatelessWidget {
                 SizedBox(
                   width: 86,
                   child: GhostButton(
-                    label: 'الاتجاهات',
+                    label: s.directions,
                     onPressed: onDirections,
                   ),
                 ),
