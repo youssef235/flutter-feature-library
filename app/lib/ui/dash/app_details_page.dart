@@ -612,7 +612,9 @@ class _BuildChoicesRow extends StatelessWidget {
     // Off means the row is gone, not greyed: the primary action above already
     // says why («فيه بناء شغال» / «بنجيب حالة البناء…»), and two copies of the
     // same sentence read as two problems.
-    if (blocked) return const SizedBox.shrink();
+    // With nothing built yet the primary action above already is «ابدأ
+    // البناء»; this row exists for the rebuild a ready app needs.
+    if (blocked || app.deliverable == null) return const SizedBox.shrink();
     return Align(
       alignment: AlignmentDirectional.centerStart,
       child: DashPrimaryButton(
