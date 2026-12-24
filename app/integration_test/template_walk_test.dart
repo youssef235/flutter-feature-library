@@ -35,13 +35,31 @@ void main() {
     await tester.enterText(pass, password);
     await tester.pumpAndSettle();
 
-    final signIn = find.textContaining('تسجيل الدخول');
-    expect(signIn, findsWidgets, reason: 'the sign-in button should be on the screen');
-    await tester.tap(signIn.last);
-    await tester.pumpAndSettle(const Duration(seconds: 10));
+    // The button by its key, never by its words: this screen's submit says
+    // "دخول" while its heading says "تسجيل الدخول", so tapping the last match
+    // of the heading's words pressed a plain Text and the app was never asked
+    // to sign in at all (run 51592272165 failed exactly that way).
+    final signIn = find.byKey(const Key('auth.submit'));
+    expect(signIn, findsOneWidget,
+        reason: 'the sign-in screen should show its submit button');
+    await tester.tap(signIn);
+    await tester.pump();
 
-    expect(find.textContaining('أهلًا بعودتك'), findsNothing,
-        reason: 'still on the sign-in screen after pressing the sign-in button');
+    // The round trip is a real request to the backend, so wait for the screen
+    // to change instead of assuming one pump is enough.
+    for (var i = 0; i < 25; i++) {
+      await tester.pump(const Duration(seconds: 1));
+      if (find.textContaining('أهلًا بعودتك').evaluate().isEmpty) break;
+    }
+    if (find.textContaining('أهلًا بعودتك').evaluate().isNotEmpty) {
+      final shown = tester
+          .widgetList<Text>(find.byType(Text))
+          .map((t) => t.data ?? '')
+          .where((s) => s.trim().isNotEmpty)
+          .toList();
+      fail('still on the sign-in screen after pressing the sign-in button. '
+          'The screen says: $shown');
+    }
     final home =
         flow == 'pharmacy' ? find.textContaining('طلباتي') : find.textContaining('مواعيدي');
     expect(home, findsWidgets,
