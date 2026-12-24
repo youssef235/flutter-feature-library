@@ -1,0 +1,8 @@
+# Controls that answer a press with nothing, on purpose.
+#
+# Format:  screen headline | control label | why it is allowed
+# A line without a reason is ignored (tools/dead_button_gate.py --self-test
+# fails if one slips in), so nothing is silenced silently.
+#
+# Example:
+# الإعدادات | قريبًا | شاشة معلَّمة «قريبًا» في المنصة، مقصودة

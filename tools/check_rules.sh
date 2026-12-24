@@ -52,6 +52,9 @@ if [ "$root" = "features" ]; then
 fi
 # Connector wiring report (read-only tool used to plan the connector split).
 if [ "$root" = "features" ] && ! python3 "$(dirname "$0")/test_connector_wiring_report.py" >/dev/null 2>&1; then echo "connector wiring report test FAILED"; bad=1; fi
+# The dead-button gate's own checks: its parsing, its verdict and the rule that
+# a control is only silenced with a written reason. No device needed.
+if [ "$root" = "features" ] && ! python3 "$(dirname "$0")/dead_button_gate.py" --self-test >/dev/null; then echo "dead button gate self-test FAILED"; bad=1; fi
 # P2-E step 8: design files stay inside the allow-list (docs/design-layer.json).
 if [ "$root" = "features" ]; then
   if ! python3 "$(dirname "$0")/check_design_layer.py"; then bad=1; fi
