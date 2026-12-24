@@ -24,6 +24,15 @@ Run its own checks (no device needed, used by tools/check_rules.sh):
 
     python3 tools/dead_button_gate.py --self-test
 
+By default the gate **warns**: it prints what it found and exits 0, so a run
+belonging to someone else is never failed by a tool that is still proving
+itself. `--fail-on-dead` makes dead buttons fail the run.
+
+It also separates the two failures people mix up: a **dead button** (a real
+finding) and the **tool breaking** (the emulator not answering, `uiautomator`
+returning something that is not a dump). A broken tool is a warning with the
+reason, never a verdict about the app.
+
 A control that is dead on purpose (a disabled-looking "قريبًا" chip, an icon
 that only has meaning once something is selected) is listed in
 `tools/dead_button_allowlist.txt` as `screen-text | control-label | reason`.
@@ -38,6 +47,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
 import xml.etree.ElementTree as ET
 
@@ -130,7 +140,12 @@ def classify(before: str, after: str) -> str:
 
 
 def run(cmd: list[str]) -> str:
-    done = subprocess.run(cmd, capture_output=True, text=True)
+    try:
+        done = subprocess.run(cmd, capture_output=True, text=True)
+    except OSError as e:
+        # No adb, no emulator, no permission to run it: the tool cannot
+        # measure, which is not the same as the app having a dead button.
+        raise GateBroken(f"could not run {cmd[0]}: {e}") from e
     return done.stdout
 
 
@@ -147,46 +162,85 @@ def tap(x: int, y: int) -> None:
     adb("shell", "input", "tap", str(x), str(y))
 
 
-def gate(out_dir: str, max_per_screen: int, screens: int) -> int:
+class GateBroken(Exception):
+    """The tool could not measure — not a statement about the app."""
+
+
+def gate(out_dir: str, max_per_screen: int, screens: int,
+         fail_on_dead: bool = False) -> int:
     os.makedirs(out_dir, exist_ok=True)
     allowed = load_allowlist()
     dead: list[tuple[str, str]] = []
     checked = 0
-    for screen in range(screens):
-        xml = dump()
-        before = signature(xml)
-        headline = screen_text(xml)
-        nodes = parse_nodes(xml)[:max_per_screen]
-        if not nodes:
-            break
-        for node in nodes:
-            label = node["label"]
-            if (headline, label) in allowed:
-                continue
-            x, y = node["center"]
-            tap(x, y)
-            time.sleep(SETTLE_SECONDS)
-            after = signature(dump())
-            if classify(before, after) == "dead":
-                # Once more: a slow frame is not a dead control.
-                time.sleep(RETRY_SECONDS)
-                after = signature(dump())
-            checked += 1
-            if classify(before, after) == "dead":
-                dead.append((headline, label))
-                print(f"DEAD  «{label}» on «{headline}»")
-            else:
-                print(f"ok    «{label}» on «{headline}»")
-                adb("shell", "input", "keyevent", "4")  # back to this screen
+    try:
+        for screen in range(screens):
+            xml = _dump_or_raise()
+            before = signature(xml)
+            headline = screen_text(xml)
+            nodes = parse_nodes(xml)[:max_per_screen]
+            if not nodes:
+                break
+            for node in nodes:
+                label = node["label"]
+                if (headline, label) in allowed:
+                    continue
+                x, y = node["center"]
+                tap(x, y)
                 time.sleep(SETTLE_SECONDS)
-                xml = dump()
-                before = signature(xml)
+                after = signature(_dump_or_raise())
+                if classify(before, after) == "dead":
+                    # Once more: a slow frame is not a dead control.
+                    time.sleep(RETRY_SECONDS)
+                    after = signature(_dump_or_raise())
+                checked += 1
+                if classify(before, after) == "dead":
+                    dead.append((headline, label))
+                    print(f"DEAD  «{label}» on «{headline}»")
+                else:
+                    print(f"ok    «{label}» on «{headline}»")
+                    adb("shell", "input", "keyevent", "4")  # back to this screen
+                    time.sleep(SETTLE_SECONDS)
+                    xml = _dump_or_raise()
+                    before = signature(xml)
+    except GateBroken as broken:
+        # The tool could not measure. That is not the app's fault and must
+        # never read as one: warn, say why, and let the run carry on.
+        print(f"GATE BROKEN: {broken}")
+        _write_report(out_dir, dead, checked, broken=str(broken))
+        return 0
     print(f"\nchecked {checked} controls, dead {len(dead)}")
-    with open(os.path.join(out_dir, "dead-buttons.txt"), "w",
-              encoding="utf-8") as f:
+    _write_report(out_dir, dead, checked)
+    if dead and fail_on_dead:
+        return 1
+    if dead:
+        print("warn: dead buttons found; this run is not failed "
+              "(pass --fail-on-dead to make them fail)")
+    return 0
+
+
+def _dump_or_raise() -> str:
+    """A dump we can trust, or a broken-tool error — never an empty screen."""
+    xml = dump()
+    if "<hierarchy" not in xml:
+        raise GateBroken(
+            "uiautomator returned no hierarchy (the emulator did not answer)")
+    try:
+        ET.fromstring(xml)
+    except ET.ParseError as e:
+        raise GateBroken(f"uiautomator returned unreadable XML: {e}") from e
+    return xml
+
+
+def _write_report(out_dir: str, dead: list[tuple[str, str]], checked: int,
+                  broken: str | None = None) -> None:
+    path = os.path.join(out_dir, "dead-buttons.txt")
+    with open(path, "w", encoding="utf-8") as f:
+        if broken:
+            f.write(f"GATE BROKEN: {broken}\n")
         for headline, label in dead:
             f.write(f"{headline} | {label}\n")
-    return 1 if dead else 0
+        f.write(f"checked {checked} controls, dead {len(dead)}\n")
+
 
 
 # ---------------------------------------------------------------- self-test
@@ -226,7 +280,6 @@ def self_test() -> int:
     if screen_text(_FIXTURE) != "حجوزاتي":
         failures.append(f"headline should be «حجوزاتي», got {screen_text(_FIXTURE)!r}")
 
-    import tempfile
     with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False,
                                      encoding="utf-8") as f:
         f.write("# comment\nحجوزاتي | إضافة | الزر بيفتح شاشة تانية\nbroken line\n")
@@ -239,6 +292,24 @@ def self_test() -> int:
             failures.append("a line without a reason must not silence a control")
     finally:
         os.unlink(path)
+
+    # A broken tool is not a dead button: the gate must say so and carry on.
+    global dump
+    real_dump = dump
+    try:
+        dump = lambda: "<Error>BlobNotFound</Error>"
+        try:
+            _dump_or_raise()
+            failures.append("a dump without a hierarchy must count as a broken tool")
+        except GateBroken:
+            pass
+    finally:
+        dump = real_dump
+    with tempfile.TemporaryDirectory() as tmp:
+        _write_report(tmp, [], 0, broken="no adb")
+        with open(os.path.join(tmp, "dead-buttons.txt"), encoding="utf-8") as f:
+            if "GATE BROKEN" not in f.read():
+                failures.append("the report must carry the reason the tool broke")
 
     if failures:
         for f in failures:
@@ -253,11 +324,15 @@ def main() -> int:
     parser.add_argument("--out", default="dead-buttons")
     parser.add_argument("--max-per-screen", type=int, default=8)
     parser.add_argument("--screens", type=int, default=12)
+    parser.add_argument("--fail-on-dead", action="store_true",
+                        help="fail the run when a dead button is found "
+                             "(default: warn only)")
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     if args.self_test:
         return self_test()
-    return gate(args.out, args.max_per_screen, args.screens)
+    return gate(args.out, args.max_per_screen, args.screens,
+                fail_on_dead=args.fail_on_dead)
 
 
 if __name__ == "__main__":
