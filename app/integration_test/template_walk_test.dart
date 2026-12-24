@@ -19,9 +19,17 @@ void main() {
   const password = String.fromEnvironment('WALK_PASSWORD');
   const flow = String.fromEnvironment('WALK_FLOW', defaultValue: 'clinic');
 
-  testWidgets('sign in, then reach the $flow home', (tester) async {
+  testWidgets('sign in, then walk the $flow app', (tester) async {
     app.main();
     await tester.pumpAndSettle(const Duration(seconds: 3));
+
+    Finder keyPrefix(String prefix, String what) => find.byWidgetPredicate(
+          (w) =>
+              w.key is ValueKey<String> &&
+              (w.key as ValueKey<String>).value.startsWith(prefix),
+          description: what,
+        );
+
 
     final identifier = find.byKey(const Key('auth.identifier'));
     expect(identifier, findsOneWidget,
@@ -65,18 +73,66 @@ void main() {
     expect(home, findsWidgets,
         reason: 'after sign-in the $flow app should show its own tabs');
 
+    if (flow == 'pharmacy') {
+      // ---- product -> cart -> checkout -> order ----
+      final card = keyPrefix('store_card.', 'product on the pharmacy home');
+      expect(card, findsWidgets,
+          reason: 'the pharmacy home should list products. ${await texts(tester)}');
+      await tester.tap(card.first);
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+
+      final cartBtn = find.byKey(const Key('store_product.cart'));
+      expect(cartBtn, findsOneWidget,
+          reason: 'the product screen should offer the cart. ${await texts(tester)}');
+      await tester.tap(cartBtn);
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+
+      final checkout = find.text('إتمام الشراء');
+      expect(checkout, findsWidgets,
+          reason: 'the cart should offer «إتمام الشراء». ${await texts(tester)}');
+      await tester.tap(checkout.last);
+      await tester.pumpAndSettle(const Duration(seconds: 6));
+
+      // The city first: delivery has no price without it.
+      final changeCity = find.byKey(const Key('checkout.change-city'));
+      if (changeCity.evaluate().isNotEmpty) {
+        await tester.tap(changeCity);
+        await tester.pumpAndSettle(const Duration(seconds: 4));
+        final city = keyPrefix('checkout.city.', 'city in the picker');
+        expect(city, findsWidgets,
+            reason: 'the city picker should list a city. ${await texts(tester)}');
+        await tester.tap(city.first);
+        await tester.pumpAndSettle(const Duration(seconds: 4));
+      }
+
+      // Then the address the courier reads.
+      final address = find.byKey(const Key('checkout.address-field'));
+      if (address.evaluate().isNotEmpty) {
+        await tester.enterText(address.first, 'شارع الهرم ١٢، الجيزة');
+        await tester.pumpAndSettle();
+        final save = find.byKey(const Key('checkout.address-save'));
+        if (save.evaluate().isNotEmpty) {
+          await tester.tap(save.first);
+          await tester.pumpAndSettle(const Duration(seconds: 4));
+        }
+      }
+
+      final confirm = find.textContaining('تأكيد الطلب');
+      expect(confirm, findsWidgets,
+          reason: 'checkout should offer «تأكيد الطلب». ${await texts(tester)}');
+      await tester.tap(confirm.first);
+      await tester.pumpAndSettle(const Duration(seconds: 12));
+
+      expect(find.textContaining('تم تأكيد طلبك'), findsWidgets,
+          reason: 'the pharmacy should confirm the order. ${await texts(tester)}');
+      return;
+    }
+
     if (flow != 'clinic') return;
 
     // ---- home -> venue -> service -> time -> confirm -> my bookings ----
     // Each hop is found by a key the app itself carries, so a failure names the
     // screen it stopped on instead of a pixel.
-
-    Finder keyPrefix(String prefix, String what) => find.byWidgetPredicate(
-          (w) =>
-              w.key is ValueKey<String> &&
-              (w.key as ValueKey<String>).value.startsWith(prefix),
-          description: what,
-        );
 
     Future<void> tapFirst(String prefix, String what) async {
       final target = keyPrefix(prefix, what);
