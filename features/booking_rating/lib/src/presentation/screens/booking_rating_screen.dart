@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../booking_rating_config.dart';
 import '../../domain/entities/review.dart';
 import '../cubit/booking_rating_cubit.dart';
+import '../../booking_rating_strings.dart';
 
 /// إيه رأيك في ...؟ (design b10). Pure UI (rule 12).
 class BookingRatingScreen extends StatelessWidget {
@@ -13,7 +14,11 @@ class BookingRatingScreen extends StatelessWidget {
     required this.config,
     required this.userId,
     this.onClose,
+    this.strings,
   });
+
+  /// Null reads the app's own language at build time.
+  final BookingRatingStrings? strings;
 
   final BookingRatingConfig config;
   final String userId;
@@ -23,19 +28,15 @@ class BookingRatingScreen extends StatelessWidget {
   /// screen on its own left the customer with no way out.
   final VoidCallback? onClose;
 
-  static String _tipLabel(int amount) {
-    if (amount == 0) return 'لأ';
-    return AppMoney.price(amount);
-  }
-
   @override
   Widget build(BuildContext context) {
+    final s = strings ?? BookingRatingStrings.forAppLanguage;
     return MidnightScaffold(
       tint: MidnightTint.app,
       child: SafeArea(
         child: Column(
           children: [
-            MidnightAppBar(title: 'تقييم الحجز', onBack: onClose),
+            MidnightAppBar(title: s.title, onBack: onClose),
             Expanded(
               child: BlocBuilder<BookingRatingCubit, BookingRatingState>(
                 builder: (context, state) {
@@ -49,7 +50,7 @@ class BookingRatingScreen extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              'اختار حجز سابق من حجوزاتي علشان تقيّمه',
+                              s.empty,
                               key: const Key('rating_empty'),
                               textAlign: TextAlign.center,
                               style: TextStyle(
@@ -62,7 +63,7 @@ class BookingRatingScreen extends StatelessWidget {
                               const SizedBox(height: 18),
                               GhostButton(
                                 key: const Key('rating_close'),
-                                label: 'رجوع لحجوزاتي',
+                                label: s.backToBookings,
                                 onPressed: onClose,
                               ),
                             ],
@@ -75,12 +76,12 @@ class BookingRatingScreen extends StatelessWidget {
                       .where((r) => r.bookingId == t.bookingId)
                       .firstOrNull;
                   if (saved != null) {
-                    return _SavedReview(target: t, review: saved);
+                    return _SavedReview(target: t, review: saved, s: s);
                   }
                   if (state.status == BookingRatingStatus.done) {
                     return Center(
                       child: Text(
-                        'شكراً على تقييمك',
+                        s.thanks,
                         style: TextStyle(
                           color: Midnight.ink,
                           fontSize: 18,
@@ -141,7 +142,7 @@ class BookingRatingScreen extends StatelessWidget {
                                   Semantics(
                                     button: true,
                                     selected: i <= state.stars,
-                                    label: '${_arabicCount(i)} نجوم',
+                                    label: s.starLabel(i),
                                     child: GestureDetector(
                                       key: Key('star_$i'),
                                       onTap: () => cubit.setStars(i),
@@ -171,7 +172,7 @@ class BookingRatingScreen extends StatelessWidget {
                               children: [
                                 for (final tag in reviewTags)
                                   _Chip(
-                                    label: tag,
+                                    label: s.tag(tag),
                                     selected: state.tags.contains(tag),
                                     onTap: () => cubit.toggleTag(tag),
                                   ),
@@ -186,7 +187,7 @@ class BookingRatingScreen extends StatelessWidget {
                                 fontSize: 12,
                               ),
                               decoration: InputDecoration(
-                                hintText: 'ضيف تعليقك (اختياري)...',
+                                hintText: s.commentHint,
                                 hintStyle: TextStyle(
                                   color: Midnight.muted,
                                   fontSize: 11.5,
@@ -220,30 +221,38 @@ class BookingRatingScreen extends StatelessWidget {
                                   16,
                                   12,
                                 ),
+                                // The question plus four price chips is wider
+                                // than a phone in English: the question gives
+                                // way and the chips wrap instead of running
+                                // off the card.
                                 child: Row(
                                   children: [
-                                    Text(
-                                      'عايز تسيب بقشيش؟',
-                                      style: TextStyle(
-                                        color: Midnight.ink,
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w800,
-                                      ),
-                                    ),
-                                    const Spacer(),
-                                    for (final egp in tipChoices)
-                                      Padding(
-                                        padding:
-                                            const EdgeInsetsDirectional.only(
-                                              start: 6,
-                                            ),
-                                        child: _Chip(
-                                          label: _tipLabel(egp),
-                                          selected: state.tipEgp == egp,
-                                          onTap: () => cubit.setTip(egp),
-                                          compact: true,
+                                    Expanded(
+                                      child: Text(
+                                        s.tipQuestion,
+                                        style: TextStyle(
+                                          color: Midnight.ink,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w800,
                                         ),
                                       ),
+                                    ),
+                                    Flexible(
+                                      child: Wrap(
+                                        alignment: WrapAlignment.end,
+                                        spacing: 6,
+                                        runSpacing: 6,
+                                        children: [
+                                          for (final egp in tipChoices)
+                                            _Chip(
+                                              label: s.tip(egp),
+                                              selected: state.tipEgp == egp,
+                                              onTap: () => cubit.setTip(egp),
+                                              compact: true,
+                                            ),
+                                        ],
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -262,7 +271,7 @@ class BookingRatingScreen extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
                         child: PrimaryButton(
-                          label: 'إرسال التقييم',
+                          label: s.submit,
                           loading:
                               state.status == BookingRatingStatus.submitting,
                           onPressed: () => cubit.submit(userId),
@@ -271,7 +280,7 @@ class BookingRatingScreen extends StatelessWidget {
                       TextButton(
                         onPressed: cubit.skip,
                         child: Text(
-                          'تخطي دلوقتي',
+                          s.skip,
                           style: TextStyle(color: Midnight.muted, fontSize: 11),
                         ),
                       ),
@@ -326,21 +335,17 @@ class _Chip extends StatelessWidget {
   );
 }
 
-/// The Arabic word for a star count, so the row reads «١ نجوم»…«٥ نجوم».
-String _arabicCount(int n) => switch (n) {
-  1 => '١',
-  2 => '٢',
-  3 => '٣',
-  4 => '٤',
-  _ => '٥',
-};
-
 /// تقييمك: what the customer wrote, and the owner's answer under it.
 class _SavedReview extends StatelessWidget {
-  const _SavedReview({required this.target, required this.review});
+  const _SavedReview({
+    required this.target,
+    required this.review,
+    required this.s,
+  });
 
   final ReviewTarget target;
   final BookingReview review;
+  final BookingRatingStrings s;
 
   @override
   Widget build(BuildContext context) {
@@ -369,7 +374,7 @@ class _SavedReview extends StatelessWidget {
             ),
             const SizedBox(height: 22),
             Text(
-              'تقييمك',
+              s.yourRating,
               style: TextStyle(
                 color: Midnight.ink,
                 fontSize: 13,
@@ -387,7 +392,7 @@ class _SavedReview extends StatelessWidget {
                   ),
                 const SizedBox(width: 8),
                 Text(
-                  '${_arabicCount(review.stars)} من ٥',
+                  s.ofFive(review.stars),
                   style: TextStyle(
                     color: Midnight.muted,
                     fontSize: 11,
@@ -416,7 +421,7 @@ class _SavedReview extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'رد صاحب النشاط',
+                    s.ownerReply,
                     style: TextStyle(
                       color: Midnight.muted,
                       fontSize: 11,
@@ -425,9 +430,7 @@ class _SavedReview extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    reply.isEmpty
-                        ? 'لسه ماردش على تقييمك. لما يرد هتلاقيه هنا.'
-                        : reply,
+                    reply.isEmpty ? s.noReply : reply,
                     style: TextStyle(
                       color: reply.isEmpty ? Midnight.muted : Midnight.ink,
                       fontSize: 12,

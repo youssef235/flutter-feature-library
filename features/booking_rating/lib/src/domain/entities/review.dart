@@ -1,4 +1,9 @@
 /// The five criteria chips of design b10, in order.
+///
+/// These are the words a review stores, so they stay as they are whatever
+/// language the app speaks: a review sent in Arabic must read the same in a
+/// later English build. The chip's word on screen comes from
+/// `BookingRatingStrings.tag`, which maps each stored word to the app's own.
 const List<String> reviewTags = [
   'النضافة',
   'الدقة في الميعاد',

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../booking_rating_events.dart';
 import '../../domain/entities/review.dart';
 import '../../domain/repositories/booking_rating_repository.dart';
+import '../../booking_rating_strings.dart';
 
 part 'booking_rating_state.dart';
 
@@ -66,7 +67,7 @@ final class BookingRatingCubit extends Cubit<BookingRatingState> {
       emit(
         state.copyWith(
           status: BookingRatingStatus.idle,
-          errorMessage: () => 'اختار كام نجمة الأول',
+          errorMessage: () => BookingRatingStrings.forAppLanguage.starsRequired,
         ),
       );
       return;
