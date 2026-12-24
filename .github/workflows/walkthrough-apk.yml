@@ -137,6 +137,11 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          name: flow-screenshots
+          path: ${{ github.workspace }}/shots/*.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
           name: walkthrough-screenshots
           path: |
             ${{ github.workspace }}/walkthrough/*.png
@@ -194,6 +199,9 @@ jobs:
           WALK_EMAIL: ${{ inputs.walk_email }}
           WALK_PASSWORD: ${{ inputs.walk_password }}
           CURRENCY: ${{ inputs.currency }}
+          # How long the walk stands still on the screen that shows the price,
+          # so the screenshots catch it.
+          WALK_HOLD: "20"
         with:
           api-level: 33
           target: default
@@ -203,4 +211,4 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           # One line on purpose: the emulator action runs the script line by line,
           # so a `cd` on its own line does not survive to the next one.
-          script: cd "$GITHUB_WORKSPACE/app" && flutter pub get && flutter test integration_test/template_walk_test.dart -d emulator-5554 --dart-define=API_BASE_URL="$API_BASE_URL" --dart-define=BANNA_APP_ID="$APP_ID" --dart-define=BANNA_APP_NAME="$APP_NAME" --dart-define=BANNA_TEMPLATE="$TEMPLATE" --dart-define=BANNA_FEATURES="$FEATURES" --dart-define=BANNA_PRIMARY="$PRIMARY" --dart-define=BANNA_AUTH_MODE=app --dart-define=WALK_EMAIL="$WALK_EMAIL" --dart-define=WALK_PASSWORD="$WALK_PASSWORD" --dart-define=WALK_FLOW="$TEMPLATE" --dart-define=WALK_CURRENCY="$CURRENCY" --dart-define=BANNA_CURRENCY="$CURRENCY"
+          script: APP_DIR="$GITHUB_WORKSPACE/app" OUT="$GITHUB_WORKSPACE/shots" bash "$GITHUB_WORKSPACE/tools/flow_with_shots.sh"
