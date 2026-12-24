@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../booking_reminders_config.dart';
 import '../cubit/booking_reminders_cubit.dart';
 import '../widgets/reminders_format.dart';
+import '../../booking_reminders_strings.dart';
 
 /// تذكيرات المواعيد (design b9): the three reminder cards with their
 /// switches and حجوزاتك الجاية. Pure UI (rule 12).
@@ -13,10 +14,17 @@ class BookingRemindersScreen extends StatelessWidget {
     super.key,
     required this.config,
     required this.userId,
+    this.strings,
   });
 
   final BookingRemindersConfig config;
   final String userId;
+
+  /// Null reads the app's own language at build time.
+  final BookingRemindersStrings? strings;
+
+  BookingRemindersStrings get _s =>
+      strings ?? BookingRemindersStrings.forAppLanguage;
 
   static const _icons = {
     'dayBefore': Icons.notifications_none,
@@ -31,14 +39,14 @@ class BookingRemindersScreen extends StatelessWidget {
       child: SafeArea(
         child: Column(
           children: [
-            const MidnightAppBar(title: 'تذكيرات المواعيد'),
+            MidnightAppBar(title: _s.title),
             Expanded(
               child: BlocBuilder<BookingRemindersCubit, BookingRemindersState>(
                 builder: (context, state) {
                   final view = state.view;
                   if (state.status == BookingRemindersStatus.failure) {
                     return ErrorRetry(
-                      message: state.errorMessage ?? 'حصل خطأ',
+                      message: state.errorMessage ?? _s.error,
                       onRetry: context.read<BookingRemindersCubit>().retry,
                     );
                   }
@@ -138,7 +146,7 @@ class BookingRemindersScreen extends StatelessWidget {
                                           ),
                                         ),
                                         child: Text(
-                                          'قريبًا',
+                                          _s.soon,
                                           style: TextStyle(
                                             fontSize: 11,
                                             fontWeight: FontWeight.w800,
@@ -166,7 +174,7 @@ class BookingRemindersScreen extends StatelessWidget {
                         Padding(
                           padding: EdgeInsets.only(bottom: 11),
                           child: Text(
-                            'حجوزاتك الجاية',
+                            _s.upcoming,
                             style: TextStyle(
                               color: Midnight.ink,
                               fontWeight: FontWeight.w800,
@@ -241,7 +249,10 @@ class BookingRemindersScreen extends StatelessWidget {
                                       borderRadius: BorderRadius.circular(11),
                                     ),
                                     child: Text(
-                                      remindersCountLabel(view.enabledCount),
+                                      remindersCountLabel(
+                                        view.enabledCount,
+                                        strings: _s,
+                                      ),
                                       style: TextStyle(
                                         fontSize: 11,
                                         color: _accent,
