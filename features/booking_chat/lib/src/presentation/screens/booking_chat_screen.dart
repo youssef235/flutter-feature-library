@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../booking_chat_config.dart';
 import '../cubit/booking_chat_cubit.dart';
+import '../../booking_chat_strings.dart';
 
 /// استفسار (design bo2). Pure UI (rule 12).
 class BookingChatScreen extends StatefulWidget {
@@ -11,9 +12,13 @@ class BookingChatScreen extends StatefulWidget {
     super.key,
     required this.config,
     required this.userId,
+    this.strings,
   });
 
   final BookingChatConfig config;
+
+  /// Null reads the app's own language at build time.
+  final BookingChatStrings? strings;
   final String userId;
 
   @override
@@ -21,6 +26,9 @@ class BookingChatScreen extends StatefulWidget {
 }
 
 class _BookingChatScreenState extends State<BookingChatScreen> {
+  BookingChatStrings get _s =>
+      widget.strings ?? BookingChatStrings.forAppLanguage;
+
   final _controller = TextEditingController();
   final _scroll = ScrollController();
   int _shownMessages = 0;
@@ -78,7 +86,7 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
             final t = state.thread;
             if (state.status == BookingChatStatus.failure && t == null) {
               return ErrorRetry(
-                message: state.errorMessage ?? 'حصل خطأ',
+                message: state.errorMessage ?? _s.error,
                 onRetry: context.read<BookingChatCubit>().retry,
               );
             }
@@ -88,7 +96,7 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
             _showNewest(t.messages.length);
             return Column(
               children: [
-                const MidnightAppBar(title: 'استفسار'),
+                MidnightAppBar(title: _s.title),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
                   child: GlassCard(
@@ -164,7 +172,7 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
                         child: Padding(
                           padding: EdgeInsets.symmetric(vertical: 8),
                           child: Text(
-                            'النهاردة',
+                            _s.today,
                             style: TextStyle(
                               fontSize: 11,
                               color: Midnight.muted,
@@ -217,9 +225,7 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
                                     color: m.fromUser
-                                        ? Midnight.bg.withValues(
-                                            alpha: 0.750,
-                                          )
+                                        ? Midnight.bg.withValues(alpha: 0.750)
                                         : Midnight.muted,
                                   ),
                                 ),
@@ -278,7 +284,7 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
                           onSubmitted: (v) => _send(cubit, v),
                           style: TextStyle(color: Midnight.ink, fontSize: 12.5),
                           decoration: InputDecoration(
-                            hintText: 'اكتب استفسارك...',
+                            hintText: _s.hint,
                             hintStyle: TextStyle(
                               color: Midnight.muted,
                               fontSize: 12,
@@ -309,7 +315,7 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
                       // screen reader announces a bare «زر» and the customer
                       // cannot tell it from the text field beside it.
                       Semantics(
-                        label: 'إرسال',
+                        label: _s.send,
                         button: true,
                         enabled: !state.sending,
                         onTap: state.sending
