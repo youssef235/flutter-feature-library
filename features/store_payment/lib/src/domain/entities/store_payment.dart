@@ -1,3 +1,5 @@
+import '../../store_payment_strings.dart';
+
 /// A saved payment method (design s9): a masked card or an e-wallet.
 /// Only safe-to-store fields — never a full PAN.
 final class StorePaymentMethod {
@@ -22,13 +24,17 @@ final class StorePaymentMethod {
   final String? expiry;
 
   /// The design's display title.
-  String get title => kind == StorePaymentKind.card
-      ? 'البطاقة المنتهية بـ $last4'
-      : 'محفظة إلكترونية';
+  String get title {
+    final t = StorePaymentStrings.forAppLanguage;
+    return kind == StorePaymentKind.card ? t.cardEnding('$last4') : t.wallet;
+  }
 
-  String get subtitle => kind == StorePaymentKind.card
-      ? '$brand — تنتهي $expiry'
-      : '$brand / انستاباي';
+  String get subtitle {
+    final t = StorePaymentStrings.forAppLanguage;
+    return kind == StorePaymentKind.card
+        ? t.cardExpiry(brand, '$expiry')
+        : t.walletInstant(brand);
+  }
 }
 
 enum StorePaymentKind {
@@ -55,9 +61,6 @@ final class InstallmentPlan {
   final double monthlyAmount;
   final double totalAmount;
 
-  String get monthsLabel => switch (months) {
-    2 => 'شهرين',
-    > 2 && <= 10 => '$months شهور',
-    _ => '$months شهر',
-  };
+  String get monthsLabel =>
+      StorePaymentStrings.forAppLanguage.monthsLabel(months, '$months');
 }

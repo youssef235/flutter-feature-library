@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/store_payment.dart';
+import '../../store_payment_strings.dart';
 import '../cubit/store_payment_cubit.dart';
 import '../widgets/payment_status_panel.dart';
 
@@ -13,23 +14,31 @@ String _digits(String value) => AppMoney.digits(value);
 /// currency in the payment request, not here.
 String _price(num price) => AppMoney.price(price);
 
-String _monthsLabel(int months) => switch (months) {
-  2 => 'شهرين',
-  > 2 && <= 10 => '${_digits('$months')} شهور',
-  _ => '${_digits('$months')} شهر',
-};
+String _monthsLabel(int months, [StorePaymentStrings? strings]) =>
+    (strings ?? StorePaymentStrings.forAppLanguage).monthsLabel(
+      months,
+      _digits('$months'),
+    );
 
 /// The s9 payment screen: total header, method radios (saved card, COD,
 /// wallet, تقسيط), installment chips, the ادفع button and the security
 /// line. Pure UI (rule 12).
 class StorePaymentScreen extends StatelessWidget {
-  const StorePaymentScreen({super.key, this.installmentsEnabled = true});
+  const StorePaymentScreen({
+    super.key,
+    this.installmentsEnabled = true,
+    this.strings,
+  });
+
+  /// Null reads the app's own language at build time.
+  final StorePaymentStrings? strings;
 
   /// Mirrors StorePaymentConfig.installmentsEnabled (rule 9).
   final bool installmentsEnabled;
 
   @override
   Widget build(BuildContext context) {
+    final s = strings ?? StorePaymentStrings.forAppLanguage;
     return BlocBuilder<StorePaymentCubit, StorePaymentState>(
       builder: (context, state) {
         final cubit = context.read<StorePaymentCubit>();
@@ -43,7 +52,7 @@ class StorePaymentScreen extends StatelessWidget {
                   ? const CircularProgressIndicator()
                   : state.status == StorePaymentStatus.failure
                   ? ErrorRetry(
-                      message: state.errorMessage ?? 'حصل خطأ',
+                      message: state.errorMessage ?? s.error,
                       onRetry: cubit.retry,
                     )
                   : Column(
@@ -65,8 +74,8 @@ class StorePaymentScreen extends StatelessWidget {
                         const SizedBox(height: 12),
                         Text(
                           state.choice == StorePaymentChoice.cashOnDelivery
-                              ? 'تم تأكيد الطلب'
-                              : 'تم الدفع بنجاح',
+                              ? s.orderConfirmed
+                              : s.paid,
                           style: TextStyle(
                             color: Midnight.ink,
                             fontSize: 16,
@@ -80,12 +89,14 @@ class StorePaymentScreen extends StatelessWidget {
                         ),
                         if (state.choice == StorePaymentChoice.cashOnDelivery)
                           Text(
-                            'الدفع عند الاستلام',
+                            s.cashOnDelivery,
                             style: TextStyle(color: Midnight.label),
                           ),
                         if (state.selectedMonths != null)
                           Text(
-                            'تقسيط على ${_monthsLabel(state.selectedMonths!)}',
+                            s.installmentsOn(
+                              _monthsLabel(state.selectedMonths!, s),
+                            ),
                             style: TextStyle(color: Midnight.label),
                           ),
                       ],
@@ -119,10 +130,10 @@ class StorePaymentScreen extends StatelessWidget {
                         fit: BoxFit.scaleDown,
                         child: Text(
                           state.paying
-                              ? 'جارٍ الدفع…'
+                              ? s.paying
                               : state.total <= 0
-                              ? 'ادفع'
-                              : 'ادفع ${_price(state.total)}',
+                              ? s.pay
+                              : s.payAmount(_price(state.total)),
                           maxLines: 1,
                           style: MidnightType.bodyStrong.copyWith(
                             color: Midnight.bg,
@@ -138,7 +149,7 @@ class StorePaymentScreen extends StatelessWidget {
           ),
           child: Column(
             children: [
-              const MidnightAppBar(title: 'الدفع'),
+              MidnightAppBar(title: s.title),
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
@@ -156,7 +167,7 @@ class StorePaymentScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'إجمالي الطلب',
+                                  s.orderTotal,
                                   style: MidnightType.label.copyWith(
                                     color: Midnight.muted,
                                   ),
@@ -175,7 +186,7 @@ class StorePaymentScreen extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            'تفاصيل الفاتورة',
+                            s.invoiceDetails,
                             style: TextStyle(
                               fontSize: 11,
                               color: Midnight.muted,
@@ -202,17 +213,16 @@ class StorePaymentScreen extends StatelessWidget {
                     // control, and nothing about the owner's keys.
                     if (state.cardOnline)
                       _MethodTile(
-                        title: 'بطاقة',
-                        subtitle: 'الدفع أونلاين على Paymob',
+                        title: s.cardTitle,
+                        subtitle: s.cardSubtitle,
                         icon: Icons.credit_card,
-                        selected:
-                            state.choice == StorePaymentChoice.savedCard,
+                        selected: state.choice == StorePaymentChoice.savedCard,
                         enabled: true,
                         onTap: () => cubit.select(StorePaymentChoice.savedCard),
                       ),
                     _MethodTile(
-                      title: 'الدفع عند الاستلام',
-                      subtitle: 'كاش أو بطاقة للمندوب',
+                      title: s.cashTitle,
+                      subtitle: s.cashSubtitle,
                       icon: Icons.more_horiz,
                       selected:
                           state.choice == StorePaymentChoice.cashOnDelivery,
@@ -224,15 +234,15 @@ class StorePaymentScreen extends StatelessWidget {
                     ))
                       _MethodTile(
                         title: _digits(method.title),
-                        subtitle: 'لسه مش متاح',
+                        subtitle: s.comingSoon,
                         icon: Icons.account_balance_wallet_outlined,
                         selected: false,
                         enabled: false,
                         onTap: () {},
                       ),
                     _MethodTile(
-                      title: 'تقسيط',
-                      subtitle: 'لسه مش متاح',
+                      title: s.installmentsTitle,
+                      subtitle: s.comingSoon,
                       icon: Icons.schedule,
                       selected: false,
                       enabled: false,

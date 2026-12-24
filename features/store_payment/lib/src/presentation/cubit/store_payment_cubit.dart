@@ -1,3 +1,4 @@
+import '../../store_payment_strings.dart';
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
@@ -155,7 +156,7 @@ final class StorePaymentCubit extends Cubit<StorePaymentState> {
     if (orderNumber == null || orderNumber.isEmpty) {
       emit(
         state.copyWith(
-          intentError: () => 'الأوردر مش متسجل، مش قادرين نبدأ الدفع',
+          intentError: () => StorePaymentStrings.forAppLanguage.intentFailed,
         ),
       );
       return;
