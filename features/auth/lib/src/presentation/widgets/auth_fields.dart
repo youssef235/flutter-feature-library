@@ -14,23 +14,39 @@ import '../../domain/digits.dart';
 /// owner's accent, hairlines, square corners - and they follow the app's own
 /// light/dark setting. No gradient, no glow, no shadow, no card.
 
-/// The app's glyph in a hairline square: the mark every app screen uses.
+/// The app's mark on the auth screens: the first letter of its name in a
+/// hairline circle, so a new app never shows a placeholder glyph the owner did
+/// not choose. The mark appears once per screen - the heading carries it, and
+/// the header carries the name - because the same square twice read as a
+/// placeholder repeated.
 class AuthMark extends StatelessWidget {
-  const AuthMark({super.key, this.size = 40});
+  const AuthMark({super.key, this.size = 40, this.appName});
 
   final double size;
+  final String? appName;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(2),
-      border: Border.all(color: Midnight.line),
-    ),
-    child: Icon(Icons.terminal, size: size * .5, color: Midnight.ink),
-  );
+  Widget build(BuildContext context) {
+    final name = (appName ?? '').trim();
+    final initial = name.isEmpty ? 'ب' : name.substring(0, 1).toUpperCase();
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: Midnight.line),
+      ),
+      child: Text(
+        initial,
+        style: TextStyle(
+          color: Midnight.ink,
+          fontSize: size * .42,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+  }
 }
 
 /// Page frame: the app's glyph and name on the right, the switch link on the
@@ -71,8 +87,6 @@ class AuthShell extends StatelessWidget {
                 Expanded(
                   child: Row(
                     children: [
-                      const AuthMark(),
-                      const SizedBox(width: 10),
                       Flexible(child: _AuthBrandName(name: appName)),
                     ],
                   ),
@@ -166,16 +180,22 @@ class _AuthBrandName extends StatelessWidget {
 /// Card title: the mark, one headline in the app's display face, then the
 /// subtitle.
 class AuthHeading extends StatelessWidget {
-  const AuthHeading({super.key, required this.title, required this.subtitle});
+  const AuthHeading({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    this.appName,
+  });
 
   final String title;
   final String subtitle;
+  final String? appName;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const AuthMark(size: 54),
+        AuthMark(size: 54, appName: appName),
         const SizedBox(height: 18),
         Text(
           title,

@@ -86,6 +86,7 @@ class _LoginScreenState extends State<LoginScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 AuthHeading(
+                  appName: app,
                   title: 'أهلًا بعودتك',
                   subtitle: app == null
                       ? 'سجّل الدخول لمتابعة تطبيقاتك وبناءاتك'
