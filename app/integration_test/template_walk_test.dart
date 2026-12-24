@@ -21,6 +21,17 @@ void main() {
   // The app's currency, so a run can prove the setting reaches the screen and
   // not only the build's dart-defines.
   const currency = String.fromEnvironment('WALK_CURRENCY', defaultValue: 'EGP');
+  // Seconds to hold on the screen that shows the currency, so a screenshot
+  // taken while the walk runs catches it.
+  const hold = int.fromEnvironment('WALK_HOLD', defaultValue: 0);
+
+  /// Keeps the screen still long enough for the runner to photograph it.
+  Future<void> holdForShot(WidgetTester tester) async {
+    if (hold <= 0) return;
+    for (var i = 0; i < hold * 2; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+  }
 
   testWidgets('sign in, then walk the $flow app', (tester) async {
     app.main();
@@ -91,6 +102,20 @@ void main() {
           reason: 'the product screen should offer «أضف للسلة». ${await texts(tester)}');
       await tester.tap(add);
       await tester.pumpAndSettle(const Duration(seconds: 5));
+
+      if (currency == 'SAR') {
+        final sar = find.textContaining('ر.س');
+        expect(sar, findsWidgets,
+            reason: 'the product price should read ر.س in an app set to SAR. ${await texts(tester)}');
+        final prices = tester
+            .widgetList<Text>(find.byType(Text))
+            .map((t) => t.data ?? '')
+            .where((t) => t.contains('ر.س'))
+            .toList();
+        // ignore: avoid_print
+        print('SAR prices on screen: $prices');
+        await holdForShot(tester);
+      }
 
       final cartBtn = find.byKey(const Key('store_product.cart'));
       expect(cartBtn, findsOneWidget,
@@ -202,6 +227,16 @@ void main() {
       final sar = find.textContaining('ر.س');
       expect(sar, findsWidgets,
           reason: 'prices should read ر.س in an app set to SAR. ${await texts(tester)}');
+      // The prices are on screen now: hold here so the runner can photograph
+      // them, and say which words the picture should show.
+      final prices = tester
+          .widgetList<Text>(find.byType(Text))
+          .map((t) => t.data ?? '')
+          .where((t) => t.contains('ر.س'))
+          .toList();
+      // ignore: avoid_print
+      print('SAR prices on screen: $prices');
+      await holdForShot(tester);
     }
     await tapFirst('venue_service_', 'service on the venue screen');
 
