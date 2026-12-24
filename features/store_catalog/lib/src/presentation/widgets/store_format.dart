@@ -1,3 +1,5 @@
+import '../../store_catalog_strings.dart';
+
 import 'package:app_core/app_core.dart';
 
 /// The app's digits, from its own language setting.
@@ -14,4 +16,5 @@ String formatPrice(num price) => AppMoney.price(price);
 String formatCount(num value) => AppMoney.count(value);
 
 /// What the search bar says when the host passes no word of its own.
-const String storeSearchHintFallback = 'دور على قطعة أو ماركة';
+String get storeSearchHintFallback =>
+    StoreCatalogStrings.forAppLanguage.searchPlaceholder;

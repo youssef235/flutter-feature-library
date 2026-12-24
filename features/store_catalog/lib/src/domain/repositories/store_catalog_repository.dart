@@ -1,16 +1,24 @@
+import '../../store_catalog_strings.dart';
+
 import '../entities/store_product.dart';
 import '../entities/store_review.dart';
 
 /// Listing sort options (design s3), wire values of the backend StoreSort.
 enum StoreSort {
-  bestSelling('best_selling', 'الأكثر مبيعًا'),
-  priceDesc('price_desc', 'السعر ↓'),
-  newest('newest', 'الأحدث');
+  bestSelling('best_selling'),
+  priceDesc('price_desc'),
+  newest('newest');
 
-  const StoreSort(this.wire, this.arabicLabel);
+  const StoreSort(this.wire);
 
   final String wire;
-  final String arabicLabel;
+
+  /// The word on the chip, in the app's own language.
+  String label(StoreCatalogStrings strings) => switch (this) {
+    StoreSort.bestSelling => strings.sortBestSelling,
+    StoreSort.priceDesc => strings.sortPriceDesc,
+    StoreSort.newest => strings.sortNewest,
+  };
 }
 
 /// Read-only store catalog (the sample store ستايل هب).
