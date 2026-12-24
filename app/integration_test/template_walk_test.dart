@@ -142,6 +142,15 @@ void main() {
       await tester.tap(confirm.first);
       await tester.pumpAndSettle(const Duration(seconds: 12));
 
+      // The order is placed and the app asks how it is paid. Cash on delivery
+      // needs no gateway, so its «ادفع» confirms on the spot (run
+      // 51629690354 stopped here, on «ادفع ١٢٠ ج.م»).
+      final pay = find.byKey(const Key('payment.pay'));
+      if (pay.evaluate().isNotEmpty) {
+        await tester.tap(pay.first);
+        await tester.pumpAndSettle(const Duration(seconds: 12));
+      }
+
       expect(find.textContaining('تم تأكيد طلبك'), findsWidgets,
           reason: 'the pharmacy should confirm the order. ${await texts(tester)}');
       return;
