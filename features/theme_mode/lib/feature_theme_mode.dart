@@ -8,3 +8,4 @@ library;
 export 'src/theme_mode_config.dart';
 export 'src/theme_mode_events.dart';
 export 'src/theme_mode_feature.dart';
+export 'src/theme_mode_strings.dart';
