@@ -3,6 +3,7 @@ import 'package:app_core/app_core.dart';
 import '../../domain/entities/coupon.dart';
 import '../../domain/repositories/coupons_repository.dart';
 import '../dto/coupon_dto.dart';
+import '../../coupons_strings.dart';
 
 /// Coupons repository against the platform backend
 /// (`/api/v1/restaurant-coupons/{userId}`): the restaurant's own coupons, not
@@ -13,12 +14,15 @@ final class SpringBootCouponsRepository implements CouponsRepository {
 
   final ApiClient _apiClient;
 
-  CouponsException _failure(ApiException e) => switch (e.statusCode) {
-    404 => const CouponsException('not_found', 'الكوبون ده مش موجود'),
-    409 => const CouponsException('already_used', 'استخدمت الكوبون ده قبل كده'),
-    410 => const CouponsException('expired', 'الكوبون ده منتهي'),
-    _ => CouponsException('server', e.message),
-  };
+  CouponsException _failure(ApiException e) {
+    final s = CouponsStrings.forAppLanguage;
+    return switch (e.statusCode) {
+      404 => CouponsException('not_found', s.notFound),
+      409 => CouponsException('already_used', s.alreadyUsed),
+      410 => CouponsException('expired', s.expiredError),
+      _ => CouponsException('server', e.message),
+    };
+  }
 
   @override
   Future<CouponWallet> wallet(String userId) async {

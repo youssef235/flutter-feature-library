@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../coupons_config.dart';
 import '../../domain/entities/coupon.dart';
 import '../cubit/coupons_cubit.dart';
+import '../../coupons_strings.dart';
 
 /// The coupons screen (design restaurant/ro2: الكوبونات والعروض): active
 /// coupon cards with a code panel and استخدام, a faded منتهية section,
@@ -13,15 +14,6 @@ import '../cubit/coupons_cubit.dart';
 ///
 /// The numbers are the reference's own: a 13/900 title with its tag, 10 and 9
 /// for the two muted lines, an 88-wide code panel on the seam, a 4-high bar.
-/// Western digits -> Arabic-Indic, matching the design's counters.
-String _arabicDigits(int value) {
-  const digits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-  return value.toString().split('').map((c) {
-    final i = '0123456789'.indexOf(c);
-    return i < 0 ? c : digits[i];
-  }).join();
-}
-
 /// The reference's two muted lines: the terms, then the validity under them.
 final _termsStyle = TextStyle(
   fontFamily: MidnightType.textFamily,
@@ -46,12 +38,16 @@ final _headingStyle = TextStyle(
 );
 
 class CouponsScreen extends StatelessWidget {
-  const CouponsScreen({super.key, required this.config});
+  const CouponsScreen({super.key, required this.config, this.strings});
 
   final CouponsConfig config;
 
+  /// Null reads the app's own language at build time.
+  final CouponsStrings? strings;
+
   @override
   Widget build(BuildContext context) {
+    final s = strings ?? CouponsStrings.forAppLanguage;
     final tint = MidnightTint.app;
     return MidnightScaffold(
       tint: tint,
@@ -66,27 +62,28 @@ class CouponsScreen extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
               children: [
                 Text(
-                  'صالحة للاستخدام (${_arabicDigits(state.active.length)})',
+                  s.available(s.count(state.active.length)),
                   style: _headingStyle.copyWith(color: Midnight.ink),
                 ),
                 const SizedBox(height: 9),
                 for (final coupon in state.active)
                   _CouponCard(
                     coupon: coupon,
+                    s: s,
                     onUse: () => cubit.use(coupon.code),
                   ),
                 if (state.expired.isNotEmpty) ...[
                   const SizedBox(height: 6),
                   Text(
-                    'منتهية',
+                    s.expiredHeading,
                     style: _headingStyle.copyWith(color: Midnight.muted),
                   ),
                   const SizedBox(height: 9),
                   for (final coupon in state.expired)
-                    _CouponCard(coupon: coupon),
+                    _CouponCard(coupon: coupon, s: s),
                 ],
                 if (config.progressVisible && state.progress != null)
-                  _ProgressCard(progress: state.progress!),
+                  _ProgressCard(progress: state.progress!, s: s),
                 if (state.status == CouponsStatus.failure &&
                     state.errorMessage != null)
                   Padding(
@@ -105,7 +102,7 @@ class CouponsScreen extends StatelessWidget {
           }
           return Column(
             children: [
-              const MidnightAppBar(title: 'الكوبونات والعروض'),
+              MidnightAppBar(title: s.title),
               Expanded(child: body),
             ],
           );
@@ -116,9 +113,10 @@ class CouponsScreen extends StatelessWidget {
 }
 
 class _CouponCard extends StatelessWidget {
-  const _CouponCard({required this.coupon, this.onUse});
+  const _CouponCard({required this.coupon, required this.s, this.onUse});
 
   final Coupon coupon;
+  final CouponsStrings s;
   final VoidCallback? onUse;
 
   @override
@@ -176,9 +174,7 @@ class _CouponCard extends StatelessWidget {
                         const SizedBox(height: 6),
                         Text(
                           coupon.validityLabel,
-                          style: _validityStyle.copyWith(
-                            color: Midnight.muted,
-                          ),
+                          style: _validityStyle.copyWith(color: Midnight.muted),
                         ),
                       ],
                     ],
@@ -234,7 +230,7 @@ class _CouponCard extends StatelessWidget {
                                       borderRadius: BorderRadius.circular(7),
                                     ),
                                     child: Text(
-                                      'استخدام',
+                                      s.use,
                                       style: TextStyle(
                                         fontFamily: MidnightType.textFamily,
                                         fontSize: 11,
@@ -278,9 +274,10 @@ class _CouponCard extends StatelessWidget {
 }
 
 class _ProgressCard extends StatelessWidget {
-  const _ProgressCard({required this.progress});
+  const _ProgressCard({required this.progress, required this.s});
 
   final CouponProgress progress;
+  final CouponsStrings s;
 
   /// The reference's green: the bar and the card's hairline.
   static const Color _green = Color(0xFF4ADE80);
@@ -300,7 +297,7 @@ class _ProgressCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'قريب من كوبون جديد!',
+            s.progressTitle,
             style: TextStyle(
               fontFamily: MidnightType.textFamily,
               fontSize: 12,
@@ -311,7 +308,10 @@ class _ProgressCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'اطلب ${_arabicDigits(progress.ordersRemaining)} ${progress.ordersRemaining == 1 ? 'مرة' : 'مرات'} كمان واكسب ${progress.rewardTitle}',
+            s.progressBody(
+              s.count(progress.ordersRemaining),
+              progress.rewardTitle,
+            ),
             style: _termsStyle.copyWith(color: Midnight.muted),
           ),
           const SizedBox(height: 8),

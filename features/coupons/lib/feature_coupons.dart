@@ -7,6 +7,7 @@ library;
 export 'src/coupons_config.dart';
 export 'src/coupons_events.dart';
 export 'src/coupons_feature.dart';
+export 'src/coupons_strings.dart';
 export 'src/domain/entities/coupon.dart';
 export 'src/domain/repositories/coupons_repository.dart';
 export 'src/data/dto/coupon_dto.dart';
