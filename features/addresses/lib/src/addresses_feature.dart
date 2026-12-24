@@ -22,7 +22,7 @@ final class AddressesFeature extends FeatureModule {
     AddressesRepository? repository,
     this.config = const AddressesConfig(),
     this.tint = MidnightTint.amberBase,
-    this.screenTitle = 'العناوين المحفوظة',
+    this.screenTitle,
   }) : _repositoryOverride = repository;
 
   static const String addressesRoute = '/addresses';
@@ -34,7 +34,10 @@ final class AddressesFeature extends FeatureModule {
   final MidnightTint tint;
 
   /// Screen title: العناوين المحفوظة (ro1) or عناوين الشحن (s8).
-  final String screenTitle;
+  ///
+  /// Null reads the app's own language. A host that names its own title here
+  /// keeps whatever words it passes, in whatever language it writes them.
+  final String? screenTitle;
 
   final AddressesRepository? _repositoryOverride;
   late final AddressesRepository _repository;
