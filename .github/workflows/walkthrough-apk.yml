@@ -120,7 +120,13 @@ jobs:
             # and is not part of this walk: it runs here so its output is kept,
             # but a gate failure must never fail the template walk. Its errors go
             # to that agent, not into this run's verdict.
-            python3 tools/dead_button_gate.py --out "$GITHUB_WORKSPACE/dead-buttons" --screens 12 --max-per-screen 8 || \
+            # The gate measures the app, so the app has to be the thing on
+            # screen: install it, open it, and let it draw before tapping.
+            adb install -r "$GITHUB_WORKSPACE/walkthrough.apk"
+            adb shell monkey -p "${{ inputs.package_id }}" -c android.intent.category.LAUNCHER 1 >/dev/null
+            sleep 20
+            python3 tools/dead_button_gate.py --out "$GITHUB_WORKSPACE/dead-buttons" \
+              --package "${{ inputs.package_id }}" --screens 12 --max-per-screen 8 || \
               echo "::warning::the dead-button gate reported a problem; it does not decide this walk"
       - uses: actions/upload-artifact@v4
         if: always()

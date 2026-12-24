@@ -33,6 +33,11 @@ finding) and the **tool breaking** (the emulator not answering, `uiautomator`
 returning something that is not a dump). A broken tool is a warning with the
 reason, never a verdict about the app.
 
+It only measures the app. A dump whose nodes belong to another package (the
+Android launcher, the Gallery, the camera) is a broken measurement, not a
+verdict: the gate says `GATE BROKEN: the app is not on screen` and carries on.
+Pass `--package com.example.app` to pin the package it is allowed to measure.
+
 A control that is dead on purpose (a disabled-looking "قريبًا" chip, an icon
 that only has meaning once something is selected) is listed in
 `tools/dead_button_allowlist.txt` as `screen-text | control-label | reason`.
@@ -108,6 +113,12 @@ def signature(xml_text: str) -> str:
     return hashlib.sha256("\n".join(parts).encode("utf-8")).hexdigest()
 
 
+def packages_on_screen(xml_text: str) -> set[str]:
+    """Which apps own the nodes on screen."""
+    root = ET.fromstring(xml_text)
+    return {node.get("package") or "" for node in root.iter("node")} - {""}
+
+
 def screen_text(xml_text: str) -> str:
     """The screen's own headline, used to key the allowlist."""
     root = ET.fromstring(xml_text)
@@ -167,14 +178,14 @@ class GateBroken(Exception):
 
 
 def gate(out_dir: str, max_per_screen: int, screens: int,
-         fail_on_dead: bool = False) -> int:
+         fail_on_dead: bool = False, package: str | None = None) -> int:
     os.makedirs(out_dir, exist_ok=True)
     allowed = load_allowlist()
     dead: list[tuple[str, str]] = []
     checked = 0
     try:
         for screen in range(screens):
-            xml = _dump_or_raise()
+            xml = _dump_or_raise(package)
             before = signature(xml)
             headline = screen_text(xml)
             nodes = parse_nodes(xml)[:max_per_screen]
@@ -200,7 +211,7 @@ def gate(out_dir: str, max_per_screen: int, screens: int,
                     print(f"ok    «{label}» on «{headline}»")
                     adb("shell", "input", "keyevent", "4")  # back to this screen
                     time.sleep(SETTLE_SECONDS)
-                    xml = _dump_or_raise()
+                    xml = _dump_or_raise(package)
                     before = signature(xml)
     except GateBroken as broken:
         # The tool could not measure. That is not the app's fault and must
@@ -218,7 +229,7 @@ def gate(out_dir: str, max_per_screen: int, screens: int,
     return 0
 
 
-def _dump_or_raise() -> str:
+def _dump_or_raise(package: str | None = None) -> str:
     """A dump we can trust, or a broken-tool error — never an empty screen."""
     xml = dump()
     if "<hierarchy" not in xml:
@@ -228,6 +239,12 @@ def _dump_or_raise() -> str:
         ET.fromstring(xml)
     except ET.ParseError as e:
         raise GateBroken(f"uiautomator returned unreadable XML: {e}") from e
+    if package:
+        found = packages_on_screen(xml)
+        if package not in found:
+            raise GateBroken(
+                "the app is not on screen (found "
+                + ", ".join(sorted(found)) + f"; expected {package})")
     return xml
 
 
@@ -324,6 +341,9 @@ def main() -> int:
     parser.add_argument("--out", default="dead-buttons")
     parser.add_argument("--max-per-screen", type=int, default=8)
     parser.add_argument("--screens", type=int, default=12)
+    parser.add_argument("--package", default=None,
+                        help="the app's package id; anything else on screen is "
+                             "a broken measurement, not a verdict")
     parser.add_argument("--fail-on-dead", action="store_true",
                         help="fail the run when a dead button is found "
                              "(default: warn only)")
@@ -332,7 +352,7 @@ def main() -> int:
     if args.self_test:
         return self_test()
     return gate(args.out, args.max_per_screen, args.screens,
-                fail_on_dead=args.fail_on_dead)
+                fail_on_dead=args.fail_on_dead, package=args.package)
 
 
 if __name__ == "__main__":
