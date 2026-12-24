@@ -93,12 +93,39 @@ void main() {
     expect(find.text('تأكيد الموعد'), findsOneWidget);
   });
 
-  testWidgets('b6 confirm shows deposit and flips to success', (tester) async {
+  testWidgets('a deposit in an app with no online payment says where it is paid', (
+    tester,
+  ) async {
     await start(tester);
     cubit.selectSlot('٦:٠٠');
     await tester.pumpWidget(
       host(
         const BookingConfirmScreen(config: BookingFlowConfig(), userId: 'u1'),
+      ),
+    );
+    await tester.pump();
+    // The clinic template has no payment feature: the customer still owes the
+    // deposit, and the app has to say they pay it at the venue instead of
+    // leaving them on a screen that expects money they cannot send.
+    expect(
+      find.text('أكّد الحجز — العربون المطلوب ٣٠ ج.م (يتدفع في المكان)'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('أكّد الحجز — العربون المطلوب ٣٠ ج.م (يتدفع في المكان)'));
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.byKey(const Key('booking.confirm.deposit_onsite')), findsOneWidget);
+  });
+
+  testWidgets('b6 confirm shows deposit and flips to success', (tester) async {
+    await start(tester);
+    cubit.selectSlot('٦:٠٠');
+    await tester.pumpWidget(
+      host(
+        const BookingConfirmScreen(
+          config: BookingFlowConfig(payOnlineEnabled: true),
+          userId: 'u1',
+        ),
       ),
     );
     await tester.pump();
