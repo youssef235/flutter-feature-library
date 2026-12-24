@@ -22,11 +22,10 @@ class StoreCategoriesScreen extends StatelessWidget {
     cubit.openCategory(category);
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            BlocProvider.value(
-              value: cubit,
-              child: StoreListingScreen(strings: strings),
-            ),
+        builder: (_) => BlocProvider.value(
+          value: cubit,
+          child: StoreListingScreen(strings: strings),
+        ),
       ),
     );
   }
@@ -189,11 +188,7 @@ class StoreCategoriesScreen extends StatelessWidget {
 /// backs: the product count is the sum of the category rows below, and the
 /// discount is the highest one among the offers the home carries. A store
 /// with neither shows a plain line, never a made-up percentage.
-String _stripLine(
-  StoreHome home,
-  int totalProducts,
-  StoreCatalogStrings s,
-) {
+String _stripLine(StoreHome home, int totalProducts, StoreCatalogStrings s) {
   final parts = <String>[];
   if (totalProducts > 0) {
     parts.add(s.productCount(formatCount(totalProducts)));

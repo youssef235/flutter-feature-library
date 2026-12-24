@@ -34,8 +34,10 @@ class StoreBadge extends StatelessWidget {
           ? Text('جديد', style: style)
           : Directionality(
               textDirection: TextDirection.ltr,
-              child: Text('-${arabicDigits('${discountPercent ?? 0}')}٪',
-                  style: style),
+              child: Text(
+                '-${arabicDigits('${discountPercent ?? 0}')}٪',
+                style: style,
+              ),
             ),
     );
   }

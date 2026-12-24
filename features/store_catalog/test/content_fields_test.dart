@@ -3,14 +3,14 @@ import 'package:feature_store_catalog/feature_store_catalog.dart';
 
 void main() {
   Map<String, dynamic> json({Object? iconKey, Object? imageUrl}) => {
-        'id': 'p1',
-        'categoryId': 'c1',
-        'name': 'منتج',
-        'price': 10,
-        'rating': 4.5,
-        if (iconKey != null) 'iconKey': iconKey,
-        if (imageUrl != null) 'imageUrl': imageUrl,
-      };
+    'id': 'p1',
+    'categoryId': 'c1',
+    'name': 'منتج',
+    'price': 10,
+    'rating': 4.5,
+    if (iconKey != null) 'iconKey': iconKey,
+    if (imageUrl != null) 'imageUrl': imageUrl,
+  };
 
   test('product DTO reads iconKey and imageUrl from the backend', () {
     final p = StoreProductDto.fromJson(

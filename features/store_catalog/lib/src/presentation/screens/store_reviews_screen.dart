@@ -63,9 +63,7 @@ class StoreReviewsScreen extends StatelessWidget {
                   child: Center(
                     child: Text(
                       'مفيش تقييمات مطابقة',
-                      style: MidnightType.body.copyWith(
-                        color: Midnight.muted,
-                      ),
+                      style: MidnightType.body.copyWith(color: Midnight.muted),
                     ),
                   ),
                 )
@@ -402,10 +400,8 @@ Future<void> _openComposer(BuildContext context, StoreReviewsCubit cubit) {
     context: context,
     isScrollControlled: true,
     backgroundColor: Midnight.surface,
-    builder: (sheetContext) => BlocProvider.value(
-      value: cubit,
-      child: const _ReviewComposer(),
-    ),
+    builder: (sheetContext) =>
+        BlocProvider.value(value: cubit, child: const _ReviewComposer()),
   );
 }
 
@@ -469,7 +465,9 @@ class _ReviewComposerState extends State<_ReviewComposer> {
                   for (var i = 1; i <= 5; i++)
                     IconButton(
                       key: Key('review.star.$i'),
-                      onPressed: sending ? null : () => setState(() => _stars = i),
+                      onPressed: sending
+                          ? null
+                          : () => setState(() => _stars = i),
                       tooltip: '${arabicDigits('$i')} نجوم',
                       icon: Icon(
                         i <= _stars ? Icons.star_rounded : Icons.star_border,
@@ -498,7 +496,8 @@ class _ReviewComposerState extends State<_ReviewComposer> {
                       // is still قيد التحضير, so the condition is a purchase,
                       // not a delivery.
                       ? 'لازم تشتري المنتج الأول عشان تكتب تقييم.'
-                      : state.submitMessage ?? 'مقدرناش ننشر التقييم، جرّب تاني',
+                      : state.submitMessage ??
+                            'مقدرناش ننشر التقييم، جرّب تاني',
                   key: const Key('review.error'),
                   style: MidnightType.label.copyWith(color: Midnight.action),
                 ),

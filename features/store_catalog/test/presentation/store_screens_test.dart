@@ -123,7 +123,10 @@ void main() {
     // An empty store says what is happening and what to do, not one bare line.
     expect(find.text('لسه مفيش منتجات'), findsOneWidget);
     expect(find.text('المتجر لسه بيجهّز أول منتجاته.'), findsOneWidget);
-    expect(find.text('ارجع تاني قريب، أو اتفرج على الأقسام فوق.'), findsOneWidget);
+    expect(
+      find.text('ارجع تاني قريب، أو اتفرج على الأقسام فوق.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('flash_sale_enabled: no hides the flash section', (tester) async {
@@ -145,7 +148,9 @@ void main() {
     expect(find.text('وصل حديثًا'), findsOneWidget);
   });
 
-  testWidgets('the search bar is a named button, not bare text', (tester) async {
+  testWidgets('the search bar is a named button, not bare text', (
+    tester,
+  ) async {
     final handle = tester.ensureSemantics();
     await tester.runAsync(() => cubit.load());
     tester.view.physicalSize = const Size(390, 2400);
@@ -757,9 +762,7 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('التقييمات')), findsNothing);
     handle.dispose();
   });
-
 }
-
 
 class _EmptyHomeRepository implements StoreCatalogRepository {
   final _fake = FakeStoreCatalogRepository();
@@ -811,7 +814,4 @@ class _BannerRepository implements StoreCatalogRepository {
       ),
     );
   }
-
-
-
 }

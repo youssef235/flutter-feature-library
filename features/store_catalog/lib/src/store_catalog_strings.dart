@@ -48,6 +48,12 @@ final class StoreCatalogStrings {
     required this.discountsUpToPrefix,
     required this.discountSuffix,
     required this.cartPiecesSuffix,
+    required this.pickSizeAndColorForTpl,
+    required this.addToCartForTpl,
+    required this.addToFavoritesForTpl,
+    required this.removeFromFavoritesForTpl,
+    required this.decimalSeparator,
+    required this.discountTpl,
   });
 
   final String error;
@@ -94,6 +100,21 @@ final class StoreCatalogStrings {
   /// «قطعة» after the cart's count.
   final String cartPiecesSuffix;
 
+  /// The same words as [pickSizeAndColor] and friends, with the product's name
+  /// in them; `{name}` is where the name goes. Each language keeps its own
+  /// phrasing, so the name lands where that language puts it.
+  final String pickSizeAndColorForTpl;
+  final String addToCartForTpl;
+  final String addToFavoritesForTpl;
+  final String removeFromFavoritesForTpl;
+
+  /// What a rating's decimal point looks like: «٤٫٥» in Arabic, «4.5» in
+  /// English. Digits already follow the language; the point did not.
+  final String decimalSeparator;
+
+  /// «خصم ٢٦٪» on a card's corner badge.
+  final String discountTpl;
+
   /// The strings for the app's own language.
   static StoreCatalogStrings get forAppLanguage =>
       AppMoney.language.isArabic ? ar : en;
@@ -101,12 +122,16 @@ final class StoreCatalogStrings {
   String productCount(String n) => '$n $productCountSuffix';
   String discountsUpTo(String n) => '$discountsUpToPrefix $n$discountSuffix';
   String discountPercent(String n) => '$n$discountSuffix';
+  String discount(String n) => discountTpl.replaceAll('{n}', n);
   String cartPieces(String n) => '$n $cartPiecesSuffix';
-  String pickSizeAndColorFor(String name) => '$pickSizeAndColor: $name';
-  String addToCartFor(String name) => '$addToCart: $name';
-  String addToFavoritesFor(String name) => '$addToFavorites: $name';
+  String pickSizeAndColorFor(String name) =>
+      pickSizeAndColorForTpl.replaceAll('{name}', name);
+  String addToCartFor(String name) =>
+      addToCartForTpl.replaceAll('{name}', name);
+  String addToFavoritesFor(String name) =>
+      addToFavoritesForTpl.replaceAll('{name}', name);
   String removeFromFavoritesFor(String name) =>
-      '$removeFromFavorites: $name';
+      removeFromFavoritesForTpl.replaceAll('{name}', name);
 
   static const StoreCatalogStrings ar = StoreCatalogStrings(
     error: 'حصل خطأ',
@@ -144,6 +169,12 @@ final class StoreCatalogStrings {
     discountsUpToPrefix: 'خصومات لحد',
     discountSuffix: '٪',
     cartPiecesSuffix: 'قطعة',
+    pickSizeAndColorForTpl: 'اختار المقاس واللون لـ{name}',
+    addToCartForTpl: 'ضيف {name} للسلة',
+    addToFavoritesForTpl: 'ضيف {name} للمفضلة',
+    removeFromFavoritesForTpl: 'شيل {name} من المفضلة',
+    decimalSeparator: '٫',
+    discountTpl: 'خصم {n}٪',
   );
 
   static const StoreCatalogStrings en = StoreCatalogStrings(
@@ -176,12 +207,19 @@ final class StoreCatalogStrings {
     emptyMessage: 'The store is still preparing its first products.',
     emptyHint: 'Come back soon, or browse the categories above.',
     emptyOwnerTitle: 'This store has no products yet',
-    emptyOwnerHint: 'Add the first product from the dashboard and it shows '
+    emptyOwnerHint:
+        'Add the first product from the dashboard and it shows '
         'here for customers right away.',
     emptyOwnerAction: 'Open the products page',
     productCountSuffix: 'products',
     discountsUpToPrefix: 'Discounts up to',
     discountSuffix: '%',
     cartPiecesSuffix: 'items',
+    pickSizeAndColorForTpl: 'Pick the size and colour for {name}',
+    addToCartForTpl: 'Add {name} to cart',
+    addToFavoritesForTpl: 'Add {name} to favourites',
+    removeFromFavoritesForTpl: 'Remove {name} from favourites',
+    decimalSeparator: '.',
+    discountTpl: 'Save {n}%',
   );
 }

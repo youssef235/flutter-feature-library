@@ -188,9 +188,7 @@ void main() {
   testWidgets('a store with three products keeps the hero, and its product '
       'leaves the grid', (tester) async {
     final cubit = StoreCatalogCubit(
-      repository: _ThrowingListing(
-        featured: const [_product, _second, _third],
-      ),
+      repository: _ThrowingListing(featured: const [_product, _second, _third]),
       eventBus: bus,
     );
     addTearDown(cubit.close);
@@ -259,7 +257,10 @@ void main() {
 
     // The owner's words, not the customer's «ارجع تاني قريب».
     expect(find.text('المتجر لسه مفيش فيه منتجات'), findsOneWidget);
-    expect(find.text('ارجع تاني قريب، أو اتفرج على الأقسام فوق.'), findsNothing);
+    expect(
+      find.text('ارجع تاني قريب، أو اتفرج على الأقسام فوق.'),
+      findsNothing,
+    );
 
     // And the button really goes somewhere.
     await tester.tap(find.text('افتح صفحة المنتجات'));
@@ -268,10 +269,7 @@ void main() {
   });
 
   testWidgets('a dashboard banner wins over the built-in one', (tester) async {
-    final cubit = StoreCatalogCubit(
-      repository: _BannerHome(),
-      eventBus: bus,
-    );
+    final cubit = StoreCatalogCubit(repository: _BannerHome(), eventBus: bus);
     addTearDown(cubit.close);
     await pumpHome(tester, cubit);
 
