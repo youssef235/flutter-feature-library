@@ -46,7 +46,7 @@ class BookingPaymentScreen extends StatelessWidget {
                             children: [
                               Text(
                                 s.bookingNumber(
-                                  arabicDigits(state.bookingNumber),
+                                  AppMoney.digits(state.bookingNumber),
                                 ),
                                 style: MidnightType.meta.copyWith(
                                   color: Midnight.muted,
@@ -70,26 +70,6 @@ class BookingPaymentScreen extends StatelessWidget {
   }
 }
 
-/// «30» in the app's own digits.
-String arabicDigits(String value) {
-  const western = '0123456789';
-  const eastern = '٠١٢٣٤٥٦٧٨٩';
-  final out = StringBuffer();
-  for (final rune in value.runes) {
-    final ch = String.fromCharCode(rune);
-    final i = western.indexOf(ch);
-    out.write(i == -1 ? ch : eastern[i]);
-  }
-  return out.toString();
-}
-
-String egp(int minor) {
-  final whole = minor ~/ 100;
-  final cents = minor % 100;
-  return arabicDigits(
-    cents == 0 ? '$whole' : '$whole.${cents.toString().padLeft(2, '0')}',
-  );
-}
 
 final class _Card extends StatelessWidget {
   const _Card({required this.state, required this.cubit, this.s});
@@ -133,14 +113,14 @@ final class _Card extends StatelessWidget {
           ],
           _Row(
             label: t.depositDueNow,
-            value: '${egp(state.payNowEgp * 100)} ج.م',
+            value: AppMoney.price(state.payNowEgp),
             strong: true,
           ),
           if (state.remainingEgp > 0) ...[
             const SizedBox(height: MidnightSpace.x3),
             _Row(
               label: t.restOnArrival,
-              value: '${egp(state.remainingEgp * 100)} ج.م',
+              value: AppMoney.price(state.remainingEgp),
               muted: true,
             ),
           ],
