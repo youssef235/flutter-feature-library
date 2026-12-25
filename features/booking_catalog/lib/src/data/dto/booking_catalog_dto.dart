@@ -47,10 +47,13 @@ final class BookingHomeDto {
               return BookingVenue(
                 id: m['id'] as String,
                 name: m['name'] as String,
-                tags: m['tags'] as String,
-                distanceKm: (m['distanceKm'] as num).toDouble(),
-                priceFrom: (m['priceFrom'] as num).toInt(),
-                nextSlotLabel: m['nextSlotLabel'] as String,
+                tags: (m['tags'] as String?) ?? '',
+                distanceKm: (m['distanceKm'] as num?)?.toDouble() ?? 0,
+                priceFrom: (m['priceFrom'] as num?)?.toInt() ?? 0,
+                // A venue with no upcoming appointment sends null here. The
+                // hard cast threw, so one venue without a next slot turned the
+                // whole home screen into «تعذّر التحميل».
+                nextSlotLabel: (m['nextSlotLabel'] as String?) ?? '',
               );
             })
             .toList(growable: false),
