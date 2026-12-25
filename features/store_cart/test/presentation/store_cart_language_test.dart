@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:feature_store_cart/feature_store_cart.dart';
+import 'package:feature_store_cart/src/presentation/widgets/store_cart_format.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -112,5 +113,26 @@ void main() {
     for (final arabic in ['عنوان الشحن', 'طريقة الدفع', 'إتمام الشراء']) {
       expect(find.text(arabic), findsNothing, reason: arabic);
     }
+  });
+
+  test('a product name keeps its words and takes the app digits', () {
+    // The name is the shop's text. Its numbers are numbers, so an English
+    // reader hears «تيشيرت 3 قطع», not «تيشيرت ٣ قطع».
+    addTearDown(AppMoney.reset);
+    const entry = StoreCartEntry(
+      id: 'l1',
+      productId: 'p1',
+      name: 'تيشيرت ٣ قطع',
+      sizeLabel: '٤٢',
+      colorLabel: '',
+      unitPrice: 100,
+      quantity: 1,
+    );
+
+    AppMoney.reset();
+    expect(cartSpokenName(entry), 'تيشيرت ٣ قطع مقاس ٤٢');
+
+    AppMoney.apply(languageCode: 'en');
+    expect(cartSpokenName(entry), 'تيشيرت 3 قطع Size 42');
   });
 }
