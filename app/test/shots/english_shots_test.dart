@@ -14,6 +14,8 @@ import 'package:banna_app/feature_settings_values.dart';
 import 'package:banna_app/preview_wiring.dart';
 import 'package:feature_booking_flow/feature_booking_flow.dart';
 import 'package:feature_orders/feature_orders.dart';
+import 'package:feature_loyalty/feature_loyalty.dart';
+import 'package:feature_my_bookings/feature_my_bookings.dart';
 import 'package:feature_store_catalog/feature_store_catalog.dart';
 import 'package:feature_store_cart/feature_store_cart.dart';
 import 'package:flutter/rendering.dart';
@@ -176,6 +178,86 @@ void main() {
         ),
       ),
       'booking-confirm-en',
+    );
+  });
+
+  testWidgets('the store home in English', (tester) async {
+    final bus = EventBus();
+    final cubit = StoreCatalogCubit(
+      repository: FakeStoreCatalogRepository(),
+      eventBus: bus,
+    );
+    await tester.runAsync(() => cubit.load());
+    await shoot(
+      tester,
+      BlocProvider.value(
+        value: cubit,
+        child: const StoreHomeScreen(config: StoreCatalogConfig()),
+      ),
+      'store-home-en',
+    );
+  });
+
+  testWidgets('the booking slots step in English', (tester) async {
+    final bus = EventBus();
+    final cubit = BookingFlowCubit(
+      repository: FakeBookingFlowRepository(),
+      eventBus: bus,
+    );
+    await tester.runAsync(
+      () => cubit.startFlow(
+        serviceId: 'bsvc-haircut',
+        packageName: 'حلاقة + ذقن',
+        specialistName: 'كريم عادل',
+        venueName: 'صالون إليجانس',
+        durationMin: 45,
+        priceEgp: 120,
+      ),
+    );
+    await shoot(
+      tester,
+      BlocProvider.value(
+        value: cubit,
+        child: const BookingSlotsScreen(
+          config: BookingFlowConfig(),
+          userId: 'u1',
+        ),
+      ),
+      'booking-slots-en',
+    );
+  });
+
+  testWidgets('my bookings in English', (tester) async {
+    final bus = EventBus();
+    final cubit = MyBookingsCubit(
+      repository: FakeMyBookingsRepository(),
+      eventBus: bus,
+    );
+    await tester.runAsync(() => cubit.loadFor('u1'));
+    await shoot(
+      tester,
+      BlocProvider.value(
+        value: cubit,
+        child: const MyBookingsScreen(config: MyBookingsConfig(), userId: 'u1'),
+      ),
+      'my-bookings-en',
+    );
+  });
+
+  testWidgets('loyalty in English', (tester) async {
+    final bus = EventBus();
+    final cubit = LoyaltyCubit(
+      repository: FakeLoyaltyRepository(),
+      eventBus: bus,
+    );
+    await tester.runAsync(() => cubit.loadFor('u-1'));
+    await shoot(
+      tester,
+      BlocProvider.value(
+        value: cubit,
+        child: const LoyaltyScreen(config: LoyaltyConfig()),
+      ),
+      'loyalty-en',
     );
   });
 }
