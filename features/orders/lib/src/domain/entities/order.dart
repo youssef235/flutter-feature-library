@@ -20,8 +20,12 @@ final class OrderLine {
 
   double get lineTotal => unitPrice * quantity;
 
-  String get label =>
-      quantity > 1 ? '$itemName ×${AppMoney.digits('$quantity')}' : itemName;
+  /// The dish's name is the server's words, so its digits follow the app's
+  /// language; the quantity is the app's own count.
+  String get label {
+    final name = AppMoney.serverText(itemName);
+    return quantity > 1 ? '$name ×${AppMoney.digits('$quantity')}' : name;
+  }
 
   @override
   bool operator ==(Object other) =>
