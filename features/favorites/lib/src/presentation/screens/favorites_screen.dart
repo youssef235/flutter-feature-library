@@ -171,10 +171,12 @@ class _FavoriteCard extends StatelessWidget {
           const SizedBox(height: 6),
           Row(
             children: [
-              // The card is as narrow as the space allows, so the price gives
-              // way instead of pushing the rating out of the row: a long price
-              // ellipsises rather than overflowing the card.
+              // The price is the number a customer is deciding on, so it gets
+              // the room first: three quarters of the row against the rating's
+              // one. Splitting the row evenly cut «125 EGP» down to «125 E…»
+              // in English, where the symbol is three letters and not two.
               Flexible(
+                flex: 3,
                 child: Text(
                   AppMoney.price(item.price),
                   maxLines: 1,
@@ -186,8 +188,8 @@ class _FavoriteCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const Spacer(),
-              if (ratingsVisible)
+              if (ratingsVisible) ...[
+                const SizedBox(width: 6),
                 Flexible(
                   child: Text(
                     '★ ${AppMoney.digits('${item.rating}')}',
@@ -196,6 +198,7 @@ class _FavoriteCard extends StatelessWidget {
                     style: TextStyle(fontSize: 11, color: Midnight.muted),
                   ),
                 ),
+              ],
             ],
           ),
           const SizedBox(height: 8),

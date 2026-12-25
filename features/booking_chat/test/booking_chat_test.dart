@@ -169,7 +169,9 @@ void main() {
         .widget<ListView>(find.byType(ListView))
         .controller!;
     expect(controller.offset, controller.position.maxScrollExtent);
-    expect(find.text('رسالة 11'), findsOneWidget);
+    // The newest message is the twelfth; its number is drawn in the app's own
+    // digits, so the Arabic app reads «١١».
+    expect(find.text('رسالة ١١'), findsOneWidget);
     await chat.close();
   });
 
