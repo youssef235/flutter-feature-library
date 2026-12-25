@@ -14,6 +14,7 @@ class AppCurrency {
   const AppCurrency({
     required this.code,
     required this.symbol,
+    required this.englishSymbol,
     required this.decimals,
     this.symbolBefore = false,
   });
@@ -24,18 +25,40 @@ class AppCurrency {
   /// What a price looks like on screen, in the app's own script.
   final String symbol;
 
+  /// The same currency in a Latin app: «EGP» where Arabic prints «ج.م».
+  final String englishSymbol;
+
+  /// The symbol this screen prints, in the app's own language.
+  String get shownSymbol => AppMoney.language.isArabic ? symbol : englishSymbol;
+
   /// 0 for currencies whose prices are whole numbers, 2 where cents exist.
   final int decimals;
 
   /// "$19.99" reads before the amount; "١٬٤٩٩ ج.م" reads after it.
   final bool symbolBefore;
 
-  static const egp = AppCurrency(code: 'EGP', symbol: 'ج.م', decimals: 0);
-  static const sar = AppCurrency(code: 'SAR', symbol: 'ر.س', decimals: 0);
-  static const aed = AppCurrency(code: 'AED', symbol: 'د.إ', decimals: 0);
+  static const egp = AppCurrency(
+    code: 'EGP',
+    symbol: 'ج.م',
+    englishSymbol: 'EGP',
+    decimals: 0,
+  );
+  static const sar = AppCurrency(
+    code: 'SAR',
+    symbol: 'ر.س',
+    englishSymbol: 'SAR',
+    decimals: 0,
+  );
+  static const aed = AppCurrency(
+    code: 'AED',
+    symbol: 'د.إ',
+    englishSymbol: 'AED',
+    decimals: 0,
+  );
   static const usd = AppCurrency(
     code: 'USD',
     symbol: r'$',
+    englishSymbol: r'$',
     decimals: 2,
     symbolBefore: true,
   );
@@ -114,7 +137,18 @@ abstract final class AppMoney {
   /// Whether numbers print in Arabic-Indic digits (٠١٢) or Latin ones.
   static bool get arabicDigits => language.isArabic;
 
-  static const _arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  static const _arabicDigits = [
+    '٠',
+    '١',
+    '٢',
+    '٣',
+    '٤',
+    '٥',
+    '٦',
+    '٧',
+    '٨',
+    '٩',
+  ];
 
   /// Western digits -> the app's digits. Anything that is not a digit
   /// (a minus sign, a separator, a letter) is left alone.
@@ -138,15 +172,13 @@ abstract final class AppMoney {
   /// 1499 -> "١٬٤٩٩ ج.م" / "$19.99": the amount with its currency.
   static String price(num value) {
     final text = amount(value);
-    return currency.symbolBefore
-        ? '${currency.symbol}$text'
-        : '$text ${currency.symbol}';
+    final symbol = currency.shownSymbol;
+    return currency.symbolBefore ? '$symbol$text' : '$text $symbol';
   }
 
   /// 1240 -> "١٬٢٤٠" (rating counts, sold counts, quantities). A count is
   /// not money, so it never takes the currency's decimals.
-  static String count(num value) =>
-      digits(_group(value.toStringAsFixed(0)));
+  static String count(num value) => digits(_group(value.toStringAsFixed(0)));
 
   /// Groups a whole number's digits the way the app's script writes them.
   static String _group(String whole) {

@@ -58,4 +58,21 @@ void main() {
     expect(AppMoney.price(1499), '١٬٤٩٩ ر.س');
     expect(AppMoney.language.locale, 'ar');
   });
+
+  test('the currency symbol follows the app language', () {
+    // «ج.م» inside an English screen is two Arabic letters on a Latin page.
+    addTearDown(AppMoney.reset);
+
+    AppMoney.reset();
+    expect(AppMoney.price(1499), '١٬٤٩٩ ج.م');
+
+    AppMoney.apply(languageCode: 'en');
+    expect(AppMoney.price(1499), '1,499 EGP');
+
+    AppMoney.apply(currencyCode: 'SAR', languageCode: 'en');
+    expect(AppMoney.price(1499), '1,499 SAR');
+
+    AppMoney.apply(currencyCode: 'SAR', languageCode: 'ar');
+    expect(AppMoney.price(1499), '١٬٤٩٩ ر.س');
+  });
 }
