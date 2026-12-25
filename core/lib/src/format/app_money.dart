@@ -160,6 +160,13 @@ abstract final class AppMoney {
     }).join();
   }
 
+  /// The one place server text goes before it is drawn.
+  ///
+  /// The owner's words stay exactly as the server sent them; only the digits
+  /// follow the app's language, because a number is a number and an English
+  /// screen reads «طلب 1043», not «طلب ١٠٤٣».
+  static String serverText(String value) => normalizeDigits(value);
+
   /// Any digits -> the app's digits. The server writes sizes and codes in
   /// Arabic-Indic digits, and an English app still has to read them as 40, 41.
   static String normalizeDigits(String value) {
