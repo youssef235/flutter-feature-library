@@ -2,6 +2,27 @@ import 'package:app_core/app_core.dart';
 
 import '../../booking_flow_strings.dart';
 
+/// The weekday's own word, in the app's language.
+///
+/// The server names the day in Arabic («جمعة»); an English app reads the same
+/// day in English, so the strip and the closed-day line agree with the rest of
+/// the screen. An unknown word is left as it came.
+const _weekdaysEn = <String, String>{
+  'سبت': 'Sat',
+  'أحد': 'Sun',
+  'اثنين': 'Mon',
+  'إثنين': 'Mon',
+  'ثلاثاء': 'Tue',
+  'أربعاء': 'Wed',
+  'خميس': 'Thu',
+  'جمعة': 'Fri',
+};
+
+String flowWeekday(String label) {
+  if (AppMoney.language.isArabic) return label;
+  return _weekdaysEn[label.trim()] ?? label;
+}
+
 /// The app's digits; in Arabic a dot becomes the Arabic decimal separator
 /// (٤٫٩), and in English the number keeps its own dot.
 String flowArabicDigits(String value) {
