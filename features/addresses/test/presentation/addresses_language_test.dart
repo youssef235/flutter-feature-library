@@ -20,6 +20,7 @@ void main() {
     );
     await tester.runAsync(() => cubit.loadFor('u-1'));
 
+    AppMoney.apply(languageCode: 'en');
     await tester.pumpWidget(
       MaterialApp(
         home: BlocProvider.value(
@@ -75,6 +76,7 @@ void main() {
     );
     await tester.runAsync(() => cubit.loadFor('u-1'));
 
+    AppMoney.apply(languageCode: 'en');
     await tester.pumpWidget(
       MaterialApp(
         home: BlocProvider.value(

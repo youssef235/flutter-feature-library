@@ -62,6 +62,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
+    AppMoney.apply(languageCode: 'en');
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light(),
@@ -88,6 +89,7 @@ void main() {
     await pumpProfile(tester);
     expect(find.text('الملف الشخصي'), findsWidgets);
 
+    AppMoney.apply(languageCode: 'en');
     await pumpProfile(tester, strings: ProfileStrings.en);
     expect(find.text('Profile'), findsWidgets);
     expect(find.text('Phone number'), findsOneWidget);

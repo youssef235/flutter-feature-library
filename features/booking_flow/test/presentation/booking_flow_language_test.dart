@@ -40,6 +40,7 @@ void main() {
     await start(tester);
     cubit.selectSlot('٦:٠٠');
 
+    AppMoney.apply(languageCode: 'en');
     await tester.pumpWidget(
       MaterialApp(
         home: BlocProvider.value(
@@ -70,6 +71,7 @@ void main() {
     addTearDown(tester.view.reset);
     await start(tester);
 
+    AppMoney.apply(languageCode: 'en');
     await tester.pumpWidget(
       MaterialApp(
         home: BlocProvider.value(

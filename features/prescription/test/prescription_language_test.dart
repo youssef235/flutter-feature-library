@@ -11,6 +11,7 @@ void main() {
     // Arabic whatever that choice said.
     addTearDown(AppMoney.reset);
     final repo = FakePrescriptionRepository();
+    AppMoney.apply(languageCode: 'en');
     await tester.pumpWidget(
       MaterialApp(
         home: PrescriptionUploadScreen(
@@ -54,6 +55,7 @@ void main() {
 
   testWidgets('the entry card speaks the app language', (tester) async {
     addTearDown(AppMoney.reset);
+    AppMoney.apply(languageCode: 'en');
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -75,6 +77,7 @@ void main() {
     );
     expect(find.text('Upload'), findsOneWidget);
 
+    AppMoney.apply(languageCode: 'en');
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -102,6 +105,7 @@ void main() {
     tester,
   ) async {
     addTearDown(AppMoney.reset);
+    AppMoney.apply(languageCode: 'en');
     await tester.pumpWidget(
       const MaterialApp(
         home: PrescriptionMissingOrderScreen(strings: PrescriptionStrings.en),
@@ -110,6 +114,8 @@ void main() {
     expect(find.text('Open this screen from the order'), findsOneWidget);
     expect(find.text('افتح الشاشة من الطلب'), findsNothing);
 
+    AppMoney.apply(languageCode: 'en');
+    AppMoney.apply(languageCode: 'en');
     await tester.pumpWidget(
       const MaterialApp(
         home: PrescriptionNoPickerScreen(strings: PrescriptionStrings.en),

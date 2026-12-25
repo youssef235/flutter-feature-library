@@ -32,6 +32,7 @@ void main() {
     cubit.setDeliveryAddress('المنزل — شارع التحرير، الدقي');
     cubit.beginCheckout(_cart());
 
+    AppMoney.apply(languageCode: 'en');
     await tester.pumpWidget(
       MaterialApp(
         home: BlocProvider.value(
