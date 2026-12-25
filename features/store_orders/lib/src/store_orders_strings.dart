@@ -39,6 +39,7 @@ final class StoreOrdersStrings {
     required this.trackingNumberTpl,
     required this.shipmentStatusTitle,
     required this.piecesTpl,
+    required this.pieceOneTpl,
     required this.eachTpl,
     required this.subtotal,
     required this.seasonDiscount,
@@ -79,6 +80,7 @@ final class StoreOrdersStrings {
   final String trackingNumberTpl;
   final String shipmentStatusTitle;
   final String piecesTpl;
+  final String pieceOneTpl;
   final String eachTpl;
   final String subtotal;
   final String seasonDiscount;
@@ -104,7 +106,9 @@ final class StoreOrdersStrings {
       name.isEmpty ? thanksNoName : thanksTpl.replaceAll('{name}', name);
   String shipmentStatus(String s) => shipmentStatusTpl.replaceAll('{s}', s);
   String trackingNumber(String n) => trackingNumberTpl.replaceAll('{n}', n);
-  String pieces(String n) => piecesTpl.replaceAll('{n}', n);
+  /// «1 item», not «1 items»: a count of one takes the singular noun.
+  String pieces(String n) => (n == '1' || n == '١' ? pieceOneTpl : piecesTpl)
+      .replaceAll('{n}', n);
   String each(String p) => eachTpl.replaceAll('{p}', p);
 
   /// The word on a status chip's tab.
@@ -146,6 +150,7 @@ final class StoreOrdersStrings {
     trackingNumberTpl: 'رقم التتبع {n}',
     shipmentStatusTitle: 'حالة الشحنة',
     piecesTpl: '{n} قطع',
+    pieceOneTpl: 'قطعة واحدة',
     eachTpl: '{p} للقطعة',
     subtotal: 'المجموع الفرعي',
     seasonDiscount: 'خصم التخفيضات',
@@ -192,6 +197,7 @@ final class StoreOrdersStrings {
     trackingNumberTpl: 'Tracking number {n}',
     shipmentStatusTitle: 'Shipment status',
     piecesTpl: '{n} items',
+    pieceOneTpl: '{n} item',
     eachTpl: '{p} each',
     subtotal: 'Subtotal',
     seasonDiscount: 'Discounts',

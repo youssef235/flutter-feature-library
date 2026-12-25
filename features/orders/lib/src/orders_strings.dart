@@ -33,6 +33,7 @@ final class OrdersStrings {
     required this.stepDelivering,
     required this.itemsCount,
     required this.itemsCountTpl,
+    required this.itemsCountOneTpl,
     required this.paidTotal,
     required this.pickupFrom,
     required this.branch,
@@ -119,6 +120,7 @@ final class OrdersStrings {
   final String stepDelivering;
   final String itemsCount;
   final String itemsCountTpl;
+  final String itemsCountOneTpl;
   final String paidTotal;
   final String pickupFrom;
   final String branch;
@@ -183,7 +185,10 @@ final class OrdersStrings {
 
   String confirmOrder(String p) => confirmOrderTpl.replaceAll('{p}', p);
   String itemsHeading(String n) => itemsHeadingTpl.replaceAll('{n}', n);
-  String itemsCountValue(String n) => itemsCountTpl.replaceAll('{n}', n);
+  /// «1 item», not «1 items»: a count of one takes the singular noun.
+  String itemsCountValue(String n) =>
+      (n == '1' || n == '١' ? itemsCountOneTpl : itemsCountTpl)
+          .replaceAll('{n}', n);
   String discount(String c) => discountTpl.replaceAll('{c}', c);
   String delivery(String s) => deliveryTpl.replaceAll('{s}', s);
 
@@ -217,6 +222,7 @@ final class OrdersStrings {
     stepDelivering: 'التوصيل',
     itemsCount: 'عدد الأصناف',
     itemsCountTpl: '{n} أصناف',
+    itemsCountOneTpl: 'صنف واحد',
     paidTotal: 'الإجمالي المدفوع',
     pickupFrom: 'الاستلام من',
     branch: 'الفرع',
@@ -307,6 +313,7 @@ final class OrdersStrings {
     stepDelivering: 'Out for delivery',
     itemsCount: 'Items',
     itemsCountTpl: '{n} items',
+    itemsCountOneTpl: '{n} item',
     paidTotal: 'Total paid',
     pickupFrom: 'Collect from',
     branch: 'The branch',
