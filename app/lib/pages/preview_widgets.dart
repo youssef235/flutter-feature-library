@@ -436,7 +436,10 @@ Widget storeAdminPageFor(AppProject app) => StoreAdminScreen.create(
   appId: app.id,
   storeName: app.name,
   imagePicker: _pickGalleryImage,
-  tabs: StoreAdminTab.fromSettings(app.settings['dashboard']),
+  tabs: StoreAdminTab.fromSettings(
+    app.settings['dashboard'],
+    StoreAdminStrings.forAppLanguage,
+  ),
   siteBuilder: (ctx) {
     final client = PreviewSession.client;
     final uid = AppsStore.instance.userId;
@@ -487,13 +490,10 @@ class LookPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final k = radiusScale;
-    final bg =
-        background ??
-        Midnight.bg;
+    final bg = background ?? Midnight.bg;
     final ink = dark ? const Color(0xFFF4EFE4) : const Color(0xFF17150F);
     final muted = dark ? const Color(0xFF9C9385) : const Color(0xFF7C7365);
-    final surface =
-        card ?? Midnight.glass;
+    final surface = card ?? Midnight.glass;
     final line = dark ? const Color(0x26F4EFE4) : const Color(0x2117150F);
     final onAccent = primary.computeLuminance() > .45
         ? const Color(0xFF111827)
@@ -722,7 +722,12 @@ class LookPreview extends StatelessWidget {
                       // category tiles
                       Row(
                         children: [
-                          for (final c in ['أحذية', 'ملابس', 'شنط', 'إكسسوارات'])
+                          for (final c in [
+                            'أحذية',
+                            'ملابس',
+                            'شنط',
+                            'إكسسوارات',
+                          ])
                             Expanded(
                               child: Padding(
                                 padding: const EdgeInsetsDirectional.only(
@@ -741,7 +746,9 @@ class LookPreview extends StatelessWidget {
                                           color: primary.withValues(
                                             alpha: 0.16,
                                           ),
-                                          borderRadius: BorderRadius.circular(7 * k),
+                                          borderRadius: BorderRadius.circular(
+                                            7 * k,
+                                          ),
                                         ),
                                         child: Icon(
                                           Icons.category_outlined,
@@ -831,7 +838,9 @@ class LookPreview extends StatelessWidget {
                         height: 40,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          gradient: LinearGradient(colors: [primary, secondary]),
+                          gradient: LinearGradient(
+                            colors: [primary, secondary],
+                          ),
                           borderRadius: BorderRadius.circular(12 * k),
                         ),
                         child: Text(

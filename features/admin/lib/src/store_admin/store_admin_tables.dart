@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'store_admin_layout.dart';
+import 'store_admin_strings.dart';
 
 /// One dashboard table: a header line, then its rows.
 /// A dashboard table page: a header band, then its rows, built lazily so a
@@ -32,9 +33,7 @@ class RowThumb extends StatelessWidget {
               errorBuilder: (_, _, _) =>
                   Icon(fallbackIcon, size: 16, color: scheme.primary),
             )
-          : Center(
-              child: Icon(fallbackIcon, size: 16, color: scheme.primary),
-            ),
+          : Center(child: Icon(fallbackIcon, size: 16, color: scheme.primary)),
     );
   }
 }
@@ -48,7 +47,7 @@ class TablePage extends StatefulWidget {
     required this.rowCount,
     required this.rowBuilder,
     this.searchText,
-    this.searchHint = 'ابحث...',
+    this.searchHint,
     this.searchKey,
   });
 
@@ -58,7 +57,10 @@ class TablePage extends StatefulWidget {
 
   /// What the search box matches against for a row, by index.
   final String Function(int index)? searchText;
-  final String searchHint;
+
+  /// What the box says before anything is typed; null uses the app's own
+  /// word for a search.
+  final String? searchHint;
   final Key? searchKey;
 
   @override
@@ -91,6 +93,7 @@ class TablePageState extends State<TablePage> {
 
   @override
   Widget build(BuildContext context) {
+    final s = StoreAdminStrings.forAppLanguage;
     final matched = _matched;
     final pages = (matched.length + rowsPerPage - 1) ~/ rowsPerPage;
     final page = pages == 0 ? 0 : _page.clamp(0, pages - 1);
@@ -104,7 +107,7 @@ class TablePageState extends State<TablePage> {
             const SizedBox(height: 8),
             TableSearch(
               controller: _search,
-              hint: widget.searchHint,
+              hint: widget.searchHint ?? s.search,
               fieldKey: widget.searchKey ?? const Key('table-search'),
               onChanged: (_) => setState(() => _page = 0),
             ),
@@ -124,9 +127,9 @@ class TablePageState extends State<TablePage> {
                   BorderSide(color: Color(0xFFDFE7F6)),
                 ),
               ),
-              child: const Center(
+              child: Center(
                 child: Text(
-                  'مفيش نتائج مطابقة للبحث.',
+                  s.noResults,
                   style: TextStyle(fontSize: 12.5, color: Color(0xFF8A93A8)),
                 ),
               ),
@@ -212,28 +215,31 @@ class Pager extends StatelessWidget {
   final ValueChanged<int> onPage;
 
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisAlignment: MainAxisAlignment.center,
-    children: [
-      IconButton(
-        key: const Key('table-next'),
-        onPressed: page + 1 < pages ? () => onPage(page + 1) : null,
-        icon: const Icon(Icons.chevron_right, size: 20),
-        tooltip: 'الصفحة اللي بعدها',
-      ),
-      Text(
-        '$shownFrom–$shownTo من $total',
-        key: const Key('table-page-label'),
-        style: const TextStyle(fontSize: 12, color: Color(0xFF5A647C)),
-      ),
-      IconButton(
-        key: const Key('table-prev'),
-        onPressed: page > 0 ? () => onPage(page - 1) : null,
-        icon: const Icon(Icons.chevron_left, size: 20),
-        tooltip: 'الصفحة اللي قبلها',
-      ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final s = StoreAdminStrings.forAppLanguage;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        IconButton(
+          key: const Key('table-next'),
+          onPressed: page + 1 < pages ? () => onPage(page + 1) : null,
+          icon: const Icon(Icons.chevron_right, size: 20),
+          tooltip: s.nextPage,
+        ),
+        Text(
+          s.pageOf(shownFrom, shownTo, total),
+          key: const Key('table-page-label'),
+          style: const TextStyle(fontSize: 12, color: Color(0xFF5A647C)),
+        ),
+        IconButton(
+          key: const Key('table-prev'),
+          onPressed: page > 0 ? () => onPage(page - 1) : null,
+          icon: const Icon(Icons.chevron_left, size: 20),
+          tooltip: s.previousPage,
+        ),
+      ],
+    );
+  }
 }
 
 class HeaderBand extends StatelessWidget {
@@ -272,8 +278,8 @@ class LoadingPanel extends StatelessWidget {
           child: CircularProgressIndicator(strokeWidth: 2.4),
         ),
         const SizedBox(height: 14),
-        const Text(
-          'بنجهّز لوحة التحكم…',
+        Text(
+          StoreAdminStrings.forAppLanguage.preparingDashboard,
           style: TextStyle(fontSize: 12, color: Color(0xFF5A647C)),
         ),
       ],
@@ -321,7 +327,7 @@ class ErrorPanel extends StatelessWidget {
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: onRetry,
-                child: const Text('إعادة المحاولة'),
+                child: Text(StoreAdminStrings.forAppLanguage.retry),
               ),
             ],
           ),

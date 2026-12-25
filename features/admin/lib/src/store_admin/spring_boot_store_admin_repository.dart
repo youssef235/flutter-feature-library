@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 
 import '../domain/entities/admin_collection.dart' show AdminPickedImage;
 import 'store_admin.dart';
+import 'store_admin_strings.dart';
 
 /// Store admin against `/api/v1/store-admin/{appId}/...` with the owner's
 /// platform token (the host client carries it). Lists answer
@@ -17,6 +18,9 @@ final class SpringBootStoreAdminRepository implements StoreAdminRepository {
   final int pageBase;
   final int pageSize;
 
+  /// The words the owner reads, in the app's own language.
+  StoreAdminStrings get _s => StoreAdminStrings.forAppLanguage;
+
   String _base(String appId) => 'store-admin/${Uri.encodeComponent(appId)}';
   static String _contentType(String filename) {
     final f = filename.toLowerCase();
@@ -29,7 +33,7 @@ final class SpringBootStoreAdminRepository implements StoreAdminRepository {
   Future<String> uploadImage(String appId, AdminPickedImage image) async {
     final api = _api;
     if (api is! MultipartApiClient) {
-      throw const StoreAdminException('UNSUPPORTED', 'رفع الصور مش متاح هنا.');
+      throw StoreAdminException('UNSUPPORTED', _s.uploadUnavailable);
     }
     try {
       // The platform's media endpoint: multipart `file`, 201 with {id, url,
@@ -44,26 +48,20 @@ final class SpringBootStoreAdminRepository implements StoreAdminRepository {
       );
       final url = json['url'] as String?;
       if (url == null || url.isEmpty) {
-        throw const StoreAdminException(
-          'SERVER',
-          'السيرفر مرجّعش رابط الصورة.',
-        );
+        throw StoreAdminException('SERVER', _s.uploadNoUrl);
       }
       return url;
     } on ApiException catch (e) {
       throw switch (e.code) {
-        'MEDIA_TYPE_UNSUPPORTED' => const StoreAdminException(
+        'MEDIA_TYPE_UNSUPPORTED' => StoreAdminException(
           'MEDIA_TYPE_UNSUPPORTED',
-          'نوع الصورة مش مدعوم. المسموح: PNG أو JPEG أو WebP أو GIF.',
+          _s.imageTypeUnsupported,
         ),
-        'MEDIA_TOO_LARGE' => const StoreAdminException(
+        'MEDIA_TOO_LARGE' => StoreAdminException(
           'MEDIA_TOO_LARGE',
-          'الصورة أكبر من 5 ميجا. صغّرها وارفعها تاني.',
+          _s.imageTooBig,
         ),
-        'MEDIA_EMPTY' => const StoreAdminException(
-          'MEDIA_EMPTY',
-          'الملف فاضي. اختار صورة تانية.',
-        ),
+        'MEDIA_EMPTY' => StoreAdminException('MEDIA_EMPTY', _s.fileEmpty),
         _ => _failure(e),
       };
     }
@@ -74,17 +72,14 @@ final class SpringBootStoreAdminRepository implements StoreAdminRepository {
   StoreAdminException _failure(ApiException e) {
     final code = e.code ?? 'SERVER';
     return switch (e.statusCode) {
-      401 => const StoreAdminException('UNAUTHORIZED', 'سجّل دخولك الأول.'),
-      403 => const StoreAdminException(
-        'NOT_APP_OWNER',
-        'مش مسموح لك تدير المتجر ده.',
-      ),
-      404 => StoreAdminException(code, 'العنصر مش موجود.'),
-      409 when code == 'CATEGORY_NOT_EMPTY' => const StoreAdminException(
+      401 => StoreAdminException('UNAUTHORIZED', _s.unauthorized),
+      403 => StoreAdminException('NOT_APP_OWNER', _s.forbidden),
+      404 => StoreAdminException(code, _s.itemNotFound),
+      409 when code == 'CATEGORY_NOT_EMPTY' => StoreAdminException(
         'CATEGORY_NOT_EMPTY',
-        'القسم فيه منتجات، احذفها أو انقلها الأول.',
+        _s.sectionNotEmpty,
       ),
-      409 => StoreAdminException(code, 'مينفعش تغيّر حالة الطلب لكده.'),
+      409 => StoreAdminException(code, _s.invalidTransition),
       _ => StoreAdminException(code, e.message),
     };
   }

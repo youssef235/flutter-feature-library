@@ -4,6 +4,7 @@ import '../domain/entities/admin_collection.dart'
     show AdminImagePicker, AdminPickedImage;
 import 'store_admin.dart' show StoreAdminException;
 import 'store_admin_cubit.dart';
+import 'store_admin_strings.dart';
 
 class StoreImageField extends StatefulWidget {
   const StoreImageField({
@@ -41,12 +42,13 @@ class StoreImageFieldState extends State<StoreImageField> {
   /// What the platform's media endpoint will refuse, refused here first so the
   /// owner reads Arabic instead of a round trip.
   String? _reject(AdminPickedImage img) {
-    if (img.bytes.isEmpty) return 'الملف فاضي. اختار صورة تانية.';
+    final s = StoreAdminStrings.forAppLanguage;
+    if (img.bytes.isEmpty) return s.fileEmpty;
     if (!_allowed.contains(_ext(img.filename))) {
-      return 'نوع الصورة مش مدعوم. المسموح: PNG أو JPEG أو WebP أو GIF.';
+      return s.imageTypeUnsupported;
     }
     if (img.bytes.length > _maxBytes) {
-      return 'الصورة أكبر من 5 ميجا. صغّرها وارفعها تاني.';
+      return s.imageTooBig;
     }
     return null;
   }
@@ -59,7 +61,11 @@ class StoreImageFieldState extends State<StoreImageField> {
     try {
       img = await pick();
     } catch (_) {
-      if (mounted) setState(() => _error = 'مقدرتش أفتح الصور.');
+      if (mounted) {
+        setState(
+          () => _error = StoreAdminStrings.forAppLanguage.couldNotOpenImages,
+        );
+      }
       return;
     }
     if (img == null) return;
@@ -82,7 +88,7 @@ class StoreImageFieldState extends State<StoreImageField> {
         setState(
           () => _error = e is StoreAdminException
               ? e.message
-              : 'فشل رفع الصورة، حاول مرة أخرى.',
+              : StoreAdminStrings.forAppLanguage.uploadFailed,
         );
       }
     } finally {
@@ -92,6 +98,7 @@ class StoreImageFieldState extends State<StoreImageField> {
 
   @override
   Widget build(BuildContext context) {
+    final s = StoreAdminStrings.forAppLanguage;
     final url = widget.controller.text.trim();
     final valid = url.startsWith('http://') || url.startsWith('https://');
     return Column(
@@ -131,9 +138,11 @@ class StoreImageFieldState extends State<StoreImageField> {
                         color: Color(0xFF8A93A8),
                       ),
                       const SizedBox(height: 6),
-                      const Text(
-                        'صورة PNG أو JPEG أو WebP أو GIF، لحد 5 ميجا',
-                        textDirection: TextDirection.rtl,
+                      Text(
+                        s.imageHint,
+                        textDirection: s.isArabic
+                            ? TextDirection.rtl
+                            : TextDirection.ltr,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 11,
@@ -161,10 +170,10 @@ class StoreImageFieldState extends State<StoreImageField> {
                       : const Icon(Icons.upload_outlined, size: 16),
                   label: Text(
                     _uploading
-                        ? 'بيترفع...'
+                        ? s.uploading
                         : valid
-                        ? 'غيّر الصورة'
-                        : 'ارفع صورة من الجهاز',
+                        ? s.changeImage
+                        : s.uploadImage,
                   ),
                 ),
                 if (valid) ...[
@@ -174,7 +183,7 @@ class StoreImageFieldState extends State<StoreImageField> {
                     onPressed: _uploading
                         ? null
                         : () => setState(() => widget.controller.clear()),
-                    child: const Text('شيل الصورة'),
+                    child: Text(s.clearImage),
                   ),
                 ],
               ],
@@ -196,9 +205,7 @@ class StoreImageFieldState extends State<StoreImageField> {
           key: widget.fieldKey,
           controller: widget.controller,
           onChanged: (_) => setState(() {}),
-          decoration: const InputDecoration(
-            labelText: 'رابط الصورة (http/https)',
-          ),
+          decoration: InputDecoration(labelText: s.imageUrlLabel),
         ),
       ],
     );

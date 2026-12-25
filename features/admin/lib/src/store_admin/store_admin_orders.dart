@@ -6,12 +6,13 @@ import 'package:material_ui/material_ui.dart';
 import 'store_admin.dart';
 import 'store_admin_cubit.dart';
 import 'store_admin_layout.dart';
+import 'store_admin_strings.dart';
 import 'store_admin_summary.dart';
 import 'store_admin_tables.dart';
 
 /// "05/12 · 12:30 م" from the server's ISO timestamp; the raw string when it
 /// cannot be parsed, so a surprise format never blanks the row.
-String placedLabel(String raw) {
+String placedLabel(String raw, StoreAdminStrings s) {
   final t = DateTime.tryParse(raw);
   if (t == null) return raw;
   final local = t.toLocal();
@@ -19,7 +20,7 @@ String placedLabel(String raw) {
   final mo = local.month.toString().padLeft(2, '0');
   final h = local.hour % 12 == 0 ? 12 : local.hour % 12;
   final mi = local.minute.toString().padLeft(2, '0');
-  final sfx = local.hour < 12 ? 'ص' : 'م';
+  final sfx = local.hour < 12 ? s.am : s.pm;
   return '$d/$mo · $h:$mi $sfx';
 }
 
@@ -93,12 +94,13 @@ class OrdersTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = StoreAdminStrings.forAppLanguage;
     if (state.orders.isEmpty) {
-      return const EmptyStatePanel(
-        key: Key('empty-orders'),
+      return EmptyStatePanel(
+        key: const Key('empty-orders'),
         icon: Icons.receipt_long_outlined,
-        title: 'مفيش طلبات لسه.',
-        hint: 'أي طلب جديد من تطبيقك هيظهر هنا.',
+        title: s.noOrders,
+        hint: s.noOrdersHint,
       );
     }
     final cubit = context.read<StoreAdminCubit>();
@@ -108,13 +110,13 @@ class OrdersTab extends StatelessWidget {
         Expanded(
           child: TablePage(
             header: [
-              const Expanded(child: HeaderCell('الطلب')),
-              HeaderCell('الإجمالي (${AppMoney.currency.symbol})', width: 110),
-              HeaderCell('الحالة', width: 130),
+              Expanded(child: HeaderCell(s.orderHeader)),
+              HeaderCell(s.totalHeader(AppMoney.currency.symbol), width: 110),
+              HeaderCell(s.statusHeader, width: 130),
               HeaderCell('', width: 56),
             ],
             rowCount: state.orders.length,
-            searchHint: 'ابحث برقم الطلب أو الحالة...',
+            searchHint: s.searchOrders,
             searchKey: const Key('search-orders'),
             searchText: (i) {
               final o = state.orders[i];
@@ -123,11 +125,11 @@ class OrdersTab extends StatelessWidget {
             rowBuilder: (context, i) {
               final o = state.orders[i];
               final details = <String>[
-                '${o.itemCount} عنصر',
-                if (o.placedOn.isNotEmpty) placedLabel(o.placedOn),
+                s.itemsCount(o.itemCount),
+                if (o.placedOn.isNotEmpty) placedLabel(o.placedOn, s),
                 if (o.etaLabel.isNotEmpty) o.etaLabel,
                 if (o.couponCode != null && o.couponCode!.isNotEmpty)
-                  'كوبون ${o.couponCode}',
+                  s.coupon(o.couponCode!),
               ].join(' · ');
               return PanelRow(
                 key: Key('order-${o.orderId}'),
@@ -137,7 +139,7 @@ class OrdersTab extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        NameCell('طلب رقم ${o.number}'),
+                        NameCell(s.orderNumber(o.number)),
                         Text(
                           details,
                           maxLines: 1,
@@ -164,7 +166,7 @@ class OrdersTab extends StatelessWidget {
                         ? const SizedBox.shrink()
                         : PopupMenuButton<StoreOrderStatus>(
                             key: Key('status-${o.orderId}'),
-                            tooltip: 'تغيير حالة الطلب',
+                            tooltip: s.changeOrderStatus,
                             onSelected: (s) =>
                                 cubit.setOrderStatus(o.orderId, s),
                             itemBuilder: (_) => [

@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../domain/entities/admin_collection.dart' show AdminPickedImage;
 import 'store_admin.dart';
+import 'store_admin_strings.dart';
 
 enum StoreAdminStatus { loading, ready, failure }
 
@@ -60,8 +61,9 @@ final class StoreAdminCubit extends Cubit<StoreAdminState> {
   final StoreAdminRepository _repo;
   final String appId;
 
-  String _msg(Object e) =>
-      e is StoreAdminException ? e.message : 'حصلت مشكلة، حاول مرة أخرى.';
+  String _msg(Object e) => e is StoreAdminException
+      ? e.message
+      : StoreAdminStrings.forAppLanguage.genericError;
 
   Future<void> load() async {
     emit(state.copyWith(status: StoreAdminStatus.loading, message: () => null));

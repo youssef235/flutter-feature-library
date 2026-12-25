@@ -3,14 +3,14 @@ import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../domain/entities/admin_collection.dart'
-    show AdminImagePicker;
+import '../domain/entities/admin_collection.dart' show AdminImagePicker;
 import 'store_admin.dart';
 import 'store_admin_cubit.dart';
 import 'store_admin_dialogs.dart';
 import 'store_admin_header.dart';
 import 'store_admin_metrics.dart';
 import 'store_admin_orders.dart';
+import 'store_admin_strings.dart';
 import 'store_admin_tables.dart';
 
 /// Owner screen: three tabs (الأقسام / المنتجات / الطلبات). Mount it with a
@@ -21,23 +21,29 @@ class StoreAdminTab {
   final String id;
   final String label;
 
-  static const defaults = [
-    StoreAdminTab('categories', 'الأقسام'),
-    StoreAdminTab('products', 'المنتجات'),
-    StoreAdminTab('orders', 'الطلبات'),
+  /// The three tabs named in [s]'s language.
+  static List<StoreAdminTab> defaultsFor(StoreAdminStrings s) => [
+    StoreAdminTab('categories', s.tabSections),
+    StoreAdminTab('products', s.tabProducts),
+    StoreAdminTab('orders', s.tabOrders),
   ];
 
   /// The app's website. Not a store collection: the host supplies the page,
   /// and the tab is hidden when it does not, so no owner sees an empty tab.
-  static const site = StoreAdminTab('site', 'الموقع');
+  static StoreAdminTab siteFor(StoreAdminStrings s) =>
+      StoreAdminTab('site', s.siteTab);
 
   /// The tabs for an app's saved dashboard (`order`, `hidden`, `labels`, keyed
   /// by `store_catalog.categories`, `store_catalog.products` and
-  /// `store_orders.orders`). Nothing saved gives [defaults]. A tab the saved
+  /// `store_orders.orders`). Nothing saved gives the three default tabs. A tab the saved
   /// order does not mention keeps its place after the listed ones, so an app
   /// never loses its orders just because the layout predates them.
-  static List<StoreAdminTab> fromSettings(Object? dashboard) {
-    if (dashboard is! Map) return defaults;
+  static List<StoreAdminTab> fromSettings(
+    Object? dashboard, [
+    StoreAdminStrings? language,
+  ]) {
+    final s = language ?? StoreAdminStrings.ar;
+    if (dashboard is! Map) return defaultsFor(s);
     const ids = {
       'categories': 'store_catalog.categories',
       'products': 'store_catalog.products',
@@ -48,7 +54,8 @@ class StoreAdminTab {
     final order = strings(dashboard['order']);
     final hidden = strings(dashboard['hidden']).toSet();
     final labels = dashboard['labels'];
-    final byFull = {for (final d in defaults) ids[d.id]!: d};
+    final base = defaultsFor(s);
+    final byFull = {for (final d in base) ids[d.id]!: d};
     final out = <StoreAdminTab>[];
     for (final full in [
       ...order.where(byFull.containsKey),
@@ -63,25 +70,26 @@ class StoreAdminTab {
             : base,
       );
     }
-    return out.isEmpty ? defaults : out;
+    return out.isEmpty ? defaultsFor(s) : out;
   }
 }
 
 class StoreAdminScreen extends StatelessWidget {
   const StoreAdminScreen({
     super.key,
-    this.storeName = 'متجري',
+    this.storeName,
     this.imagePicker,
-    this.tabs = StoreAdminTab.defaults,
+    this.tabs,
     this.siteBuilder,
   });
 
   /// The app's own name, shown in the header so an owner with several stores
-  /// knows which one he is editing.
-  final String storeName;
+  /// knows which one he is editing. Null uses the app's own word for a store.
+  final String? storeName;
 
-  /// Which tabs show, in order, with their names.
-  final List<StoreAdminTab> tabs;
+  /// Which tabs show, in order, with their names. Null uses the app's
+  /// language.
+  final List<StoreAdminTab>? tabs;
 
   /// Builds the website tab. Null hides that tab: an app whose host cannot
   /// reach the site API never shows a button that cannot work.
@@ -93,9 +101,9 @@ class StoreAdminScreen extends StatelessWidget {
   static Widget create({
     required StoreAdminRepository repository,
     required String appId,
-    String storeName = 'متجري',
+    String? storeName,
     AdminImagePicker? imagePicker,
-    List<StoreAdminTab> tabs = StoreAdminTab.defaults,
+    List<StoreAdminTab>? tabs,
     Widget Function(BuildContext context)? siteBuilder,
   }) => BlocProvider(
     create: (_) =>
@@ -111,16 +119,18 @@ class StoreAdminScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final str = StoreAdminStrings.forAppLanguage;
+    final tabs = this.tabs ?? StoreAdminTab.defaultsFor(str);
     // The website tab is not a store collection, so it is not part of
     // [StoreAdminTab.fromSettings]: it joins the bar here, and only when the
     // host actually supplied the page.
     final shown = [
       for (final t in tabs)
         if (t.id != 'site') t,
-      if (siteBuilder != null) StoreAdminTab.site,
+      if (siteBuilder != null) StoreAdminTab.siteFor(str),
     ];
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: str.isArabic ? TextDirection.rtl : TextDirection.ltr,
       child: DefaultTabController(
         length: shown.length,
         child: Scaffold(
@@ -134,14 +144,14 @@ class StoreAdminScreen extends StatelessWidget {
             // sees an Arabic label instead.
             leading: Navigator.of(context).canPop()
                 ? IconButton(
-                    tooltip: 'رجوع',
+                    tooltip: str.back,
                     icon: const Icon(Icons.arrow_forward_rounded),
                     onPressed: () => Navigator.of(context).maybePop(),
                   )
                 : null,
             title: BlocBuilder<StoreAdminCubit, StoreAdminState>(
               builder: (context, s) => StoreAdminHeader(
-                storeName: storeName,
+                storeName: storeName ?? str.myStore,
                 loadedAt: s.loadedAt,
                 onRefresh: () => context.read<StoreAdminCubit>().load(),
               ),
@@ -215,10 +225,11 @@ class StoreAdminScreen extends StatelessWidget {
   /// One store collection tab, with the loading and failure states the store
   /// API can put it in.
   Widget _storeTab(BuildContext context, StoreAdminState s, StoreAdminTab t) {
+    final str = StoreAdminStrings.forAppLanguage;
     if (s.status == StoreAdminStatus.loading) return const LoadingPanel();
     if (s.status == StoreAdminStatus.failure) {
       return ErrorPanel(
-        message: s.message ?? 'حصلت مشكلة، حاول مرة أخرى.',
+        message: s.message ?? str.genericError,
         onRetry: context.read<StoreAdminCubit>().load,
       );
     }
@@ -236,7 +247,6 @@ class StoreAdminScreen extends StatelessWidget {
       ],
     );
   }
-
 }
 
 class _Categories extends StatelessWidget {
@@ -247,29 +257,30 @@ class _Categories extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<StoreAdminCubit>();
+    final s = StoreAdminStrings.forAppLanguage;
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('add-category'),
         onPressed: () => showCategoryDialog(context, cubit, picker: picker),
         icon: const Icon(Icons.add),
-        label: const Text('قسم جديد'),
+        label: Text(s.newCategory),
       ),
       body: state.categories.isEmpty
           ? EmptyStatePanel(
               key: const Key('empty-categories'),
               icon: Icons.category_outlined,
-              title: 'مفيش أقسام لسه. أضف أول قسم.',
-              hint: 'الأقسام بترتّب منتجات متجرك. اضغط "قسم جديد".',
+              title: s.noCategories,
+              hint: s.noCategoriesHint,
             )
           : TablePage(
-              header: const [
-                HeaderCell('', width: 48),
-                Expanded(child: HeaderCell('القسم')),
-                HeaderCell('عدد المنتجات', width: 110),
-                HeaderCell('', width: 56),
+              header: [
+                const HeaderCell('', width: 48),
+                Expanded(child: HeaderCell(s.category)),
+                HeaderCell(s.productCountHeader, width: 110),
+                const HeaderCell('', width: 56),
               ],
               rowCount: state.categories.length,
-              searchHint: 'ابحث باسم القسم...',
+              searchHint: s.searchCategories,
               searchKey: const Key('search-categories'),
               searchText: (i) {
                 final c = state.categories[i];
@@ -321,12 +332,12 @@ class _Categories extends StatelessWidget {
                       width: 56,
                       child: IconButton(
                         key: Key('delete-category-${c.id}'),
-                        tooltip: 'حذف القسم',
+                        tooltip: s.deleteCategory,
                         icon: const Icon(Icons.delete_outline, size: 18),
                         onPressed: () async {
                           if (await confirmAdmin(
                             context,
-                            'تحذف القسم "${c.name}"؟',
+                            s.confirmDeleteCategory(c.name),
                           )) {
                             await cubit.deleteCategory(c.id);
                           }
@@ -341,9 +352,6 @@ class _Categories extends StatelessWidget {
   }
 }
 
-
-
-
 class _Products extends StatelessWidget {
   const _Products({required this.state, this.picker});
   final AdminImagePicker? picker;
@@ -352,13 +360,14 @@ class _Products extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<StoreAdminCubit>();
+    final s = StoreAdminStrings.forAppLanguage;
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('add-product'),
         onPressed: state.categories.isEmpty
             ? () => ScaffoldMessenger.of(
                 context,
-              ).showSnackBar(const SnackBar(content: Text('أضف قسم الأول.')))
+              ).showSnackBar(SnackBar(content: Text(s.addSectionFirst)))
             : () => showProductDialog(
                 context,
                 cubit,
@@ -366,27 +375,27 @@ class _Products extends StatelessWidget {
                 picker: picker,
               ),
         icon: const Icon(Icons.add),
-        label: const Text('منتج جديد'),
+        label: Text(s.newProduct),
       ),
       body: state.products.isEmpty
           ? EmptyStatePanel(
               key: const Key('empty-products'),
               icon: Icons.inventory_2_outlined,
-              title: 'مفيش منتجات لسه.',
+              title: s.noProducts,
               hint: state.categories.isEmpty
-                  ? 'أضف قسم الأول، وبعدها أضف منتجاتك.'
-                  : 'اضغط "منتج جديد" وأضف أول منتج.',
+                  ? s.noProductsNoSectionHint
+                  : s.noProductsHint,
             )
           : TablePage(
               header: [
                 const HeaderCell('', width: 48),
-                const Expanded(child: HeaderCell('المنتج')),
-                HeaderCell('السعر (${AppMoney.currency.symbol})', width: 110),
-                HeaderCell('اتباع', width: 90),
+                Expanded(child: HeaderCell(s.productHeader)),
+                HeaderCell(s.priceHeader(AppMoney.currency.symbol), width: 110),
+                HeaderCell(s.soldHeader, width: 90),
                 HeaderCell('', width: 56),
               ],
               rowCount: state.products.length,
-              searchHint: 'ابحث باسم المنتج أو الماركة...',
+              searchHint: s.searchProducts,
               searchKey: const Key('search-products'),
               searchText: (i) {
                 final p = state.products[i];
@@ -434,12 +443,12 @@ class _Products extends StatelessWidget {
                       width: 56,
                       child: IconButton(
                         key: Key('delete-product-${p.id}'),
-                        tooltip: 'حذف المنتج',
+                        tooltip: s.deleteProduct,
                         icon: const Icon(Icons.delete_outline, size: 18),
                         onPressed: () async {
                           if (await confirmAdmin(
                             context,
-                            'تحذف المنتج "${p.name}"؟',
+                            s.confirmDeleteProduct(p.name),
                           )) {
                             await cubit.deleteProduct(p.id);
                           }

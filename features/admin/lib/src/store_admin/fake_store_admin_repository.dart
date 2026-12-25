@@ -1,5 +1,6 @@
 import '../domain/entities/admin_collection.dart' show AdminPickedImage;
 import 'store_admin.dart';
+import 'store_admin_strings.dart';
 
 /// In-memory store admin API: same rules as the backend (server ids,
 /// CATEGORY_NOT_EMPTY, status transitions), no network. Used by tests and as
@@ -21,11 +22,14 @@ final class FakeStoreAdminRepository implements StoreAdminRepository {
   /// Filenames uploaded through [uploadImage] (tests read it).
   final List<String> uploaded = [];
 
+  /// The words the owner reads, in the app's own language.
+  StoreAdminStrings get _s => StoreAdminStrings.forAppLanguage;
+
   @override
   Future<String> uploadImage(String appId, AdminPickedImage image) async {
     _maybeFail();
     if (image.bytes.isEmpty) {
-      throw const StoreAdminException('INVALID_IMAGE', 'الصورة فاضية.');
+      throw StoreAdminException('INVALID_IMAGE', _s.imageEmpty);
     }
     uploaded.add(image.filename);
     return 'https://media.example/$appId/${++_seq}-${image.filename}';
@@ -114,7 +118,7 @@ final class FakeStoreAdminRepository implements StoreAdminRepository {
     _maybeFail();
     final i = _categories.indexWhere((c) => c.id == id);
     if (i < 0)
-      throw const StoreAdminException('CATEGORY_NOT_FOUND', 'القسم مش موجود.');
+      throw StoreAdminException('CATEGORY_NOT_FOUND', _s.sectionNotFound);
     final msg = validateCategory(input);
     if (msg != null) throw StoreAdminException('INVALID_NAME', msg);
     return _categories[i] = _cat(id, input);
@@ -124,13 +128,10 @@ final class FakeStoreAdminRepository implements StoreAdminRepository {
   Future<void> deleteCategory(String appId, String id) async {
     _maybeFail();
     if (!_categories.any((c) => c.id == id)) {
-      throw const StoreAdminException('CATEGORY_NOT_FOUND', 'القسم مش موجود.');
+      throw StoreAdminException('CATEGORY_NOT_FOUND', _s.sectionNotFound);
     }
     if (_count(id) > 0) {
-      throw const StoreAdminException(
-        'CATEGORY_NOT_EMPTY',
-        'القسم فيه منتجات، احذفها أو انقلها الأول.',
-      );
+      throw StoreAdminException('CATEGORY_NOT_EMPTY', _s.sectionNotEmpty);
     }
     _categories.removeWhere((c) => c.id == id);
   }
@@ -150,7 +151,7 @@ final class FakeStoreAdminRepository implements StoreAdminRepository {
     final msg = validateProduct(input);
     if (msg != null) throw StoreAdminException('INVALID_PRICE', msg);
     if (!_categories.any((c) => c.id == input.categoryId)) {
-      throw const StoreAdminException('CATEGORY_NOT_FOUND', 'القسم مش موجود.');
+      throw StoreAdminException('CATEGORY_NOT_FOUND', _s.sectionNotFound);
     }
     final p = _prod('sp-${++_seq}', input);
     _products.add(p);
@@ -166,7 +167,7 @@ final class FakeStoreAdminRepository implements StoreAdminRepository {
     _maybeFail();
     final i = _products.indexWhere((p) => p.id == id);
     if (i < 0)
-      throw const StoreAdminException('PRODUCT_NOT_FOUND', 'المنتج مش موجود.');
+      throw StoreAdminException('PRODUCT_NOT_FOUND', _s.productNotFound);
     final msg = validateProduct(input);
     if (msg != null) throw StoreAdminException('INVALID_PRICE', msg);
     return _products[i] = _prod(id, input, _products[i]);
@@ -176,7 +177,7 @@ final class FakeStoreAdminRepository implements StoreAdminRepository {
   Future<void> deleteProduct(String appId, String id) async {
     _maybeFail();
     if (!_products.any((p) => p.id == id)) {
-      throw const StoreAdminException('PRODUCT_NOT_FOUND', 'المنتج مش موجود.');
+      throw StoreAdminException('PRODUCT_NOT_FOUND', _s.productNotFound);
     }
     _products.removeWhere((p) => p.id == id);
   }
@@ -195,14 +196,10 @@ final class FakeStoreAdminRepository implements StoreAdminRepository {
   ) async {
     _maybeFail();
     final i = _orders.indexWhere((o) => o.orderId == orderId);
-    if (i < 0)
-      throw const StoreAdminException('ORDER_NOT_FOUND', 'الطلب مش موجود.');
+    if (i < 0) throw StoreAdminException('ORDER_NOT_FOUND', _s.orderNotFound);
     final o = _orders[i];
     if (!o.status.next.contains(status)) {
-      throw const StoreAdminException(
-        'INVALID_TRANSITION',
-        'مينفعش تغيّر حالة الطلب لكده.',
-      );
+      throw StoreAdminException('INVALID_TRANSITION', _s.invalidTransition);
     }
     return _orders[i] = StoreAdminOrder(
       orderId: o.orderId,

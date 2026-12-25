@@ -22,3 +22,4 @@ export 'src/store_admin/fake_store_admin_repository.dart';
 export 'src/store_admin/spring_boot_store_admin_repository.dart';
 export 'src/store_admin/store_admin_cubit.dart';
 export 'src/store_admin/store_admin_screen.dart';
+export 'src/store_admin/store_admin_strings.dart';

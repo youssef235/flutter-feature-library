@@ -1,26 +1,27 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../domain/entities/admin_collection.dart'
-    show AdminImagePicker;
+import '../domain/entities/admin_collection.dart' show AdminImagePicker;
 import 'store_admin.dart';
 import 'store_admin_cubit.dart';
 import 'store_admin_image_field.dart';
+import 'store_admin_strings.dart';
 
 Future<bool> confirmAdmin(BuildContext context, String text) async {
+  final s = StoreAdminStrings.forAppLanguage;
   final ok = await showDialog<bool>(
     context: context,
     builder: (c) => Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: s.isArabic ? TextDirection.rtl : TextDirection.ltr,
       child: AlertDialog(
         content: Text(text),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c, false),
-            child: const Text('إلغاء'),
+            child: Text(s.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(c, true),
-            child: const Text('حذف'),
+            child: Text(s.delete),
           ),
         ],
       ),
@@ -35,15 +36,16 @@ Future<void> showCategoryDialog(
   StoreAdminCategory? existing,
   AdminImagePicker? picker,
 }) async {
+  final s = StoreAdminStrings.forAppLanguage;
   final name = TextEditingController(text: existing?.name);
   final sub = TextEditingController(text: existing?.subtitle);
   final img = TextEditingController(text: existing?.imageUrl);
   await showDialog<void>(
     context: context,
     builder: (c) => Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: s.isArabic ? TextDirection.rtl : TextDirection.ltr,
       child: AlertDialog(
-        title: Text(existing == null ? 'قسم جديد' : 'تعديل القسم'),
+        title: Text(existing == null ? s.newCategory : s.editCategory),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -51,12 +53,12 @@ Future<void> showCategoryDialog(
               TextField(
                 key: const Key('cat-name'),
                 controller: name,
-                decoration: const InputDecoration(labelText: 'الاسم'),
+                decoration: InputDecoration(labelText: s.name),
               ),
               TextField(
                 key: const Key('cat-subtitle'),
                 controller: sub,
-                decoration: const InputDecoration(labelText: 'وصف قصير'),
+                decoration: InputDecoration(labelText: s.shortDescription),
               ),
               StoreImageField(
                 fieldKey: const Key('cat-image'),
@@ -68,12 +70,10 @@ Future<void> showCategoryDialog(
           ),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c),
-            child: const Text('إلغاء'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(c), child: Text(s.cancel)),
           _SaveButton(
             key: const Key('save-category'),
+            s: s,
             onSave: () async {
               final ok = await cubit.saveCategory(
                 StoreAdminCategoryInput(
@@ -97,8 +97,9 @@ Future<void> showCategoryDialog(
 /// The dialogs' save button: shows "بيتحفظ…" and ignores presses until the
 /// save answers, so a slow server cannot get the same item twice.
 class _SaveButton extends StatefulWidget {
-  const _SaveButton({super.key, required this.onSave});
+  const _SaveButton({super.key, required this.onSave, required this.s});
   final Future<void> Function() onSave;
+  final StoreAdminStrings s;
 
   @override
   State<_SaveButton> createState() => _SaveButtonState();
@@ -120,7 +121,7 @@ class _SaveButtonState extends State<_SaveButton> {
   @override
   Widget build(BuildContext context) => FilledButton(
     onPressed: _saving ? null : _press,
-    child: Text(_saving ? 'بيتحفظ…' : 'حفظ'),
+    child: Text(_saving ? widget.s.saving : widget.s.save),
   );
 }
 
@@ -136,6 +137,7 @@ Future<void> showProductDialog(
   StoreAdminProduct? existing,
   AdminImagePicker? picker,
 }) async {
+  final s = StoreAdminStrings.forAppLanguage;
   final name = TextEditingController(text: existing?.name);
   final brand = TextEditingController(text: existing?.brand);
   final desc = TextEditingController(text: existing?.description);
@@ -153,10 +155,10 @@ Future<void> showProductDialog(
   await showDialog<void>(
     context: context,
     builder: (c) => Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: s.isArabic ? TextDirection.rtl : TextDirection.ltr,
       child: StatefulBuilder(
         builder: (c, set) => AlertDialog(
-          title: Text(existing == null ? 'منتج جديد' : 'تعديل المنتج'),
+          title: Text(existing == null ? s.newProduct : s.editProduct),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -171,50 +173,44 @@ Future<void> showProductDialog(
                       DropdownMenuItem(value: k.id, child: Text(k.name)),
                   ],
                   onChanged: (v) => set(() => catId = v ?? catId),
-                  decoration: const InputDecoration(labelText: 'القسم'),
+                  decoration: InputDecoration(labelText: s.category),
                 ),
                 TextField(
                   key: const Key('prod-name'),
                   controller: name,
-                  decoration: const InputDecoration(labelText: 'الاسم'),
+                  decoration: InputDecoration(labelText: s.name),
                 ),
                 TextField(
                   key: const Key('prod-brand'),
                   controller: brand,
-                  decoration: const InputDecoration(labelText: 'العلامة'),
+                  decoration: InputDecoration(labelText: s.brand),
                 ),
                 TextField(
                   key: const Key('prod-desc'),
                   controller: desc,
-                  decoration: const InputDecoration(labelText: 'الوصف'),
+                  decoration: InputDecoration(labelText: s.description),
                 ),
                 TextField(
                   key: const Key('prod-price'),
                   controller: price,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'السعر'),
+                  decoration: InputDecoration(labelText: s.price),
                 ),
                 TextField(
                   key: const Key('prod-old-price'),
                   controller: old,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'السعر قبل الخصم (اختياري)',
-                  ),
+                  decoration: InputDecoration(labelText: s.oldPriceOptional),
                 ),
                 TextField(
                   key: const Key('prod-sizes'),
                   controller: sizes,
-                  decoration: const InputDecoration(
-                    labelText: 'المقاسات (مفصولة بفاصلة)',
-                  ),
+                  decoration: InputDecoration(labelText: s.sizes),
                 ),
                 TextField(
                   key: const Key('prod-colors'),
                   controller: colors,
-                  decoration: const InputDecoration(
-                    labelText: 'الألوان (مفصولة بفاصلة)',
-                  ),
+                  decoration: InputDecoration(labelText: s.colors),
                 ),
                 StoreImageField(
                   fieldKey: const Key('prod-image'),
@@ -226,7 +222,7 @@ Future<void> showProductDialog(
                   key: const Key('prod-new'),
                   value: isNew,
                   onChanged: (v) => set(() => isNew = v),
-                  title: const Text('جديد'),
+                  title: Text(s.isNew),
                 ),
               ],
             ),
@@ -234,10 +230,11 @@ Future<void> showProductDialog(
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(c),
-              child: const Text('إلغاء'),
+              child: Text(s.cancel),
             ),
             _SaveButton(
               key: const Key('save-product'),
+              s: s,
               onSave: () async {
                 final ok = await cubit.saveProduct(
                   StoreAdminProductInput(

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'store_admin.dart';
 import 'store_admin_layout.dart';
+import 'store_admin_strings.dart';
 
 /// A small read on the orders already loaded: average order, biggest order and
 /// how many were canceled. It only reads [orders]; no extra request.
@@ -14,6 +15,7 @@ class SalesSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = StoreAdminStrings.forAppLanguage;
     final active = orders
         .where((o) => o.status != StoreOrderStatus.canceled)
         .toList();
@@ -25,13 +27,9 @@ class SalesSummary extends StatelessWidget {
         : active.map((o) => o.total).reduce((a, b) => a > b ? a : b);
 
     final items = <(String, String, IconData)>[
-      (
-        'متوسط الطلب',
-        AppMoney.price(average),
-        Icons.trending_up_rounded,
-      ),
-      ('أكبر طلب', AppMoney.price(biggest), Icons.bolt_rounded),
-      ('طلبات ملغية', '$canceled', Icons.block_outlined),
+      (s.averageOrder, AppMoney.price(average), Icons.trending_up_rounded),
+      (s.biggestOrder, AppMoney.price(biggest), Icons.bolt_rounded),
+      (s.canceledOrders, '$canceled', Icons.block_outlined),
     ];
 
     final scheme = Theme.of(context).colorScheme;
