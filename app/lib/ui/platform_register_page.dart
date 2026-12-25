@@ -67,7 +67,8 @@ class _PlatformRegisterPageState extends State<PlatformRegisterPage> {
     if (!mounted) return;
     _googleTokens = _googleAuth.idTokens.listen(
       _completeGoogle,
-      onError: (Object error) => _report(GoogleIdentitySignIn.failureFor(error)),
+      onError: (Object error) =>
+          _report(GoogleIdentitySignIn.failureFor(error)),
     );
   }
 
@@ -175,19 +176,32 @@ class _PlatformRegisterPageState extends State<PlatformRegisterPage> {
                             ? const SizedBox(
                                 width: 20,
                                 height: 20,
-                                child: CircularProgressIndicator(strokeWidth: 2),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
                               )
                             : LayoutBuilder(
                                 builder: (context, box) {
                                   final width = math.min(box.maxWidth, 400.0);
+                                  // Google draws its button once, in the
+                                  // language it was given, and keeps that
+                                  // drawing: the key carries the language so
+                                  // switching to English draws it again
+                                  // instead of leaving Arabic words in it.
+                                  final language = platformAuthEnglish.value
+                                      ? 'en'
+                                      : 'ar';
                                   return SizedBox(
                                     width: width,
                                     height: 40,
-                                    child: _googleAuth.sdkButton(
-                                      width: width,
-                                      locale: platformAuthEnglish.value
-                                          ? 'en'
-                                          : 'ar',
+                                    child: KeyedSubtree(
+                                      key: ValueKey(
+                                        'google-register-$language',
+                                      ),
+                                      child: _googleAuth.sdkButton(
+                                        width: width,
+                                        locale: language,
+                                      ),
                                     ),
                                   );
                                 },

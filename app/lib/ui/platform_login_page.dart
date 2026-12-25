@@ -148,6 +148,13 @@ class _PlatformLoginPageState extends State<PlatformLoginPage> {
   /// Bumped on a retry, so Google draws a fresh button.
   int _googleRender = 0;
 
+  /// Google's button is drawn once, in the language it was given: its own
+  /// widget keeps the drawing it made and ignores a new locale. The key
+  /// carries the language, so switching the page to English draws the button
+  /// again in English instead of leaving Google's Arabic words in it.
+  String get _googleButtonKey =>
+      'google-$_googleRender-${platformAuthEnglish.value ? 'en' : 'ar'}';
+
   bool get _googleBusy => _chooserOpen || _exchanging;
 
   @override
@@ -245,7 +252,10 @@ class _PlatformLoginPageState extends State<PlatformLoginPage> {
           .timeout(_stepTimeout);
     } on TimeoutException {
       _googleFailed(
-        const GoogleSignInFailure(GoogleSignInProblem.timeout, 'client/session'),
+        const GoogleSignInFailure(
+          GoogleSignInProblem.timeout,
+          'client/session',
+        ),
       );
     } catch (error) {
       _googleFailed(
@@ -268,9 +278,8 @@ class _PlatformLoginPageState extends State<PlatformLoginPage> {
     setState(() {
       _exchanging = false;
       _chooserOpen = false;
-      _googleError = AuthCopy(
-        !platformAuthEnglish.value,
-      ).googleFailureDetail(failure);
+      _googleError = AuthCopy(!platformAuthEnglish.value)
+          .googleFailureDetail(failure);
     });
   }
 
@@ -429,7 +438,9 @@ class _PlatformLoginPageState extends State<PlatformLoginPage> {
                       onPressed: () {
                         ScaffoldMessenger.of(context)
                           ..hideCurrentSnackBar()
-                          ..showSnackBar(SnackBar(content: Text(copy.forgotSoon)));
+                          ..showSnackBar(
+                            SnackBar(content: Text(copy.forgotSoon)),
+                          );
                       },
                       child: Text(
                         copy.forgot,
@@ -480,7 +491,8 @@ class _PlatformLoginPageState extends State<PlatformLoginPage> {
                   TextButton(
                     key: const Key('auth.toRegister'),
                     onPressed: () =>
-                        Navigator.of(context).pushNamed(AuthFeature.registerRoute),
+                        Navigator.of(context)
+                            .pushNamed(AuthFeature.registerRoute),
                     child: Text(
                       copy.toRegister,
                       style: const TextStyle(
@@ -532,7 +544,7 @@ class _PlatformLoginPageState extends State<PlatformLoginPage> {
             alignment: Alignment.center,
             children: [
               KeyedSubtree(
-                key: ValueKey(_googleRender),
+                key: ValueKey(_googleButtonKey),
                 child: SizedBox(
                   width: width,
                   height: 40,
@@ -542,7 +554,8 @@ class _PlatformLoginPageState extends State<PlatformLoginPage> {
                   ),
                 ),
               ),
-              if (_googleBusy) Positioned.fill(child: _GoogleBusyCover(copy: copy)),
+              if (_googleBusy)
+                Positioned.fill(child: _GoogleBusyCover(copy: copy)),
             ],
           ),
         );
