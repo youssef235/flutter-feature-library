@@ -110,7 +110,10 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('app/android/**/*.gradle*', 'app/android/gradle/wrapper/gradle-wrapper.properties', 'app/pubspec.lock') }}
+          # Stable inputs only: "Customize app" rewrites the gradle files for
+          # every app, so hashing them made the exact key miss on every build
+          # and every build paid the warm-up step again.
+          key: gradle-${{ runner.os }}-${{ hashFiles('app/android/gradle/wrapper/gradle-wrapper.properties', 'app/pubspec.lock') }}
           restore-keys: |
             gradle-${{ runner.os }}-
       - name: Warm the Gradle plugin and dependency cache first
