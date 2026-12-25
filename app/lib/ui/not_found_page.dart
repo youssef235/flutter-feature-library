@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'platform_login_page.dart';
@@ -12,7 +13,9 @@ class NotFoundPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: AppMoney.language.isArabic
+          ? TextDirection.rtl
+          : TextDirection.ltr,
       child: Theme(
         data: ThemeData(
           useMaterial3: true,

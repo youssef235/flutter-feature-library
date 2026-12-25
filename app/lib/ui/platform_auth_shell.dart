@@ -568,10 +568,11 @@ class GoogleContinueButton extends StatelessWidget {
                 Text(
                   copy.googleContinueWith,
                   textAlign: TextAlign.center,
-                  // Google's own button lays this line out right-to-left, so
-                  // «Google» ends up at the left edge. Without this the Latin
-                  // word leads and the line reads backwards.
-                  textDirection: TextDirection.rtl,
+                  // In Arabic this line is laid out right-to-left so «Google»
+                  // ends at the left edge; in English it follows the page.
+                  textDirection: platformAuthEnglish.value
+                      ? TextDirection.ltr
+                      : TextDirection.rtl,
                   style: const TextStyle(
                     color: _ink,
                     fontSize: 14,
@@ -621,11 +622,11 @@ class GoogleSignInButton extends StatelessWidget {
       onPressed: busy
           ? null
           : onPressed ??
-          () {
-            ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(SnackBar(content: Text(copy.googleSoon)));
-          },
+                () {
+                  ScaffoldMessenger.of(context)
+                    ..hideCurrentSnackBar()
+                    ..showSnackBar(SnackBar(content: Text(copy.googleSoon)));
+                },
       style: OutlinedButton.styleFrom(
         minimumSize: const Size.fromHeight(48),
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -667,8 +668,7 @@ class GoogleSignInButton extends StatelessWidget {
                 fontWeight: FontWeight.w700,
               ),
             ),
-          if (!busy)
-            const PositionedDirectional(start: 0, child: GoogleMark()),
+          if (!busy) const PositionedDirectional(start: 0, child: GoogleMark()),
         ],
       ),
     );

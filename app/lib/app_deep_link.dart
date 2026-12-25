@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'apps_store.dart';
@@ -70,7 +71,9 @@ class AppLinkPage extends StatelessWidget {
           return details(context);
         }
         return Directionality(
-          textDirection: TextDirection.rtl,
+          textDirection: AppMoney.language.isArabic
+              ? TextDirection.rtl
+              : TextDirection.ltr,
           child: Scaffold(
             body: Center(
               child: store.loadError != null
