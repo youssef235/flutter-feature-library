@@ -18,6 +18,24 @@ const _product = StoreProduct(
 
 /// A store with one new product, so the home draws its heading, its sort chips
 /// and a card with a rating and an add button.
+/// A store whose banner carries a number, so the digits can be checked.
+final class _NumberedBanner extends _OneProduct {
+  @override
+  Future<StoreHome> home() async => StoreHome(
+    storeName: 'متجر يوسف',
+    banner: const StoreBanner(
+      imageUrl: '',
+      title: 'خصم ٣٠٪ على أول طلب',
+      subtitle: 'لفترة محدودة',
+    ),
+    categories: const [],
+    flashProducts: const [],
+    flashEndsAt: DateTime(2027),
+    newProducts: const [_product],
+    featuredProducts: const [],
+  );
+}
+
 final class _OneProduct implements StoreCatalogRepository {
   @override
   Future<StoreHome> home() async => StoreHome(
@@ -125,5 +143,40 @@ void main() {
     for (final arabic in ['وصل حديثًا', 'الأكثر طلباً', 'عرض الكل', 'الكل']) {
       expect(find.text(arabic), findsNothing, reason: arabic);
     }
+  });
+
+  testWidgets('a banner keeps its words and takes the app digits', (
+    tester,
+  ) async {
+    // The banner is the shop owner's own text; its number is a number, so an
+    // English screen reads «خصم 30٪ على أول طلب».
+    addTearDown(AppMoney.reset);
+    final bus = EventBus();
+    addTearDown(bus.dispose);
+    final cubit = StoreCatalogCubit(
+      repository: _NumberedBanner(),
+      eventBus: bus,
+      cartRoute: '/store-cart',
+    );
+    addTearDown(cubit.close);
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() => cubit.load());
+
+    AppMoney.apply(languageCode: 'en');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StoreHomeScreen(config: StoreCatalogConfig()),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.textContaining('30'), findsWidgets);
+    expect(find.textContaining('٣٠'), findsNothing);
   });
 }

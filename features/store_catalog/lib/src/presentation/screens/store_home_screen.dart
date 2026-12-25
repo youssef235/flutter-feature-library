@@ -364,9 +364,13 @@ final class _HeroData {
       return _HeroData(
         imageUrl: banner.imageUrl,
         iconKey: null,
-        kicker: banner.subtitle,
-        title: banner.title.isEmpty ? home.storeName : banner.title,
-        cta: banner.ctaLabel.isEmpty ? s.discoverCollection : banner.ctaLabel,
+        kicker: AppMoney.serverText(banner.subtitle),
+        title: AppMoney.serverText(
+          banner.title.isEmpty ? home.storeName : banner.title,
+        ),
+        cta: AppMoney.serverText(
+          banner.ctaLabel.isEmpty ? s.discoverCollection : banner.ctaLabel,
+        ),
         productId: null,
       );
     }
