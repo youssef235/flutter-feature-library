@@ -88,7 +88,7 @@ class _WeekStripState extends State<WeekStrip> {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    day.dayNum,
+                    AppMoney.normalizeDigits(day.dayNum),
                     style: MidnightType.bodyStrong.copyWith(
                       height: 1.15,
                       color: selected
