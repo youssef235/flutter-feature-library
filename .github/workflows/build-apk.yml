@@ -128,6 +128,15 @@ jobs:
         continue-on-error: true
         working-directory: app/android
         run: |
+          # The app's android directory carries no gradlew: the Flutter tool
+          # writes the wrapper on the first build. Without this guard the loop
+          # below failed five times with "cannot access './gradlew'", sleeping
+          # 15+30+45+60 s between attempts — 3.8 minutes of every build spent
+          # on a wrapper that was never there.
+          if [ ! -f ./gradlew ]; then
+            echo "no gradlew in app/android yet; the build writes the wrapper, so there is nothing to warm here"
+            exit 0
+          fi
           chmod +x ./gradlew || true
           for attempt in 1 2 3 4 5; do
             echo "warm-up attempt $attempt"
