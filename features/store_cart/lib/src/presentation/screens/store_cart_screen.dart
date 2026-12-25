@@ -162,7 +162,9 @@ class StoreCartScreen extends StatelessWidget {
                                           ),
                                         ),
                                       if (entry.colorLabel.isNotEmpty)
-                                        AppMoney.serverText(entry.colorLabel),
+                                        cartIsolate(
+                                          AppMoney.serverText(entry.colorLabel),
+                                        ),
                                       // The line price is the line total, so
                                       // the unit price is spelled out: a
                                       // reader adding the rows up is never
