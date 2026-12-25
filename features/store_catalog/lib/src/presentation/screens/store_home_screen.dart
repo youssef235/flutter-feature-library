@@ -1317,7 +1317,7 @@ class _ProductCard extends StatelessWidget {
                       child: SizedBox(
                         height: 36,
                         child: Text(
-                          product.name,
+                          AppMoney.serverText(product.name),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: MidnightType.cardName.copyWith(
