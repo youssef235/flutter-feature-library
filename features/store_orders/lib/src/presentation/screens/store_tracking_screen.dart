@@ -65,7 +65,9 @@ class StoreTrackingScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              s.trackingNumber(order.trackingNumber),
+                              s.trackingNumber(
+                                AppMoney.serverText(order.trackingNumber),
+                              ),
                               style: MidnightType.label.copyWith(
                                 color: Midnight.muted,
                               ),
@@ -75,7 +77,7 @@ class StoreTrackingScreen extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        order.etaLabel,
+                        AppMoney.serverText(order.etaLabel),
                         style: MidnightType.label.copyWith(
                           color: Midnight.action,
                         ),
@@ -167,7 +169,7 @@ class _StepTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    step.title,
+                    AppMoney.serverText(step.title),
                     style: MidnightType.body.copyWith(
                       color: pending ? Midnight.muted : Midnight.ink,
                       fontWeight: current ? FontWeight.w600 : FontWeight.w500,
@@ -176,14 +178,14 @@ class _StepTile extends StatelessWidget {
                   if (step.subtitle.isNotEmpty) ...[
                     const SizedBox(height: 3),
                     Text(
-                      step.subtitle,
+                      AppMoney.serverText(step.subtitle),
                       style: MidnightType.label.copyWith(color: Midnight.muted),
                     ),
                   ],
                   if (step.atLabel.isNotEmpty) ...[
                     const SizedBox(height: 3),
                     Text(
-                      step.atLabel,
+                      AppMoney.serverText(step.atLabel),
                       style: MidnightType.micro.copyWith(
                         color: Midnight.muted,
                         letterSpacing: 0,
@@ -232,7 +234,7 @@ class _LineTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  line.name,
+                  AppMoney.serverText(line.name),
                   style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
                 ),
                 const SizedBox(height: 3),
@@ -240,7 +242,8 @@ class _LineTile extends StatelessWidget {
                   // The price beside the line is the line total, so the unit
                   // price is spelled out when the quantity is above one.
                   [
-                    if (line.optionsLabel.isNotEmpty) line.optionsLabel,
+                    if (line.optionsLabel.isNotEmpty)
+                      AppMoney.serverText(line.optionsLabel),
                     t.pieces(arabicDigits('${line.quantity}')),
                     if (line.quantity > 1) t.each(formatPrice(line.unitPrice)),
                   ].join(' — '),
