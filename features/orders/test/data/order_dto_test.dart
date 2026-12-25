@@ -60,7 +60,7 @@ void main() {
       expect(order.orderNumber, '#١٠٤٣');
       expect(order.status, OrderStatus.preparing);
       expect(order.itemCount, 4);
-      expect(order.itemsSummary, 'برجر كلاسيك ×2، شاورما عربي، ميلك شيك لوتس');
+      expect(order.itemsSummary, 'برجر كلاسيك ×٢، شاورما عربي، ميلك شيك لوتس');
       expect(order.lines.first.customization, 'وسط + جبنة زيادة + بيكون');
       expect(order.lines.first.lineTotal, 250);
       expect(order.subtotal, 380);

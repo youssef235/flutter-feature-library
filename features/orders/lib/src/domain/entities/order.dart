@@ -1,3 +1,5 @@
+import 'package:app_core/app_core.dart';
+
 import '../../orders_strings.dart';
 
 /// One dish line on an order: "برجر كلاسيك ×٢ وسط + جبنة زيادة".
@@ -18,7 +20,8 @@ final class OrderLine {
 
   double get lineTotal => unitPrice * quantity;
 
-  String get label => quantity > 1 ? '$itemName ×$quantity' : itemName;
+  String get label =>
+      quantity > 1 ? '$itemName ×${AppMoney.digits('$quantity')}' : itemName;
 
   @override
   bool operator ==(Object other) =>
@@ -167,22 +170,11 @@ final class Order {
   /// Present only while the courier is on the way.
   final Courier? courier;
 
-  static const _arabicDigits = [
-    '٠',
-    '١',
-    '٢',
-    '٣',
-    '٤',
-    '٥',
-    '٦',
-    '٧',
-    '٨',
-    '٩',
-  ];
-
-  /// Display form from the designs: #١٠٤٣ (Arabic-Indic digits).
-  String get orderNumber =>
-      '#${'$id'.split('').map((c) => _arabicDigits[int.parse(c)]).join()}';
+  /// Display form from the designs: #١٠٤٣ in Arabic, #1043 in English.
+  ///
+  /// The digits were written out here, so an English app still printed an
+  /// Arabic number. They come from [AppMoney] now, like every other number.
+  String get orderNumber => '#${AppMoney.digits('$id')}';
 
   /// Delivery and service grouped like the design's totals card.
   double get deliveryAndService => deliveryFee + serviceFee;
