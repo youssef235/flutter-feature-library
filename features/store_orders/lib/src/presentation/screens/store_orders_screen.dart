@@ -251,7 +251,7 @@ class _OrderCard extends StatelessWidget {
                   ),
                 ),
                 _StatusBadge(
-                  label: AppMoney.serverText(order.statusLabel),
+                  label: PlatformStatus.of(order.statusLabel),
                   style: order.badgeStyle,
                 ),
               ],
