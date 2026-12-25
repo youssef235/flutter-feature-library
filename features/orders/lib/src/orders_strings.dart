@@ -286,7 +286,8 @@ final class OrdersStrings {
     paymentMethod: 'Payment method',
     cashOnDelivery: 'Pay cash when the order arrives',
     paymentCash: 'Cash on delivery',
-    notesHint: 'A note for the restaurant or the courier (optional)...',
+    // Measured on a 320-wide phone: the long form was cut to «…(opti…».
+    notesHint: 'A note for the restaurant (optional)...',
     confirmOrderTpl: 'Confirm the order — {p}',
     checkoutTitle: 'Checkout',
     change: 'Change',
