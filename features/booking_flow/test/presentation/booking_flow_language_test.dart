@@ -4,6 +4,21 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Money is ours to format, so an English screen must never print it in
+/// Arabic-Indic digits. The screen has to show a price at all, or the check
+/// proves nothing.
+void expectEnglishMoney(WidgetTester tester) {
+  final arabicDigit = RegExp(r'[\u0660-\u0669]');
+  final money = tester
+      .widgetList<Text>(find.byType(Text))
+      .map((t) => t.data ?? t.textSpan?.toPlainText() ?? '')
+      .where((t) => t.contains('ج.م'))
+      .toList();
+  expect(money, isNotEmpty, reason: 'no price on the screen to check');
+  final offenders = money.where(arabicDigit.hasMatch).toList();
+  expect(offenders, isEmpty, reason: 'Arabic digits in a price: $offenders');
+}
+
 void main() {
   late EventBus eventBus;
   late BookingFlowCubit cubit;
@@ -57,6 +72,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
 
     expect(find.text('Confirm the booking'), findsWidgets);
+    expectEnglishMoney(tester);
     expect(find.text('Booking details'), findsOneWidget);
     expect(find.text('Service'), findsOneWidget);
     for (final arabic in ['تأكيد الحجز', 'تفاصيل الحجز', 'الخدمة']) {
