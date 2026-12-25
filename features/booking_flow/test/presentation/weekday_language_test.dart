@@ -7,7 +7,6 @@ library;
 
 import 'package:app_core/app_core.dart';
 import 'package:feature_booking_flow/feature_booking_flow.dart';
-import 'package:feature_booking_flow/src/presentation/widgets/flow_format.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
