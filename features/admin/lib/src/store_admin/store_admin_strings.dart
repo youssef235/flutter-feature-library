@@ -94,6 +94,28 @@ final class StoreAdminStrings {
     required this.uploadImage,
     required this.clearImage,
     required this.imageUrlLabel,
+    required this.statusPreparing,
+    required this.statusOnTheWay,
+    required this.statusDelivered,
+    required this.statusCanceled,
+    required this.validateSectionName,
+    required this.validateProductName,
+    required this.validateSection,
+    required this.validatePrice,
+    required this.validateOldPrice,
+    required this.validateOldPriceBelow,
+    required this.validateUrl,
+    required this.imageEmpty,
+    required this.sectionNotFound,
+    required this.sectionNotEmpty,
+    required this.productNotFound,
+    required this.orderNotFound,
+    required this.invalidTransition,
+    required this.uploadUnavailable,
+    required this.uploadNoUrl,
+    required this.unauthorized,
+    required this.forbidden,
+    required this.itemNotFound,
   });
 
   final String cancel;
@@ -214,6 +236,34 @@ final class StoreAdminStrings {
   final String uploadImage;
   final String clearImage;
   final String imageUrlLabel;
+
+  /// An order's status, as the owner reads it.
+  final String statusPreparing;
+  final String statusOnTheWay;
+  final String statusDelivered;
+  final String statusCanceled;
+
+  /// What the forms say before a round trip, mirroring the backend's codes.
+  final String validateSectionName;
+  final String validateProductName;
+  final String validateSection;
+  final String validatePrice;
+  final String validateOldPrice;
+  final String validateOldPriceBelow;
+  final String validateUrl;
+
+  /// What the repositories answer when the server refuses.
+  final String imageEmpty;
+  final String sectionNotFound;
+  final String sectionNotEmpty;
+  final String productNotFound;
+  final String orderNotFound;
+  final String invalidTransition;
+  final String uploadUnavailable;
+  final String uploadNoUrl;
+  final String unauthorized;
+  final String forbidden;
+  final String itemNotFound;
 
   /// Whether these words are Arabic.
   final bool isArabic;
@@ -345,6 +395,28 @@ final class StoreAdminStrings {
     uploadImage: 'ارفع صورة من الجهاز',
     clearImage: 'شيل الصورة',
     imageUrlLabel: 'رابط الصورة (http/https)',
+    statusPreparing: 'قيد التجهيز',
+    statusOnTheWay: 'في الطريق',
+    statusDelivered: 'تم التسليم',
+    statusCanceled: 'ملغي',
+    validateSectionName: 'اكتب اسم القسم.',
+    validateProductName: 'اكتب اسم المنتج.',
+    validateSection: 'اختار القسم.',
+    validatePrice: 'السعر لازم يكون أكبر من صفر.',
+    validateOldPrice: 'السعر قبل الخصم لازم يكون أكبر من صفر.',
+    validateOldPriceBelow: 'السعر قبل الخصم لازم يكون أكبر من السعر.',
+    validateUrl: 'رابط الصورة لازم يبدأ بـ http أو https.',
+    imageEmpty: 'الصورة فاضية.',
+    sectionNotFound: 'القسم مش موجود.',
+    sectionNotEmpty: 'القسم فيه منتجات، احذفها أو انقلها الأول.',
+    productNotFound: 'المنتج مش موجود.',
+    orderNotFound: 'الطلب مش موجود.',
+    invalidTransition: 'مينفعش تغيّر حالة الطلب لكده.',
+    uploadUnavailable: 'رفع الصور مش متاح هنا.',
+    uploadNoUrl: 'السيرفر مرجّعش رابط الصورة.',
+    unauthorized: 'سجّل دخولك الأول.',
+    forbidden: 'مش مسموح لك تدير المتجر ده.',
+    itemNotFound: 'العنصر مش موجود.',
   );
 
   static const StoreAdminStrings en = StoreAdminStrings(
@@ -436,5 +508,29 @@ final class StoreAdminStrings {
     uploadImage: 'Upload an image from this device',
     clearImage: 'Remove the image',
     imageUrlLabel: 'The image link (http/https)',
+    statusPreparing: 'Being prepared',
+    statusOnTheWay: 'On the way',
+    statusDelivered: 'Delivered',
+    statusCanceled: 'Canceled',
+    validateSectionName: 'Write the section name.',
+    validateProductName: 'Write the product name.',
+    validateSection: 'Choose the section.',
+    validatePrice: 'The price has to be more than zero.',
+    validateOldPrice: 'The price before the discount has to be more than zero.',
+    validateOldPriceBelow:
+        'The price before the discount has to be more than the price.',
+    validateUrl: 'The image link has to start with http or https.',
+    imageEmpty: 'The image is empty.',
+    sectionNotFound: 'That section is not there.',
+    sectionNotEmpty:
+        'The section still has products. Delete or move them first.',
+    productNotFound: 'That product is not there.',
+    orderNotFound: 'That order is not there.',
+    invalidTransition: 'The order cannot move to that status.',
+    uploadUnavailable: 'Image upload is not available here.',
+    uploadNoUrl: 'The server did not send an image link.',
+    unauthorized: 'Sign in first.',
+    forbidden: 'You are not allowed to manage this store.',
+    itemNotFound: 'That item is not there.',
   );
 }

@@ -90,6 +90,28 @@ List<String> _all(StoreAdminStrings s) => [
   s.uploadImage,
   s.clearImage,
   s.imageUrlLabel,
+  s.statusPreparing,
+  s.statusOnTheWay,
+  s.statusDelivered,
+  s.statusCanceled,
+  s.validateSectionName,
+  s.validateProductName,
+  s.validateSection,
+  s.validatePrice,
+  s.validateOldPrice,
+  s.validateOldPriceBelow,
+  s.validateUrl,
+  s.imageEmpty,
+  s.sectionNotFound,
+  s.sectionNotEmpty,
+  s.productNotFound,
+  s.orderNotFound,
+  s.invalidTransition,
+  s.uploadUnavailable,
+  s.uploadNoUrl,
+  s.unauthorized,
+  s.forbidden,
+  s.itemNotFound,
 ];
 
 void main() {
@@ -192,5 +214,81 @@ void main() {
     ]) {
       expect(find.text(arabic), findsNothing, reason: arabic);
     }
+  });
+
+  test('the forms and the repositories answer in the app language', () async {
+    AppMoney.apply(languageCode: 'en');
+    addTearDown(AppMoney.reset);
+
+    expect(StoreOrderStatus.onTheWay.label, 'On the way');
+    expect(
+      validateProduct(
+        const StoreAdminProductInput(categoryId: '', name: '', price: 0),
+      ),
+      'Write the product name.',
+    );
+    expect(
+      validateProduct(
+        const StoreAdminProductInput(categoryId: 'c1', name: 'x', price: 0),
+      ),
+      'The price has to be more than zero.',
+    );
+    expect(
+      validateProduct(
+        const StoreAdminProductInput(
+          categoryId: 'c1',
+          name: 'x',
+          price: 100,
+          oldPrice: 50,
+        ),
+      ),
+      'The price before the discount has to be more than the price.',
+    );
+    expect(
+      validateCategory(
+        const StoreAdminCategoryInput(name: 'x', imageUrl: 'ftp://a'),
+      ),
+      'The image link has to start with http or https.',
+    );
+
+    final repo = FakeStoreAdminRepository();
+    await expectLater(
+      repo.deleteCategory('app1', 'nope'),
+      throwsA(
+        isA<StoreAdminException>().having(
+          (e) => e.message,
+          'message',
+          'That section is not there.',
+        ),
+      ),
+    );
+    await expectLater(
+      repo.deleteProduct('app1', 'nope'),
+      throwsA(
+        isA<StoreAdminException>().having(
+          (e) => e.message,
+          'message',
+          'That product is not there.',
+        ),
+      ),
+    );
+    await expectLater(
+      repo.setOrderStatus('app1', 'nope', StoreOrderStatus.delivered),
+      throwsA(
+        isA<StoreAdminException>().having(
+          (e) => e.message,
+          'message',
+          'That order is not there.',
+        ),
+      ),
+    );
+
+    // Arabic is still the app's default.
+    AppMoney.apply(languageCode: 'ar');
+    expect(StoreOrderStatus.onTheWay.label, 'في الطريق');
+    expect(
+      validateCategory(const StoreAdminCategoryInput(name: '')),
+      'اكتب اسم القسم.',
+    );
   });
 }

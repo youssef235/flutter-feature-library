@@ -3,6 +3,7 @@
 library;
 
 import '../domain/entities/admin_collection.dart' show AdminPickedImage;
+import 'store_admin_strings.dart';
 
 /// The first page number of the store-admin list endpoints (BE-6 evidence:
 /// 0-based). The one place to change if the backend ever changes it.
@@ -111,15 +112,22 @@ final class StoreAdminProductInput {
 }
 
 enum StoreOrderStatus {
-  preparing('PREPARING', 'قيد التجهيز'),
-  onTheWay('ON_THE_WAY', 'في الطريق'),
-  delivered('DELIVERED', 'تم التسليم'),
-  canceled('CANCELED', 'ملغي');
+  preparing('PREPARING'),
+  onTheWay('ON_THE_WAY'),
+  delivered('DELIVERED'),
+  canceled('CANCELED');
 
-  const StoreOrderStatus(this.wire, this.label);
+  const StoreOrderStatus(this.wire);
 
   final String wire;
-  final String label;
+
+  /// The status as the owner reads it, in the app's own language.
+  String get label => switch (this) {
+    preparing => StoreAdminStrings.forAppLanguage.statusPreparing,
+    onTheWay => StoreAdminStrings.forAppLanguage.statusOnTheWay,
+    delivered => StoreAdminStrings.forAppLanguage.statusDelivered,
+    canceled => StoreAdminStrings.forAppLanguage.statusCanceled,
+  };
 
   /// Allowed next statuses (backend: anything else is 409 INVALID_TRANSITION).
   List<StoreOrderStatus> get next => switch (this) {
@@ -216,19 +224,21 @@ abstract interface class StoreAdminRepository {
 /// Client-side checks that mirror the backend's INVALID_* codes, so the owner
 /// sees the problem before a round trip.
 String? validateCategory(StoreAdminCategoryInput i) {
-  if (i.name.trim().isEmpty) return 'اكتب اسم القسم.';
+  final s = StoreAdminStrings.forAppLanguage;
+  if (i.name.trim().isEmpty) return s.validateSectionName;
   return _checkUrl(i.imageUrl);
 }
 
 String? validateProduct(StoreAdminProductInput i) {
-  if (i.name.trim().isEmpty) return 'اكتب اسم المنتج.';
-  if (i.categoryId.isEmpty) return 'اختار القسم.';
-  if (!(i.price > 0)) return 'السعر لازم يكون أكبر من صفر.';
+  final s = StoreAdminStrings.forAppLanguage;
+  if (i.name.trim().isEmpty) return s.validateProductName;
+  if (i.categoryId.isEmpty) return s.validateSection;
+  if (!(i.price > 0)) return s.validatePrice;
   final old = i.oldPrice;
-  if (old != null && old <= 0) return 'السعر قبل الخصم لازم يكون أكبر من صفر.';
+  if (old != null && old <= 0) return s.validateOldPrice;
   // The old price is the crossed-out one: below the current price it is not a
   // discount, it is a mistake, so the form refuses it before the round trip.
-  if (old != null && old <= i.price) return 'السعر قبل الخصم لازم يكون أكبر من السعر.';
+  if (old != null && old <= i.price) return s.validateOldPriceBelow;
   return _checkUrl(i.imageUrl);
 }
 
@@ -239,5 +249,5 @@ String? _checkUrl(String? url) {
       u != null &&
       (u.scheme == 'http' || u.scheme == 'https') &&
       u.host.isNotEmpty;
-  return ok ? null : 'رابط الصورة لازم يبدأ بـ http أو https.';
+  return ok ? null : StoreAdminStrings.forAppLanguage.validateUrl;
 }
