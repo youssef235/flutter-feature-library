@@ -4,6 +4,23 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Money is ours to format, so an English screen must never print it in
+/// Arabic-Indic digits. The screen has to show a price at all, or the check
+/// proves nothing.
+final _money = RegExp(r'ج\.م|ر\.س|د\.إ|EGP|SAR|AED|\$');
+
+void expectEnglishMoney(WidgetTester tester) {
+  final arabicDigit = RegExp(r'[\u0660-\u0669]');
+  final money = tester
+      .widgetList<Text>(find.byType(Text))
+      .map((t) => t.data ?? t.textSpan?.toPlainText() ?? '')
+      .where(_money.hasMatch)
+      .toList();
+  expect(money, isNotEmpty, reason: 'no price on the screen to check');
+  final offenders = money.where(arabicDigit.hasMatch).toList();
+  expect(offenders, isEmpty, reason: 'Arabic digits in a price: $offenders');
+}
+
 void main() {
   late EventBus eventBus;
   late StoreOrdersCubit cubit;
@@ -28,6 +45,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.runAsync(() => cubit.loadFor('u1'));
 
+    AppMoney.apply(languageCode: 'en');
     await tester.pumpWidget(
       MaterialApp(
         home: BlocProvider.value(
@@ -43,6 +61,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
 
     expect(find.text('My orders'), findsOneWidget);
+    expectEnglishMoney(tester);
     expect(find.text('All'), findsOneWidget);
     expect(find.text('Awaiting payment'), findsOneWidget);
     for (final arabic in ['طلباتي', 'الكل', 'بانتظار الدفع']) {

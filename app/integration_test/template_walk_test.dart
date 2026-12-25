@@ -213,9 +213,20 @@ void main() {
     // Each hop is found by a key the app itself carries, so a failure names the
     // screen it stopped on instead of a pixel.
 
+    // A cold start can take longer than a fixed settle: the home asks the
+    // backend for its catalog and an emulator can be slow to answer, so wait
+    // for the widget itself instead of assuming it is there.
+    Future<void> waitFor(Finder target, String what) async {
+      for (var i = 0; i < 80; i++) {
+        if (target.evaluate().isNotEmpty) return;
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      fail('no $what after 40s on screen. ${await texts(tester)}');
+    }
+
     Future<void> tapFirst(String prefix, String what) async {
       final target = keyPrefix(prefix, what);
-      expect(target, findsWidgets, reason: 'no $what on screen. ${await texts(tester)}');
+      await waitFor(target, what);
       await tester.tap(target.first);
       await tester.pumpAndSettle(const Duration(seconds: 6));
     }

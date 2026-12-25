@@ -344,7 +344,7 @@ class _ReviewRow extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                review.text,
+                AppMoney.serverText(review.text),
                 style: MidnightType.body.copyWith(color: Midnight.label),
               ),
               if (reply != null) ...[

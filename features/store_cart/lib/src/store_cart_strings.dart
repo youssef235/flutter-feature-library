@@ -66,6 +66,10 @@ final class StoreCartStrings {
     required this.productsCountTpl,
     required this.piecesEachTpl,
     required this.pickupFromBranch,
+    required this.shipDelivery,
+    required this.shipDeliveryEta,
+    required this.shipPickup,
+    required this.shipPickupEta,
     required this.noCitiesYet,
     required this.cancel,
     required this.newAddressHint,
@@ -134,6 +138,12 @@ final class StoreCartStrings {
   final String productsCountTpl;
   final String piecesEachTpl;
   final String pickupFromBranch;
+
+  // The two ways an order reaches the customer, as the order screens say them.
+  final String shipDelivery;
+  final String shipDeliveryEta;
+  final String shipPickup;
+  final String shipPickupEta;
   final String noCitiesYet;
   final String cancel;
   final String newAddressHint;
@@ -223,6 +233,10 @@ final class StoreCartStrings {
     productsCountTpl: 'المنتجات ({n})',
     piecesEachTpl: '{q} قطع · {p} للقطعة',
     pickupFromBranch: 'استلام من الفرع',
+    shipDelivery: 'توصيل',
+    shipDeliveryEta: 'من ٢ لـ ٣ أيام',
+    shipPickup: 'استلام من الفرع',
+    shipPickupEta: 'نفس اليوم',
     noCitiesYet: 'مفيش مدن توصيل لسه. صاحب المتجر لازم يضيف مدينة الأول.',
     cancel: 'إلغاء',
     newAddressHint: 'عنوان جديد: الشارع، رقم المبنى، علامة مميزة',
@@ -290,6 +304,10 @@ final class StoreCartStrings {
     productsCountTpl: 'Products ({n})',
     piecesEachTpl: '{q} items · {p} each',
     pickupFromBranch: 'Pick up from the branch',
+    shipDelivery: 'Delivery',
+    shipDeliveryEta: '2-3 days',
+    shipPickup: 'Pick up from the branch',
+    shipPickupEta: 'Today',
     noCitiesYet: 'No delivery cities yet. The store owner has to add one first.',
     cancel: 'Cancel',
     newAddressHint: 'New address: street, building number, a landmark',

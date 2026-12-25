@@ -14,6 +14,7 @@ class AppCurrency {
   const AppCurrency({
     required this.code,
     required this.symbol,
+    required this.englishSymbol,
     required this.decimals,
     this.symbolBefore = false,
   });
@@ -24,18 +25,40 @@ class AppCurrency {
   /// What a price looks like on screen, in the app's own script.
   final String symbol;
 
+  /// The same currency in a Latin app: «EGP» where Arabic prints «ج.م».
+  final String englishSymbol;
+
+  /// The symbol this screen prints, in the app's own language.
+  String get shownSymbol => AppMoney.language.isArabic ? symbol : englishSymbol;
+
   /// 0 for currencies whose prices are whole numbers, 2 where cents exist.
   final int decimals;
 
   /// "$19.99" reads before the amount; "١٬٤٩٩ ج.م" reads after it.
   final bool symbolBefore;
 
-  static const egp = AppCurrency(code: 'EGP', symbol: 'ج.م', decimals: 0);
-  static const sar = AppCurrency(code: 'SAR', symbol: 'ر.س', decimals: 0);
-  static const aed = AppCurrency(code: 'AED', symbol: 'د.إ', decimals: 0);
+  static const egp = AppCurrency(
+    code: 'EGP',
+    symbol: 'ج.م',
+    englishSymbol: 'EGP',
+    decimals: 0,
+  );
+  static const sar = AppCurrency(
+    code: 'SAR',
+    symbol: 'ر.س',
+    englishSymbol: 'SAR',
+    decimals: 0,
+  );
+  static const aed = AppCurrency(
+    code: 'AED',
+    symbol: 'د.إ',
+    englishSymbol: 'AED',
+    decimals: 0,
+  );
   static const usd = AppCurrency(
     code: 'USD',
     symbol: r'$',
+    englishSymbol: r'$',
     decimals: 2,
     symbolBefore: true,
   );
@@ -137,6 +160,24 @@ abstract final class AppMoney {
     }).join();
   }
 
+  /// The one place server text goes before it is drawn.
+  ///
+  /// The owner's words stay exactly as the server sent them; only the digits
+  /// follow the app's language, because a number is a number and an English
+  /// screen reads «طلب 1043», not «طلب ١٠٤٣».
+  static String serverText(String value) => normalizeDigits(value);
+
+  /// Any digits -> the app's digits. The server writes sizes and codes in
+  /// Arabic-Indic digits, and an English app still has to read them as 40, 41.
+  static String normalizeDigits(String value) {
+    const arabic = '٠١٢٣٤٥٦٧٨٩';
+    final latin = value.split('').map((c) {
+      final i = arabic.indexOf(c);
+      return i < 0 ? c : '$i';
+    }).join();
+    return digits(latin);
+  }
+
   /// 1499 -> "١٬٤٩٩": the amount alone, for a styled symbol next to it.
   static String amount(num value) {
     final fixed = value.toStringAsFixed(currency.decimals);
@@ -149,9 +190,8 @@ abstract final class AppMoney {
   /// 1499 -> "١٬٤٩٩ ج.م" / "$19.99": the amount with its currency.
   static String price(num value) {
     final text = amount(value);
-    return currency.symbolBefore
-        ? '${currency.symbol}$text'
-        : '$text ${currency.symbol}';
+    final symbol = currency.shownSymbol;
+    return currency.symbolBefore ? '$symbol$text' : '$text $symbol';
   }
 
   /// 1240 -> "١٬٢٤٠" (rating counts, sold counts, quantities). A count is

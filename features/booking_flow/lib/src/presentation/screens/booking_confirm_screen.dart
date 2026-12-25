@@ -126,7 +126,7 @@ class BookingConfirmScreen extends StatelessWidget {
                       if (depositAllowed && state.paymentChoice == 'deposit')
                         _TotalLine(
                           label: s.depositPercent(
-                            _arabicNumber(state.settings.depositPercent),
+                            AppMoney.count(state.settings.depositPercent),
                           ),
                           value: flowArabicPrice(deposit),
                         ),
@@ -298,12 +298,6 @@ class _DetailLine extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Arabic-Indic digits for a small number, e.g. 25 → ٢٥.
-String _arabicNumber(int n) {
-  const d = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-  return n.toString().split('').map((c) => d[int.parse(c)]).join();
 }
 
 class _PaymentChoice extends StatelessWidget {

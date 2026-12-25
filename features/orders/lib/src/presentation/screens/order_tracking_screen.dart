@@ -194,7 +194,7 @@ class _Body extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    step.timeLabel,
+                    AppMoney.serverText(step.timeLabel),
                     style: MidnightType.body.copyWith(
                       fontFeatures: MidnightType.tabular,
                       fontSize: 12,

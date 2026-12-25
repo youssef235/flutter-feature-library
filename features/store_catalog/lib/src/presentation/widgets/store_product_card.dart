@@ -133,7 +133,7 @@ class StoreProductCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 3),
                   Text(
-                    AppMoney.currency.symbol,
+                    AppMoney.currency.shownSymbol,
                     style: MidnightType.micro.copyWith(
                       color: Midnight.muted,
                       letterSpacing: 0,

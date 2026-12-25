@@ -364,9 +364,13 @@ final class _HeroData {
       return _HeroData(
         imageUrl: banner.imageUrl,
         iconKey: null,
-        kicker: banner.subtitle,
-        title: banner.title.isEmpty ? home.storeName : banner.title,
-        cta: banner.ctaLabel.isEmpty ? s.discoverCollection : banner.ctaLabel,
+        kicker: AppMoney.serverText(banner.subtitle),
+        title: AppMoney.serverText(
+          banner.title.isEmpty ? home.storeName : banner.title,
+        ),
+        cta: AppMoney.serverText(
+          banner.ctaLabel.isEmpty ? s.discoverCollection : banner.ctaLabel,
+        ),
         productId: null,
       );
     }
@@ -1371,7 +1375,7 @@ class _ProductCard extends StatelessWidget {
                           ),
                           const SizedBox(width: 3),
                           Text(
-                            AppMoney.currency.symbol,
+                            AppMoney.currency.shownSymbol,
                             style: MidnightType.badge.copyWith(
                               fontWeight: FontWeight.w500,
                               color: Midnight.brandText,

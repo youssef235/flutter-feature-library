@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../apps_api.dart';
@@ -177,7 +178,9 @@ class _BuildSheetState extends State<_BuildSheet> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: AppMoney.language.isArabic
+          ? TextDirection.rtl
+          : TextDirection.ltr,
       child: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
@@ -233,7 +236,10 @@ class _BuildSheetState extends State<_BuildSheet> {
                   ),
                   child: Text(
                     _error!,
-                    style: TextStyle(fontSize: 13, color: scheme.onErrorContainer),
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: scheme.onErrorContainer,
+                    ),
                   ),
                 ),
               ],

@@ -4,6 +4,23 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Money is ours to format, so an English screen must never print it in
+/// Arabic-Indic digits. The screen has to show a price at all, or the check
+/// proves nothing.
+final _money = RegExp(r'ج\.م|ر\.س|د\.إ|EGP|SAR|AED|\$');
+
+void expectEnglishMoney(WidgetTester tester) {
+  final arabicDigit = RegExp(r'[\u0660-\u0669]');
+  final money = tester
+      .widgetList<Text>(find.byType(Text))
+      .map((t) => t.data ?? t.textSpan?.toPlainText() ?? '')
+      .where(_money.hasMatch)
+      .toList();
+  expect(money, isNotEmpty, reason: 'no price on the screen to check');
+  final offenders = money.where(arabicDigit.hasMatch).toList();
+  expect(offenders, isEmpty, reason: 'Arabic digits in a price: $offenders');
+}
+
 void main() {
   late EventBus eventBus;
   late StoreCatalogCubit cubit;
@@ -49,12 +66,14 @@ void main() {
     expect(find.text('الوصف'), findsOneWidget);
     expect(find.text('الشحن والاسترجاع'), findsOneWidget);
 
+    AppMoney.apply(languageCode: 'en');
     await pumpProduct(tester, strings: StoreCatalogStrings.en);
     expect(find.text('Description'), findsOneWidget);
     expect(find.text('Shipping and returns'), findsOneWidget);
     expect(find.text('Specifications'), findsOneWidget);
     expect(find.text('Product details'), findsOneWidget);
     expect(find.text('Colour'), findsOneWidget);
+    expectEnglishMoney(tester);
 
     for (final arabic in [
       'الوصف',
@@ -65,5 +84,19 @@ void main() {
     ]) {
       expect(find.text(arabic), findsNothing, reason: arabic);
     }
+  });
+
+  testWidgets('the description keeps its words and takes the app digits', (
+    tester,
+  ) async {
+    // The description is the shop's own text. Its words stay Arabic in an
+    // English app; its numbers are numbers, so 36 reads 36, not ٣٦.
+    addTearDown(AppMoney.reset);
+    AppMoney.apply(languageCode: 'en');
+    await pumpProduct(tester, strings: StoreCatalogStrings.en);
+
+    expect(find.textContaining('260'), findsWidgets);
+    expect(find.textContaining('٢٦٠'), findsNothing);
+    expect(find.textContaining('14'), findsWidgets);
   });
 }

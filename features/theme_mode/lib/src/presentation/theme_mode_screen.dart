@@ -36,7 +36,9 @@ class ThemeModeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = strings ?? ThemeModeStrings.forAppLanguage;
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: AppMoney.language.isArabic
+          ? TextDirection.rtl
+          : TextDirection.ltr,
       child: Scaffold(
         appBar: AppBar(
           title: Text(s.title),

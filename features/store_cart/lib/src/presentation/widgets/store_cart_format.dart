@@ -19,8 +19,11 @@ String cartFormatPrice(num price) => AppMoney.price(price);
 String cartSpokenName(StoreCartEntry entry) {
   final variant = [
     if (entry.sizeLabel.isNotEmpty)
-      StoreCartStrings.forAppLanguage.size(entry.sizeLabel),
-    if (entry.colorLabel.isNotEmpty) entry.colorLabel,
+      StoreCartStrings.forAppLanguage.size(
+        AppMoney.normalizeDigits(entry.sizeLabel),
+      ),
+    if (entry.colorLabel.isNotEmpty) AppMoney.serverText(entry.colorLabel),
   ].join(' ');
-  return variant.isEmpty ? entry.name : '${entry.name} $variant';
+  final name = AppMoney.serverText(entry.name);
+  return variant.isEmpty ? name : '$name $variant';
 }

@@ -129,7 +129,7 @@ class OrderDetailScreen extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                order.placedLabel,
+                AppMoney.serverText(order.placedLabel),
                 style: MidnightType.body.copyWith(color: Midnight.muted),
               ),
               const SizedBox(height: 18),

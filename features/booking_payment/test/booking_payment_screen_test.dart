@@ -48,6 +48,37 @@ void main() {
     expect(find.text('ادفع العربون أونلاين'), findsOneWidget);
   });
 
+  testWidgets('an English app prints the figures in Latin digits', (
+    tester,
+  ) async {
+    // The screen wrote its own Arabic-Indic digits and its own currency, so an
+    // English app still read «٣٠ ج.م». The figures and the currency's name
+    // both come from AppMoney now.
+    addTearDown(AppMoney.reset);
+    AppMoney.apply(languageCode: 'en');
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final bus = EventBus();
+    addTearDown(bus.dispose);
+    final feature = BookingPaymentFeature()
+      ..init(FeatureContext(eventBus: bus, storage: InMemoryKeyValueStore()));
+    feature.loadFor('preview-customer', bookingNumber: '1043', payNowEgp: 30);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: feature.cubit,
+          child: const BookingPaymentScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('30 EGP'), findsOneWidget);
+    expect(find.text('٣٠ ج.م'), findsNothing);
+  });
+
   testWidgets('the screen carries a way back', (tester) async {
     final bus = EventBus();
     addTearDown(bus.dispose);

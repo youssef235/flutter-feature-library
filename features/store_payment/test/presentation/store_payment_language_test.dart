@@ -30,6 +30,7 @@ void main() {
       () => cubit.loadFor('u1', total: 250, orderNumber: 'SO-1'),
     );
 
+    AppMoney.apply(languageCode: 'en');
     await tester.pumpWidget(
       MaterialApp(
         home: BlocProvider.value(

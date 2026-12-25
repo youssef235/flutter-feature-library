@@ -20,6 +20,7 @@ void main() {
     );
     await tester.runAsync(() => cubit.loadFor('u-1'));
 
+    AppMoney.apply(languageCode: 'en');
     await tester.pumpWidget(
       MaterialApp(
         home: BlocProvider.value(
@@ -75,6 +76,7 @@ void main() {
     );
     await tester.runAsync(() => cubit.loadFor('u-1'));
 
+    AppMoney.apply(languageCode: 'en');
     await tester.pumpWidget(
       MaterialApp(
         home: BlocProvider.value(
@@ -114,5 +116,45 @@ void main() {
     for (final arabic in ['حذف العنوان', 'إلغاء']) {
       expect(find.text(arabic), findsNothing, reason: arabic);
     }
+  });
+
+  testWidgets('the address dialogs are laid out in the app language', (
+    tester,
+  ) async {
+    // The dialogs wrapped themselves in a right-to-left Directionality, so an
+    // English app opened an English dialog laid out for Arabic.
+    addTearDown(AppMoney.reset);
+    tester.view.physicalSize = const Size(390, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final cubit = AddressesCubit(
+      repository: FakeAddressesRepository(),
+      eventBus: EventBus(),
+    );
+    await tester.runAsync(() => cubit.loadFor('u-1'));
+
+    AppMoney.apply(languageCode: 'en');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const AddressesScreen(
+            config: AddressesConfig(),
+            strings: AddressesStrings.en,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    await tester.tap(find.text('Add a new address'));
+    await tester.pumpAndSettle();
+
+    expect(
+      Directionality.of(tester.element(find.byType(AlertDialog))),
+      TextDirection.ltr,
+    );
   });
 }

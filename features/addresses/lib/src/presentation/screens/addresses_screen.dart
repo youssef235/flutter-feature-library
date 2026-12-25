@@ -400,7 +400,9 @@ class _AddressFormDialogState extends State<_AddressFormDialog> {
     final s = widget.s ?? AddressesStrings.forAppLanguage;
     final editing = widget.address != null;
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: AppMoney.language.isArabic
+          ? TextDirection.rtl
+          : TextDirection.ltr,
       child: AlertDialog(
         title: Text(editing ? s.editTitle : s.addNew),
         content: Column(
@@ -483,7 +485,9 @@ class _DeleteAddressDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = this.s ?? AddressesStrings.forAppLanguage;
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: AppMoney.language.isArabic
+          ? TextDirection.rtl
+          : TextDirection.ltr,
       child: AlertDialog(
         title: Text(s.deleteTitle),
         content: Text(s.deleteBody(address.label)),
