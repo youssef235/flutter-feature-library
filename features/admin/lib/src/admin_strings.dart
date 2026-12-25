@@ -41,6 +41,30 @@ final class AdminStrings {
     required this.specialties,
     required this.specialists,
     required this.venues,
+    required this.add,
+    required this.edit,
+    required this.saving,
+    required this.save,
+    required this.imageUrlHint,
+    required this.uploading,
+    required this.uploadImage,
+    required this.choicesLoadFailed,
+    required this.retry,
+    required this.deleteItemTitle,
+    required this.deleteItemBodyTemplate,
+    required this.cancel,
+    required this.delete,
+    required this.itemsLoadFailed,
+    required this.noItems,
+    required this.manageContent,
+    required this.manageContentHint,
+    required this.requiredFields,
+    required this.signInFirst,
+    required this.notAllowed,
+    required this.itemNotFound,
+    required this.imageTooBigOneMb,
+    required this.uploadUnavailable,
+    required this.uploadNoUrl,
   });
 
   final String name;
@@ -76,12 +100,51 @@ final class AdminStrings {
   final String specialists;
   final String venues;
 
+  /// The add / edit form.
+  final String add;
+  final String edit;
+  final String saving;
+  final String save;
+  final String imageUrlHint;
+  final String uploading;
+  final String uploadImage;
+  final String choicesLoadFailed;
+
+  /// The way forward after a list or a choice list failed.
+  final String retry;
+
+  final String deleteItemTitle;
+
+  /// "هيتحذف "أحذية" من التطبيق." — `{name}` is the row's own name.
+  final String deleteItemBodyTemplate;
+  final String cancel;
+  final String delete;
+  final String itemsLoadFailed;
+  final String noItems;
+
+  /// The collections screen: what this editor manages, and what it changes.
+  final String manageContent;
+  final String manageContentHint;
+  final String requiredFields;
+
+  /// What the admin API answers when the server refuses.
+  final String signInFirst;
+  final String notAllowed;
+  final String itemNotFound;
+  final String imageTooBigOneMb;
+  final String uploadUnavailable;
+  final String uploadNoUrl;
+
   /// Whether these words are Arabic.
   final bool isArabic;
 
   /// The strings for the app's own language.
   static AdminStrings get forAppLanguage =>
       AppMoney.language.isArabic ? ar : en;
+
+  /// "هيتحذف "أحذية" من التطبيق." with the row's own name filled in.
+  String deleteItemBody(String name) =>
+      deleteItemBodyTemplate.replaceAll('{name}', name);
 
   static const AdminStrings ar = AdminStrings(
     name: 'الاسم',
@@ -116,6 +179,30 @@ final class AdminStrings {
     specialties: 'تخصصات الحجوزات',
     specialists: 'الأخصائيين',
     venues: 'الأماكن',
+    add: 'إضافة',
+    edit: 'تعديل',
+    saving: 'جاري الحفظ...',
+    save: 'حفظ',
+    imageUrlHint: 'رابط الصورة',
+    uploading: 'جاري الرفع...',
+    uploadImage: 'رفع صورة',
+    choicesLoadFailed: 'تعذّر تحميل الاختيارات.',
+    retry: 'إعادة المحاولة',
+    deleteItemTitle: 'حذف العنصر؟',
+    deleteItemBodyTemplate: 'هيتحذف "{name}" من التطبيق.',
+    cancel: 'إلغاء',
+    delete: 'حذف',
+    itemsLoadFailed: 'تعذّر تحميل العناصر.',
+    noItems: 'لسه مفيش عناصر. اضغط + للإضافة.',
+    manageContent: 'إدارة المحتوى',
+    manageContentHint: 'كل أيقونة وصورة واسم بيظهر في التطبيق بيتعدّل من هنا.',
+    requiredFields: 'كمّل الحقول المطلوبة.',
+    signInFirst: 'سجّل دخولك الأول.',
+    notAllowed: 'مش مسموح لك تعدّل التطبيق ده.',
+    itemNotFound: 'العنصر مش موجود.',
+    imageTooBigOneMb: 'الصورة أكبر من 1 ميجا.',
+    uploadUnavailable: 'رفع الصور مش متاح هنا.',
+    uploadNoUrl: 'السيرفر مرجّعش رابط الصورة.',
   );
 
   static const AdminStrings en = AdminStrings(
@@ -152,5 +239,30 @@ final class AdminStrings {
     specialties: 'Booking specialties',
     specialists: 'Specialists',
     venues: 'Places',
+    add: 'Add',
+    edit: 'Edit',
+    saving: 'Saving...',
+    save: 'Save',
+    imageUrlHint: 'The image link',
+    uploading: 'Uploading...',
+    uploadImage: 'Upload an image',
+    choicesLoadFailed: 'Could not load the choices.',
+    retry: 'Try again',
+    deleteItemTitle: 'Delete the item?',
+    deleteItemBodyTemplate: '"{name}" will be removed from the app.',
+    cancel: 'Cancel',
+    delete: 'Delete',
+    itemsLoadFailed: 'Could not load the items.',
+    noItems: 'No items yet. Press + to add one.',
+    manageContent: 'Manage the content',
+    manageContentHint:
+        'Every icon, image and name the app shows is edited here.',
+    requiredFields: 'Fill in the required fields.',
+    signInFirst: 'Sign in first.',
+    notAllowed: 'You are not allowed to edit this app.',
+    itemNotFound: 'That item is not there.',
+    imageTooBigOneMb: 'The image is over 1 MB.',
+    uploadUnavailable: 'Image upload is not available here.',
+    uploadNoUrl: 'The server did not send an image link.',
   );
 }

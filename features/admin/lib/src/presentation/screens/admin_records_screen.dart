@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../admin_config.dart';
+import '../../admin_strings.dart';
 import '../../domain/entities/admin_collection.dart';
 import '../../domain/repositories/admin_repository.dart';
 import '../cubit/admin_cubit.dart';
@@ -72,24 +73,25 @@ class _View extends StatelessWidget {
   }
 
   Future<void> _confirmDelete(BuildContext context, AdminRecord r) async {
+    final s = AdminStrings.forAppLanguage;
     final cubit = context.read<AdminCubit>();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('حذف العنصر؟'),
+        title: Text(s.deleteItemTitle),
         content: Text(
-          'هيتحذف "${r.text(cubit.collection.titleKey) ?? ''}" من التطبيق.',
+          s.deleteItemBody(r.text(cubit.collection.titleKey) ?? ''),
         ),
         actions: [
           TextButton(
             key: const Key('admin.delete.cancel'),
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('إلغاء'),
+            child: Text(s.cancel),
           ),
           TextButton(
             key: const Key('admin.delete.confirm'),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('حذف'),
+            child: Text(s.delete),
           ),
         ],
       ),
@@ -99,6 +101,7 @@ class _View extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AdminStrings.forAppLanguage;
     final collection = context.read<AdminCubit>().collection;
     return MidnightScaffold(
       tint: MidnightTint.app,
@@ -123,14 +126,14 @@ class _View extends StatelessWidget {
                       return const Center(child: CircularProgressIndicator());
                     case AdminStatus.failure:
                       return ErrorRetry(
-                        message: state.errorMessage ?? 'تعذّر تحميل العناصر.',
+                        message: state.errorMessage ?? s.itemsLoadFailed,
                         onRetry: () => context.read<AdminCubit>().retry(),
                       );
                     case AdminStatus.ready:
                       if (state.records.isEmpty) {
                         return Center(
                           child: Text(
-                            'لسه مفيش عناصر. اضغط + للإضافة.',
+                            s.noItems,
                             key: const Key('admin.empty'),
                             style: TextStyle(color: Midnight.muted),
                           ),

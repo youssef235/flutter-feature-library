@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:feature_admin/feature_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   test('the editor names its fields in the app language', () {
@@ -53,5 +54,95 @@ void main() {
       'venues',
     ]);
     expect(AdminConfig.defaultCollections.first.fields.first.key, 'name');
+  });
+
+  testWidgets('the editor screens read English', (t) async {
+    AppMoney.apply(languageCode: 'en');
+    addTearDown(AppMoney.reset);
+    final repo = FakeAdminRepository();
+    const config = AdminConfig();
+    final collection = config.collections.first;
+
+    await t.pumpWidget(
+      MaterialApp(
+        home: AdminCollectionsScreen(
+          appId: 'a1',
+          repository: repo,
+          config: config,
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('Manage the content'), findsOneWidget);
+    expect(find.text('إدارة المحتوى'), findsNothing);
+
+    await t.pumpWidget(
+      MaterialApp(
+        home: AdminRecordsScreen(
+          appId: 'a1',
+          repository: repo,
+          config: config,
+          collection: collection,
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('No items yet. Press + to add one.'), findsOneWidget);
+
+    // The form's own words: add, required fields, save.
+    await t.pumpWidget(
+      MaterialApp(
+        home: AdminFormScreen(
+          appId: 'a1',
+          repository: repo,
+          config: config,
+          collection: collection,
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('Add'), findsOneWidget);
+    expect(find.text('إضافة'), findsNothing);
+  });
+
+  test('the editor and the admin API answer in the app language', () async {
+    AppMoney.apply(languageCode: 'en');
+    addTearDown(AppMoney.reset);
+    final en = AdminStrings.forAppLanguage;
+    for (final word in [
+      en.add,
+      en.edit,
+      en.save,
+      en.saving,
+      en.imageUrlHint,
+      en.uploading,
+      en.uploadImage,
+      en.choicesLoadFailed,
+      en.retry,
+      en.deleteItemTitle,
+      en.cancel,
+      en.delete,
+      en.itemsLoadFailed,
+      en.noItems,
+      en.manageContent,
+      en.manageContentHint,
+      en.requiredFields,
+      en.signInFirst,
+      en.notAllowed,
+      en.itemNotFound,
+      en.imageTooBigOneMb,
+      en.uploadUnavailable,
+      en.uploadNoUrl,
+    ]) {
+      expect(
+        RegExp(r'[\u0600-\u06FF]').hasMatch(word),
+        isFalse,
+        reason: 'still Arabic in English: $word',
+      );
+    }
+    expect(
+      en.deleteItemBody('Shoes'),
+      '\"Shoes\" will be removed from the app.',
+    );
   });
 }

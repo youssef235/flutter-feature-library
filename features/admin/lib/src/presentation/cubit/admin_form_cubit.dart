@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../admin_strings.dart';
 import '../../domain/entities/admin_collection.dart';
 import '../../domain/repositories/admin_repository.dart';
 
@@ -93,7 +94,7 @@ final class AdminFormCubit extends Cubit<AdminFormState> {
       emit(
         state.copyWith(
           missing: missing,
-          errorMessage: () => 'كمّل الحقول المطلوبة.',
+          errorMessage: () => AdminStrings.forAppLanguage.requiredFields,
         ),
       );
       return;

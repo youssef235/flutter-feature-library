@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../admin_config.dart';
+import '../../admin_strings.dart';
 import '../../domain/entities/admin_collection.dart';
 import '../../domain/repositories/admin_repository.dart';
 import 'admin_records_screen.dart';
@@ -24,18 +25,19 @@ class AdminCollectionsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AdminStrings.forAppLanguage;
     return MidnightScaffold(
       tint: MidnightTint.app,
       child: SafeArea(
         child: Column(
           children: [
-            const MidnightAppBar(title: 'إدارة المحتوى'),
+            MidnightAppBar(title: s.manageContent),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                 children: [
                   Text(
-                    'كل أيقونة وصورة واسم بيظهر في التطبيق بيتعدّل من هنا.',
+                    s.manageContentHint,
                     style: TextStyle(color: Midnight.muted, fontSize: 13),
                   ),
                   if (config.contentNotice != null) ...[
