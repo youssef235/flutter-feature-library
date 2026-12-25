@@ -68,7 +68,9 @@ class _SendNotificationDialogState extends State<SendNotificationDialog> {
   Widget build(BuildContext context) {
     final t = NotificationsStrings.forAppLanguage;
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: AppMoney.language.isArabic
+          ? TextDirection.rtl
+          : TextDirection.ltr,
       child: AlertDialog(
         title: Text(t.sendTitle),
         content: Column(

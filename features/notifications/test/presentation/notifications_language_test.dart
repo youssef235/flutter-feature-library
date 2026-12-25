@@ -46,4 +46,32 @@ void main() {
       expect(find.text(arabic), findsNothing, reason: arabic);
     }
   });
+
+  testWidgets('the notifications screen is laid out in the app language', (
+    tester,
+  ) async {
+    // The screen wrapped itself in a right-to-left Directionality, so an
+    // English app read its notifications in an Arabic layout.
+    addTearDown(AppMoney.reset);
+    tester.view.physicalSize = const Size(390, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() => cubit.load('u1'));
+
+    AppMoney.apply(languageCode: 'en');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const NotificationsScreen(strings: NotificationsStrings.en),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(
+      Directionality.of(tester.element(find.byType(NotificationsScreen))),
+      TextDirection.ltr,
+    );
+  });
 }
