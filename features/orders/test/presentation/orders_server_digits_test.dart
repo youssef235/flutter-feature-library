@@ -72,4 +72,17 @@ void main() {
 
     expectNoArabicDigits(tester);
   });
+
+  test("a line's name takes the app's digits, its quantity the app's count", () {
+    // Every surface that names a dish goes through this label: the detail,
+    // the card's summary line and the checkout.
+    addTearDown(AppMoney.reset);
+    const line = OrderLine(itemName: 'بيتزا ٣٠ سم', quantity: 2);
+
+    AppMoney.reset();
+    expect(line.label, 'بيتزا ٣٠ سم ×٢');
+
+    AppMoney.apply(languageCode: 'en');
+    expect(line.label, 'بيتزا 30 سم ×2');
+  });
 }
