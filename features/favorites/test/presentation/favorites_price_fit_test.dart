@@ -16,6 +16,20 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// The app's font files, found from wherever the test is run: the app's own
+/// test run starts in `app/`, a feature's run starts in `features/<name>/`.
+String _font(String name) {
+  var dir = Directory.current;
+  for (var i = 0; i < 5; i++) {
+    for (final prefix in ['assets/fonts', 'app/assets/fonts']) {
+      final file = File('${dir.path}/$prefix/$name');
+      if (file.existsSync()) return file.path;
+    }
+    dir = dir.parent;
+  }
+  throw StateError('no font $name near ${Directory.current.path}');
+}
+
 Future<void> _fonts() async {
   Future<void> load(String family, List<String> paths) async {
     final loader = FontLoader(family);
@@ -27,13 +41,13 @@ Future<void> _fonts() async {
   }
 
   await load('Alexandria', [
-    'assets/fonts/Alexandria-SemiBold.ttf',
-    'assets/fonts/Alexandria-Bold.ttf',
+    _font('Alexandria-SemiBold.ttf'),
+    _font('Alexandria-Bold.ttf'),
   ]);
   await load('IBMPlexSansArabic', [
-    'assets/fonts/IBMPlexSansArabic-Regular.ttf',
-    'assets/fonts/IBMPlexSansArabic-Medium.ttf',
-    'assets/fonts/IBMPlexSansArabic-SemiBold.ttf',
+    _font('IBMPlexSansArabic-Regular.ttf'),
+    _font('IBMPlexSansArabic-Medium.ttf'),
+    _font('IBMPlexSansArabic-SemiBold.ttf'),
   ]);
   final sdk =
       Platform.environment['FLUTTER_ROOT'] ??
