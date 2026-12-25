@@ -204,7 +204,7 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  m.text,
+                                  AppMoney.serverText(m.text),
                                   style: TextStyle(
                                     fontSize: 12,
                                     height: 1.7,
@@ -218,7 +218,7 @@ class _BookingChatScreenState extends State<BookingChatScreen> {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  m.timeLabel,
+                                  AppMoney.serverText(m.timeLabel),
                                   style: TextStyle(
                                     // Arabic-Indic digits need the extra size:
                                     // the zero is a dot and vanishes at 9px.

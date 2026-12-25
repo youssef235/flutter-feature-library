@@ -320,7 +320,9 @@ class _MessageBubble extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            message.body,
+            // The server's words stay as written; only the digits follow the
+            // app's language, so an English app reads «خلال 8 دقايق».
+            AppMoney.serverText(message.body),
             style: TextStyle(
               fontSize: 12.5,
               height: 1.6,
