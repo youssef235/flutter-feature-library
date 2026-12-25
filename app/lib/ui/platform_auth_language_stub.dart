@@ -5,3 +5,5 @@ bool readEnglish(String key) => false;
 void writeEnglish(String key, bool english) {}
 
 void reloadPage() {}
+
+void setPageLanguage(bool english) {}

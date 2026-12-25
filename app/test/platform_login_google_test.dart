@@ -424,6 +424,7 @@ void main() {
 
     expect(platformAuthEnglish.value, isTrue);
     expect(port.stored, isTrue);
+    expect(port.applied, isTrue);
     expect(port.reloads, 1);
   });
 }
@@ -454,6 +455,11 @@ final class _FakeLanguagePort implements PlatformAuthLanguagePort {
 
   @override
   void reload() => reloads++;
+
+  bool? applied;
+
+  @override
+  void apply(bool english) => applied = english;
 }
 
 /// The key Google's button is drawn under, which is what makes it redraw.

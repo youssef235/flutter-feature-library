@@ -13,6 +13,10 @@ abstract interface class PlatformAuthLanguagePort {
   bool read();
   void write(bool english);
   void reload();
+
+  /// Tells the page which language it is in, for Google's own button, which
+  /// reads the document's `lang` and ignores the locale we pass.
+  void apply(bool english);
 }
 
 /// The store the pages use. A test swaps it to watch the write and the reload
@@ -30,4 +34,7 @@ final class _WebPort implements PlatformAuthLanguagePort {
 
   @override
   void reload() => impl.reloadPage();
+
+  @override
+  void apply(bool english) => impl.setPageLanguage(english);
 }

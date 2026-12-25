@@ -188,6 +188,9 @@ class PlatformAuthShell extends StatelessWidget {
     return ValueListenableBuilder<bool>(
       valueListenable: platformAuthEnglish,
       builder: (context, english, _) {
+        // Google's button follows the document's language, so the page says
+        // which one it is in before that button is drawn.
+        platformAuthLanguage.apply(english);
         final copy = AuthCopy(!english);
         return Directionality(
           textDirection: english ? TextDirection.ltr : TextDirection.rtl,
@@ -305,6 +308,7 @@ class _LanguagePill extends StatelessWidget {
           if (platformAuthEnglish.value == pickEnglish) return;
           platformAuthEnglish.value = pickEnglish;
           platformAuthLanguage.write(pickEnglish);
+          platformAuthLanguage.apply(pickEnglish);
           // Google's button keeps the drawing it made, so the page is drawn
           // again in the language just picked.
           platformAuthLanguage.reload();
