@@ -65,9 +65,7 @@ class StoreTrackingScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              s.trackingNumber(
-                                AppMoney.serverText(order.trackingNumber),
-                              ),
+                              s.trackingNumber(AppMoney.code(order.trackingNumber)),
                               style: MidnightType.label.copyWith(
                                 color: Midnight.muted,
                               ),
