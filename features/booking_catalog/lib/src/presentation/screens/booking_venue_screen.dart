@@ -259,7 +259,9 @@ class _Header extends StatelessWidget {
                 const Spacer(),
                 if (venue.nextSlotLabel.isNotEmpty)
                   Text(
-                    venue.nextSlotLabel,
+                    // The server's words; only the digits follow the
+                    // app's language.
+                    AppMoney.serverText(venue.nextSlotLabel),
                     style: TextStyle(color: Midnight.muted, fontSize: 11.5),
                   ),
               ],
