@@ -154,7 +154,7 @@ class BookingServiceScreen extends StatelessWidget {
                         radius: 17,
                         padding: const EdgeInsets.all(15),
                         child: Text(
-                          service.description!,
+                          AppMoney.serverText(service.description!),
                           style: TextStyle(
                             color: Midnight.label,
                             fontSize: 13,

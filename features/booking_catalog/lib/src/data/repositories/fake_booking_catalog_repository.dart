@@ -84,7 +84,7 @@ final class FakeBookingCatalogRepository implements BookingCatalogRepository {
     durationMin: 45,
     distanceKm: 1.2,
     description:
-        'الحلاقة عندنا مش مجرد قصة شعر — استشارة سريعة للوك '
+        'الحلاقة عندنا مش مجرد قصة شعر — استشارة ١٠ دقايق للوك '
         'اللي يناسبك، أدوات معقمة لكل عميل، ومنتجات أصلية. ممكن تختار '
         'الحلاق اللي تحبه من الخطوة الجاية.',
     priceFrom: 120,
