@@ -8,7 +8,15 @@ library;
 
 import 'package:app_core/app_core.dart';
 import 'package:banna_app/preview_wiring.dart';
+import 'package:feature_booking_chat/feature_booking_chat.dart';
 import 'package:feature_booking_flow/feature_booking_flow.dart';
+import 'package:feature_booking_rating/feature_booking_rating.dart';
+import 'package:feature_booking_reminders/feature_booking_reminders.dart';
+import 'package:feature_booking_search/feature_booking_search.dart';
+import 'package:feature_prescription/feature_prescription.dart';
+import 'package:feature_store_coupons/feature_store_coupons.dart';
+import 'package:feature_store_favorites/feature_store_favorites.dart';
+import 'package:feature_store_payment/feature_store_payment.dart';
 import 'package:feature_loyalty/feature_loyalty.dart';
 import 'package:feature_my_bookings/feature_my_bookings.dart';
 import 'package:feature_orders/feature_orders.dart';
@@ -280,6 +288,170 @@ void main() {
         BlocProvider.value(
           value: cubit,
           child: const LoyaltyScreen(config: LoyaltyConfig()),
+        ),
+        width: width,
+        lang: lang,
+      );
+      expect(tester.takeException(), isNull);
+    });
+    testWidgets('the coupons wallet has no overflow in $lang at $width', (
+      tester,
+    ) async {
+      final cubit = StoreCouponsCubit(
+        repository: FakeStoreCouponsRepository(),
+        eventBus: EventBus(),
+      );
+      await tester.runAsync(() => cubit.loadFor('u1'));
+      await _render(
+        tester,
+        BlocProvider.value(
+          value: cubit,
+          child: const StoreCouponsScreen(userId: 'u1'),
+        ),
+        width: width,
+        lang: lang,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('favourites has no overflow in $lang at $width', (
+      tester,
+    ) async {
+      final cubit = StoreFavoritesCubit(
+        repository: FakeStoreFavoritesRepository(),
+        eventBus: EventBus(),
+      );
+      await tester.runAsync(() => cubit.loadFor('u1'));
+      await _render(
+        tester,
+        BlocProvider.value(
+          value: cubit,
+          child: const StoreFavoritesScreen(userId: 'u1'),
+        ),
+        width: width,
+        lang: lang,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the payment method step has no overflow in $lang at $width', (
+      tester,
+    ) async {
+      final cubit = StorePaymentCubit(
+        repository: FakeStorePaymentRepository(),
+        eventBus: EventBus(),
+      );
+      await tester.runAsync(() => cubit.loadFor('u1', total: 4292));
+      cubit.select(StorePaymentChoice.installments);
+      await _render(
+        tester,
+        BlocProvider.value(
+          value: cubit,
+          child: const StorePaymentScreen(),
+        ),
+        width: width,
+        lang: lang,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the enquiry chat has no overflow in $lang at $width', (
+      tester,
+    ) async {
+      final cubit = BookingChatCubit(
+        repository: FakeBookingChatRepository(),
+        eventBus: EventBus(),
+      );
+      await tester.runAsync(() => cubit.loadFor('u1'));
+      await _render(
+        tester,
+        BlocProvider.value(
+          value: cubit,
+          child: const BookingChatScreen(
+            config: BookingChatConfig(),
+            userId: 'u1',
+          ),
+        ),
+        width: width,
+        lang: lang,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the booking rating has no overflow in $lang at $width', (
+      tester,
+    ) async {
+      final cubit = BookingRatingCubit(
+        repository: FakeBookingRatingRepository(),
+        eventBus: EventBus(),
+      );
+      await _render(
+        tester,
+        BlocProvider.value(
+          value: cubit,
+          child: BookingRatingScreen(
+            config: BookingRatingConfig(),
+            userId: 'u1',
+          ),
+        ),
+        width: width,
+        lang: lang,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('booking reminders has no overflow in $lang at $width', (
+      tester,
+    ) async {
+      final cubit = BookingRemindersCubit(
+        repository: FakeBookingRemindersRepository(),
+        eventBus: EventBus(),
+      );
+      await tester.runAsync(() => cubit.loadFor('u1'));
+      await _render(
+        tester,
+        BlocProvider.value(
+          value: cubit,
+          child: const BookingRemindersScreen(
+            config: BookingRemindersConfig(),
+            userId: 'u1',
+          ),
+        ),
+        width: width,
+        lang: lang,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('booking search has no overflow in $lang at $width', (
+      tester,
+    ) async {
+      final cubit = BookingSearchCubit(
+        repository: FakeBookingSearchRepository(),
+        eventBus: EventBus(),
+      );
+      await _render(
+        tester,
+        BlocProvider.value(
+          value: cubit,
+          child: const BookingSearchScreen(config: BookingSearchConfig()),
+        ),
+        width: width,
+        lang: lang,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the prescription upload has no overflow in $lang at $width', (
+      tester,
+    ) async {
+      await _render(
+        tester,
+        PrescriptionUploadScreen(
+          repository: FakePrescriptionRepository(),
+          userId: 'u1',
+          number: 'SO-1043',
+          pick: () async => null,
         ),
         width: width,
         lang: lang,

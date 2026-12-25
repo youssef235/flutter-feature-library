@@ -79,9 +79,9 @@ class AppCurrency {
 
 /// The app's language: which numerals it prints and which way it reads.
 ///
-/// A language here is the app's default for every customer. English needs
-/// the screens translated, so the dashboard shows it as coming soon until
-/// the translation is real; the setting already carries it.
+/// A language here is the app's default for every customer. English draws
+/// every screen from the same translation catalogues the Arabic screens read,
+/// so the dashboard offers it as a choice like any other.
 enum AppLanguage {
   arabicEgypt('ar-EG', 'العربية (مصر)', 'ar', true),
   arabicStandard('ar', 'العربية (فصحى)', 'ar', true),
