@@ -156,9 +156,13 @@ class StoreCartScreen extends StatelessWidget {
                                   child: Text(
                                     [
                                       if (entry.sizeLabel.isNotEmpty)
-                                        s.size(entry.sizeLabel),
+                                        s.size(
+                                          AppMoney.normalizeDigits(
+                                            entry.sizeLabel,
+                                          ),
+                                        ),
                                       if (entry.colorLabel.isNotEmpty)
-                                        entry.colorLabel,
+                                        AppMoney.serverText(entry.colorLabel),
                                       // The line price is the line total, so
                                       // the unit price is spelled out: a
                                       // reader adding the rows up is never
