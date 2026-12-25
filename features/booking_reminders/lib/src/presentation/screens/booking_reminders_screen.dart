@@ -97,7 +97,7 @@ class BookingRemindersScreen extends StatelessWidget {
                                             CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            o.title,
+                                            AppMoney.serverText(o.title),
                                             style: TextStyle(
                                               color: Midnight.ink,
                                               fontWeight: FontWeight.w800,
@@ -158,7 +158,7 @@ class BookingRemindersScreen extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 10),
                                 Text(
-                                  o.description,
+                                  AppMoney.serverText(o.description),
                                   style: TextStyle(
                                     fontSize: 11,
                                     color: Midnight.label,
@@ -219,7 +219,7 @@ class BookingRemindersScreen extends StatelessWidget {
                                           CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          u.title,
+                                          AppMoney.serverText(u.title),
                                           style: TextStyle(
                                             color: Midnight.ink,
                                             fontWeight: FontWeight.w800,
