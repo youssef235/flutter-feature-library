@@ -85,4 +85,18 @@ void main() {
       expect(find.text(arabic), findsNothing, reason: arabic);
     }
   });
+
+  testWidgets('the description keeps its words and takes the app digits', (
+    tester,
+  ) async {
+    // The description is the shop's own text. Its words stay Arabic in an
+    // English app; its numbers are numbers, so 36 reads 36, not ٣٦.
+    addTearDown(AppMoney.reset);
+    AppMoney.apply(languageCode: 'en');
+    await pumpProduct(tester, strings: StoreCatalogStrings.en);
+
+    expect(find.textContaining('260'), findsWidgets);
+    expect(find.textContaining('٢٦٠'), findsNothing);
+    expect(find.textContaining('14'), findsWidgets);
+  });
 }
