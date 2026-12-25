@@ -28,6 +28,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.runAsync(() => cubit.loadFor('u1'));
 
+    AppMoney.apply(languageCode: 'en');
     await tester.pumpWidget(
       MaterialApp(
         home: BlocProvider.value(

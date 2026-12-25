@@ -49,6 +49,7 @@ void main() {
     expect(find.text('الوصف'), findsOneWidget);
     expect(find.text('الشحن والاسترجاع'), findsOneWidget);
 
+    AppMoney.apply(languageCode: 'en');
     await pumpProduct(tester, strings: StoreCatalogStrings.en);
     expect(find.text('Description'), findsOneWidget);
     expect(find.text('Shipping and returns'), findsOneWidget);

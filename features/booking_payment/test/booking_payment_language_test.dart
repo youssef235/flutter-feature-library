@@ -30,6 +30,7 @@ void main() {
       timeLabel: '٢:٠٠ م',
     );
 
+    AppMoney.apply(languageCode: 'en');
     await tester.pumpWidget(
       MaterialApp(
         home: BlocProvider.value(
