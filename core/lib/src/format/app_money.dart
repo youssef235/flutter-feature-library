@@ -178,6 +178,28 @@ abstract final class AppMoney {
     return i < 0 ? c : '$i';
   }).join();
 
+  /// An English count with its noun in agreement: «1 review», «2 reviews».
+  ///
+  /// The catalogues write one template per count, so the singular is made from
+  /// the plural noun. Arabic keeps its own template: the owner asked for the
+  /// English form, and Arabic's own counting rules are not this function's
+  /// business.
+  static String oneCount(String rendered) {
+    if (arabicDigits) return rendered;
+    final match = RegExp(r'(^|[^\d])1(\s+)([A-Za-z]+)').firstMatch(rendered);
+    if (match == null) return rendered;
+    final word = match[3]!;
+    final one = word.endsWith('ies') && word.length > 3
+        ? '${word.substring(0, word.length - 3)}y'
+        : word.endsWith('s') && !word.endsWith('ss')
+        ? word.substring(0, word.length - 1)
+        : word;
+    if (one == word) return rendered;
+    final start =
+        match.start + match[1]!.length + 1 + match[2]!.length;
+    return rendered.replaceRange(start, start + word.length, one);
+  }
+
   /// Any digits -> the app's digits. The server writes sizes and codes in
   /// Arabic-Indic digits, and an English app still has to read them as 40, 41.
   static String normalizeDigits(String value) {
