@@ -1,3 +1,5 @@
+import '../../store_cart_strings.dart';
+
 /// One line in the store cart (design s6: name, size — color, qty stepper).
 final class StoreCartEntry {
   const StoreCartEntry({
@@ -44,14 +46,23 @@ final class StoreCartEntry {
 /// address it charges for by city, and pickup from the branch, which it
 /// charges nothing for. The price is never decided here.
 enum ShippingMethod {
-  delivery('DELIVERY', 'توصيل', 'من ٢ لـ ٣ أيام'),
-  pickup('PICKUP', 'استلام من الفرع', 'نفس اليوم');
+  delivery('DELIVERY'),
+  pickup('PICKUP');
 
-  const ShippingMethod(this.wire, this.label, this.eta);
+  const ShippingMethod(this.wire);
 
   final String wire;
-  final String label;
-  final String eta;
+
+  /// The words the order screens show, in the app's own language. They were
+  /// written here in Arabic, so an English app's confirmation still read
+  /// «توصيل» and «من ٢ لـ ٣ أيام».
+  String get label => this == pickup
+      ? StoreCartStrings.forAppLanguage.shipPickup
+      : StoreCartStrings.forAppLanguage.shipDelivery;
+
+  String get eta => this == pickup
+      ? StoreCartStrings.forAppLanguage.shipPickupEta
+      : StoreCartStrings.forAppLanguage.shipDeliveryEta;
 
   /// Anything that is not pickup is a delivery: the older spellings the
   /// server used (ARAMEX, BOSTA) all meant a courier to the door.
