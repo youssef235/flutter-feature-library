@@ -69,4 +69,31 @@ void main() {
       expect(find.text(arabic), findsNothing, reason: arabic);
     }
   });
+
+  testWidgets('the service text keeps its words and takes the app digits', (
+    tester,
+  ) async {
+    // The service description is the shop's own text; its number follows the
+    // app language, so an English screen reads 10, not ١٠.
+    addTearDown(AppMoney.reset);
+    tester.view.physicalSize = const Size(390, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    AppMoney.apply(languageCode: 'en');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const BookingServiceScreen(strings: BookingCatalogStrings.en),
+        ),
+      ),
+    );
+    await tester.runAsync(() => cubit.openService('bsvc-haircut'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.textContaining('10 دقايق'), findsWidgets);
+    expect(find.textContaining('١٠ دقايق'), findsNothing);
+  });
 }
