@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'store_admin.dart';
 import 'store_admin_cubit.dart';
 import 'store_admin_layout.dart';
+import 'store_admin_strings.dart';
 
 /// The four numbers an owner looks at first, above every dashboard tab.
 class MetricsStrip extends StatelessWidget {
@@ -12,31 +13,33 @@ class MetricsStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = StoreAdminStrings.forAppLanguage;
     final revenue = activeRevenue(state.orders);
     final cards = <_Metric>[
       _Metric(
-        'منتجات',
+        s.products,
         '${state.products.length}',
-        'في الكتالوج',
+        s.inCatalog,
         Icons.inventory_2_outlined,
       ),
       _Metric(
-        'أقسام',
+        s.sections,
         '${state.categories.length}',
-        'قسم',
+        s.sectionUnit,
         Icons.category_outlined,
       ),
       _Metric(
-        'طلبات',
+        s.orders,
         '${state.orders.length}',
-        'طلب',
+        s.orderUnit,
         Icons.receipt_long_outlined,
       ),
       _Metric(
-        'إجمالي المبيعات',
+        s.totalSales,
         moneyLabel(revenue),
-        'جنيه من الطلبات، بدون الملغي',
+        s.revenueHint,
         Icons.payments_outlined,
+        highlight: true,
       ),
     ];
     return Padding(
@@ -53,10 +56,7 @@ class MetricsStrip extends StatelessWidget {
                 for (final c in cards)
                   SizedBox(
                     width: width,
-                    child: _MetricCard(
-                      metric: c,
-                      highlight: c.label == 'إجمالي المبيعات',
-                    ),
+                    child: _MetricCard(metric: c, highlight: c.highlight),
                   ),
               ],
             );
@@ -68,8 +68,15 @@ class MetricsStrip extends StatelessWidget {
 }
 
 class _Metric {
-  const _Metric(this.label, this.value, this.hint, this.icon);
+  const _Metric(
+    this.label,
+    this.value,
+    this.hint,
+    this.icon, {
+    this.highlight = false,
+  });
   final String label;
+  final bool highlight;
   final String value;
   final String hint;
   final IconData icon;

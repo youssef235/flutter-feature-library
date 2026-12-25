@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'store_admin_strings.dart';
+
 /// "12:34 م" — Latin digits, like the dashboard numbers, so the time reads at
 /// a glance next to them.
-String clockLabel(DateTime t) {
+String clockLabel(DateTime t, StoreAdminStrings s) {
   final h24 = t.hour;
   final h = h24 % 12 == 0 ? 12 : h24 % 12;
   final m = t.minute.toString().padLeft(2, '0');
-  final suffix = h24 < 12 ? 'ص' : 'م';
+  final suffix = h24 < 12 ? s.am : s.pm;
   return '$h:$m $suffix';
 }
 
@@ -31,6 +33,7 @@ class StoreAdminHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final s = StoreAdminStrings.forAppLanguage;
     return Row(
       children: [
         Container(
@@ -64,9 +67,9 @@ class StoreAdminHeader extends StatelessWidget {
               ),
               Row(
                 children: [
-                  const Flexible(
+                  Flexible(
                     child: Text(
-                      'إدارة المتجر',
+                      s.manageStore,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -83,7 +86,7 @@ class StoreAdminHeader extends StatelessWidget {
                     ),
                     Flexible(
                       child: Text(
-                        'آخر تحديث ${clockLabel(loadedAt!)}',
+                        s.lastUpdated(clockLabel(loadedAt!, s)),
                         key: const Key('admin.last-updated'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -102,7 +105,7 @@ class StoreAdminHeader extends StatelessWidget {
         if (onRefresh != null)
           IconButton(
             key: const Key('admin.refresh'),
-            tooltip: 'تحديث الأرقام',
+            tooltip: s.refreshNumbers,
             onPressed: onRefresh,
             icon: const Icon(Icons.refresh_rounded, size: 20),
           ),
