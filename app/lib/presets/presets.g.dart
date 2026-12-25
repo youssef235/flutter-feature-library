@@ -54,7 +54,7 @@ const List<Preset> builtInPresets = [
     sampleRestaurant: false,
     sampleStore: false,
     icon: 'local_pharmacy',
-    components: ['auth', 'store_catalog', 'store_cart', 'store_payment', 'store_orders', 'prescription', 'notifications', 'profile', 'settings'],
+    components: ['auth', 'store_catalog', 'store_cart', 'store_payment', 'store_orders', 'prescription', 'addresses', 'notifications', 'profile', 'settings'],
     openComponents: false,
     tabs: [
       PresetTab('الرئيسية', 'home_outlined', '/store'),
