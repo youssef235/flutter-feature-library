@@ -262,12 +262,14 @@ final class StoreCatalogStrings {
   String discountPercent(String n) => '$n$discountSuffix';
   String discount(String n) => discountTpl.replaceAll('{n}', n);
   String size(String v) => sizeTpl.replaceAll('{s}', v);
-  String reviewCount(String n) => reviewCountTpl.replaceAll('{n}', n);
+  String reviewCount(String n) =>
+      AppMoney.oneCount(reviewCountTpl.replaceAll('{n}', n));
   String reviewSize(String v, String ago) =>
       reviewSizeTpl.replaceAll('{s}', v).replaceAll('{ago}', ago);
   String helpful(String n) => helpfulTpl.replaceAll('{n}', n);
-  String stars(String n) => starTpl.replaceAll('{n}', n);
-  String resultCount(String n) => resultCountTpl.replaceAll('{n}', n);
+  String stars(String n) => AppMoney.oneCount(starTpl.replaceAll('{n}', n));
+  String resultCount(String n) =>
+      AppMoney.oneCount(resultCountTpl.replaceAll('{n}', n));
   String openProduct(String name, String price) =>
       openProductTpl.replaceAll('{name}', name).replaceAll('{price}', price);
   String discountMinus(String n) => discountMinusTpl.replaceAll('{n}', n);
@@ -282,7 +284,8 @@ final class StoreCatalogStrings {
   String sizesAvailable(String n) => sizesAvailableTpl.replaceAll('{n}', n);
   String colorsAvailable(String n) => colorsAvailableTpl.replaceAll('{n}', n);
   String soldTimes(String n) => soldTimesTpl.replaceAll('{n}', n);
-  String ratingCount(String n) => ratingCountTpl.replaceAll('{n}', n);
+  String ratingCount(String n) =>
+      AppMoney.oneCount(ratingCountTpl.replaceAll('{n}', n));
   String soldPlus(String n) => soldPlusTpl.replaceAll('{n}', n);
   String cartPieces(String n) => '$n $cartPiecesSuffix';
   String pickSizeAndColorFor(String name) =>

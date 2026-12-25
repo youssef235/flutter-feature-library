@@ -48,13 +48,14 @@ final class LoyaltyStrings {
   /// A count in the app's own digits.
   String count(num value) => AppMoney.digits('$value');
 
-  String pointsToNext(String n, String tier) =>
-      pointsToNextTpl.replaceAll('{n}', n).replaceAll('{tier}', tierName(tier));
+  String pointsToNext(String n, String tier) => AppMoney.oneCount(
+    pointsToNextTpl.replaceAll('{n}', n).replaceAll('{tier}', tierName(tier)),
+  );
 
   String tierProgress(String percent) =>
       tierProgressTpl.replaceAll('{p}', percent);
 
-  String cost(String n) => costTpl.replaceAll('{n}', n);
+  String cost(String n) => AppMoney.oneCount(costTpl.replaceAll('{n}', n));
 
   String redeemBody(String n, String title) =>
       redeemBodyTpl.replaceAll('{n}', n).replaceAll('{title}', title);

@@ -26,6 +26,13 @@ abstract final class PlatformStatus {
     'بانتظار الدفع': 'Awaiting payment',
     'مدفوع': 'Paid',
     'مسترجع': 'Refunded',
+    // Shipment steps: the platform's own timeline, not the owner's words.
+    'اتأكد الطلب': 'Order confirmed',
+    'اتجهز واتسلم للشحن': 'Packed and handed to the courier',
+    'في الطريق إليك': 'On the way to you',
+    'تم الشحن': 'Shipped',
+    'وصل': 'Arrived',
+    'قيد التوصيل': 'Out for delivery',
   };
 
   /// The status in the app's language.
