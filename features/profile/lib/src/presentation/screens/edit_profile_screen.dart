@@ -59,7 +59,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       child: SafeArea(
         child: Column(
           children: [
-            const MidnightAppBar(title: 'تعديل الملف الشخصي'),
+            MidnightAppBar(
+              title:
+                  (widget.strings ?? ProfileStrings.forAppLanguage).editTitle,
+            ),
             Expanded(child: _form()),
           ],
         ),
