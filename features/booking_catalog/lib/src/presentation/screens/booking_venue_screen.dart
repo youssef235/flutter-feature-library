@@ -230,7 +230,7 @@ class _Header extends StatelessWidget {
           if (venue.description != null) ...[
             const SizedBox(height: 10),
             Text(
-              venue.description!,
+              AppMoney.serverText(venue.description!),
               key: const Key('venue_description'),
               style: TextStyle(
                 color: Midnight.ink.withValues(alpha: 0.85),
