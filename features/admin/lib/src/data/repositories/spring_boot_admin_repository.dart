@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
 
+import '../../admin_strings.dart';
 import '../../domain/entities/admin_collection.dart';
 import '../../domain/repositories/admin_repository.dart';
 
@@ -27,10 +28,19 @@ final class SpringBootAdminRepository implements AdminRepository {
       'admin/apps/${Uri.encodeComponent(appId)}/$collectionId';
 
   AdminException _failure(ApiException e) => switch (e.statusCode) {
-    401 => const AdminException('unauthorized', 'سجّل دخولك الأول.'),
-    403 => const AdminException('forbidden', 'مش مسموح لك تعدّل التطبيق ده.'),
-    404 => const AdminException('not_found', 'العنصر مش موجود.'),
-    413 => const AdminException('too_large', 'الصورة أكبر من 1 ميجا.'),
+    401 => AdminException(
+      'unauthorized',
+      AdminStrings.forAppLanguage.signInFirst,
+    ),
+    403 => AdminException('forbidden', AdminStrings.forAppLanguage.notAllowed),
+    404 => AdminException(
+      'not_found',
+      AdminStrings.forAppLanguage.itemNotFound,
+    ),
+    413 => AdminException(
+      'too_large',
+      AdminStrings.forAppLanguage.imageTooBigOneMb,
+    ),
     _ => AdminException(e.code ?? 'server', e.message),
   };
 
@@ -119,7 +129,10 @@ final class SpringBootAdminRepository implements AdminRepository {
     final api = _apiClient;
     final client = api is MultipartApiClient ? api as MultipartApiClient : null;
     if (client == null) {
-      throw const AdminException('unsupported', 'رفع الصور مش متاح هنا.');
+      throw AdminException(
+        'unsupported',
+        AdminStrings.forAppLanguage.uploadUnavailable,
+      );
     }
     try {
       final json = await client.postMultipart(
@@ -131,7 +144,7 @@ final class SpringBootAdminRepository implements AdminRepository {
       );
       final url = json['imageUrl'] as String?;
       if (url == null) {
-        throw const AdminException('server', 'السيرفر مرجّعش رابط الصورة.');
+        throw AdminException('server', AdminStrings.forAppLanguage.uploadNoUrl);
       }
       return url;
     } on ApiException catch (e) {

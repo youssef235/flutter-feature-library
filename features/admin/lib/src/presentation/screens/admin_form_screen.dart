@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../admin_config.dart';
+import '../../admin_strings.dart';
 import '../../domain/entities/admin_collection.dart';
 import '../../domain/repositories/admin_repository.dart';
 import '../cubit/admin_form_cubit.dart';
@@ -29,6 +30,7 @@ class AdminFormScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AdminStrings.forAppLanguage;
     return BlocProvider(
       create: (_) => AdminFormCubit(
         repository: repository,
@@ -45,7 +47,7 @@ class AdminFormScreen extends StatelessWidget {
             child: Column(
               children: [
                 MidnightAppBar(
-                  title: record == null ? 'إضافة' : 'تعديل',
+                  title: record == null ? s.add : s.edit,
                   onBack: () => Navigator.of(context).maybePop(),
                 ),
                 Expanded(
@@ -89,6 +91,7 @@ class _Fields extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AdminStrings.forAppLanguage;
     final cubit = context.read<AdminFormCubit>();
     return BlocBuilder<AdminFormCubit, AdminFormState>(
       builder: (context, state) {
@@ -163,7 +166,7 @@ class _Fields extends StatelessWidget {
             FilledButton(
               key: const Key('admin.save'),
               onPressed: state.saving || state.uploading ? null : cubit.save,
-              child: Text(state.saving ? 'جاري الحفظ...' : 'حفظ'),
+              child: Text(state.saving ? s.saving : s.save),
             ),
           ],
         );
@@ -243,6 +246,7 @@ class _ImageField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AdminStrings.forAppLanguage;
     final cubit = context.read<AdminFormCubit>();
     final url = state.record.text(field.key);
     return Column(
@@ -269,7 +273,7 @@ class _ImageField extends StatelessWidget {
           TextFormField(
             key: Key('admin.field.${field.key}'),
             initialValue: url,
-            decoration: const InputDecoration(hintText: 'رابط الصورة'),
+            decoration: InputDecoration(hintText: s.imageUrlHint),
             onChanged: (v) => cubit.setValue(field.key, v),
           ),
         if (pickImage != null)
@@ -286,7 +290,7 @@ class _ImageField extends StatelessWidget {
                       }
                     },
               icon: const Icon(Icons.upload_rounded, size: 18),
-              label: Text(state.uploading ? 'جاري الرفع...' : 'رفع صورة'),
+              label: Text(state.uploading ? s.uploading : s.uploadImage),
             ),
           ),
       ],
@@ -338,6 +342,7 @@ class _ReferenceFieldState extends State<_ReferenceField> {
 
   @override
   Widget build(BuildContext context) {
+    final s = AdminStrings.forAppLanguage;
     return FutureBuilder<List<AdminRecord>>(
       future: _future,
       builder: (context, snap) {
@@ -346,14 +351,14 @@ class _ReferenceFieldState extends State<_ReferenceField> {
             children: [
               Expanded(
                 child: Text(
-                  'تعذّر تحميل الاختيارات.',
+                  s.choicesLoadFailed,
                   style: TextStyle(color: Midnight.muted),
                 ),
               ),
               TextButton(
                 key: Key('admin.ref.retry.${widget.field.key}'),
                 onPressed: () => setState(_load),
-                child: const Text('إعادة المحاولة'),
+                child: Text(s.retry),
               ),
             ],
           );
