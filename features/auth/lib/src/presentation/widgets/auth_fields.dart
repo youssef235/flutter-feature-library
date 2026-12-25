@@ -467,7 +467,9 @@ class _AuthIdentifierFieldState extends State<AuthIdentifierField> {
               ),
             ),
             Directionality(
-              textDirection: TextDirection.rtl,
+              textDirection: AppMoney.language.isArabic
+                  ? TextDirection.rtl
+                  : TextDirection.ltr,
               child: TextFormField(
                 key: const Key('auth.identifier'),
                 controller: _display,
@@ -656,7 +658,9 @@ class _CountrySheetState extends State<_CountrySheet> {
                 d,
           ];
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: AppMoney.language.isArabic
+          ? TextDirection.rtl
+          : TextDirection.ltr,
       child: Padding(
         padding: EdgeInsets.only(
           bottom: MediaQuery.viewInsetsOf(context).bottom,
