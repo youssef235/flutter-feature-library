@@ -9,9 +9,9 @@ import '../ui/pui.dart';
 ///
 /// Both are the app's own settings, saved the moment they are picked (the
 /// same way the design section saves a colour), so the preview shows them at
-/// once and the next build reads them. English needs the screens translated,
-/// so it is shown as coming soon instead of switching an Arabic app into a
-/// half-English one.
+/// once and the next build reads them. English used to be offered as coming
+/// soon; the screens it draws are translated now, so it is a choice like any
+/// other.
 class MoneySection extends StatefulWidget {
   const MoneySection({super.key, required this.store, required this.app});
 
@@ -41,12 +41,10 @@ class _MoneySectionState extends State<MoneySection> {
   }
 
   void _read() {
-    _currency = AppCurrency.byCode(
-      widget.app.settings['currency'] as String?,
-    ).code;
-    _language = AppLanguage.byCode(
-      widget.app.settings['language'] as String?,
-    ).code;
+    _currency = AppCurrency.byCode(widget.app.settings['currency'] as String?)
+        .code;
+    _language = AppLanguage.byCode(widget.app.settings['language'] as String?)
+        .code;
   }
 
   /// Changing the currency does not convert anything: every price keeps the
@@ -64,7 +62,11 @@ class _MoneySectionState extends State<MoneySection> {
           backgroundColor: Pui.surface,
           title: Text(
             'تغيير العملة',
-            style: TextStyle(color: Pui.ink, fontSize: 16, fontWeight: FontWeight.w800),
+            style: TextStyle(
+              color: Pui.ink,
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+            ),
           ),
           content: Text(
             'مفيش تحويل: السعر اللي هو ١٠٠ هيفضل ١٠٠، والرمز اللي جنبه هو اللي '
@@ -77,14 +79,21 @@ class _MoneySectionState extends State<MoneySection> {
             TextButton(
               key: const Key('money.currency.cancel'),
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text('إلغاء', style: TextStyle(color: Pui.muted, fontSize: 12.5)),
+              child: Text(
+                'إلغاء',
+                style: TextStyle(color: Pui.muted, fontSize: 12.5),
+              ),
             ),
             TextButton(
               key: const Key('money.currency.confirm'),
               onPressed: () => Navigator.of(ctx).pop(true),
               child: Text(
                 'غيّر الرمز',
-                style: TextStyle(color: Pui.primary, fontSize: 12.5, fontWeight: FontWeight.w700),
+                style: TextStyle(
+                  color: Pui.primary,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ],
@@ -194,25 +203,18 @@ class _MoneySectionState extends State<MoneySection> {
             runSpacing: 8,
             children: [
               for (final language in AppLanguage.values)
-                if (language == AppLanguage.english)
-                  _chip(
-                    key: const Key('money.language.en'),
-                    label: 'English · قريبًا',
-                    on: false,
-                    onTap: null,
-                  )
-                else
-                  _chip(
-                    key: Key('money.language.${language.code}'),
-                    label: language.label,
-                    on: _language == language.code,
-                    onTap: () => _save(language: language.code),
-                  ),
+                _chip(
+                  key: Key('money.language.${language.code}'),
+                  label: language.label,
+                  on: _language == language.code,
+                  onTap: () => _save(language: language.code),
+                ),
             ],
           ),
           const SizedBox(height: 10),
           Text(
-            'اللغة بتحدد اتجاه التطبيق ونظام أرقامه. الإنجليزي محتاج ترجمة كل الشاشات، فبيظهر لما تخلص.',
+            'اللغة بتحدد اتجاه التطبيق ونظام أرقامه: الإنجليزي بيحوّل شاشاته وأرقامه '
+            'لإنجليزي، والعربي بيسيبها زي ما هي.',
             style: TextStyle(color: Pui.muted, fontSize: 11.5, height: 1.5),
           ),
         ],
@@ -241,9 +243,7 @@ class _MoneySectionState extends State<MoneySection> {
         child: Text(
           label,
           style: TextStyle(
-            color: !enabled
-                ? Pui.muted
-                : (on ? Pui.primary : Pui.ink),
+            color: !enabled ? Pui.muted : (on ? Pui.primary : Pui.ink),
             fontSize: 12.5,
             fontWeight: FontWeight.w700,
           ),

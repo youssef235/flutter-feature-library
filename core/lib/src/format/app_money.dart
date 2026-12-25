@@ -56,9 +56,9 @@ class AppCurrency {
 
 /// The app's language: which numerals it prints and which way it reads.
 ///
-/// A language here is the app's default for every customer. English needs
-/// the screens translated, so the dashboard shows it as coming soon until
-/// the translation is real; the setting already carries it.
+/// A language here is the app's default for every customer. English draws
+/// every screen from the same translation catalogues the Arabic screens read,
+/// so the dashboard offers it as a choice like any other.
 enum AppLanguage {
   arabicEgypt('ar-EG', 'العربية (مصر)', 'ar', true),
   arabicStandard('ar', 'العربية (فصحى)', 'ar', true),
@@ -114,7 +114,18 @@ abstract final class AppMoney {
   /// Whether numbers print in Arabic-Indic digits (٠١٢) or Latin ones.
   static bool get arabicDigits => language.isArabic;
 
-  static const _arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  static const _arabicDigits = [
+    '٠',
+    '١',
+    '٢',
+    '٣',
+    '٤',
+    '٥',
+    '٦',
+    '٧',
+    '٨',
+    '٩',
+  ];
 
   /// Western digits -> the app's digits. Anything that is not a digit
   /// (a minus sign, a separator, a letter) is left alone.
@@ -145,8 +156,7 @@ abstract final class AppMoney {
 
   /// 1240 -> "١٬٢٤٠" (rating counts, sold counts, quantities). A count is
   /// not money, so it never takes the currency's decimals.
-  static String count(num value) =>
-      digits(_group(value.toStringAsFixed(0)));
+  static String count(num value) => digits(_group(value.toStringAsFixed(0)));
 
   /// Groups a whole number's digits the way the app's script writes them.
   static String _group(String whole) {
