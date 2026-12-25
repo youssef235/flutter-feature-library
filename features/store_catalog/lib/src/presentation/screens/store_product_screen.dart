@@ -304,7 +304,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
         const SizedBox(height: 6),
       ],
       Text(
-        p.name,
+        AppMoney.serverText(p.name),
         style: MidnightType.brand.copyWith(
           fontSize: wide ? 26 : 20,
           color: Midnight.ink,
@@ -774,7 +774,7 @@ List<Widget> _sideColumn(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        r.name,
+                        AppMoney.serverText(r.name),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: MidnightType.body.copyWith(color: Midnight.ink),
