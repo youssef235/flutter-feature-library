@@ -135,7 +135,7 @@ class StoreOrderConfirmedScreen extends StatelessWidget {
           ),
           const SizedBox(height: 26),
           Divider(height: 1, thickness: 1, color: Midnight.line),
-          row(s.orderNumberRow, orderNumber, accent: true),
+          row(s.orderNumberRow, AppMoney.code(orderNumber), accent: true),
           // The host passes pieces, not lines: say pieces so the count never
           // contradicts the product rows above it.
           row(s.itemsCountRow, arabicDigits('$itemCount')),

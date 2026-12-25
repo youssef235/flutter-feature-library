@@ -162,10 +162,21 @@ abstract final class AppMoney {
 
   /// The one place server text goes before it is drawn.
   ///
-  /// The owner's words stay exactly as the server sent them; only the digits
-  /// follow the app's language, because a number is a number and an English
-  /// screen reads «طلب 1043», not «طلب ١٠٤٣».
-  static String serverText(String value) => normalizeDigits(value);
+  /// The owner's words stay exactly as the server sent them, digits included:
+  /// an Arabic app shows what the server wrote, because the server may have
+  /// written an order code that has to read the same everywhere. An English
+  /// app reads the Arabic-Indic digits as Latin, because a number is a number
+  /// and an English screen reads «طلب 1043», not «طلب ١٠٤٣».
+  static String serverText(String value) =>
+      arabicDigits ? value : normalizeDigits(value);
+
+  /// An identifier the customer reads, types or says out loud: an order
+  /// number, a tracking number, a coupon code. Its digits are Latin in both
+  /// languages, because «SO-٢٨٤١» cannot be typed into a courier's site.
+  static String code(String value) => value.split('').map((c) {
+    final i = _arabicDigits.indexOf(c);
+    return i < 0 ? c : '$i';
+  }).join();
 
   /// Any digits -> the app's digits. The server writes sizes and codes in
   /// Arabic-Indic digits, and an English app still has to read them as 40, 41.

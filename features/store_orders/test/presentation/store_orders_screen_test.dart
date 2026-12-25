@@ -82,7 +82,7 @@ void main() {
     // screen shows the tracking number, not the company.
     expect(find.textContaining('أرامكس'), findsNothing);
     expect(find.textContaining('رقم التتبع'), findsOneWidget);
-    expect(find.textContaining('٤٤٧٨٢١٩٣٠'), findsOneWidget);
+    expect(find.textContaining('447821930'), findsOneWidget);
     expect(find.text('اتأكد الطلب'), findsOneWidget);
     expect(find.text('في الطريق إليك'), findsOneWidget);
     expect(find.text('وصل مركز توزيع القاهرة'), findsOneWidget);
