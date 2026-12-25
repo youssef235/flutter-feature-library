@@ -404,8 +404,8 @@ final class _HeroData {
     return _HeroData(
       imageUrl: first.imageUrl,
       iconKey: first.iconKey,
-      kicker: first.brand,
-      title: first.name,
+      kicker: AppMoney.serverText(first.brand),
+      title: AppMoney.serverText(first.name),
       // The hero is this product, so the link says so.
       cta: s.seeProduct,
       productId: first.id,
@@ -653,7 +653,7 @@ class _Hero extends StatelessWidget {
                 children: [
                   Flexible(
                     child: Text(
-                      data.title,
+                      AppMoney.serverText(data.title),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: MidnightType.cardName.copyWith(
@@ -742,7 +742,7 @@ class _CategoryRow extends StatelessWidget {
           ),
           for (final c in categories)
             _CategoryItem(
-              label: c.name,
+              label: AppMoney.serverText(c.name),
               imageUrl: _photo(c),
               iconKey: c.iconKey,
               onTap: () => onPick(c),

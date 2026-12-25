@@ -144,7 +144,7 @@ class StoreCategoriesScreen extends StatelessWidget {
                                   ),
                                   const SizedBox(height: 10),
                                   Text(
-                                    c.name,
+                                    AppMoney.serverText(c.name),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: MidnightType.bodyStrong.copyWith(
@@ -153,7 +153,7 @@ class StoreCategoriesScreen extends StatelessWidget {
                                   ),
                                   const SizedBox(height: 3),
                                   Text(
-                                    c.subtitle,
+                                    AppMoney.serverText(c.subtitle),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: MidnightType.micro.copyWith(
