@@ -71,7 +71,7 @@ void main() {
         key: const Key('shot'),
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
-          theme: ThemeData(useMaterial3: true),
+          theme: ThemeData(useMaterial3: true, fontFamily: 'IBMPlexSansArabic'),
           home: home,
         ),
       ),
@@ -86,9 +86,8 @@ void main() {
     await tester.runAsync(() async {
       final image = await boundary.toImage(pixelRatio: 1);
       final data = await image.toByteData(format: ImageByteFormat.png);
-      await File(
-        '/tmp/shots-english/$name.png',
-      ).writeAsBytes(data!.buffer.asUint8List());
+      await File('/tmp/shots-english/$name.png')
+          .writeAsBytes(data!.buffer.asUint8List());
     });
   }
 
@@ -107,18 +106,27 @@ void main() {
 
   testWidgets('the orders list in English', (tester) async {
     final bus = EventBus();
-    final cubit = OrdersCubit(repository: FakeOrdersRepository(), eventBus: bus);
+    final cubit = OrdersCubit(
+      repository: FakeOrdersRepository(),
+      eventBus: bus,
+    );
     await tester.runAsync(() => cubit.loadFor('u-1'));
     await shoot(
       tester,
-      BlocProvider.value(value: cubit, child: OrdersScreen(onOpenOrder: (_) {})),
+      BlocProvider.value(
+        value: cubit,
+        child: OrdersScreen(onOpenOrder: (_) {}),
+      ),
       'orders-en',
     );
   });
 
   testWidgets('the orders checkout in English', (tester) async {
     final bus = EventBus();
-    final cubit = OrdersCubit(repository: FakeOrdersRepository(), eventBus: bus);
+    final cubit = OrdersCubit(
+      repository: FakeOrdersRepository(),
+      eventBus: bus,
+    );
     await tester.runAsync(() => cubit.loadFor('u-1'));
     cubit.setDeliveryAddress('المنزل — شارع التحرير، الدقي');
     cubit.beginCheckout(
