@@ -153,7 +153,9 @@ class _CouponCard extends StatelessWidget {
                           ],
                           Expanded(
                             child: Text(
-                              coupon.title,
+                              // The server's words; only the digits follow
+                              // the app's language.
+                              AppMoney.serverText(coupon.title),
                               style: TextStyle(
                                 fontFamily: MidnightType.textFamily,
                                 fontSize: 13,
@@ -167,13 +169,13 @@ class _CouponCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        coupon.terms,
+                        AppMoney.serverText(coupon.terms),
                         style: _termsStyle.copyWith(color: Midnight.muted),
                       ),
                       if (!off) ...[
                         const SizedBox(height: 6),
                         Text(
-                          coupon.validityLabel,
+                          AppMoney.serverText(coupon.validityLabel),
                           style: _validityStyle.copyWith(color: Midnight.muted),
                         ),
                       ],
@@ -310,7 +312,7 @@ class _ProgressCard extends StatelessWidget {
           Text(
             s.progressBody(
               s.count(progress.ordersRemaining),
-              progress.rewardTitle,
+              AppMoney.serverText(progress.rewardTitle),
             ),
             style: _termsStyle.copyWith(color: Midnight.muted),
           ),
