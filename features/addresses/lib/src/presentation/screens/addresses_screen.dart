@@ -193,7 +193,7 @@ class _AddressCard extends StatelessWidget {
                   Row(
                     children: [
                       Text(
-                        address.label,
+                        AppMoney.serverText(address.label),
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w800,

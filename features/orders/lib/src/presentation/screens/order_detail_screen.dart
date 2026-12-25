@@ -151,7 +151,7 @@ class OrderDetailScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  line.label,
+                                  AppMoney.serverText(line.label),
                                   style: MidnightType.bodyStrong.copyWith(
                                     color: Midnight.ink,
                                   ),
