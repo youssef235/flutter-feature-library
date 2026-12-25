@@ -36,4 +36,31 @@ void main() {
     expect(find.text('On the way'), findsWidgets);
     expect(find.text('في الطريق'), findsNothing);
   });
+
+  testWidgets('the tracking steps are named in English', (tester) async {
+    AppMoney.apply(languageCode: 'en');
+    tester.view.physicalSize = const Size(390, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final cubit = StoreOrdersCubit(
+      repository: FakeStoreOrdersRepository(),
+      eventBus: EventBus(),
+    );
+    await tester.runAsync(() => cubit.openTracking('u1', 'SO-2841'));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StoreTrackingScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Order confirmed'), findsOneWidget);
+    expect(find.text('Packed and handed to the courier'), findsOneWidget);
+    expect(find.text('On the way to you'), findsOneWidget);
+    expect(find.text('اتأكد الطلب'), findsNothing);
+  });
 }

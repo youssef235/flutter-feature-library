@@ -171,7 +171,8 @@ class _StepTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    AppMoney.serverText(step.title),
+                    // A step is the platform's word, like the status above it.
+                    PlatformStatus.of(step.title),
                     style: MidnightType.body.copyWith(
                       color: pending ? Midnight.muted : Midnight.ink,
                       fontWeight: current ? FontWeight.w600 : FontWeight.w500,
