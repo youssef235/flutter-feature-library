@@ -12,6 +12,21 @@ CheckoutCart _cart() => const CheckoutCart(
   serviceFee: 5,
 );
 
+/// Money is ours to format, so an English screen must never print it in
+/// Arabic-Indic digits. The screen has to show a price at all, or the check
+/// proves nothing.
+void expectEnglishMoney(WidgetTester tester) {
+  final arabicDigit = RegExp(r'[\u0660-\u0669]');
+  final money = tester
+      .widgetList<Text>(find.byType(Text))
+      .map((t) => t.data ?? t.textSpan?.toPlainText() ?? '')
+      .where((t) => t.contains('ج.م'))
+      .toList();
+  expect(money, isNotEmpty, reason: 'no price on the screen to check');
+  final offenders = money.where(arabicDigit.hasMatch).toList();
+  expect(offenders, isEmpty, reason: 'Arabic digits in a price: $offenders');
+}
+
 void main() {
   testWidgets('the checkout speaks the app language', (tester) async {
     // The owner picks Arabic or English per app; the ordering screens used to
@@ -48,6 +63,7 @@ void main() {
     expect(find.text('Delivery address'), findsOneWidget);
     expect(find.text('Delivery speed'), findsOneWidget);
     expect(find.text('Subtotal'), findsOneWidget);
+    expectEnglishMoney(tester);
     for (final arabic in ['إتمام الطلب', 'عنوان التوصيل', 'سرعة التوصيل']) {
       expect(find.text(arabic), findsNothing, reason: arabic);
     }
