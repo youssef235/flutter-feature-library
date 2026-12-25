@@ -362,6 +362,6 @@ final class OrdersStrings {
     statusDelivered: 'Delivered',
     statusCancelled: 'Canceled',
     readyPickup: 'Ready to collect',
-    itemsJoin: '، ',
+    itemsJoin: ', ',
   );
 }
