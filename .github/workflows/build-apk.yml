@@ -105,7 +105,7 @@ jobs:
             echo "no per-app google-services.json: this build has no push notifications"
           fi
       - name: Warm the Gradle cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.gradle/caches
