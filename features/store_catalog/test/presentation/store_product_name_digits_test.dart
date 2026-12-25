@@ -22,12 +22,19 @@ const _product = StoreProduct(
   soldCount: 40,
 );
 
-/// A store whose home carries one product and nothing else.
+/// A store whose home carries one product and one department, nothing else.
 final class _OneProductHome implements StoreCatalogRepository {
   @override
   Future<StoreHome> home() async => StoreHome(
     storeName: 'ستايل هب',
-    categories: const [],
+    categories: const [
+      StoreCategory(
+        id: 'scat-phones',
+        name: 'موبايلات ٢٠٢٥',
+        subtitle: 'آيفون ١٥ وأندرويد',
+        productCount: 12,
+      ),
+    ],
     flashProducts: const [],
     flashEndsAt: DateTime(2027),
     newProducts: const [],
@@ -61,6 +68,48 @@ void main() {
         home: BlocProvider.value(
           value: cubit,
           child: const StoreHomeScreen(config: StoreCatalogConfig()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final texts = tester
+        .widgetList<Text>(find.byType(Text))
+        .map((t) => t.data ?? '')
+        .where((d) => d.isNotEmpty)
+        .toList();
+    expect(texts, isNotEmpty);
+    for (final text in texts) {
+      for (final digit in _arabicIndic) {
+        expect(
+          text.contains(digit),
+          isFalse,
+          reason: '«$text» still shows the Arabic-Indic digit $digit',
+        );
+      }
+    }
+  });
+
+  testWidgets("a department's name and line take the app's digits", (
+    tester,
+  ) async {
+    AppMoney.apply(languageCode: 'en');
+    addTearDown(AppMoney.reset);
+    tester.view.physicalSize = const Size(390, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final cubit = StoreCatalogCubit(
+      repository: _OneProductHome(),
+      eventBus: EventBus(),
+    );
+    await tester.runAsync(() => cubit.load());
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StoreCategoriesScreen(),
         ),
       ),
     );
