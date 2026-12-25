@@ -172,7 +172,9 @@ class BookingSlotsScreen extends StatelessWidget {
                         child: Row(
                           children: [
                             Text(
-                              availability.monthLabel,
+                              AppMoney.normalizeDigits(
+                                availability.monthLabel,
+                              ),
                               style: MidnightType.bodyStrong.copyWith(
                                 color: Midnight.ink,
                               ),
@@ -266,7 +268,7 @@ String _closedNote(
   final first = closed.first;
   return (strings ?? BookingFlowStrings.forAppLanguage).closedWeek(
     first.weekdayLabel,
-    first.dayNum,
+    AppMoney.normalizeDigits(first.dayNum),
   );
 }
 
@@ -489,7 +491,9 @@ class _SlotTile extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              slot.timeLabel,
+              // The server writes the clock in Arabic digits; a time follows
+              // the app's language.
+              AppMoney.normalizeDigits(slot.timeLabel),
               style: MidnightType.bodyStrong.copyWith(
                 height: 1.2,
                 color: selected
