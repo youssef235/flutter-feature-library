@@ -15,12 +15,14 @@ CheckoutCart _cart() => const CheckoutCart(
 /// Money is ours to format, so an English screen must never print it in
 /// Arabic-Indic digits. The screen has to show a price at all, or the check
 /// proves nothing.
+final _money = RegExp(r'ج\.م|ر\.س|د\.إ|EGP|SAR|AED|\$');
+
 void expectEnglishMoney(WidgetTester tester) {
   final arabicDigit = RegExp(r'[\u0660-\u0669]');
   final money = tester
       .widgetList<Text>(find.byType(Text))
       .map((t) => t.data ?? t.textSpan?.toPlainText() ?? '')
-      .where((t) => t.contains('ج.م'))
+      .where(_money.hasMatch)
       .toList();
   expect(money, isNotEmpty, reason: 'no price on the screen to check');
   final offenders = money.where(arabicDigit.hasMatch).toList();

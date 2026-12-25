@@ -1371,7 +1371,7 @@ class _ProductCard extends StatelessWidget {
                           ),
                           const SizedBox(width: 3),
                           Text(
-                            AppMoney.currency.symbol,
+                            AppMoney.currency.shownSymbol,
                             style: MidnightType.badge.copyWith(
                               fontWeight: FontWeight.w500,
                               color: Midnight.brandText,
