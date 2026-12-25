@@ -26,5 +26,8 @@ void main() {
     AppMoney.apply(languageCode: 'en');
     expect(_order().orderNumber, '#1043');
     expect(_order().lines.single.label, 'برجر كلاسيك ×2');
+    // The separator between two dishes was the Arabic comma in the English
+    // catalogue, so an English summary read «...×2، ...».
+    expect(OrdersStrings.en.itemsJoin, ', ');
   });
 }
