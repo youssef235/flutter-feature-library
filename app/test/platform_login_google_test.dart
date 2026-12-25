@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:app_core/app_core.dart';
 import 'package:banna_app/auth/google_identity.dart';
 import 'package:banna_app/auth/google_sign_in.dart';
+import 'package:banna_app/ui/platform_auth_language.dart';
 import 'package:banna_app/ui/platform_auth_shell.dart';
 import 'package:banna_app/ui/platform_login_page.dart';
 import 'package:feature_auth/feature_auth.dart';
@@ -401,6 +402,30 @@ void main() {
     expect(_googleKey(tester), contains('-en'));
     expect(_googleKey(tester), isNot(before));
   });
+
+  /// A switch is remembered for the visit and redraws the page, because
+  /// Google's button keeps the drawing it made in the old language.
+  testWidgets('picking a language is stored and reloads the page', (
+    tester,
+  ) async {
+    platformAuthEnglish.value = false;
+    final port = _FakeLanguagePort();
+    final was = platformAuthLanguage;
+    platformAuthLanguage = port;
+    addTearDown(() {
+      platformAuthLanguage = was;
+      platformAuthEnglish.value = false;
+    });
+    final google = _FakeGoogle(usesSdk: true);
+    await _pumpLogin(tester, repository: _Repo(), google: google);
+
+    await tester.tap(find.text('EN'));
+    await tester.pumpAndSettle();
+
+    expect(platformAuthEnglish.value, isTrue);
+    expect(port.stored, isTrue);
+    expect(port.reloads, 1);
+  });
 }
 
 final class _CountingRepo extends _Repo {
@@ -413,6 +438,22 @@ final class _CountingRepo extends _Repo {
     onCall();
     return super.signInWithGoogleIdToken(idToken);
   }
+}
+
+/// A page that remembers the language and reloads on a switch, without a
+/// browser to do it in.
+final class _FakeLanguagePort implements PlatformAuthLanguagePort {
+  bool stored = false;
+  int reloads = 0;
+
+  @override
+  bool read() => stored;
+
+  @override
+  void write(bool english) => stored = english;
+
+  @override
+  void reload() => reloads++;
 }
 
 /// The key Google's button is drawn under, which is what makes it redraw.

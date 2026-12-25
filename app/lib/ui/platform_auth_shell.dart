@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'platform_auth_language.dart';
+
 import '../auth/google_sign_in.dart';
 
 /// Shared shell of the builder platform's auth pages (sign-in and register),
@@ -24,7 +26,12 @@ abstract final class AuthPalette {
 }
 
 /// Session-scoped language of the platform auth pages. False = Arabic.
-final ValueNotifier<bool> platformAuthEnglish = ValueNotifier<bool>(false);
+///
+/// Read from the page's own store, so a switch survives the reload it does
+/// to redraw Google's button in the new language.
+final ValueNotifier<bool> platformAuthEnglish = ValueNotifier<bool>(
+  platformAuthLanguage.read(),
+);
 
 /// Bilingual copy of the auth pages. `ar` is the default.
 class AuthCopy {
@@ -294,7 +301,14 @@ class _LanguagePill extends StatelessWidget {
     final english = platformAuthEnglish.value;
     Widget seg(String label, bool active, bool pickEnglish) {
       return GestureDetector(
-        onTap: () => platformAuthEnglish.value = pickEnglish,
+        onTap: () {
+          if (platformAuthEnglish.value == pickEnglish) return;
+          platformAuthEnglish.value = pickEnglish;
+          platformAuthLanguage.write(pickEnglish);
+          // Google's button keeps the drawing it made, so the page is drawn
+          // again in the language just picked.
+          platformAuthLanguage.reload();
+        },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
@@ -621,11 +635,11 @@ class GoogleSignInButton extends StatelessWidget {
       onPressed: busy
           ? null
           : onPressed ??
-          () {
-            ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(SnackBar(content: Text(copy.googleSoon)));
-          },
+                () {
+                  ScaffoldMessenger.of(context)
+                    ..hideCurrentSnackBar()
+                    ..showSnackBar(SnackBar(content: Text(copy.googleSoon)));
+                },
       style: OutlinedButton.styleFrom(
         minimumSize: const Size.fromHeight(48),
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -667,8 +681,7 @@ class GoogleSignInButton extends StatelessWidget {
                 fontWeight: FontWeight.w700,
               ),
             ),
-          if (!busy)
-            const PositionedDirectional(start: 0, child: GoogleMark()),
+          if (!busy) const PositionedDirectional(start: 0, child: GoogleMark()),
         ],
       ),
     );
