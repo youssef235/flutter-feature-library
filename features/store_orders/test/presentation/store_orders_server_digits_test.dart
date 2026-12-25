@@ -85,4 +85,30 @@ void main() {
     expect(find.textContaining('447821930'), findsOneWidget);
     expect(find.textContaining('٤٤٧٨٢١٩٣٠'), findsNothing);
   });
+
+  testWidgets("the orders list shows the app's digits", (tester) async {
+    // Each order's status word and expected-delivery line are the server's.
+    AppMoney.apply(languageCode: 'en');
+    addTearDown(AppMoney.reset);
+    tester.view.physicalSize = const Size(390, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final cubit = StoreOrdersCubit(
+      repository: FakeStoreOrdersRepository(),
+      eventBus: EventBus(),
+    );
+    await tester.runAsync(() => cubit.loadFor('u1'));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StoreOrdersScreen(userId: 'u1'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expectNoArabicDigits(tester);
+  });
 }
