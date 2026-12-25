@@ -82,7 +82,7 @@ jobs:
             --dart-define=BANNA_FEATURES="$FEATURES" \
             --dart-define=BANNA_PRIMARY="$PRIMARY"
           cp build/app/outputs/flutter-apk/app-release.apk "$GITHUB_WORKSPACE/walkthrough.apk"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: walkthrough-apk
           path: ${{ github.workspace }}/walkthrough.apk
@@ -134,7 +134,7 @@ jobs:
             # the gate then died on "unrecognized arguments: \" before measuring
             # anything (run 51574155123).
             python3 tools/dead_button_gate.py --out "$GITHUB_WORKSPACE/dead-buttons" --package "${{ inputs.package_id }}" --screens 12 --max-per-screen 8 || echo "::warning::the dead-button gate reported a problem; it does not decide this walk"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: walkthrough-screenshots
@@ -211,7 +211,7 @@ jobs:
       # The frames the run took. They live in the flow job's workspace, so the
       # upload has to live here too: the first version sat in the walk job,
       # found an empty folder and uploaded nothing (run 51664878580).
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: flow-screenshots
