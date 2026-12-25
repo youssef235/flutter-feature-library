@@ -6,6 +6,7 @@ import '../../auth_config.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
 import '../widgets/auth_fields.dart';
+import '../../auth_strings.dart';
 
 /// Name + identifier + password registration. The identifier field follows
 /// the mounted [AuthConfig.identifierMode]; in `namePassword` mode the
@@ -65,20 +66,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = AuthStrings.forAppLanguage;
     final namePasswordMode = _mode == IdentifierMode.namePassword;
     final app = widget.config.appName;
     return AuthShell(
       appName: app,
       switchKey: const Key('auth.toLogin'),
-      switchPrompt: 'عندك حساب؟',
-      switchAction: 'سجّل الدخول',
+      switchPrompt: s.registerSwitchPrompt,
+      switchAction: s.registerSwitchAction,
       onSwitch: () => Navigator.of(context).maybePop(),
       notes: app != null
-          ? const [(Icons.shield_outlined, 'بياناتك مشفّرة')]
-          : const [
-              (Icons.shield_outlined, 'بياناتك مشفّرة'),
-              (Icons.schedule, 'أول تطبيق خلال دقائق'),
-              (Icons.check, 'بدون بطاقة ائتمان'),
+          ? [(Icons.shield_outlined, s.dataEncrypted)]
+          : [
+              (Icons.shield_outlined, s.dataEncrypted),
+              (Icons.schedule, s.firstAppMinutes),
+              (Icons.check, s.noCreditCard),
             ],
       child: BlocBuilder<AuthCubit, AuthState>(
         builder: (context, state) {
@@ -90,15 +92,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 AuthHeading(
-                  title: app == null ? 'أنشئ حسابك مجانًا' : 'أنشئ حسابك الآن',
-                  subtitle: app == null
-                      ? 'دقيقة واحدة وتبدأ تبني أول تطبيق — بدون بطاقة ائتمان'
-                      : 'دقيقة واحدة وتبدأ تستخدم $app',
+                  title: app == null
+                      ? s.registerTitleOwner
+                      : s.registerTitleApp,
+                  subtitle: s.registerSubtitle(app),
                 ),
                 if (_canSwitchMode) ...[
                   GlassSegmented(
                     roomy: true,
-                    labels: const ['بالإيميل', 'بالموبايل'],
+                    labels: [s.byEmail, s.byPhone],
                     index: _mode == IdentifierMode.email ? 0 : 1,
                     onChanged: (i) => setState(
                       () => _mode = i == 0
@@ -112,12 +114,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   GlassField(
                     roomy: true,
                     fieldKey: const Key('auth.name'),
-                    label: 'الاسم',
-                    hint: 'يوسف نادر',
+                    label: s.nameLabel,
+                    hint: s.nameHint,
                     icon: Icons.person_outline,
                     controller: _name,
                     validator: (value) =>
-                        (value?.trim().isEmpty ?? true) ? 'الاسم مطلوب' : null,
+                        (value?.trim().isEmpty ?? true) ? s.nameRequired : null,
                   ),
                 AuthIdentifierField(
                   // One field per tab: switching tabs must not carry the
@@ -130,39 +132,35 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   fieldKey: const Key('auth.password'),
                   controller: _password,
                   validator: (value) =>
-                      (value ?? '').length < 8 ? '٨ حروف على الأقل' : null,
+                      (value ?? '').length < 8 ? s.atLeast8 : null,
                 ),
                 if (error != null) AuthErrorBanner(message: error),
                 AuthSubmitButton(
-                  label: app == null
-                      ? 'إنشاء الحساب وبدء البناء ←'
-                      : 'إنشاء الحساب ←',
+                  label: app == null ? s.createAndBuild : s.createAccount,
                   submitting: submitting,
                   onPressed: _submit,
                 ),
                 if (widget.config.socialLogin)
                   SocialSignInSection(
-                    onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('الدخول بالحسابات الاجتماعية قريبًا.'),
-                      ),
-                    ),
+                    onPressed: () => ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text(s.socialSoon))),
                   ),
                 const SizedBox(height: 14),
                 Text.rich(
                   TextSpan(
                     children: [
-                      TextSpan(text: 'بإنشاء الحساب أنت توافق على '),
+                      TextSpan(text: s.agreePrefix),
                       TextSpan(
-                        text: 'شروط الاستخدام',
+                        text: s.terms,
                         style: TextStyle(
                           color: Midnight.label,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      TextSpan(text: ' و'),
+                      TextSpan(text: s.andWord),
                       TextSpan(
-                        text: 'سياسة الخصوصية',
+                        text: s.privacy,
                         style: TextStyle(
                           color: Midnight.label,
                           fontWeight: FontWeight.w600,

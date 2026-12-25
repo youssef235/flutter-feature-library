@@ -8,6 +8,7 @@ import 'dial_codes.dart';
 
 import '../../auth_config.dart';
 import '../../domain/digits.dart';
+import '../../auth_strings.dart';
 
 /// The auth screens belong to the app, not to the platform: they read the
 /// Atelier tokens in [Midnight] the way every other app screen does - the
@@ -28,7 +29,10 @@ class AuthMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final name = (appName ?? '').trim();
-    final initial = name.isEmpty ? 'ب' : name.substring(0, 1).toUpperCase();
+    final s = AuthStrings.forAppLanguage;
+    final initial = name.isEmpty
+        ? s.initialFallback
+        : name.substring(0, 1).toUpperCase();
     return Container(
       width: size,
       height: size,
@@ -86,9 +90,7 @@ class AuthShell extends StatelessWidget {
               children: [
                 Expanded(
                   child: Row(
-                    children: [
-                      Flexible(child: _AuthBrandName(name: appName)),
-                    ],
+                    children: [Flexible(child: _AuthBrandName(name: appName))],
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -257,19 +259,20 @@ class AuthIdentifierField extends StatefulWidget {
   final TextEditingController controller;
 
   static String? validate(IdentifierMode mode, String? value) {
+    final s = AuthStrings.forAppLanguage;
     final v = value?.trim() ?? '';
     return switch (mode) {
       IdentifierMode.email =>
         v.isEmpty
-            ? 'الإيميل مطلوب'
-            : (!v.contains('@') ? 'اكتب إيميل صحيح' : null),
+            ? s.emailRequired
+            : (!v.contains('@') ? s.emailInvalid : null),
       // E.164: a country key, then 8 to 15 digits. The key sits in the field,
       // so a bare local number never submits.
       IdentifierMode.phone =>
         !RegExp(r'^\+[1-9][0-9]{7,14}$').hasMatch(normalizeDigits(v))
-            ? 'اكتب رقم موبايل صحيح'
+            ? s.phoneInvalid
             : null,
-      IdentifierMode.namePassword => v.length < 3 ? '٣ حروف على الأقل' : null,
+      IdentifierMode.namePassword => v.length < 3 ? s.atLeast3 : null,
       IdentifierMode.social => null,
     };
   }
@@ -315,7 +318,9 @@ class _AuthIdentifierFieldState extends State<AuthIdentifierField> {
     if (old.mode == widget.mode) return;
     if (widget.mode != IdentifierMode.phone) {
       // Leaving phone mode: a country key is neither an email nor a username.
-      if (dialCodeOf(widget.controller.text) != null) widget.controller.text = '';
+      if (dialCodeOf(widget.controller.text) != null) {
+        widget.controller.text = '';
+      }
       _display.clear();
       return;
     }
@@ -407,35 +412,39 @@ class _AuthIdentifierFieldState extends State<AuthIdentifierField> {
   Widget build(BuildContext context) {
     final mode = widget.mode;
     final phone = mode == IdentifierMode.phone;
-    final (String label, TextInputType keyboard, String hint, IconData icon) =
-        switch (mode) {
-          IdentifierMode.email => (
-            'الإيميل',
-            TextInputType.emailAddress,
-            'name@email.com',
-            Icons.mail_outline,
-          ),
-          IdentifierMode.phone => (
-            'رقم الموبايل',
-            TextInputType.phone,
-            // A whole example, spaced the way the field spaces it, so an
-            // empty field never reads as one that already holds a number.
-            '\u200E010 1234 5678',
-            Icons.phone_outlined,
-          ),
-          IdentifierMode.namePassword => (
-            'اسم المستخدم',
-            TextInputType.text,
-            'username',
-            Icons.person_outline,
-          ),
-          IdentifierMode.social => (
-            'المعرّف',
-            TextInputType.text,
-            '',
-            Icons.person_outline,
-          ),
-        };
+    final (
+      String label,
+      TextInputType keyboard,
+      String hint,
+      IconData icon,
+    ) = switch (mode) {
+      IdentifierMode.email => (
+        AuthStrings.forAppLanguage.emailLabel,
+        TextInputType.emailAddress,
+        'name@email.com',
+        Icons.mail_outline,
+      ),
+      IdentifierMode.phone => (
+        AuthStrings.forAppLanguage.phoneLabel,
+        TextInputType.phone,
+        // A whole example, spaced the way the field spaces it, so an
+        // empty field never reads as one that already holds a number.
+        '\u200E010 1234 5678',
+        Icons.phone_outlined,
+      ),
+      IdentifierMode.namePassword => (
+        AuthStrings.forAppLanguage.usernameLabel,
+        TextInputType.text,
+        'username',
+        Icons.person_outline,
+      ),
+      IdentifierMode.social => (
+        AuthStrings.forAppLanguage.identifierLabel,
+        TextInputType.text,
+        '',
+        Icons.person_outline,
+      ),
+    };
     if (phone) {
       // One box, one height: the key at the start of the line (the right in
       // Arabic), a hairline, then the number. Laid out by hand because the
@@ -488,10 +497,7 @@ class _AuthIdentifierFieldState extends State<AuthIdentifierField> {
                     horizontal: 14,
                     vertical: 20.5,
                   ),
-                  errorStyle: TextStyle(
-                    color: Midnight.danger,
-                    fontSize: 11.5,
-                  ),
+                  errorStyle: TextStyle(color: Midnight.danger, fontSize: 11.5),
                   border: _authBorder(Midnight.line),
                   enabledBorder: _authBorder(Midnight.line),
                   focusedBorder: _authBorder(Midnight.accent),
@@ -524,7 +530,10 @@ Widget _dialFlag(DialCode entry, {double size = 16, double? height}) {
     // Size and line height are the caller's, and they stay exactly what the
     // chip and the list drew before: the goldens are drawn with the emoji
     // the platform really renders, so a stray height moves pixels.
-    return Text(entry.flag, style: TextStyle(fontSize: size, height: height));
+    return Text(
+      entry.flag,
+      style: TextStyle(fontSize: size, height: height),
+    );
   }
   return DialFlagBadge(entry: entry);
 }
@@ -539,25 +548,25 @@ class DialFlagBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-    key: const Key('auth.dialFlagBadge'),
-    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-    decoration: BoxDecoration(
-      color: Midnight.glass2,
-      borderRadius: BorderRadius.circular(4),
-      border: Border.all(color: Midnight.line),
-    ),
-    child: Text(
-      entry.iso,
-      textDirection: TextDirection.ltr,
-      style: TextStyle(
-        color: Midnight.ink,
-        fontSize: 9.5,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 0.4,
-        height: 1.2,
+      key: const Key('auth.dialFlagBadge'),
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+      decoration: BoxDecoration(
+        color: Midnight.glass2,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: Midnight.line),
       ),
-    ),
-  );
+      child: Text(
+        entry.iso,
+        textDirection: TextDirection.ltr,
+        style: TextStyle(
+          color: Midnight.ink,
+          fontSize: 9.5,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.4,
+          height: 1.2,
+        ),
+      ),
+    );
   }
 }
 
@@ -670,7 +679,7 @@ class _CountrySheetState extends State<_CountrySheet> {
                 child: Row(
                   children: [
                     Text(
-                      'كود الدولة',
+                      AuthStrings.forAppLanguage.countryCode,
                       style: TextStyle(
                         color: Midnight.ink,
                         fontSize: 16,
@@ -679,7 +688,9 @@ class _CountrySheetState extends State<_CountrySheet> {
                     ),
                     const Spacer(),
                     Text(
-                      '${dialCodes.length} دولة',
+                      AuthStrings.forAppLanguage.countries(
+                        '${dialCodes.length}',
+                      ),
                       style: TextStyle(color: Midnight.muted, fontSize: 12),
                     ),
                   ],
@@ -694,7 +705,7 @@ class _CountrySheetState extends State<_CountrySheet> {
                   style: TextStyle(color: Midnight.ink, fontSize: 14),
                   decoration: InputDecoration(
                     isDense: true,
-                    hintText: 'دوّر على الدولة أو الكود',
+                    hintText: AuthStrings.forAppLanguage.countrySearchHint,
                     hintStyle: TextStyle(color: Midnight.muted, fontSize: 13),
                     prefixIcon: Icon(
                       Icons.search,
@@ -726,11 +737,8 @@ class _CountrySheetState extends State<_CountrySheet> {
                 child: shown.isEmpty
                     ? Center(
                         child: Text(
-                          'مفيش دولة بالاسم أو الكود ده',
-                          style: TextStyle(
-                            color: Midnight.muted,
-                            fontSize: 13,
-                          ),
+                          AuthStrings.forAppLanguage.noCountry,
+                          style: TextStyle(color: Midnight.muted, fontSize: 13),
                         ),
                       )
                     : ListView.builder(
@@ -738,8 +746,9 @@ class _CountrySheetState extends State<_CountrySheet> {
                         itemCount: shown.length,
                         itemBuilder: (_, i) {
                           final d = shown[i];
-                          final on = d.code == widget.selected && d.iso ==
-                              dialCodeEntry(widget.selected).iso;
+                          final on =
+                              d.code == widget.selected &&
+                              d.iso == dialCodeEntry(widget.selected).iso;
                           return InkWell(
                             key: Key('auth.country.${d.iso}'),
                             onTap: () => Navigator.of(context).pop(d.code),
@@ -807,18 +816,21 @@ class AuthPasswordField extends StatefulWidget {
     super.key,
     required this.fieldKey,
     required this.controller,
-    this.labelText = 'كلمة المرور',
+    this.labelText,
     this.validator,
   });
 
   final Key fieldKey;
   final TextEditingController controller;
-  final String labelText;
+
+  /// Null reads the app's own language.
+  final String? labelText;
   final String? Function(String?)? validator;
 
   static String? validatePassword(String? value) {
-    if ((value ?? '').isEmpty) return 'كلمة المرور مطلوبة';
-    if ((value ?? '').length < 8) return '٨ حروف على الأقل';
+    final s = AuthStrings.forAppLanguage;
+    if ((value ?? '').isEmpty) return s.passwordRequired;
+    if ((value ?? '').length < 8) return s.atLeast8;
     return null;
   }
 
@@ -834,7 +846,7 @@ class _AuthPasswordFieldState extends State<AuthPasswordField> {
     return GlassField(
       roomy: true,
       fieldKey: widget.fieldKey,
-      label: widget.labelText,
+      label: widget.labelText ?? AuthStrings.forAppLanguage.passwordLabel,
       hint: '••••••••••',
       icon: Icons.lock_outline,
       controller: widget.controller,
@@ -896,7 +908,7 @@ class SocialSignInSection extends StatelessWidget {
     return Column(
       key: const Key('auth.socialSection'),
       children: [
-        const OrDivider('أو تابع بـ'),
+        OrDivider(AuthStrings.forAppLanguage.orContinueWith),
         Row(
           children: [
             Expanded(

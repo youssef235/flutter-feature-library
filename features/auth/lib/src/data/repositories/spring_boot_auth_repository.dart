@@ -3,6 +3,7 @@ import 'package:app_core/app_core.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../dto/auth_session_dto.dart';
 import '../../domain/entities/auth_session.dart';
+import '../../auth_strings.dart';
 
 /// Production repository against the platform's Spring Boot backend.
 ///
@@ -76,10 +77,8 @@ final class SpringBootAuthRepository implements AuthRepository {
   });
 
   @override
-  Future<AuthSession> signInWithGoogleIdToken(String idToken) => _post(
-    '$_basePath/google',
-    {'idToken': idToken},
-  );
+  Future<AuthSession> signInWithGoogleIdToken(String idToken) =>
+      _post('$_basePath/google', {'idToken': idToken});
 
   @override
   Future<void> signOut() async {
@@ -119,16 +118,16 @@ final class SpringBootAuthRepository implements AuthRepository {
   }
 
   /// The reset endpoints answer 400 with a machine code; the customer reads
-  /// the Arabic line, never the server's English.
-  static String _resetMessage(ApiException e) => switch (e.code) {
-    'INVALID_CODE' =>
-      'الكود غلط أو انتهت صلاحيته. اطلب كود جديد من صاحب التطبيق.',
-    'WEAK_PASSWORD' => 'كلمة المرور ٨ حروف على الأقل.',
-    'REQUEST_NOT_FOUND' => 'مفيش طلب استعادة للإيميل ده.',
-    _ => e.statusCode == 429
-        ? 'حاولت كتير. استنى شوية وجرب تاني.'
-        : e.message,
-  };
+  /// the app's own line, never the server's English.
+  static String _resetMessage(ApiException e) {
+    final s = AuthStrings.forAppLanguage;
+    return switch (e.code) {
+      'INVALID_CODE' => s.codeWrong,
+      'WEAK_PASSWORD' => s.weakPassword,
+      'REQUEST_NOT_FOUND' => s.requestNotFound,
+      _ => e.statusCode == 429 ? s.tooManyTries : e.message,
+    };
+  }
 
   Future<AuthSession> _post(String path, Map<String, dynamic> body) async {
     try {
