@@ -267,7 +267,7 @@ String _closedNote(
   if (closed.isEmpty) return '';
   final first = closed.first;
   return (strings ?? BookingFlowStrings.forAppLanguage).closedWeek(
-    first.weekdayLabel,
+    flowWeekday(first.weekdayLabel),
     AppMoney.normalizeDigits(first.dayNum),
   );
 }
