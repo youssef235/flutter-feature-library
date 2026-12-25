@@ -42,6 +42,14 @@ String flowArabicSlot(
   final word = label.isEmpty
       ? _flowFallbackPeriod(timeLabel, period, strings)
       : label;
+  if (!AppMoney.language.isArabic) {
+    // English reads the clock first. The server sends the slot and the date in
+    // Arabic, so the digits are the app's and the date follows the time.
+    final time = AppMoney.normalizeDigits(timeLabel);
+    final date = AppMoney.normalizeDigits(dateLabel);
+    final period = word.toUpperCase();
+    return period.isEmpty ? '$time — $date' : '$time $period — $date';
+  }
   return word.isEmpty
       ? '$dateLabel — $timeLabel'
       : '$dateLabel — $timeLabel $word';
