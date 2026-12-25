@@ -135,4 +135,12 @@ void main() {
     AppMoney.apply(languageCode: 'en');
     expect(cartSpokenName(entry), 'تيشيرت 3 قطع Size 42');
   });
+
+  testWidgets('the size on the line reads the app digits', (tester) async {
+    // The visible line printed the server's «٤٢» under an English name.
+    addTearDown(AppMoney.reset);
+    AppMoney.apply(languageCode: 'en');
+    await pumpCart(tester, strings: StoreCartStrings.en);
+    expect(find.textContaining('٤٢'), findsNothing);
+  });
 }
