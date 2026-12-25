@@ -382,7 +382,7 @@ class _Facts extends StatelessWidget {
         label: CatalogStrings.forAppLanguage.ratingLabel,
       ),
       (
-        value: restaurant.deliveryTime,
+        value: catalogServerText(restaurant.deliveryTime),
         label: CatalogStrings.forAppLanguage.deliveryLabel,
       ),
       (
@@ -469,7 +469,7 @@ class _DefaultBanner extends StatelessWidget {
               children: [
                 Text(
                   CatalogStrings.forAppLanguage.orderNow(
-                    restaurant.deliveryTime,
+                    catalogServerText(restaurant.deliveryTime),
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

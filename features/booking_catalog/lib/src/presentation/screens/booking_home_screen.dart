@@ -483,7 +483,7 @@ class _VenueRow extends StatelessWidget {
             ),
             const SizedBox(height: 2),
             Text(
-              venue.nextSlotLabel,
+              AppMoney.serverText(venue.nextSlotLabel),
               style: MidnightType.meta.copyWith(color: Midnight.muted),
             ),
           ],
@@ -659,7 +659,7 @@ class _PromoBanner extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  promo.title,
+                  AppMoney.serverText(promo.title),
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 14.5,
@@ -668,7 +668,7 @@ class _PromoBanner extends StatelessWidget {
                 ),
                 const SizedBox(height: 5),
                 Text(
-                  promo.subtitle,
+                  AppMoney.serverText(promo.subtitle),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.88),
                     fontSize: 11,

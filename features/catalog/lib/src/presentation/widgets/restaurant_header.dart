@@ -46,7 +46,7 @@ class RestaurantHeader extends StatelessWidget {
           spacing: 18,
           runSpacing: 6,
           children: [
-            Text(catalogDigits(restaurant.deliveryTime), style: facts),
+            Text(catalogServerText(restaurant.deliveryTime), style: facts),
             Text(
               s.delivery(catalogPrice(restaurant.deliveryFee)),
               style: facts,

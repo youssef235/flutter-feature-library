@@ -6,6 +6,9 @@ import '../../domain/entities/menu.dart';
 /// The app's digits, from its own language setting.
 String catalogDigits(String value) => AppMoney.digits(value);
 
+/// The server's own text: its words stay, its digits follow the app.
+String catalogServerText(String value) => AppMoney.serverText(value);
+
 /// A price in the app's own currency.
 String catalogPrice(num price) => AppMoney.price(price);
 
