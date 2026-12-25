@@ -314,7 +314,7 @@ class _ReviewCard extends StatelessWidget {
             ),
             const SizedBox(height: 9),
             Text(
-              review.body,
+              AppMoney.serverText(review.body),
               style: TextStyle(
                 color: Midnight.label,
                 fontSize: 11.5,

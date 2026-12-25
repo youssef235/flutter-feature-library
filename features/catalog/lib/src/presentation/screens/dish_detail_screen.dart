@@ -188,7 +188,7 @@ class DishDetailScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 7),
                       Text(
-                        item.description,
+                        catalogServerText(item.description),
                         style: MidnightType.body.copyWith(
                           fontSize: 11,
                           color: Midnight.muted,

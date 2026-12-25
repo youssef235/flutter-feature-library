@@ -33,7 +33,8 @@ class MenuItemCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = strings ?? CatalogStrings.forAppLanguage;
-    final description = item.description.trim();
+    // The server's words; only the digits follow the app's language.
+    final description = catalogServerText(item.description).trim();
     // The home's dish row: measured live on the restaurant template, it
     // reached the tree as a plain group of text with no button role, so a
     // reader could not open the dish, and its two icons had no names.
