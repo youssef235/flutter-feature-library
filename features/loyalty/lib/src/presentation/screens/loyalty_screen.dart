@@ -377,7 +377,9 @@ class _RedeemDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: AppMoney.language.isArabic
+          ? TextDirection.rtl
+          : TextDirection.ltr,
       child: AlertDialog(
         title: Text(s.redeemTitle),
         content: Text(s.redeemBody(s.count(reward.cost), reward.title)),
