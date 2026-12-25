@@ -146,7 +146,10 @@ class _CouponCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final active = coupon.state == StoreCouponState.active;
-    final (big, small) = _split;
+    // The owner writes the coupon's title; only its digits follow the app.
+    final (big, small) = switch (_split) {
+      (final a, final b) => (AppMoney.serverText(a), AppMoney.serverText(b)),
+    };
     final headline = coupon.headline.isNotEmpty
         ? coupon.headline
         : coupon.validityLabel;
@@ -199,7 +202,7 @@ class _CouponCard extends StatelessWidget {
                       ),
                       const SizedBox(height: MidnightSpace.x1 + 2),
                       Text(
-                        coupon.terms,
+                        AppMoney.serverText(coupon.terms),
                         style: MidnightType.micro.copyWith(
                           color: Midnight.muted,
                           height: 1.7,
