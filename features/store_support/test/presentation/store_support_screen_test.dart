@@ -42,7 +42,9 @@ void main() {
     expect(find.text('متاحة الآن — بترد في دقايق'), findsOneWidget);
     expect(find.text('النهاردة'), findsOneWidget);
     expect(find.textContaining('ريهام من دعم ستايل هب'), findsOneWidget);
-    expect(find.textContaining('SO-2841'), findsOneWidget);
+    // A number follows the app's language: the Arabic screen reads the
+    // order's digits in Arabic, the same as «حجوزاتي» already did.
+    expect(find.textContaining('SO-٢٨٤١'), findsOneWidget);
     expect(find.textContaining('مركز توزيع القاهرة'), findsOneWidget);
     for (final chip in storeQuickReplies) {
       expect(find.text(chip), findsOneWidget);
