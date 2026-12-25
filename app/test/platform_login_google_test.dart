@@ -405,7 +405,7 @@ void main() {
 
   /// A switch is remembered for the visit and redraws the page, because
   /// Google's button keeps the drawing it made in the old language.
-  testWidgets('picking a language is stored and reloads the page', (
+  testWidgets('picking a language is stored and the page says its language', (
     tester,
   ) async {
     platformAuthEnglish.value = false;
@@ -425,7 +425,7 @@ void main() {
     expect(platformAuthEnglish.value, isTrue);
     expect(port.stored, isTrue);
     expect(port.applied, isTrue);
-    expect(port.reloads, 1);
+    expect(port.reloads, 0);
   });
 }
 
@@ -441,7 +441,7 @@ final class _CountingRepo extends _Repo {
   }
 }
 
-/// A page that remembers the language and reloads on a switch, without a
+/// A page that remembers the language, without a
 /// browser to do it in.
 final class _FakeLanguagePort implements PlatformAuthLanguagePort {
   bool stored = false;
@@ -452,9 +452,6 @@ final class _FakeLanguagePort implements PlatformAuthLanguagePort {
 
   @override
   void write(bool english) => stored = english;
-
-  @override
-  void reload() => reloads++;
 
   bool? applied;
 

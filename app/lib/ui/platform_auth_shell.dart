@@ -27,7 +27,7 @@ abstract final class AuthPalette {
 
 /// Session-scoped language of the platform auth pages. False = Arabic.
 ///
-/// Read from the page's own store, so a switch survives the reload it does
+/// Read from the page's own store, so a switch survives a new visit
 /// to redraw Google's button in the new language.
 final ValueNotifier<bool> platformAuthEnglish = ValueNotifier<bool>(
   platformAuthLanguage.read(),
@@ -309,9 +309,6 @@ class _LanguagePill extends StatelessWidget {
           platformAuthEnglish.value = pickEnglish;
           platformAuthLanguage.write(pickEnglish);
           platformAuthLanguage.apply(pickEnglish);
-          // Google's button keeps the drawing it made, so the page is drawn
-          // again in the language just picked.
-          platformAuthLanguage.reload();
         },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
