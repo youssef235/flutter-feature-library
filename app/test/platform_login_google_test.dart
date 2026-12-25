@@ -32,9 +32,14 @@ final class _FakeGoogle implements GoogleSignInPort {
   @override
   bool get usesSdkButton => usesSdk;
 
+  /// The language of every drawing Google was asked for.
+  final locales = <String?>[];
+
   @override
-  Widget sdkButton({double? width, String? locale}) =>
-      const SizedBox(height: 40);
+  Widget sdkButton({double? width, String? locale}) {
+    locales.add(locale);
+    return const SizedBox(height: 40);
+  }
 
   @override
   Stream<String> get idTokens => _tokens.stream;
@@ -92,10 +97,9 @@ class _Repo implements AuthRepository {
   Future<void> signOut() async {}
 }
 
-AuthFeature _auth(AuthRepository repository) => AuthFeature(repository: repository)
-  ..init(
-    FeatureContext(eventBus: EventBus(), storage: InMemoryKeyValueStore()),
-  );
+AuthFeature _auth(AuthRepository repository) => AuthFeature(
+  repository: repository,
+)..init(FeatureContext(eventBus: EventBus(), storage: InMemoryKeyValueStore()));
 
 Future<void> _pumpLogin(
   WidgetTester tester, {
@@ -160,11 +164,7 @@ void main() {
   testWidgets('Google sits under the sign-in button, after the divider', (
     tester,
   ) async {
-    await _pumpLogin(
-      tester,
-      repository: _Repo(),
-      google: _FakeGoogle(),
-    );
+    await _pumpLogin(tester, repository: _Repo(), google: _FakeGoogle());
 
     final signIn = tester.getTopLeft(find.byKey(const Key('auth.submit'))).dy;
     final divider = tester.getTopLeft(find.byType(AuthOrDivider)).dy;
@@ -192,7 +192,7 @@ void main() {
           GoogleSignInProblem.unknown,
           'client/init',
           'Bad state: init() has already been called. Calling init() more than '
-          'once results in undefined behavior.',
+              'once results in undefined behavior.',
         ),
       ),
     );
@@ -218,11 +218,7 @@ void main() {
     tester,
   ) async {
     final google = _FakeGoogle();
-    await _pumpLogin(
-      tester,
-      repository: _Repo(hang: true),
-      google: google,
-    );
+    await _pumpLogin(tester, repository: _Repo(hang: true), google: google);
 
     google.token('id-token');
     await tester.pump();
@@ -241,10 +237,7 @@ void main() {
       find.textContaining(const AuthCopy(true).googleTimeout),
       findsOneWidget,
     );
-    expect(
-      find.byKey(const Key('auth.social.google.retry')),
-      findsOneWidget,
-    );
+    expect(find.byKey(const Key('auth.social.google.retry')), findsOneWidget);
     expect(
       find.byKey(const Key('auth.social.google.busy')),
       findsNothing,
@@ -340,11 +333,7 @@ void main() {
     tester,
   ) async {
     final google = _FakeGoogle(usesSdk: true);
-    await _pumpLogin(
-      tester,
-      repository: _Repo(hang: true),
-      google: google,
-    );
+    await _pumpLogin(tester, repository: _Repo(hang: true), google: google);
 
     google.token('id-token');
     await tester.pump();
@@ -375,7 +364,9 @@ void main() {
         FeatureContext(eventBus: EventBus(), storage: InMemoryKeyValueStore()),
       );
     await tester.pumpWidget(
-      MaterialApp(home: PlatformLoginPage(auth: auth, google: google)),
+      MaterialApp(
+        home: PlatformLoginPage(auth: auth, google: google),
+      ),
     );
     await tester.pump();
 
@@ -385,6 +376,30 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
 
     expect(calls, 1);
+  });
+
+  /// Google's own button keeps the drawing it made: it was drawn in Arabic
+  /// and stayed Arabic after the page switched to English, on a page where
+  /// every other word had changed. The button is redrawn when the language
+  /// changes, so its words follow the page.
+  testWidgets("switching the page to English redraws the Google button", (
+    tester,
+  ) async {
+    platformAuthEnglish.value = false;
+    addTearDown(() => platformAuthEnglish.value = false);
+    final google = _FakeGoogle(usesSdk: true);
+    await _pumpLogin(tester, repository: _Repo(), google: google);
+
+    expect(google.locales.last, 'ar');
+    final before = _googleKey(tester);
+    expect(before, contains('-ar'));
+
+    await tester.tap(find.text('EN'));
+    await tester.pumpAndSettle();
+
+    expect(google.locales.last, 'en');
+    expect(_googleKey(tester), contains('-en'));
+    expect(_googleKey(tester), isNot(before));
   });
 }
 
@@ -398,4 +413,13 @@ final class _CountingRepo extends _Repo {
     onCall();
     return super.signInWithGoogleIdToken(idToken);
   }
+}
+
+/// The key Google's button is drawn under, which is what makes it redraw.
+String _googleKey(WidgetTester tester) {
+  for (final w in tester.widgetList<KeyedSubtree>(find.byType(KeyedSubtree))) {
+    final k = w.key?.toString() ?? '';
+    if (k.contains('google-')) return k;
+  }
+  return '';
 }
