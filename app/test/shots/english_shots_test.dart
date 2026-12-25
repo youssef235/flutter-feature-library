@@ -12,7 +12,9 @@ import 'package:app_core/app_core.dart';
 import 'package:banna_app/build_config.dart';
 import 'package:banna_app/feature_settings_values.dart';
 import 'package:banna_app/preview_wiring.dart';
+import 'package:feature_booking_flow/feature_booking_flow.dart';
 import 'package:feature_orders/feature_orders.dart';
+import 'package:feature_store_catalog/feature_store_catalog.dart';
 import 'package:feature_store_cart/feature_store_cart.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -109,6 +111,71 @@ void main() {
       tester,
       BlocProvider.value(value: cubit, child: OrdersScreen(onOpenOrder: (_) {})),
       'orders-en',
+    );
+  });
+
+  testWidgets('the orders checkout in English', (tester) async {
+    final bus = EventBus();
+    final cubit = OrdersCubit(repository: FakeOrdersRepository(), eventBus: bus);
+    await tester.runAsync(() => cubit.loadFor('u-1'));
+    cubit.setDeliveryAddress('المنزل — شارع التحرير، الدقي');
+    cubit.beginCheckout(
+      const CheckoutCart(
+        restaurantName: 'مطعم الشرق',
+        lines: [OrderLine(itemName: 'برجر كلاسيك', quantity: 2)],
+        subtotal: 250,
+        deliveryFee: 15,
+        serviceFee: 5,
+      ),
+    );
+    await shoot(
+      tester,
+      BlocProvider.value(value: cubit, child: const CheckoutScreen()),
+      'checkout-en',
+    );
+  });
+
+  testWidgets('the product page in English', (tester) async {
+    final bus = EventBus();
+    final cubit = StoreCatalogCubit(
+      repository: FakeStoreCatalogRepository(),
+      eventBus: bus,
+    );
+    await tester.runAsync(() => cubit.openProduct('sp-air-runner'));
+    await shoot(
+      tester,
+      BlocProvider.value(value: cubit, child: const StoreProductScreen()),
+      'product-en',
+    );
+  });
+
+  testWidgets('the booking confirm step in English', (tester) async {
+    final bus = EventBus();
+    final cubit = BookingFlowCubit(
+      repository: FakeBookingFlowRepository(),
+      eventBus: bus,
+    );
+    await tester.runAsync(
+      () => cubit.startFlow(
+        serviceId: 'bsvc-haircut',
+        packageName: 'حلاقة + ذقن',
+        specialistName: 'كريم عادل',
+        venueName: 'صالون إليجانس',
+        durationMin: 45,
+        priceEgp: 120,
+      ),
+    );
+    cubit.selectSlot('٦:٠٠');
+    await shoot(
+      tester,
+      BlocProvider.value(
+        value: cubit,
+        child: const BookingConfirmScreen(
+          config: BookingFlowConfig(),
+          userId: 'u1',
+        ),
+      ),
+      'booking-confirm-en',
     );
   });
 }
