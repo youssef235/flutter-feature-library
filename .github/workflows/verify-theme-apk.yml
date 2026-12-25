@@ -80,7 +80,7 @@ jobs:
         run: |
           echo "primary: ${{ inputs.primary_color }}  secondary: ${{ inputs.secondary_color }}  mode: ${{ inputs.theme_mode }}  font: ${{ inputs.font_family }}  corners: ${{ inputs.corner_scale }}"
           ls -l "$GITHUB_WORKSPACE/theme-proof.apk"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: theme-proof-apk
           path: ${{ github.workspace }}/theme-proof.apk
@@ -117,7 +117,7 @@ jobs:
             sleep 10
             adb exec-out screencap -p > "$GITHUB_WORKSPACE/theme-proof-2.png"
             ls -l "$GITHUB_WORKSPACE"/theme-proof-*.png
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: theme-proof-screenshots
           path: ${{ github.workspace }}/theme-proof-*.png
