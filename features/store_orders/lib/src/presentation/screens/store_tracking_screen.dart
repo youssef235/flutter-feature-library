@@ -58,14 +58,18 @@ class StoreTrackingScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              s.shipmentStatus(order.statusLabel),
+                              s.shipmentStatus(
+                                PlatformStatus.of(order.statusLabel),
+                              ),
                               style: MidnightType.bodyStrong.copyWith(
                                 color: Midnight.ink,
                               ),
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              s.trackingNumber(AppMoney.code(order.trackingNumber)),
+                              s.trackingNumber(
+                                AppMoney.code(order.trackingNumber),
+                              ),
                               style: MidnightType.label.copyWith(
                                 color: Midnight.muted,
                               ),

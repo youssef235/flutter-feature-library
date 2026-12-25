@@ -1,0 +1,39 @@
+import 'app_money.dart';
+
+/// A status the platform owns, not the shop owner's content.
+abstract final class PlatformStatus {
+  /// The Arabic words the platform itself sends, and their English.
+  static const Map<String, String> _english = {
+    'في الطريق': 'On the way',
+    'قيد التحضير': 'Being prepared',
+    'قيد التجهيز': 'Being prepared',
+    'قيد الشحن': 'Shipped',
+    'خرج للتوصيل': 'Out for delivery',
+    'اتسلم': 'Delivered',
+    'تم التسليم': 'Delivered',
+    'تم التوصيل': 'Delivered',
+    'ملغي': 'Cancelled',
+    'ملغى': 'Cancelled',
+    'تم الإلغاء': 'Cancelled',
+    'قيد المراجعة': 'Under review',
+    'مؤكد': 'Confirmed',
+    'تم التأكيد': 'Confirmed',
+    'مكتمل': 'Completed',
+    'مكتملة': 'Completed',
+    'جديد': 'New',
+    'جديدة': 'New',
+    'في الانتظار': 'Pending',
+    'بانتظار الدفع': 'Awaiting payment',
+    'مدفوع': 'Paid',
+    'مسترجع': 'Refunded',
+  };
+
+  /// The status in the app's language.
+  static String of(String value) {
+    if (AppMoney.language.isArabic) return value;
+    final word = _english[value.trim()];
+    if (word == null) return value;
+    // The digits inside a status follow the app's language too.
+    return AppMoney.serverText(word);
+  }
+}
