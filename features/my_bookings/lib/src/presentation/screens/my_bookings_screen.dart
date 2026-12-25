@@ -276,7 +276,9 @@ class _BookingCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        booking.whenLabel,
+                        // The server writes the date and the clock in Arabic
+                        // digits; a number follows the app's language.
+                        AppMoney.normalizeDigits(booking.whenLabel),
                         style: MidnightType.label.copyWith(
                           color: Midnight.muted,
                           fontSize: 11,
