@@ -124,6 +124,7 @@ const AppTemplate pharmacyTemplate = AppTemplate(
     'store_payment',
     'store_orders',
     'prescription',
+    'addresses',
     'notifications',
     'profile',
     'settings',
