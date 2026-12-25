@@ -118,7 +118,9 @@ class StoreCartScreen extends StatelessWidget {
                                 children: [
                                   Expanded(
                                     child: Text(
-                                      entry.name,
+                                      // The product name is the shop's text;
+                                      // its numbers follow the app.
+                                      AppMoney.serverText(entry.name),
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
                                       style: MidnightType.bodyStrong.copyWith(

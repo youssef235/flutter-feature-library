@@ -22,7 +22,8 @@ String cartSpokenName(StoreCartEntry entry) {
       StoreCartStrings.forAppLanguage.size(
         AppMoney.normalizeDigits(entry.sizeLabel),
       ),
-    if (entry.colorLabel.isNotEmpty) entry.colorLabel,
+    if (entry.colorLabel.isNotEmpty) AppMoney.serverText(entry.colorLabel),
   ].join(' ');
-  return variant.isEmpty ? entry.name : '${entry.name} $variant';
+  final name = AppMoney.serverText(entry.name);
+  return variant.isEmpty ? name : '$name $variant';
 }
