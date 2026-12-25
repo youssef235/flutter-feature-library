@@ -1,0 +1,57 @@
+import 'package:app_core/app_core.dart';
+import 'package:feature_admin/feature_admin.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  test('the editor names its fields in the app language', () {
+    // The owner picks Arabic or English per app; these labels used to be Arabic
+    // constants an English app drew as they were.
+    AppMoney.apply(languageCode: 'en');
+    addTearDown(AppMoney.reset);
+    final en = AdminConfig.defaultCollections;
+    expect(en.first.label, 'Store sections');
+    expect(en.first.fields.first.label, 'Name');
+    final products = en.firstWhere((c) => c.id == 'products');
+    expect(products.label, 'Store products');
+    expect(
+      products.fields.map((f) => f.label),
+      containsAll(['Section', 'Price', 'The price before the discount']),
+    );
+    for (final c in en) {
+      for (final f in c.fields) {
+        expect(
+          RegExp(r'[\u0600-\u06FF]').hasMatch(f.label),
+          isFalse,
+          reason: '${c.id}/${f.key} still reads ${f.label}',
+        );
+      }
+    }
+
+    AppMoney.apply(languageCode: 'ar');
+    final ar = AdminConfig.defaultCollections;
+    expect(ar.first.label, 'أقسام المتجر');
+    expect(ar.first.fields.first.label, 'الاسم');
+  });
+
+  test('a host that passes its own collections keeps them', () {
+    final mine = [AdminConfig.defaultCollections.first];
+    final config = AdminConfig(collections: mine);
+    expect(config.collections, same(mine));
+  });
+
+  test('the collections keep their ids and field keys', () {
+    // The ids and keys are the backend's contract; only the words change.
+    final ids = AdminConfig.defaultCollections.map((c) => c.id).toList();
+    expect(ids, [
+      'store-categories',
+      'products',
+      'restaurants',
+      'menu-categories',
+      'menu-items',
+      'specialties',
+      'specialists',
+      'venues',
+    ]);
+    expect(AdminConfig.defaultCollections.first.fields.first.key, 'name');
+  });
+}

@@ -6,6 +6,7 @@
 library;
 
 export 'src/admin_config.dart';
+export 'src/admin_strings.dart';
 export 'src/admin_feature.dart';
 export 'src/domain/entities/admin_collection.dart';
 export 'src/domain/repositories/admin_repository.dart';
