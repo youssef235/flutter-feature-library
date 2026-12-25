@@ -160,6 +160,17 @@ abstract final class AppMoney {
     }).join();
   }
 
+  /// Any digits -> the app's digits. The server writes sizes and codes in
+  /// Arabic-Indic digits, and an English app still has to read them as 40, 41.
+  static String normalizeDigits(String value) {
+    const arabic = '٠١٢٣٤٥٦٧٨٩';
+    final latin = value.split('').map((c) {
+      final i = arabic.indexOf(c);
+      return i < 0 ? c : '$i';
+    }).join();
+    return digits(latin);
+  }
+
   /// 1499 -> "١٬٤٩٩": the amount alone, for a styled symbol next to it.
   static String amount(num value) {
     final fixed = value.toStringAsFixed(currency.decimals);

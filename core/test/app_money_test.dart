@@ -75,4 +75,16 @@ void main() {
     AppMoney.apply(currencyCode: 'SAR', languageCode: 'ar');
     expect(AppMoney.price(1499), '١٬٤٩٩ ر.س');
   });
+
+  test('a size the server writes in Arabic digits follows the app language', () {
+    // The product page printed the server's «٤٢» on an English screen.
+    addTearDown(AppMoney.reset);
+
+    AppMoney.reset();
+    expect(AppMoney.normalizeDigits('٤٢'), '٤٢');
+
+    AppMoney.apply(languageCode: 'en');
+    expect(AppMoney.normalizeDigits('٤٢'), '42');
+    expect(AppMoney.normalizeDigits('EU ٤٣'), 'EU 43');
+  });
 }

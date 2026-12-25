@@ -378,7 +378,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
                     ),
                   ),
                   child: Text(
-                    s,
+                    AppMoney.normalizeDigits(s),
                     style: MidnightType.body.copyWith(
                       color: _size == s ? Midnight.action : Midnight.ink,
                       fontWeight: _size == s
