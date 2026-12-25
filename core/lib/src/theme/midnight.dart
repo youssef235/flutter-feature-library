@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart' show TextInputFormatter;
 import 'package:material_ui/material_ui.dart';
 
+import '../format/app_money.dart';
+
 /// Per-template tint of the midnight-glass design system (design/README,
 /// assets/mobile.css). Switching the tint never changes structure.
 final class MidnightTint {
@@ -648,7 +650,11 @@ class MidnightScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Directionality(
-      textDirection: TextDirection.rtl,
+      // The frame follows the app's language: an English app reads English
+      // words in an English layout, not in a mirrored one.
+      textDirection: AppMoney.language.isArabic
+          ? TextDirection.rtl
+          : TextDirection.ltr,
       child: Theme(
         data: Midnight.theme(tint),
         child: Scaffold(
