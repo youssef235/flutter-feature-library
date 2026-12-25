@@ -204,7 +204,7 @@ class _CouponCard extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Text(
-                                coupon.code,
+                                AppMoney.code(coupon.code),
                                 textDirection: TextDirection.ltr,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,

@@ -56,4 +56,33 @@ void main() {
 
     expectNoArabicDigits(tester);
   });
+
+  testWidgets('the tracking number keeps Latin digits in the Arabic app', (
+    tester,
+  ) async {
+    // An identifier the customer reads out and types into a courier's site:
+    // it cannot change shape between the two languages.
+    addTearDown(AppMoney.reset);
+    tester.view.physicalSize = const Size(390, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final cubit = StoreOrdersCubit(
+      repository: FakeStoreOrdersRepository(),
+      eventBus: EventBus(),
+    );
+    await tester.runAsync(() => cubit.openTracking('u1', 'SO-2841'));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StoreTrackingScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('447821930'), findsOneWidget);
+    expect(find.textContaining('٤٤٧٨٢١٩٣٠'), findsNothing);
+  });
 }

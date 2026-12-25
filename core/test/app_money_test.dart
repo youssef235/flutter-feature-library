@@ -91,6 +91,35 @@ void main() {
     },
   );
 
+  test('a code keeps Latin digits in both languages', () {
+    // An order number, a tracking number, a coupon code: the customer reads
+    // it out and types it somewhere else, so it cannot change shape.
+    addTearDown(AppMoney.reset);
+
+    AppMoney.reset();
+    expect(AppMoney.code('٤٤٧٨٢١٩٣٠'), '447821930');
+    expect(AppMoney.code('SO-٢٨٤١'), 'SO-2841');
+    expect(AppMoney.code('SO-2841'), 'SO-2841');
+
+    AppMoney.apply(languageCode: 'en');
+    expect(AppMoney.code('٤٤٧٨٢١٩٣٠'), '447821930');
+    expect(AppMoney.code('SO-٢٨٤١'), 'SO-2841');
+  });
+
+  test('an Arabic app shows server text exactly as the server wrote it', () {
+    // The server may write a code inside a sentence; the Arabic app does not
+    // re-typeset it, and the English app only reads Arabic-Indic as Latin.
+    addTearDown(AppMoney.reset);
+
+    AppMoney.reset();
+    expect(AppMoney.serverText('شحنة الطلب SO-2841'), 'شحنة الطلب SO-2841');
+    expect(AppMoney.serverText('خلال ٨ دقايق'), 'خلال ٨ دقايق');
+
+    AppMoney.apply(languageCode: 'en');
+    expect(AppMoney.serverText('شحنة الطلب SO-2841'), 'شحنة الطلب SO-2841');
+    expect(AppMoney.serverText('خلال ٨ دقايق'), 'خلال 8 دقايق');
+  });
+
   test('server text keeps its words and takes the app digits', () {
     // The owner's reward titles carry numbers; a number is not a word.
     addTearDown(AppMoney.reset);
