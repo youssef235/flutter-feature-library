@@ -114,7 +114,7 @@ class StoreProductCard extends StatelessWidget {
             // a reader heard «ساعة لونا كلاسيك · ٢٬٨٩٩ ج.م» twice over.
             ExcludeSemantics(
               child: Text(
-                product.name,
+                AppMoney.serverText(product.name),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: MidnightType.bodyStrong.copyWith(color: Midnight.ink),
