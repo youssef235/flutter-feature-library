@@ -459,7 +459,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
       ),
       const SizedBox(height: 8),
       Text(
-        p.description,
+        AppMoney.serverText(p.description),
         style: MidnightType.body.copyWith(color: Midnight.label, height: 1.9),
       ),
     ];
