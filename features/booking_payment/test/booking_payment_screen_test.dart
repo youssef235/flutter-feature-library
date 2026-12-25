@@ -52,7 +52,8 @@ void main() {
     tester,
   ) async {
     // The screen wrote its own Arabic-Indic digits and its own currency, so an
-    // English app still read «٣٠ ج.م». Both come from AppMoney now.
+    // English app still read «٣٠ ج.م». The figures and the currency's name
+    // both come from AppMoney now.
     addTearDown(AppMoney.reset);
     AppMoney.apply(languageCode: 'en');
     tester.view.physicalSize = const Size(390, 844);
@@ -74,7 +75,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('30 ج.م'), findsOneWidget);
+    expect(find.text('30 EGP'), findsOneWidget);
     expect(find.text('٣٠ ج.م'), findsNothing);
   });
 
