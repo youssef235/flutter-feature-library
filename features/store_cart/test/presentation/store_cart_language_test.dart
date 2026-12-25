@@ -4,6 +4,27 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Money and counts are ours to format, so they follow the app's language.
+/// A product's size or colour is the server's text and stays as it came.
+void expectEnglishNumbers(WidgetTester tester) {
+  final arabicDigit = RegExp(r'[\u0660-\u0669]');
+  final texts = tester
+      .widgetList<Text>(find.byType(Text))
+      .map((t) => t.data ?? t.textSpan?.toPlainText() ?? '');
+  final money = texts
+      .where((t) => t.contains('ج.م') && arabicDigit.hasMatch(t))
+      .toList();
+  expect(money, isEmpty, reason: 'Arabic digits in a price: $money');
+  final counts = texts
+      .where(
+        (t) =>
+            (t.startsWith('Products (') || t.contains(' items ·')) &&
+            arabicDigit.hasMatch(t),
+      )
+      .toList();
+  expect(counts, isEmpty, reason: 'Arabic digits in a count: $counts');
+}
+
 void main() {
   late EventBus eventBus;
   late StoreCartCubit cubit;
@@ -48,11 +69,13 @@ void main() {
     expect(find.text('سلة التسوق'), findsOneWidget);
     expect(find.text('إتمام الشراء'), findsWidgets);
 
+    AppMoney.apply(languageCode: 'en');
     await pumpCart(tester, strings: StoreCartStrings.en);
     expect(find.text('Shopping cart'), findsOneWidget);
     expect(find.text('Subtotal'), findsOneWidget);
     expect(find.text('Checkout'), findsWidgets);
     expect(find.text('Coupon code'), findsWidgets);
+    expectEnglishNumbers(tester);
 
     for (final arabic in [
       'سلة التسوق',
@@ -66,6 +89,7 @@ void main() {
 
   testWidgets('the checkout speaks the app language', (tester) async {
     addTearDown(AppMoney.reset);
+    AppMoney.apply(languageCode: 'en');
     tester.view.physicalSize = const Size(390, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -84,6 +108,7 @@ void main() {
     expect(find.text('Shipping address'), findsOneWidget);
     expect(find.text('Payment method'), findsOneWidget);
     expect(find.text('Checkout'), findsWidgets);
+    expectEnglishNumbers(tester);
     for (final arabic in ['عنوان الشحن', 'طريقة الدفع', 'إتمام الشراء']) {
       expect(find.text(arabic), findsNothing, reason: arabic);
     }
