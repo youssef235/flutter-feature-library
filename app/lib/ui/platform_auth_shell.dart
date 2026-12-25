@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'platform_auth_language.dart';
+
 import '../auth/google_sign_in.dart';
 
 /// Shared shell of the builder platform's auth pages (sign-in and register),
@@ -24,7 +26,12 @@ abstract final class AuthPalette {
 }
 
 /// Session-scoped language of the platform auth pages. False = Arabic.
-final ValueNotifier<bool> platformAuthEnglish = ValueNotifier<bool>(false);
+///
+/// Read from the page's own store, so a switch survives a new visit
+/// to redraw Google's button in the new language.
+final ValueNotifier<bool> platformAuthEnglish = ValueNotifier<bool>(
+  platformAuthLanguage.read(),
+);
 
 /// Bilingual copy of the auth pages. `ar` is the default.
 class AuthCopy {
@@ -181,6 +188,9 @@ class PlatformAuthShell extends StatelessWidget {
     return ValueListenableBuilder<bool>(
       valueListenable: platformAuthEnglish,
       builder: (context, english, _) {
+        // Google's button follows the document's language, so the page says
+        // which one it is in before that button is drawn.
+        platformAuthLanguage.apply(english);
         final copy = AuthCopy(!english);
         return Directionality(
           textDirection: english ? TextDirection.ltr : TextDirection.rtl,
@@ -294,7 +304,12 @@ class _LanguagePill extends StatelessWidget {
     final english = platformAuthEnglish.value;
     Widget seg(String label, bool active, bool pickEnglish) {
       return GestureDetector(
-        onTap: () => platformAuthEnglish.value = pickEnglish,
+        onTap: () {
+          if (platformAuthEnglish.value == pickEnglish) return;
+          platformAuthEnglish.value = pickEnglish;
+          platformAuthLanguage.write(pickEnglish);
+          platformAuthLanguage.apply(pickEnglish);
+        },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
