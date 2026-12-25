@@ -4,6 +4,7 @@ import '../../booking_flow_strings.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/booking_availability.dart';
+import 'flow_format.dart';
 
 /// Seven hairline day cells with a hairline chevron on each side that moves
 /// a week at a time, so any day of the month stays reachable.
@@ -74,7 +75,7 @@ class _WeekStripState extends State<WeekStrip> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    day.weekdayLabel,
+                    flowWeekday(day.weekdayLabel),
                     maxLines: 1,
                     style: MidnightType.label.copyWith(
                       fontSize: 11,
