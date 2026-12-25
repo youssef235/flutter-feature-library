@@ -76,15 +76,33 @@ void main() {
     expect(AppMoney.price(1499), '١٬٤٩٩ ر.س');
   });
 
-  test('a size the server writes in Arabic digits follows the app language', () {
-    // The product page printed the server's «٤٢» on an English screen.
+  test(
+    'a size the server writes in Arabic digits follows the app language',
+    () {
+      // The product page printed the server's «٤٢» on an English screen.
+      addTearDown(AppMoney.reset);
+
+      AppMoney.reset();
+      expect(AppMoney.normalizeDigits('٤٢'), '٤٢');
+
+      AppMoney.apply(languageCode: 'en');
+      expect(AppMoney.normalizeDigits('٤٢'), '42');
+      expect(AppMoney.normalizeDigits('EU ٤٣'), 'EU 43');
+    },
+  );
+
+  test('server text keeps its words and takes the app digits', () {
+    // The owner's reward titles carry numbers; a number is not a word.
     addTearDown(AppMoney.reset);
 
     AppMoney.reset();
-    expect(AppMoney.normalizeDigits('٤٢'), '٤٢');
+    expect(AppMoney.serverText('خصم ٧٥ ج على طلبك'), 'خصم ٧٥ ج على طلبك');
 
     AppMoney.apply(languageCode: 'en');
-    expect(AppMoney.normalizeDigits('٤٢'), '42');
-    expect(AppMoney.normalizeDigits('EU ٤٣'), 'EU 43');
+    expect(AppMoney.serverText('خصم ٧٥ ج على طلبك'), 'خصم 75 ج على طلبك');
+    expect(
+      AppMoney.serverText('طلب ١٠٤٣ — مطعم الشرق'),
+      'طلب 1043 — مطعم الشرق',
+    );
   });
 }

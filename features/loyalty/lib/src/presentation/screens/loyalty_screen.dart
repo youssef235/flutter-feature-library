@@ -166,7 +166,7 @@ class _HeroCard extends StatelessWidget {
                 AppIcon('loyalty', size: 11, color: _accent),
                 const SizedBox(width: 5),
                 Text(
-                  account.tierLabel,
+                  AppMoney.serverText(account.tierLabel),
                   style: TextStyle(
                     fontFamily: MidnightType.textFamily,
                     fontSize: 11,
@@ -285,7 +285,7 @@ class _RewardRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    reward.title,
+                    AppMoney.serverText(reward.title),
                     style: TextStyle(
                       fontFamily: MidnightType.textFamily,
                       fontSize: 11.5,
@@ -338,7 +338,7 @@ class _HistoryRow extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                entry.label,
+                AppMoney.serverText(entry.label),
                 style: TextStyle(
                   fontFamily: MidnightType.textFamily,
                   fontSize: 11,
@@ -382,7 +382,9 @@ class _RedeemDialog extends StatelessWidget {
           : TextDirection.ltr,
       child: AlertDialog(
         title: Text(s.redeemTitle),
-        content: Text(s.redeemBody(s.count(reward.cost), reward.title)),
+        content: Text(
+          s.redeemBody(s.count(reward.cost), AppMoney.serverText(reward.title)),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
