@@ -244,13 +244,16 @@ class _OrderCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    t.orderNumber(order.number),
+                    t.orderNumber(AppMoney.code(order.number)),
                     style: MidnightType.bodyStrong.copyWith(
                       color: Midnight.ink,
                     ),
                   ),
                 ),
-                _StatusBadge(label: order.statusLabel, style: order.badgeStyle),
+                _StatusBadge(
+                  label: AppMoney.serverText(order.statusLabel),
+                  style: order.badgeStyle,
+                ),
               ],
             ),
             const SizedBox(height: 12),
@@ -272,7 +275,7 @@ class _OrderCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    order.etaLabel,
+                    AppMoney.serverText(order.etaLabel),
                     style: MidnightType.label.copyWith(color: Midnight.muted),
                   ),
                 ),

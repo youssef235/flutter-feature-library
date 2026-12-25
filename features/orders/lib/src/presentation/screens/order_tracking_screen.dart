@@ -133,7 +133,7 @@ class _Body extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        courier.name,
+                        AppMoney.serverText(courier.name),
                         style: MidnightType.bodyStrong.copyWith(
                           color: Midnight.ink,
                         ),
@@ -181,7 +181,7 @@ class _Body extends StatelessWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      step.label,
+                      AppMoney.serverText(step.label),
                       style: MidnightType.body.copyWith(
                         fontSize: 14,
                         fontWeight: step.state == TrackingStepState.current
