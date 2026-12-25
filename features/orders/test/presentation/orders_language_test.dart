@@ -70,4 +70,51 @@ void main() {
       expect(find.text(arabic), findsNothing, reason: arabic);
     }
   });
+
+  testWidgets('a server date on the order detail reads the app digits', (
+    tester,
+  ) async {
+    // The detail prints the date the server sent. Its words are the server's;
+    // its numbers are numbers, so an English app reads 9:12, not ٩:١٢.
+    addTearDown(AppMoney.reset);
+    tester.view.physicalSize = const Size(390, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final bus = EventBus();
+    addTearDown(bus.dispose);
+    final cubit = OrdersCubit(
+      repository: FakeOrdersRepository(),
+      eventBus: bus,
+    );
+    addTearDown(cubit.close);
+    await tester.runAsync(() => cubit.loadFor('u-1'));
+    cubit.selectOrder(
+      Order(
+        id: 1043,
+        restaurantName: 'مطعم الشرق',
+        lines: const [OrderLine(itemName: 'برجر كلاسيك', quantity: 2)],
+        status: OrderStatus.delivered,
+        total: 250,
+        paymentLabel: 'الدفع عند الاستلام',
+        addressLabel: 'المنزل',
+        placedAt: DateTime(2026, 11, 24, 21, 12),
+        placedLabel: 'النهاردة، ٩:١٢ م',
+      ),
+    );
+
+    AppMoney.apply(languageCode: 'en');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: OrderDetailScreen(onTrack: () {}),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.textContaining('9:12'), findsWidgets);
+    expect(find.textContaining('٩:١٢'), findsNothing);
+  });
 }

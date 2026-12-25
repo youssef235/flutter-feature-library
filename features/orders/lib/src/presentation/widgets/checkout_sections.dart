@@ -291,7 +291,7 @@ class OrderCard extends StatelessWidget {
                         children: [
                           Flexible(
                             child: Text(
-                              order.placedLabel,
+                              AppMoney.serverText(order.placedLabel),
                               overflow: TextOverflow.ellipsis,
                               style: MidnightType.body.copyWith(
                                 fontSize: 11,
