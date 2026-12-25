@@ -50,6 +50,50 @@ final class StoreAdminStrings {
     required this.pageOfTemplate,
     required this.preparingDashboard,
     required this.retry,
+    required this.tabSections,
+    required this.tabProducts,
+    required this.tabOrders,
+    required this.siteTab,
+    required this.back,
+    required this.myStore,
+    required this.genericError,
+    required this.noCategories,
+    required this.noCategoriesHint,
+    required this.productCountHeader,
+    required this.searchCategories,
+    required this.deleteCategory,
+    required this.confirmDeleteCategoryTemplate,
+    required this.addSectionFirst,
+    required this.noProducts,
+    required this.noProductsNoSectionHint,
+    required this.noProductsHint,
+    required this.productHeader,
+    required this.priceHeaderTemplate,
+    required this.soldHeader,
+    required this.searchProducts,
+    required this.deleteProduct,
+    required this.confirmDeleteProductTemplate,
+    required this.noOrders,
+    required this.noOrdersHint,
+    required this.orderHeader,
+    required this.totalHeaderTemplate,
+    required this.statusHeader,
+    required this.searchOrders,
+    required this.itemsCountTemplate,
+    required this.couponTemplate,
+    required this.orderNumberTemplate,
+    required this.changeOrderStatus,
+    required this.fileEmpty,
+    required this.imageTypeUnsupported,
+    required this.imageTooBig,
+    required this.couldNotOpenImages,
+    required this.uploadFailed,
+    required this.imageHint,
+    required this.uploading,
+    required this.changeImage,
+    required this.uploadImage,
+    required this.clearImage,
+    required this.imageUrlLabel,
   });
 
   final String cancel;
@@ -103,6 +147,74 @@ final class StoreAdminStrings {
   final String preparingDashboard;
   final String retry;
 
+  /// The three tab names above the dashboard.
+  final String tabSections;
+  final String tabProducts;
+  final String tabOrders;
+
+  /// The website tab beside the store collections.
+  final String siteTab;
+  final String back;
+
+  /// What the header calls the store when the host names none.
+  final String myStore;
+  final String genericError;
+
+  final String noCategories;
+  final String noCategoriesHint;
+  final String productCountHeader;
+  final String searchCategories;
+  final String deleteCategory;
+
+  /// "تحذف القسم "{name}"؟" — `{name}` is the row's own name.
+  final String confirmDeleteCategoryTemplate;
+  final String addSectionFirst;
+
+  final String noProducts;
+  final String noProductsNoSectionHint;
+  final String noProductsHint;
+  final String productHeader;
+
+  /// "السعر (ج.م)" — `{symbol}` is the app's currency symbol.
+  final String priceHeaderTemplate;
+  final String soldHeader;
+  final String searchProducts;
+  final String deleteProduct;
+
+  /// "تحذف المنتج "{name}"؟" — `{name}` is the row's own name.
+  final String confirmDeleteProductTemplate;
+
+  final String noOrders;
+  final String noOrdersHint;
+  final String orderHeader;
+
+  /// "الإجمالي (ج.م)" — `{symbol}` is the app's currency symbol.
+  final String totalHeaderTemplate;
+  final String statusHeader;
+  final String searchOrders;
+
+  /// "{n} عنصر" — `{n}` is how many items the order holds.
+  final String itemsCountTemplate;
+
+  /// "كوبون {code}" — `{code}` is the coupon the order used.
+  final String couponTemplate;
+
+  /// "طلب رقم {n}" — `{n}` is the order's number.
+  final String orderNumberTemplate;
+  final String changeOrderStatus;
+
+  final String fileEmpty;
+  final String imageTypeUnsupported;
+  final String imageTooBig;
+  final String couldNotOpenImages;
+  final String uploadFailed;
+  final String imageHint;
+  final String uploading;
+  final String changeImage;
+  final String uploadImage;
+  final String clearImage;
+  final String imageUrlLabel;
+
   /// Whether these words are Arabic.
   final bool isArabic;
 
@@ -119,6 +231,32 @@ final class StoreAdminStrings {
       .replaceAll('{from}', '$from')
       .replaceAll('{to}', '$to')
       .replaceAll('{total}', '$total');
+
+  /// "تحذف القسم "الأحذية"؟" with the row's own name filled in.
+  String confirmDeleteCategory(String name) =>
+      confirmDeleteCategoryTemplate.replaceAll('{name}', name);
+
+  /// "تحذف المنتج "حذاء"؟" with the row's own name filled in.
+  String confirmDeleteProduct(String name) =>
+      confirmDeleteProductTemplate.replaceAll('{name}', name);
+
+  /// "3 عنصر" with the order's item count filled in.
+  String itemsCount(int n) => itemsCountTemplate.replaceAll('{n}', '$n');
+
+  /// "كوبون SAVE10" with the coupon filled in.
+  String coupon(String code) => couponTemplate.replaceAll('{code}', code);
+
+  /// "طلب رقم 12" with the order number filled in.
+  String orderNumber(String number) =>
+      orderNumberTemplate.replaceAll('{n}', number);
+
+  /// "السعر (ج.م)" with the app's currency symbol filled in.
+  String priceHeader(String symbol) =>
+      priceHeaderTemplate.replaceAll('{symbol}', symbol);
+
+  /// "الإجمالي (ج.م)" with the app's currency symbol filled in.
+  String totalHeader(String symbol) =>
+      totalHeaderTemplate.replaceAll('{symbol}', symbol);
 
   static const StoreAdminStrings ar = StoreAdminStrings(
     cancel: 'إلغاء',
@@ -162,6 +300,51 @@ final class StoreAdminStrings {
     pageOfTemplate: '{from}–{to} من {total}',
     preparingDashboard: 'بنجهّز لوحة التحكم…',
     retry: 'إعادة المحاولة',
+    tabSections: 'الأقسام',
+    tabProducts: 'المنتجات',
+    tabOrders: 'الطلبات',
+    siteTab: 'الموقع',
+    back: 'رجوع',
+    myStore: 'متجري',
+    genericError: 'حصلت مشكلة، حاول مرة أخرى.',
+    noCategories: 'مفيش أقسام لسه. أضف أول قسم.',
+    noCategoriesHint: 'الأقسام بترتّب منتجات متجرك. اضغط "قسم جديد".',
+    productCountHeader: 'عدد المنتجات',
+    searchCategories: 'ابحث باسم القسم...',
+    deleteCategory: 'حذف القسم',
+    confirmDeleteCategoryTemplate: 'تحذف القسم "{name}"؟',
+    addSectionFirst: 'أضف قسم الأول.',
+    noProducts: 'مفيش منتجات لسه.',
+    noProductsNoSectionHint: 'أضف قسم الأول، وبعدها أضف منتجاتك.',
+    noProductsHint: 'اضغط "منتج جديد" وأضف أول منتج.',
+    productHeader: 'المنتج',
+    priceHeaderTemplate: 'السعر ({symbol})',
+    soldHeader: 'اتباع',
+    searchProducts: 'ابحث باسم المنتج أو الماركة...',
+    deleteProduct: 'حذف المنتج',
+    confirmDeleteProductTemplate: 'تحذف المنتج "{name}"؟',
+    noOrders: 'مفيش طلبات لسه.',
+    noOrdersHint: 'أي طلب جديد من تطبيقك هيظهر هنا.',
+    orderHeader: 'الطلب',
+    totalHeaderTemplate: 'الإجمالي ({symbol})',
+    statusHeader: 'الحالة',
+    searchOrders: 'ابحث برقم الطلب أو الحالة...',
+    itemsCountTemplate: '{n} عنصر',
+    couponTemplate: 'كوبون {code}',
+    orderNumberTemplate: 'طلب رقم {n}',
+    changeOrderStatus: 'تغيير حالة الطلب',
+    fileEmpty: 'الملف فاضي. اختار صورة تانية.',
+    imageTypeUnsupported:
+        'نوع الصورة مش مدعوم. المسموح: PNG أو JPEG أو WebP أو GIF.',
+    imageTooBig: 'الصورة أكبر من 5 ميجا. صغّرها وارفعها تاني.',
+    couldNotOpenImages: 'مقدرتش أفتح الصور.',
+    uploadFailed: 'فشل رفع الصورة، حاول مرة أخرى.',
+    imageHint: 'صورة PNG أو JPEG أو WebP أو GIF، لحد 5 ميجا',
+    uploading: 'بيترفع...',
+    changeImage: 'غيّر الصورة',
+    uploadImage: 'ارفع صورة من الجهاز',
+    clearImage: 'شيل الصورة',
+    imageUrlLabel: 'رابط الصورة (http/https)',
   );
 
   static const StoreAdminStrings en = StoreAdminStrings(
@@ -207,5 +390,51 @@ final class StoreAdminStrings {
     pageOfTemplate: '{from}–{to} of {total}',
     preparingDashboard: 'Getting the dashboard ready…',
     retry: 'Try again',
+    tabSections: 'Sections',
+    tabProducts: 'Products',
+    tabOrders: 'Orders',
+    siteTab: 'Website',
+    back: 'Back',
+    myStore: 'My store',
+    genericError: 'Something went wrong, try again.',
+    noCategories: 'No sections yet. Add the first one.',
+    noCategoriesHint:
+        'Sections group your store products. Press "New section".',
+    productCountHeader: 'Product count',
+    searchCategories: 'Search by section name...',
+    deleteCategory: 'Delete the section',
+    confirmDeleteCategoryTemplate: 'Delete the section "{name}"?',
+    addSectionFirst: 'Add a section first.',
+    noProducts: 'No products yet.',
+    noProductsNoSectionHint: 'Add a section first, then add your products.',
+    noProductsHint: 'Press "New product" and add the first one.',
+    productHeader: 'Product',
+    priceHeaderTemplate: 'Price ({symbol})',
+    soldHeader: 'Sold',
+    searchProducts: 'Search by product name or brand...',
+    deleteProduct: 'Delete the product',
+    confirmDeleteProductTemplate: 'Delete the product "{name}"?',
+    noOrders: 'No orders yet.',
+    noOrdersHint: 'A new order from your app shows up here.',
+    orderHeader: 'Order',
+    totalHeaderTemplate: 'Total ({symbol})',
+    statusHeader: 'Status',
+    searchOrders: 'Search by order number or status...',
+    itemsCountTemplate: '{n} items',
+    couponTemplate: 'Coupon {code}',
+    orderNumberTemplate: 'Order {n}',
+    changeOrderStatus: 'Change the order status',
+    fileEmpty: 'The file is empty. Pick another image.',
+    imageTypeUnsupported:
+        'That image type is not supported. Allowed: PNG, JPEG, WebP or GIF.',
+    imageTooBig: 'The image is over 5 MB. Shrink it and upload it again.',
+    couldNotOpenImages: 'Could not open the images.',
+    uploadFailed: 'The upload failed, try again.',
+    imageHint: 'A PNG, JPEG, WebP or GIF image, up to 5 MB',
+    uploading: 'Uploading...',
+    changeImage: 'Change the image',
+    uploadImage: 'Upload an image from this device',
+    clearImage: 'Remove the image',
+    imageUrlLabel: 'The image link (http/https)',
   );
 }

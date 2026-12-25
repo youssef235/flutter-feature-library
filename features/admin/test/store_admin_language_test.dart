@@ -46,6 +46,50 @@ List<String> _all(StoreAdminStrings s) => [
   s.pageOfTemplate,
   s.preparingDashboard,
   s.retry,
+  s.tabSections,
+  s.tabProducts,
+  s.tabOrders,
+  s.siteTab,
+  s.back,
+  s.myStore,
+  s.genericError,
+  s.noCategories,
+  s.noCategoriesHint,
+  s.productCountHeader,
+  s.searchCategories,
+  s.deleteCategory,
+  s.confirmDeleteCategoryTemplate,
+  s.addSectionFirst,
+  s.noProducts,
+  s.noProductsNoSectionHint,
+  s.noProductsHint,
+  s.productHeader,
+  s.priceHeaderTemplate,
+  s.soldHeader,
+  s.searchProducts,
+  s.deleteProduct,
+  s.confirmDeleteProductTemplate,
+  s.noOrders,
+  s.noOrdersHint,
+  s.orderHeader,
+  s.totalHeaderTemplate,
+  s.statusHeader,
+  s.searchOrders,
+  s.itemsCountTemplate,
+  s.couponTemplate,
+  s.orderNumberTemplate,
+  s.changeOrderStatus,
+  s.fileEmpty,
+  s.imageTypeUnsupported,
+  s.imageTooBig,
+  s.couldNotOpenImages,
+  s.uploadFailed,
+  s.imageHint,
+  s.uploading,
+  s.changeImage,
+  s.uploadImage,
+  s.clearImage,
+  s.imageUrlLabel,
 ];
 
 void main() {
@@ -121,13 +165,17 @@ void main() {
 
     expect(find.text('Store management'), findsOneWidget);
     expect(find.textContaining('Updated '), findsOneWidget);
-    expect(find.text('Products'), findsOneWidget);
+    expect(find.text('Products'), findsWidgets);
     expect(find.text('In the catalogue'), findsOneWidget);
-    expect(find.text('Sections'), findsOneWidget);
+    expect(find.text('Sections'), findsWidgets);
     expect(find.text('Total sales'), findsOneWidget);
 
+    expect(find.text('Orders'), findsWidgets);
+
     // The sales summary sits on the orders tab.
-    await t.tap(find.text('الطلبات'));
+    await t.tap(
+      find.descendant(of: find.byType(TabBar), matching: find.text('Orders')),
+    );
     await t.pumpAndSettle();
     expect(find.text('Average order'), findsOneWidget);
     expect(find.text('Biggest order'), findsOneWidget);
