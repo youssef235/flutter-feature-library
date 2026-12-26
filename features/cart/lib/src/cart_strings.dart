@@ -78,9 +78,11 @@ final class CartStrings {
   String viewCart(String count, int n) =>
       viewCartTpl.replaceAll('{count}', count).replaceAll('{unit}', unit(n));
 
-  String decrease(String name) => decreaseTpl.replaceAll('{name}', name);
+  String decrease(String name) =>
+      decreaseTpl.replaceAll('{name}', Bidi.isolateIfForeign(name));
 
-  String increase(String name) => increaseTpl.replaceAll('{name}', name);
+  String increase(String name) =>
+      increaseTpl.replaceAll('{name}', Bidi.isolateIfForeign(name));
 
   static const CartStrings ar = CartStrings(
     title: 'السلة',

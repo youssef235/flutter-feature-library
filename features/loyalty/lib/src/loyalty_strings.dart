@@ -57,8 +57,9 @@ final class LoyaltyStrings {
 
   String cost(String n) => AppMoney.oneCount(costTpl.replaceAll('{n}', n));
 
-  String redeemBody(String n, String title) =>
-      redeemBodyTpl.replaceAll('{n}', n).replaceAll('{title}', title);
+  String redeemBody(String n, String title) => redeemBodyTpl
+      .replaceAll('{n}', n)
+      .replaceAll('{title}', Bidi.isolateIfForeign(title));
 
   /// The tier's own name. The stored label carries the word «العضوية » in
   /// front of it, which the line does not want; a name that does not carry it

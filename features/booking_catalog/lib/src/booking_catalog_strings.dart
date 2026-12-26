@@ -114,12 +114,15 @@ final class BookingCatalogStrings {
   String fromPrice(String p) => fromPriceTpl.replaceAll('{p}', p);
   String greeting(String g, String name) => name.isEmpty
       ? g
-      : greetingTpl.replaceAll('{greeting}', g).replaceAll('{name}', name);
+      : greetingTpl
+            .replaceAll('{greeting}', g)
+            .replaceAll('{name}', Bidi.isolateIfForeign(name));
   String reviewsCount(String n) =>
       AppMoney.oneCount(reviewsCountTpl.replaceAll('{n}', n));
   String years(String n) => AppMoney.oneCount(yearsTpl.replaceAll('{n}', n));
   String commitmentPct(String n) => commitmentTpl.replaceAll('{n}', n);
-  String bookWith(String name) => bookWithTpl.replaceAll('{name}', name);
+  String bookWith(String name) =>
+      bookWithTpl.replaceAll('{name}', Bidi.isolateIfForeign(name));
   String ratingValue(String r) => ratingTpl.replaceAll('{r}', r);
   String minutes(String n) =>
       AppMoney.oneCount(minutesTpl.replaceAll('{n}', n));

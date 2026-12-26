@@ -164,10 +164,13 @@ final class StoreCartStrings {
 
   String remainingForFreeShipping(String n) =>
       remainingForFreeShippingTpl.replaceAll('{n}', n);
-  String deleteItem(String name) => deleteItemTpl.replaceAll('{name}', name);
+  String deleteItem(String name) =>
+      deleteItemTpl.replaceAll('{name}', Bidi.isolateIfForeign(name));
   String size(String s) => sizeTpl.replaceAll('{s}', s);
-  String fewer(String name) => fewerTpl.replaceAll('{name}', name);
-  String more(String name) => moreTpl.replaceAll('{name}', name);
+  String fewer(String name) =>
+      fewerTpl.replaceAll('{name}', Bidi.isolateIfForeign(name));
+  String more(String name) =>
+      moreTpl.replaceAll('{name}', Bidi.isolateIfForeign(name));
   String couponCode(String code) => couponCodeTpl.replaceAll('{code}', code);
   String orderNumber(String n) => orderNumberTpl.replaceAll('{n}', n);
   String addressNotSaved(String e) => addressNotSavedTpl.replaceAll('{e}', e);
@@ -175,9 +178,8 @@ final class StoreCartStrings {
   String confirmOrderWithTotal(String v) =>
       confirmOrderWithTotalTpl.replaceAll('{v}', v);
   String productsCount(String n) => productsCountTpl.replaceAll('{n}', n);
-  String piecesEach(String q, String p) => piecesEachTpl
-      .replaceAll('{q}', q)
-      .replaceAll('{p}', p);
+  String piecesEach(String q, String p) =>
+      piecesEachTpl.replaceAll('{q}', q).replaceAll('{p}', p);
 
   static const StoreCartStrings ar = StoreCartStrings(
     error: 'حصل خطأ',
@@ -221,9 +223,11 @@ final class StoreCartStrings {
     change: 'تغيير',
     pickupMethod: 'طريقة الاستلام',
     deliveryCity: 'مدينة التوصيل',
-    ownerNoCities: 'المالك لسه مضيفش مدن توصيل، فالأوردر هيبقى استلام من الفرع.',
+    ownerNoCities:
+        'المالك لسه مضيفش مدن توصيل، فالأوردر هيبقى استلام من الفرع.',
     noCityChosen: 'مفيش مدينة مختارة',
-    ownerNoCitiesNoDelivery: 'المالك لسه مضيفش مدن توصيل، والتوصيل مش هيشتغل من غير مدينة.',
+    ownerNoCitiesNoDelivery:
+        'المالك لسه مضيفش مدن توصيل، والتوصيل مش هيشتغل من غير مدينة.',
     pickCityForPrice: 'اختار المدينة عشان نحسب سعر التوصيل.',
     pickupNeedsNoCity: 'الاستلام من الفرع مش محتاج مدينة.',
     deliveryPrice: 'سعر التوصيل',
@@ -241,12 +245,14 @@ final class StoreCartStrings {
     cancel: 'إلغاء',
     newAddressHint: 'عنوان جديد: الشارع، رقم المبنى، علامة مميزة',
     save: 'حفظ',
-    addressNotSavedTpl: 'العنوان اتحط للأوردر ده، بس مش اتحفظ في قايمة العناوين ({e})',
+    addressNotSavedTpl:
+        'العنوان اتحط للأوردر ده، بس مش اتحفظ في قايمة العناوين ({e})',
     writeCouponFirst: 'اكتب كود الخصم الأول',
     writeAddressFirst: 'اكتب عنوان الشحن الأول، عشان الأوردر يوصل صح.',
     pickCityFirst: 'اختار مدينة التوصيل الأول.',
     emptyCartAddFirst: 'السلة فاضية. ضيف منتج الأول وبعدين أكد الطلب.',
-    cannotConfirmNow: 'مش قادرين نأكد الطلب دلوقتي. اقفل التطبيق وافتحه وجرّب تاني.',
+    cannotConfirmNow:
+        'مش قادرين نأكد الطلب دلوقتي. اقفل التطبيق وافتحه وجرّب تاني.',
     serverNoAnswer: 'السيرفر مردّش على الطلب. جرّب تأكيد الطلب تاني.',
   );
 
@@ -292,9 +298,11 @@ final class StoreCartStrings {
     change: 'Change',
     pickupMethod: 'Pickup method',
     deliveryCity: 'Delivery city',
-    ownerNoCities: 'The owner has not added delivery cities, so the order is picked up at the branch.',
+    ownerNoCities:
+        'The owner has not added delivery cities, so the order is picked up at the branch.',
     noCityChosen: 'No city chosen',
-    ownerNoCitiesNoDelivery: 'The owner has not added delivery cities, and delivery needs one.',
+    ownerNoCitiesNoDelivery:
+        'The owner has not added delivery cities, and delivery needs one.',
     pickCityForPrice: 'Pick the city so the delivery price is known.',
     pickupNeedsNoCity: 'Picking up from the branch needs no city.',
     deliveryPrice: 'Delivery costs',
@@ -308,16 +316,21 @@ final class StoreCartStrings {
     shipDeliveryEta: '2-3 days',
     shipPickup: 'Pick up from the branch',
     shipPickupEta: 'Today',
-    noCitiesYet: 'No delivery cities yet. The store owner has to add one first.',
+    noCitiesYet:
+        'No delivery cities yet. The store owner has to add one first.',
     cancel: 'Cancel',
     newAddressHint: 'New address: street, building number, a landmark',
     save: 'Save',
-    addressNotSavedTpl: 'The address is on this order but did not join the saved list ({e})',
+    addressNotSavedTpl:
+        'The address is on this order but did not join the saved list ({e})',
     writeCouponFirst: 'Type the coupon code first',
     writeAddressFirst: 'Type the shipping address first so the order arrives.',
     pickCityFirst: 'Pick the delivery city first.',
-    emptyCartAddFirst: 'The cart is empty. Add a product first, then confirm the order.',
-    cannotConfirmNow: 'We cannot confirm the order now. Close the app, open it, and try again.',
-    serverNoAnswer: 'The server did not answer the order. Try confirming again.',
+    emptyCartAddFirst:
+        'The cart is empty. Add a product first, then confirm the order.',
+    cannotConfirmNow:
+        'We cannot confirm the order now. Close the app, open it, and try again.',
+    serverNoAnswer:
+        'The server did not answer the order. Try confirming again.',
   );
 }
