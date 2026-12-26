@@ -77,6 +77,51 @@ abstract final class PlatformText {
     'البلاتيني: توصيل مجاني دائم + عروض حصرية':
         'Platinum: free delivery for life + exclusive offers',
     'الذهبي: عروض أسبوعية خاصة': 'Gold: weekly special offers',
+    // What a support agent says: the platform's words, the shop's brand left
+    // inside them as written.
+    'أهلًا يا فندم، معاك سارة من الدعم. أقدر أساعدك في إيه؟':
+        'Hello, this is Sara from support. What can I help you with?',
+    'حقك علينا والله. الطيار عنده زحمة في التحرير، هيوصل خلال 8 دقايق كحد '
+            'أقصى. وضفنا 50 نقطة ولاء لحسابك تعويض':
+        'Our apologies. The courier is stuck in traffic in Downtown and '
+        'arrives within 8 minutes at most. We added 50 loyalty points to '
+        'your account as a make-good',
+    'وصلنا استفسارك عن الطلب يا فندم، جاري مراجعته مع المطعم وهنرد عليك خلال '
+            'دقيقة.':
+        'We have your question about the order and are checking it with the '
+        'restaurant; you will hear back within a minute.',
+    'حقك علينا. لو الخصم اتم بالغلط هيرجع خلال من 3 لـ 5 أيام عمل، وجاري '
+            'مراجعة العملية دلوقتي.':
+        'Our apologies. If the discount went through by mistake it comes back '
+        'within 3 to 5 working days, and we are reviewing the charge now.',
+    'شكرًا لتواصلك معانا يا فندم. فريق الدعم هيرد عليك خلال دقيقة.':
+        'Thank you for reaching out. The support team answers within a minute.',
+    'بشيك على حالة الشحنة دلوقتي يا فندم، هرد عليك بآخر تحديث خلال دقيقة.':
+        'I am checking the shipment now and will come back with the latest '
+        'update within a minute.',
+    'تقدر تطلب الإرجاع من صفحة الطلب خلال 14 يوم من الاستلام، وأنا أقدر '
+            'أساعدك تبدأ الطلب من هنا.':
+        'You can ask for a return from the order page within 14 days of '
+        'delivery, and I can start that for you from here.',
+    'عشان أغير عنوان التوصيل لطلب لسه متسلمش، ابعتلي رقم الطلب والعنوان '
+            'الجديد وهعدله فورًا.':
+        'To change the delivery address on an order that has not arrived yet, '
+        'send me the order number and the new address and I will change it '
+        'right away.',
+    'شكرًا لتواصلك معانا يا فندم. فريق دعم ستايل هب هيرد عليك خلال دقيقة.':
+        'Thank you for reaching out. The ستايل هب support team answers within '
+        'a minute.',
+    'أهلاً يا يوسف، معاك ريهام من دعم ستايل هب. أقدر أساعدك في إيه النهاردة؟':
+        'Hi يوسف, this is ريهام from ستايل هب support. What can I help you '
+        'with today?',
+    'لحظة واحدة أشيك ليك... شحنتك وصلت مركز توزيع القاهرة ومتوقع تطلع للتوصيل '
+            'بكرة الصبح إن شاء الله.':
+        'One moment while I check... your shipment reached the Cairo '
+        'distribution centre and should go out for delivery tomorrow '
+        'morning.',
+    // The platform's notes on a booking.
+    'اتلغى قبل الموعد بيوم': 'Canceled a day before',
+    'تم إلغاء الحجز': 'Booking canceled',
   };
 
   /// Rows the platform builds from a template: an order number, a rating, a
@@ -89,6 +134,8 @@ abstract final class PlatformText {
       (m) => 'Redeemed: ${m[1]} EGP discount',
     ),
     (RegExp(r'(\d+)\s*٪'), (m) => '${m[1]}%'),
+    // «قيمته ★★★★★»: the platform's note that the customer rated a visit.
+    (RegExp(r'^قيمته (.*)$'), (m) => 'You rated it ${m[1]}'),
   ];
 
   static final _clock = RegExp(r'(\d{1,2}:\d{2})\s*([صم])');
