@@ -971,7 +971,7 @@ class _BannaAppState extends State<BannaApp> {
     // it waiting far longer than a visitor will wait for a blank screen. The
     // gate opens on its own after this long so the app is never stuck on the
     // loading screen; a session that arrives later still signs him in.
-    Timer(const Duration(seconds: 6), _openSessionGate);
+    _sessionGateTimer = Timer(const Duration(seconds: 6), _openSessionGate);
   }
 
   /// Puts the profile screen into preview mode with the identity the preview
@@ -1044,10 +1044,17 @@ class _BannaAppState extends State<BannaApp> {
   /// Why the app put the sign-in page on screen, when it did.
   PlatformLoginNotice _loginNotice = PlatformLoginNotice.none;
 
+  /// The fallback that opens the gate if the read never answers. Held so a
+  /// dispose (or the gate opening first) can cancel it: a timer left running
+  /// fails every widget test in the suite with «pending timers».
+  Timer? _sessionGateTimer;
+
   /// Opens the sign-in gate above, once. Called from the read itself, from
   /// the session events, and from the fallback timer; whichever gets there
   /// first wins and the rest are no-ops.
   void _openSessionGate() {
+    _sessionGateTimer?.cancel();
+    _sessionGateTimer = null;
     if (!mounted || !_sessionRestoring) return;
     setState(() => _sessionRestoring = false);
   }
@@ -1475,6 +1482,7 @@ class _BannaAppState extends State<BannaApp> {
 
   @override
   void dispose() {
+    _sessionGateTimer?.cancel();
     for (final sub in _storeFlow) {
       sub.cancel();
     }
