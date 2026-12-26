@@ -1354,20 +1354,23 @@ class _BannaAppState extends State<BannaApp> {
   Route<void> _platformRoute(RouteSettings settings) {
     final link = AppLink.parse(settings.name);
     if (link != null) {
+      // A cold boot has not read the saved session yet, and answering «not
+      // signed in» before it does put the sign-in page in front of a visitor
+      // whose session is valid. The address is kept and a loading screen
+      // answers until the read returns (see _openSessionGate).
+      if (widget.features.whereType<AuthFeature>().isNotEmpty &&
+          _sessionRestoring &&
+          _sessionUserId == null) {
+        _pendingLink = link.routeName;
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const SessionRestoringPage(),
+        );
+      }
       return MaterialPageRoute<void>(
         settings: settings,
         builder: (ctx) {
           final auth = widget.features.whereType<AuthFeature>().firstOrNull;
-          if (auth != null && _sessionRestoring && _sessionUserId == null) {
-            // The saved session has not been read yet: the address is kept
-            // and a loading screen answers, so a visitor with a valid session
-            // never sees the sign-in page on a cold boot.
-            _pendingLink = link.routeName;
-            return MaterialPageRoute<void>(
-              settings: settings,
-              builder: (_) => const SessionRestoringPage(),
-            );
-          }
           if (auth == null ||
               (_sessionUserId == null && PreviewSession.userId == null)) {
             _pendingLink = link.routeName;
