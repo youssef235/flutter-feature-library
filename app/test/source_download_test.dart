@@ -58,7 +58,7 @@ void main() {
     final notReady = await failWith(
       const ApiException('x', statusCode: 409, code: 'BUILD_NOT_READY'),
     );
-    expect(notOwner, contains('مش مسموح'));
+    expect(notOwner, contains('غير مسموح'));
     expect(noSession, contains('جلستك'));
     expect(notReady, contains('كود المصدر'));
     expect(notReady, contains('ابنِه من جديد'));

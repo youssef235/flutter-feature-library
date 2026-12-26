@@ -227,7 +227,7 @@ void main() {
         isA<AppsFailure>().having(
           (e) => e.message,
           'message',
-          contains('مش هنعمل تطبيق تاني قبل ما نتأكد'),
+          contains('لن نُنشئ تطبيقًا آخر قبل التأكد'),
         ),
       ),
     );
