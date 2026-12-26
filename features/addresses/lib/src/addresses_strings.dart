@@ -60,7 +60,8 @@ final class AddressesStrings {
       AppMoney.language.isArabic ? ar : en;
 
   String phone(String p) => phoneTpl.replaceAll('{p}', p);
-  String deleteBody(String name) => deleteBodyTpl.replaceAll('{name}', name);
+  String deleteBody(String name) =>
+      deleteBodyTpl.replaceAll('{name}', Bidi.isolateIfForeign(name));
 
   static const AddressesStrings ar = AddressesStrings(
     title: 'العناوين المحفوظة',

@@ -40,9 +40,11 @@ final class FavoritesStrings {
       .replaceAll('{n}', AppMoney.digits('$n'))
       .replaceAll('{unit}', n == 1 ? itemOne : itemMany);
 
-  String remove(String name) => removeTpl.replaceAll('{name}', name);
+  String remove(String name) =>
+      removeTpl.replaceAll('{name}', Bidi.isolateIfForeign(name));
 
-  String addToCartNamed(String name) => addToCartTpl.replaceAll('{name}', name);
+  String addToCartNamed(String name) =>
+      addToCartTpl.replaceAll('{name}', Bidi.isolateIfForeign(name));
 
   static const FavoritesStrings ar = FavoritesStrings(
     title: 'المفضلة',

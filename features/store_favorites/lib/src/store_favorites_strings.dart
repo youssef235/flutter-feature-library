@@ -51,8 +51,10 @@ final class StoreFavoritesStrings {
     return countTpl.replaceAll('{n}', digits);
   }
 
-  String open(String name) => openTpl.replaceAll('{name}', name);
-  String removeNamed(String name) => removeTpl.replaceAll('{name}', name);
+  String open(String name) =>
+      openTpl.replaceAll('{name}', Bidi.isolateIfForeign(name));
+  String removeNamed(String name) =>
+      removeTpl.replaceAll('{name}', Bidi.isolateIfForeign(name));
 
   static const StoreFavoritesStrings ar = StoreFavoritesStrings(
     title: 'المفضلة',
