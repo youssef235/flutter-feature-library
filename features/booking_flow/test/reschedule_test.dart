@@ -79,9 +79,9 @@ void main() {
 
     test('maps each backend code to an Arabic message', () async {
       final expected = {
-        'SLOT_TAKEN': ('slot_taken', 'اتحجز'),
+        'SLOT_TAKEN': ('slot_taken', 'حُجز'),
         'DAY_CLOSED': ('day_closed', 'إجازة'),
-        'NOT_RESCHEDULABLE': ('not_reschedulable', 'مينفعش'),
+        'NOT_RESCHEDULABLE': ('not_reschedulable', 'لا يمكن تأجيل'),
         'PACKAGE_NOT_FOUND': ('package_not_found', 'الباقة'),
       };
       for (final entry in expected.entries) {

@@ -45,14 +45,14 @@ void main() {
 
   testWidgets('canceled is not an error', (t) async {
     await _pump(t, PaymentIntentPhase.canceled);
-    expect(find.text('اتلغى الدفع'), findsOneWidget);
+    expect(find.text('أُلغي الدفع'), findsOneWidget);
     expect(find.byKey(const Key('payment-status-error')), findsNothing);
     expect(find.byKey(const Key('payment-retry')), findsOneWidget);
   });
 
   testWidgets('a timed out wait points at the orders list', (t) async {
     await _pump(t, PaymentIntentPhase.timedOut);
-    expect(find.textContaining('هتظهر في الطلبات'), findsOneWidget);
+    expect(find.textContaining('ستظهر الحالة في الطلبات'), findsOneWidget);
   });
 
   testWidgets('a failed start offers a retry instead of a blank state',
@@ -60,11 +60,11 @@ void main() {
     await _pump(
       t,
       PaymentIntentPhase.none,
-      error: 'خدمة الدفع مش متاحة دلوقتي',
+      error: 'خدمة الدفع غير متاحة الآن',
       onRetry: () {},
     );
     expect(find.text('الدفع ما اتعملش'), findsOneWidget);
-    expect(find.textContaining('مفيش مبلغ اتخصم'), findsOneWidget);
+    expect(find.textContaining('لم يُخصم أي مبلغ'), findsOneWidget);
     expect(find.byKey(const Key('payment-retry')), findsOneWidget);
   });
 

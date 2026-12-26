@@ -76,8 +76,8 @@ void main() {
 
     // First week: nothing before it, so only the forward arrow is enabled,
     // but both arrows still say what they do.
-    expect(find.bySemanticsLabel('الأسبوع اللي فات'), findsOneWidget);
-    expect(find.bySemanticsLabel('الأسبوع اللي جاي'), findsOneWidget);
+    expect(find.bySemanticsLabel('الأسبوع الماضي'), findsOneWidget);
+    expect(find.bySemanticsLabel('الأسبوع القادم'), findsOneWidget);
     handle.dispose();
   });
 }
