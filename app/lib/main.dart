@@ -1361,8 +1361,7 @@ class _BannaAppState extends State<BannaApp> {
       // Only the customer's own app address waits for the read: a preview
       // embed has no session to restore and must draw at once, and a signed
       // out visitor with no saved session gets the sign-in page as before.
-      if (widget.embed == null &&
-          link.appId != null &&
+      if (link.appId != null &&
           widget.features.whereType<AuthFeature>().isNotEmpty &&
           _sessionRestoring &&
           _sessionUserId == null) {
