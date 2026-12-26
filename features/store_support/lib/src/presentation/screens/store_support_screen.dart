@@ -287,7 +287,9 @@ class _MessageBubble extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            AppMoney.serverText(message.body),
+            isUser
+                ? AppMoney.serverText(message.body)
+                : PlatformText.of(message.body),
             style: MidnightType.body.copyWith(
               height: 1.6,
               fontWeight: isUser ? FontWeight.w600 : FontWeight.w400,

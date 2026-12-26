@@ -98,6 +98,28 @@ void main() {
       expect(PlatformText.of('تقييم طلب #١٠٣٩'), 'Rated order #1039');
     });
 
+    test('a support agent reads in English, the shop brand stays', () {
+      expect(
+        PlatformText.of(
+          'شكرًا لتواصلك معانا يا فندم. فريق دعم ستايل هب هيرد عليك خلال دقيقة.',
+        ),
+        'Thank you for reaching out. The \u2068ستايل هب\u2069 support team '
+        'answers within a minute.',
+      );
+      expect(
+        PlatformText.of(
+          'أهلًا يا فندم، معاك سارة من الدعم. أقدر أساعدك في إيه؟',
+        ),
+        'Hello, this is Sara from support. What can I help you with?',
+      );
+    });
+
+    test('the platform\'s notes on a booking read in English', () {
+      expect(PlatformText.of('اتلغى قبل الموعد بيوم'), 'Canceled a day before');
+      expect(PlatformText.of('تم إلغاء الحجز'), 'Booking canceled');
+      expect(PlatformText.of('قيمته ★★★★★'), 'You rated it ★★★★★');
+    });
+
     test('the owner\'s words pass through untouched', () {
       // The owner's words keep their own direction inside an English line.
       expect(PlatformText.of('صيدلية النور'), '\u2068صيدلية النور\u2069');

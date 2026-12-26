@@ -220,7 +220,7 @@ class MyBookingDetailScreen extends StatelessWidget {
                         ] else if (b.note != null) ...[
                           const SizedBox(height: 14),
                           Text(
-                            b.note!,
+                            PlatformText.of(b.note!),
                             style: TextStyle(color: Midnight.label),
                           ),
                         ],
