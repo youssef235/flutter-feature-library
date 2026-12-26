@@ -32,10 +32,16 @@ final class BookingRemindersStrings {
       AppMoney.language.isArabic ? ar : en;
 
   /// «٣ تذكيرات» / «2 reminders», in the app's own digits and plural form.
-  String count(int n) => (n >= 3 ? countManyTpl : countOneTpl).replaceAll(
-    '{n}',
-    AppMoney.digits('$n'),
-  );
+  ///
+  /// Arabic says one, two and then a number («٢ تذكير»); English only has a
+  /// singular for exactly one, so two reminders are «2 reminders».
+  String count(int n) {
+    final singular = isArabic ? n < 3 : n == 1;
+    return (singular ? countOneTpl : countManyTpl).replaceAll(
+      '{n}',
+      AppMoney.digits('$n'),
+    );
+  }
 
   static const BookingRemindersStrings ar = BookingRemindersStrings(
     title: 'تذكيرات المواعيد',
