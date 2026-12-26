@@ -140,7 +140,7 @@ void main() {
         isA<AppsFailure>().having(
           (e) => e.message,
           'message',
-          contains('مش بيدعم بناء iOS'),
+          contains('لا يدعم بناء iOS'),
         ),
       ),
     );

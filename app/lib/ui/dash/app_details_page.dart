@@ -283,7 +283,7 @@ class _Header extends StatelessWidget {
     if (app.buildsLoading) {
       return DashGhostButton(
         t,
-        label: 'بنجيب حالة البناء…',
+        label: 'نجلب حالة البناء…',
         enabled: false,
         onTap: () {},
       );
@@ -291,7 +291,7 @@ class _Header extends StatelessWidget {
     if (app.building) {
       return DashGhostButton(
         t,
-        label: 'فيه بناء شغال',
+        label: 'يوجد بناء جارٍ',
         enabled: false,
         onTap: () {},
       );
@@ -426,7 +426,7 @@ class _BuildState extends StatelessWidget {
     final ready = app.hasSuccessfulBuild;
     final unknown = build == null && app.buildUnknown;
     final word = app.buildsLoading
-        ? 'بنجيب حالة البناء…'
+        ? 'نجلب حالة البناء…'
         : stale
         ? 'تعذّر قراءة حالة البناء'
         : app.building
@@ -610,7 +610,7 @@ class _BuildChoicesRow extends StatelessWidget {
     // is off, so the owner is never left without a way to build and never
     // presses a button that would queue a second build.
     // Off means the row is gone, not greyed: the primary action above already
-    // says why («فيه بناء شغال» / «بنجيب حالة البناء…»), and two copies of the
+    // says why («فيه بناء شغال» / «نجلب حالة البناء…»), and two copies of the
     // same sentence read as two problems.
     // With nothing built yet the primary action above already is «ابدأ
     // البناء»; this row exists for the rebuild a ready app needs.

@@ -854,14 +854,14 @@ class AppsStore extends ChangeNotifier {
     // how the same app appeared twice on his account.
     final pending = _pendingCreate;
     if (pending != null && pending.name == clean) {
-      onPhase?.call('بندوّر على التطبيق اللي اتعمل');
+      onPhase?.call('جارٍ البحث عن التطبيق الذي تم إنشاؤه');
       final lookup = await _findCreated(uid, api, clean, pending.startedAt);
       if (lookup.failed) {
         // Without an answer from the list we cannot tell, and creating again
         // could make the duplicate this is here to prevent.
         throw const AppsFailure(
-          'مقدرناش نتأكد إذا كان التطبيق اتعمل ولا لأ. استنى لحظة وجرّب تاني — '
-          'مش هنعمل تطبيق تاني قبل ما نتأكد.',
+          'تعذّر التأكد مما إذا كان التطبيق قد أُنشئ أم لا. انتظر لحظة وجرّب مجددًا — '
+          'لن نُنشئ تطبيقًا آخر قبل التأكد.',
         );
       }
       final found = lookup.app;
@@ -922,7 +922,7 @@ class AppsStore extends ChangeNotifier {
     final server = await _readOne(uid, api, appId);
     if (server == null) {
       throw const AppsFailure(
-        'مش لاقيين التطبيق ده على حسابك. حدّث الصفحة وشوف «تطبيقاتي».',
+        'لا نجد هذا التطبيق على حسابك. حدّث الصفحة وافتح «تطبيقاتي».',
       );
     }
     return _waitForContent(uid, api, server, onPhase);
@@ -969,7 +969,7 @@ class AppsStore extends ChangeNotifier {
       if (DateTime.now().difference(started) > createLimit) {
         // The app is real and still seeding: the retry keeps watching it.
         throw const AppsFailure(
-          'التطبيق اتعمل على حسابك، بس لسه بنجهّز محتواه. هتلاقيه في '
+          'أُنشئ التطبيق على حسابك، وما زلنا نجهّز محتواه. ستجده في '
           '«تطبيقاتي» — واضغط «كمّل التجهيز» وهنكمل من غير ما نعمل تطبيق جديد.',
         );
       }
@@ -1040,7 +1040,7 @@ class AppsStore extends ChangeNotifier {
     final r = (reason ?? '').trim();
     if (r.isEmpty) {
       return 'التطبيق اتعمل، بس تجهيز محتواه فشل. جرّب تاني، ولو اتكرر ابعتلي '
-          'الرسالة دي.';
+          'هذه الرسالة.';
     }
     final arabic = RegExp(r'[\u0600-\u06FF]').hasMatch(r);
     final shown = r.length > 140 ? '${r.substring(0, 140)}…' : r;
@@ -1118,7 +1118,7 @@ class AppsStore extends ChangeNotifier {
 
   static void _requireNotificationsFeature(AppProject? app) {
     if (!_hasNotificationsFeature(app)) {
-      throw const AppsFailure('الإشعارات مش مفعّلة في التطبيق ده.');
+      throw const AppsFailure('الإشعارات غير مفعّلة في هذا التطبيق.');
     }
   }
 
@@ -1503,7 +1503,7 @@ class AppsStore extends ChangeNotifier {
         await _refreshBuild(app);
         notifyListeners();
         _syncPoller();
-        throw const AppsFailure('في بناء شغال دلوقتي لهذا التطبيق. بنتابعه.');
+        throw const AppsFailure('يوجد بناء جارٍ لهذا التطبيق الآن. نتابعه.');
       }
       // The server builds one app at a time for the whole account, and refuses
       // the next one with CLOUD_BUILD_BUSY. Say which build holds the slot
@@ -1515,8 +1515,8 @@ class AppsStore extends ChangeNotifier {
         final busy = _apps.where((a) => a.building).toList();
         throw AppsFailure(
           busy.isEmpty
-              ? 'فيه بناء شغال بالفعل على حسابك. استنى يخلص وبعدها ابدأ البناء.'
-              : 'فيه بناء شغال دلوقتي لـ«${busy.first.name}». استنى يخلص وبعدها ابدأ البناء ده.',
+              ? 'يوجد بناء جارٍ بالفعل على حسابك. انتظر انتهاءه ثم ابدأ البناء.'
+              : 'يوجد بناء جارٍ الآن لـ«${busy.first.name}». انتظر انتهاءه ثم ابدأ هذا البناء.',
         );
       }
       throw AppsFailure(friendlyApiMessage(e));
@@ -1525,7 +1525,7 @@ class AppsStore extends ChangeNotifier {
     }
     if (ignoredIos) {
       throw const AppsFailure(
-        'السيرفر الحالي لسه مش بيدعم بناء iOS، فالبناء اللي بدأ ده APK أندرويد.',
+        'السيرفر الحالي لا يدعم بناء iOS بعد، لذا فالبناء الذي بدأ هو APK أندرويد.',
       );
     }
   }
@@ -1747,14 +1747,14 @@ class AppsStore extends ChangeNotifier {
     final api = this.api;
     final build = _buildFor(app, buildId);
     if (app == null || uid == null || api == null || build == null) {
-      throw const AppsFailure('مفيش بناء جاهز للتحميل.');
+      throw const AppsFailure('لا يوجد بناء جاهز للتحميل.');
     }
     if (build.status != BuildStatus.success) {
-      throw const AppsFailure('البناء لسه ما اكتملش.');
+      throw const AppsFailure('لم يكتمل البناء بعد.');
     }
     try {
       if (build.target != BuildTarget.android) {
-        throw const AppsFailure('البناء ده مش بناء أندرويد.');
+        throw const AppsFailure('هذا البناء ليس بناء أندرويد.');
       }
       final link = await api.downloadLink(
         uid,
@@ -1763,7 +1763,7 @@ class AppsStore extends ChangeNotifier {
         artifact: 'apk',
       );
       if (!link.fileName.toLowerCase().endsWith('.apk')) {
-        throw const AppsFailure('ملف APK مش متاح للبناء ده.');
+        throw const AppsFailure('ملف APK غير متاح لهذا البناء.');
       }
       return await openDownload(link.url, link.fileName);
     } on AppsFailure {
@@ -1796,13 +1796,13 @@ class AppsStore extends ChangeNotifier {
     final api = this.api;
     final build = _buildFor(app, buildId);
     if (app == null || uid == null || api == null || build == null) {
-      throw const AppsFailure('مفيش بناء جاهز للتحميل.');
+      throw const AppsFailure('لا يوجد بناء جاهز للتحميل.');
     }
     if (build.status != BuildStatus.success) {
-      throw const AppsFailure('البناء لسه ما اكتملش.');
+      throw const AppsFailure('لم يكتمل البناء بعد.');
     }
     if (build.target != BuildTarget.android) {
-      throw const AppsFailure('البناء ده مش بناء أندرويد.');
+      throw const AppsFailure('هذا البناء ليس بناء أندرويد.');
     }
     try {
       final link = await api.downloadLink(
@@ -1812,7 +1812,7 @@ class AppsStore extends ChangeNotifier {
         artifact: 'aab',
       );
       if (!link.fileName.toLowerCase().endsWith('.aab')) {
-        throw const AppsFailure('ملف AAB مش متاح للبناء ده.');
+        throw const AppsFailure('ملف AAB غير متاح لهذا البناء.');
       }
       return await openDownload(link.url, link.fileName);
     } on AppsFailure {
@@ -1832,7 +1832,7 @@ class AppsStore extends ChangeNotifier {
     final uid = _userId;
     final api = this.api;
     if (app == null || uid == null || api == null) {
-      throw const AppsFailure('مفيش تطبيق نصدّر له مفتاح.');
+      throw const AppsFailure('لا يوجد تطبيق لتصدير مفتاح له.');
     }
     try {
       final file = await api.exportKeystore(uid, id);
@@ -1842,10 +1842,10 @@ class AppsStore extends ChangeNotifier {
       return KeystoreDownload(file, saved: saved);
     } on ApiException catch (e) {
       if (e.statusCode == 410 || e.code == 'SIGNING_LINK_INVALID') {
-        throw const AppsFailure('اللينك انتهى، اضغط تاني.');
+        throw const AppsFailure('انتهت صلاحية الرابط، اضغط مجددًا.');
       }
       if (e.statusCode == 404 || e.statusCode == 401 || e.statusCode == 501) {
-        throw const AppsFailure('المفتاح مش متاح.');
+        throw const AppsFailure('المفتاح غير متاح.');
       }
       throw AppsFailure(friendlyApiMessage(e));
     }
@@ -1858,18 +1858,18 @@ class AppsStore extends ChangeNotifier {
     final app = byId(id);
     final build = _buildFor(app, buildId);
     if (app == null || build == null) {
-      throw const AppsFailure('مفيش بناء جاهز للتحميل.');
+      throw const AppsFailure('لا يوجد بناء جاهز للتحميل.');
     }
     if (build.target != BuildTarget.ios) {
-      throw const AppsFailure('البناء ده APK أندرويد، مش ملف iOS.');
+      throw const AppsFailure('هذا البناء APK أندرويد، وليس ملف iOS.');
     }
     if (build.status != BuildStatus.success) {
-      throw const AppsFailure('البناء لسه ما اكتملش.');
+      throw const AppsFailure('لم يكتمل البناء بعد.');
     }
     final uid = _userId;
     final api = this.api;
     if (uid == null || api == null) {
-      throw const AppsFailure('مفيش بناء جاهز للتحميل.');
+      throw const AppsFailure('لا يوجد بناء جاهز للتحميل.');
     }
     try {
       final link = await api.downloadLink(uid, id, build.buildId);
@@ -2016,10 +2016,10 @@ class AppsStore extends ChangeNotifier {
     final api = this.api;
     final build = _buildFor(app, buildId);
     if (app == null || uid == null || api == null || build == null) {
-      throw const AppsFailure('مفيش بناء جاهز لتنزيل الكود.');
+      throw const AppsFailure('لا يوجد بناء جاهز لتنزيل الكود.');
     }
     if (build.status != BuildStatus.success) {
-      throw const AppsFailure('البناء لسه ما اكتملش.');
+      throw const AppsFailure('لم يكتمل البناء بعد.');
     }
     try {
       final link = await api.downloadSourceLink(uid, id, build.buildId);
@@ -2027,7 +2027,7 @@ class AppsStore extends ChangeNotifier {
     } on ApiException catch (e) {
       if (e.code == 'BUILD_NOT_READY') {
         throw const AppsFailure(
-          'كود المصدر مش متاح للبناء ده. لو التطبيق اتبنى قبل ميزة الكود، '
+          'كود المصدر غير متاح لهذا البناء. إذا بُني التطبيق قبل ميزة الكود، '
           'ابنِه من جديد وهيتولّد الكود.',
         );
       }
@@ -2057,7 +2057,7 @@ class AppsStore extends ChangeNotifier {
 String friendlyApiMessage(Object e) {
   if (e is! ApiException) {
     // Something broke on our side (a parse, a null, a bug): not the network.
-    return 'حصل خطأ غير متوقع. جرّب تاني، ولو اتكرر ابعتلي الرسالة دي.';
+    return 'حدث خطأ غير متوقع. جرّب مجددًا، وإذا تكرر أرسل لي هذه الرسالة.';
   }
 
   if (e.statusCode == null) {
@@ -2071,29 +2071,29 @@ String friendlyApiMessage(Object e) {
     return arabic ? e.message : 'حصل خطأ. جرّب مرة تانية.';
   }
   const byCode = <String, String>{
-    'DOWNLOAD_MOVED': 'صفحتك قديمة. حدّث الصفحة وجرّب التحميل تاني.',
-    'BUILD_NOT_READY': 'البناء لسه ما اكتملش.',
+    'DOWNLOAD_MOVED': 'صفحتك قديمة. حدّث الصفحة وجرّب التحميل مجددًا.',
+    'BUILD_NOT_READY': 'لم يكتمل البناء بعد.',
     'BUILD_LIMIT_REACHED':
-        'خلص عدد مرات البناء المتاح الشهر ده. بيتجدد أول الشهر الجاي.',
-    'ENGINE_REQUIRED': 'الطلب محتاج يحدد محرك البناء. حدّث الصفحة وجرّب تاني.',
-    'BUILD_ALREADY_RUNNING': 'في بناء شغال دلوقتي لهذا التطبيق. بنتابعه.',
+        'انتهى عدد مرات البناء المتاح هذا الشهر. يتجدد أول الشهر القادم.',
+    'ENGINE_REQUIRED': 'يحتاج الطلب إلى تحديد محرك البناء. حدّث الصفحة وجرّب مجددًا.',
+    'BUILD_ALREADY_RUNNING': 'يوجد بناء جارٍ لهذا التطبيق الآن. نتابعه.',
     // The server names the pair in its own ids ("store_orders needs
     // store_cart"); the owner never sees those words, so the refusal points
     // him at the screen that fixes it instead.
     'FEATURE_DEPENDENCY_MISSING':
         'في مميزات مختارة محتاجة مميزات تانية. افتح «تعديل المكوّنات» وضيف الناقص، وبعدها ابني.',
     'FEATURE_NOT_ENABLED':
-        'الميزة دي مش مفعّلة في التطبيق ده. فعّلها من «تعديل المكوّنات» الأول.',
+        'هذه الميزة غير مفعّلة في هذا التطبيق. فعّلها من «تعديل المكوّنات» أولًا.',
     'CLOUD_BUILD_BUSY':
-        'فيه بناء شغال بالفعل على حسابك. استنى يخلص وبعدها ابدأ البناء.',
-    'APP_NOT_FOUND': 'التطبيق ده مش موجود. يمكن اتحذف. حدّث الصفحة.',
-    'BUILD_NOT_FOUND': 'البناء ده مش موجود. حدّث الصفحة وجرّب تاني.',
-    'INVALID_TRANSITION': 'الحالة دي نهائية، مش ممكن تتغيّر تاني. حدّث الصفحة وشوف الحالة الحالية.',
+        'يوجد بناء جارٍ بالفعل على حسابك. انتظر انتهاءه ثم ابدأ البناء.',
+    'APP_NOT_FOUND': 'هذا التطبيق غير موجود. ربما حُذف. حدّث الصفحة.',
+    'BUILD_NOT_FOUND': 'هذا البناء غير موجود. حدّث الصفحة وجرّب مجددًا.',
+    'INVALID_TRANSITION': 'هذه الحالة نهائية ولا يمكن تغييرها مجددًا. حدّث الصفحة واطّلع على الحالة الحالية.',
     'APP_NAME_REQUIRED': 'اكتب اسم التطبيق.',
     'FEATURES_REQUIRED': 'اختار مكوّن واحد على الأقل.',
-    'APP_FEATURES_INVALID': 'في مكوّن مش مناسب لقالب التطبيق ده أو مش معروف. راجع المكوّنات وجرّب تاني.',
-    'INVALID_ABI': 'نوع الـAPK ده مش مدعوم. اختار نوع تاني.',
-    'APP_FIREBASE_REGISTRATION_FAILED': 'مقدرناش نسجّل التطبيق في Firebase، فالبناء ما بدأش. المشكلة من السيرفر مش منك.',
+    'APP_FEATURES_INVALID': 'يوجد مكوّن غير مناسب لقالب هذا التطبيق أو غير معروف. راجع المكوّنات وجرّب مجددًا.',
+    'INVALID_ABI': 'نوع الـAPK هذا غير مدعوم. اختر نوعًا آخر.',
+    'APP_FIREBASE_REGISTRATION_FAILED': 'تعذّر تسجيل التطبيق في Firebase، فلم يبدأ البناء. المشكلة من السيرفر لا منك.',
   };
   final byKnown = byCode[e.code];
   if (byKnown != null) return byKnown;
@@ -2101,17 +2101,17 @@ String friendlyApiMessage(Object e) {
     case 401:
       return 'انتهت جلستك. سجّل دخولك من جديد.';
     case 403:
-      return 'مش مسموح لك بالإجراء ده.';
+      return 'غير مسموح لك بهذا الإجراء.';
     case 404:
-      return 'مش لاقيين المطلوب. حدّث الصفحة وجرّب تاني.';
+      return 'لا نجد المطلوب. حدّث الصفحة وجرّب مجددًا.';
     case 409:
-      return 'الإجراء ده مش متاح دلوقتي. جرّب بعد شوية.';
+      return 'هذا الإجراء غير متاح الآن. جرّب بعد قليل.';
     case 410:
-      return 'صفحتك قديمة. حدّث الصفحة وجرّب تاني.';
+      return 'صفحتك قديمة. حدّث الصفحة وجرّب مجددًا.';
     case 429:
-      return 'طلبات كتير. استنى شوية وجرّب تاني.';
+      return 'طلبات كثيرة. انتظر قليلًا وجرّب مجددًا.';
     case final int c when c >= 500:
-      return 'السيرفر عنده مشكلة مؤقتة. جرّب بعد شوية.';
+      return 'لدى السيرفر مشكلة مؤقتة. جرّب بعد قليل.';
   }
   // A 400/422 and anything unmapped: the server said why, so say it.
   final hasArabic = RegExp(r'[\u0600-\u06FF]').hasMatch(e.message);
@@ -2119,9 +2119,9 @@ String friendlyApiMessage(Object e) {
   if (e.code != null) {
     // The code is the part a customer can quote back: the server's English
     // text never reaches the screen (backend_error_messages_test).
-    return 'السيرفر رفض الطلب (${e.code}). جرّب تاني، ولو اتكرر ابعت الكود ده.';
+    return 'رفض السيرفر الطلب (${e.code}). جرّب مجددًا، وإذا تكرر أرسل هذا الكود.';
   }
-  return 'السيرفر رفض الطلب (${e.statusCode}). جرّب تاني.';
+  return 'رفض السيرفر الطلب (${e.statusCode}). جرّب مجددًا.';
 }
 
 class AppsFailure implements Exception {

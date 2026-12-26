@@ -57,7 +57,7 @@ void main() {
         isA<AppsFailure>().having(
           (e) => e.message,
           'message',
-          contains('الإشعارات مش مفعّلة'),
+          contains('الإشعارات غير مفعّلة'),
         ),
       ),
     );

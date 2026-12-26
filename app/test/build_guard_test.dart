@@ -119,7 +119,7 @@ void main() {
     );
     await tester.pump();
     expect(store.byId(appId)!.building, isTrue);
-    expect(find.text('فيه بناء شغال'), findsOneWidget);
+    expect(find.text('يوجد بناء جارٍ'), findsOneWidget);
     expect(find.text('ابدأ البناء'), findsNothing);
     store.dispose();
   });
@@ -205,7 +205,7 @@ void main() {
     await tester.pump();
     expect(store.byId(appId)!.hasSuccessfulBuild, isTrue);
     expect(find.text('تحميل APK'), findsOneWidget);
-    expect(find.text('فيه بناء شغال'), findsNothing);
+    expect(find.text('يوجد بناء جارٍ'), findsNothing);
     store.dispose();
   });
 }
