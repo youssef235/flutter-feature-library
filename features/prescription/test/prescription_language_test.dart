@@ -125,7 +125,7 @@ void main() {
       find.text('Photo upload is not available in this build'),
       findsOneWidget,
     );
-    expect(find.text('رفع الصور مش متاح في النسخة دي'), findsNothing);
+    expect(find.text('رفع الصور غير متاح في هذه النسخة'), findsNothing);
   });
 
   test('the refusals before sending speak the app language', () {

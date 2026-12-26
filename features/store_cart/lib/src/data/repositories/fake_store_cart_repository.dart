@@ -69,7 +69,7 @@ final class FakeStoreCartRepository implements StoreCartRepository {
     if (failAddressSave) {
       throw const StoreCartException(
         'FEATURE_NOT_ENABLED',
-        'الخاصية دي مش مفعّلة في التطبيق ده.',
+        'هذه الخاصية غير مفعّلة في هذا التطبيق.',
       );
     }
     final city = _cities.where((c) => c.id == cityId).firstOrNull;
