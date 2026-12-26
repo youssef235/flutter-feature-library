@@ -114,7 +114,8 @@ final class CatalogStrings {
   String reviews(String n) =>
       AppMoney.oneCount(reviewsTpl.replaceAll('{n}', n));
 
-  String calories(String n) => caloriesTpl.replaceAll('{n}', n);
+  String calories(String n) =>
+      AppMoney.oneCount(caloriesTpl.replaceAll('{n}', n));
 
   String discount(String n) => discountTpl.replaceAll('{n}', n);
 

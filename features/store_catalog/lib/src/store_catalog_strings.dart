@@ -283,7 +283,8 @@ final class StoreCatalogStrings {
   String brand(String b) => brandTpl.replaceAll('{b}', b);
   String sizesAvailable(String n) => sizesAvailableTpl.replaceAll('{n}', n);
   String colorsAvailable(String n) => colorsAvailableTpl.replaceAll('{n}', n);
-  String soldTimes(String n) => soldTimesTpl.replaceAll('{n}', n);
+  String soldTimes(String n) =>
+      AppMoney.oneCount(soldTimesTpl.replaceAll('{n}', n));
   String ratingCount(String n) =>
       AppMoney.oneCount(ratingCountTpl.replaceAll('{n}', n));
   String soldPlus(String n) => soldPlusTpl.replaceAll('{n}', n);
