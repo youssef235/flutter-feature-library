@@ -13,7 +13,7 @@ void main() {
     expect(PlatformStatus.of('في الطريق'), 'On the way');
     expect(PlatformStatus.of('قيد التحضير'), 'Being prepared');
     expect(PlatformStatus.of('اتسلم'), 'Delivered');
-    expect(PlatformStatus.of('ملغي'), 'Cancelled');
+    expect(PlatformStatus.of('ملغي'), 'Canceled');
     expect(PlatformStatus.of('قيد المراجعة'), 'Under review');
   });
 
