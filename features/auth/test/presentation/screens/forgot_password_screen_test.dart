@@ -31,7 +31,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('auth.forgot.code')), findsOneWidget);
     // The customer is told the request landed, right above the code field.
-    expect(find.text('طلبك وصل المتجر، هيوصلك كود منهم.'), findsOneWidget);
+    expect(find.text('وصل طلبك إلى المتجر، وسيصلك رمز منهم.'), findsOneWidget);
 
     // A wrong code is refused with the line the customer can act on.
     await tester.enterText(

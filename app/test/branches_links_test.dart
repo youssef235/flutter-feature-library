@@ -25,7 +25,7 @@ void main() {
     expect(url.queryParameters['query'], '30.0384,31.2118');
   });
 
-  testWidgets('«احجز في الفرع ده» opens the search on the branch name', (
+  testWidgets('«احجز في هذا الفرع» opens the search on the branch name', (
     tester,
   ) async {
     final eventBus = EventBus();

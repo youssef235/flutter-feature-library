@@ -140,7 +140,7 @@ void main() {
 
       await tester.tap(find.text('سابقة'));
       await tester.pumpAndSettle();
-      expect(find.text('مفيش طلبات هنا لسه'), findsOneWidget);
+      expect(find.text('لا توجد طلبات هنا بعد'), findsOneWidget);
     });
 
     testWidgets('a delivered order offers قيم only when the host wires it', (

@@ -63,7 +63,7 @@ void main() {
     expect(find.text('أخصائيين مميزين'), findsNothing);
     expect(find.text('قريب منك'), findsNothing);
     expect(
-      find.text('لسه مفيش خدمات متاحة هنا. ارجع تاني قريب.'),
+      find.text('لا توجد خدمات متاحة هنا بعد. عُد قريبًا.'),
       findsOneWidget,
     );
   });
@@ -83,7 +83,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('صباح الخير'), findsOneWidget);
-    expect(find.text('محتاج تحجز إيه النهاردة؟'), findsOneWidget);
+    expect(find.text('ما الذي تريد حجزه اليوم؟'), findsOneWidget);
     expect(find.text('دور على خدمة أو أخصائي...'), findsOneWidget);
     expect(find.text('خصم ٢٥٪ على أول حجز'), findsOneWidget);
     expect(find.text('احجز دلوقتي'), findsOneWidget);

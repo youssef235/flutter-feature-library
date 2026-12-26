@@ -142,7 +142,7 @@ void main() {
 
   test('server error codes become Arabic messages', () async {
     for (final entry in {
-      'MEDIA_TYPE_UNSUPPORTED': 'نوع الصورة مش مدعوم',
+      'MEDIA_TYPE_UNSUPPORTED': 'نوع الصورة غير مدعوم',
       'MEDIA_TOO_LARGE': 'أكبر من 5 ميجا',
       'MEDIA_EMPTY': 'الملف فاضي',
     }.entries) {
@@ -185,7 +185,7 @@ void main() {
     await t.tap(find.byKey(const Key('cat-image-upload')));
     await t.pumpAndSettle();
     expect(repo.uploaded, isEmpty);
-    expect(find.textContaining('نوع الصورة مش مدعوم'), findsOneWidget);
+    expect(find.textContaining('نوع الصورة غير مدعوم'), findsOneWidget);
   });
 
   testWidgets('a file over 5 MB is refused before any upload', (t) async {

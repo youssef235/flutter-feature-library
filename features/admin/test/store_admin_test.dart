@@ -105,13 +105,13 @@ void main() {
 
     testWidgets('empty states are honest', (t) async {
       await _mount(t, FakeStoreAdminRepository());
-      expect(find.text('مفيش أقسام لسه. أضف أول قسم.'), findsOneWidget);
+      expect(find.text('لا توجد أقسام بعد. أضف أول قسم.'), findsOneWidget);
       await t.tap(find.text('المنتجات'));
       await t.pumpAndSettle();
-      expect(find.text('مفيش منتجات لسه.'), findsOneWidget);
+      expect(find.text('لا توجد منتجات بعد.'), findsOneWidget);
       await t.tap(find.text('الطلبات'));
       await t.pumpAndSettle();
-      expect(find.text('مفيش طلبات لسه.'), findsOneWidget);
+      expect(find.text('لا توجد طلبات بعد.'), findsOneWidget);
     });
 
     testWidgets('add, edit and delete a category', (t) async {

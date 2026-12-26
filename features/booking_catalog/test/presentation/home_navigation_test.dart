@@ -42,7 +42,7 @@ void main() {
     tester,
   ) async {
     // Measured live on the clinic preview: the greeting row reached the reader
-    // as one button reading «مساء الخير محتاج تحجز إيه النهاردة؟», so the only
+    // as one button reading «مساء الخير ما الذي تريد حجزه اليوم؟», so the only
     // way to the profile said nothing about going there.
     final semantics = tester.ensureSemantics();
     await pumpHome(tester);
@@ -50,7 +50,7 @@ void main() {
     // The nav bar's «حسابي» tab plus the avatar's own button.
     expect(find.bySemanticsLabel('حسابي'), findsNWidgets(2));
     final greeting = tester.getSemantics(
-      find.text('محتاج تحجز إيه النهاردة؟'),
+      find.text('ما الذي تريد حجزه اليوم؟'),
     );
     expect(greeting.flagsCollection.isButton, isFalse);
     semantics.dispose();

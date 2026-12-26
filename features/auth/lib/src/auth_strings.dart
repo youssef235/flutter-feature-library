@@ -180,7 +180,7 @@ final class AuthStrings {
     rememberMe: 'تذكّرني',
     forgotPassword: 'نسيت كلمة المرور؟',
     signIn: 'تسجيل الدخول ←',
-    loginSwitchPrompt: 'ليس عندك حساب؟',
+    loginSwitchPrompt: 'ليس لديك حساب؟',
     loginSwitchAction: 'أنشئ حسابًا',
     secureNote: 'جلسة آمنة ومشفّرة',
     socialSoon: 'الدخول بالحسابات الاجتماعية قريبًا.',
@@ -189,7 +189,7 @@ final class AuthStrings {
     registerSubtitleOwner:
         'دقيقة واحدة وتبدأ تبني أول تطبيق — بدون بطاقة ائتمان',
     registerSubtitleAppTpl: 'دقيقة واحدة وتبدأ تستخدم {app}',
-    registerSwitchPrompt: 'عندك حساب؟',
+    registerSwitchPrompt: 'لديك حساب؟',
     registerSwitchAction: 'سجّل الدخول',
     dataEncrypted: 'بياناتك مشفّرة',
     firstAppMinutes: 'أول تطبيق خلال دقائق',
@@ -210,15 +210,15 @@ final class AuthStrings {
     forgotSwitchAction: 'سجّل دخولك',
     codeTitle: 'الكود وكلمة المرور الجديدة',
     codeBodyTpl:
-        'لو {email} مسجّل عندنا، صاحب التطبيق بياخد لك كود. اكتبه هنا مع كلمة المرور الجديدة.',
-    requestSent: 'طلبك وصل المتجر، هيوصلك كود منهم.',
+        'إذا كان {email} مسجلًا لدينا، فسيصلك من صاحب التطبيق رمز. اكتبه هنا مع كلمة المرور الجديدة.',
+    requestSent: 'وصل طلبك إلى المتجر، وسيصلك رمز منهم.',
     codeLabel: 'الكود',
     codeHint: '١٢٣٤٥٦',
     codeRequired: 'الكود مطلوب',
     newPassword: 'كلمة المرور الجديدة',
     doneTitle: 'تم تغيير كلمة المرور',
     doneBody:
-        'كل الأجهزة اللي كانت داخلة بالكلمة القديمة خرجت. سجّل دخولك بالكلمة الجديدة.',
+        'كل الأجهزة التي كانت مسجّلة بالكلمة القديمة خرجت. سجّل دخولك بالكلمة الجديدة.',
     sendCode: 'ابعت الكود ←',
     changePassword: 'غيّر كلمة المرور ←',
     backToLogin: 'رجوع لتسجيل الدخول',
@@ -233,7 +233,7 @@ final class AuthStrings {
     countryCode: 'كود الدولة',
     countriesTpl: '{n} دولة',
     countrySearchHint: 'دوّر على الدولة أو الكود',
-    noCountry: 'مفيش دولة بالاسم أو الكود ده',
+    noCountry: 'لا توجد دولة بهذا الاسم أو الرمز',
     passwordLabel: 'كلمة المرور',
     passwordRequired: 'كلمة المرور مطلوبة',
     atLeast8: '٨ حروف على الأقل',
@@ -241,8 +241,8 @@ final class AuthStrings {
     initialFallback: 'ب',
     codeWrong: 'الكود غلط أو انتهت صلاحيته. اطلب كود جديد من صاحب التطبيق.',
     weakPassword: 'كلمة المرور ٨ حروف على الأقل.',
-    requestNotFound: 'مفيش طلب استعادة للإيميل ده.',
-    tooManyTries: 'حاولت كتير. استنى شوية وجرب تاني.',
+    requestNotFound: 'لا يوجد طلب استعادة لهذا البريد.',
+    tooManyTries: 'حاولت مرات كثيرة. انتظر قليلًا وجرّب مجددًا.',
   );
 
   static const AuthStrings en = AuthStrings(

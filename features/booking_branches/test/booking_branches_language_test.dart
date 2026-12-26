@@ -47,7 +47,7 @@ void main() {
     expect(find.text('Directions'), findsOneWidget);
     for (final arabic in [
       'الفروع على الخريطة',
-      'احجز في الفرع ده',
+      'احجز في هذا الفرع',
       'الاتجاهات',
       'مفتوح',
       'مقفول',

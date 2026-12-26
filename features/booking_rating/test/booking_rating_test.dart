@@ -130,7 +130,7 @@ void main() {
     final done = eventBus.on<BookingReviewSubmitted>();
     await cubit.submit('u1');
     expect(cubit.state.status, BookingRatingStatus.idle);
-    expect(cubit.state.errorMessage, 'اختار كام نجمة الأول');
+    expect(cubit.state.errorMessage, 'اختر عدد النجوم أولًا');
     // Nothing reached the server, so the booking is still rateable.
     cubit.setStars(3);
     await cubit.submit('u1');
@@ -214,7 +214,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('لسه ماردش على تقييمك. لما يرد هتلاقيه هنا.'), findsOneWidget);
+    expect(find.text('لم يردّ على تقييمك بعد. عندما يرد ستجده هنا.'), findsOneWidget);
   });
 
   testWidgets('b10 shows stars, chips, tips and both buttons', (tester) async {
@@ -231,9 +231,9 @@ void main() {
     );
     expect(find.text('إيه رأيك في حلاقة النهاردة؟'), findsOneWidget);
     expect(find.text('الدقة في الميعاد'), findsOneWidget);
-    expect(find.text('عايز تسيب بقشيش؟'), findsOneWidget);
+    expect(find.text('هل تريد ترك بقشيش؟'), findsOneWidget);
     expect(find.text('إرسال التقييم'), findsOneWidget);
-    expect(find.text('تخطي دلوقتي'), findsOneWidget);
+    expect(find.text('تخطَّ الآن'), findsOneWidget);
     await tester.tap(find.byKey(const Key('star_2')));
     await tester.pump();
     expect(cubit.state.stars, 2);
@@ -271,7 +271,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('عايز تسيب بقشيش؟'), findsNothing);
+    expect(find.text('هل تريد ترك بقشيش؟'), findsNothing);
   });
 
   testWidgets('no target shows a message, not a blank screen', (tester) async {
