@@ -734,7 +734,7 @@ class _BannaAppState extends State<BannaApp> {
     // nothing, because every press landed somewhere other than where he was.
     // The address is the only record of the destination, so it is kept and
     // the session start sends him there (see onSessionStarted).
-    _keepPending(_requestedRoute());
+    _pendingLink ??= _requestedRoute();
     _catalogFeature?.cartBarBuilder = (context) =>
         MenuCartBar(cubit: _cartFeature?.cubit, onOpen: _openCart);
     _catalogFeature?.headerActionBuilder = (context) =>
@@ -885,7 +885,7 @@ class _BannaAppState extends State<BannaApp> {
         // The session ended under him: the page he was on can no longer
         // draw, so he signs in again, lands back on that address, and the
         // sign-in page says why it appeared (23 Dec 2026).
-        _keepPending(_lastRoute);
+        _pendingLink ??= _lastRoute;
         _loginNotice = PlatformLoginNotice.sessionExpired;
         _navigatorKey.currentState?.pushNamedAndRemoveUntil(
           AuthFeature.loginRoute,
@@ -1015,29 +1015,6 @@ class _BannaAppState extends State<BannaApp> {
 
   /// The app link a signed-out visitor opened, kept until sign-in.
   String? _pendingLink;
-
-  /// Keeps the deepest address the browser asked for.
-  ///
-  /// Booting a deep link makes Flutter generate every prefix of it (`/`,
-  /// `/apps`, `/apps/<id>`) and ask the router for each one. `??=` kept
-  /// whichever came first, and on a cold load that was the shallow prefix, so
-  /// a signed-out visitor who opened `#/apps/<id>` landed on `#/apps` after the
-  /// session came back (measured 26 Dec 2026, with a build running: the app
-  /// page never opened). The deepest address is the one he asked for.
-  void _keepPending(String? name) {
-    if (name == null || name.isEmpty || name == '/home') return;
-    final current = _pendingLink;
-    if (current == null || _routeDepth(name) > _routeDepth(current)) {
-      _pendingLink = name;
-    }
-  }
-
-  static int _routeDepth(String route) => route
-      .split('?')
-      .first
-      .split('/')
-      .where((segment) => segment.isNotEmpty)
-      .length;
 
   /// The last address the platform showed. A session that ends under a visitor
   /// sends him back here after he signs in again.
@@ -1420,7 +1397,7 @@ class _BannaAppState extends State<BannaApp> {
                 // browser opened. Overwriting dropped the visitor on `/apps`
                 // after signing in (measured 23 Dec 2026), and the address that
                 // `initState` already kept is the one he asked for.
-                _keepPending(e.key);
+                if (e.key != '/home') _pendingLink ??= e.key;
                 return PlatformLoginPage(
                   auth: auth,
                   notice: PlatformLoginNotice.signInToOpen,
@@ -1602,10 +1579,10 @@ class _BannaAppState extends State<BannaApp> {
               if (storeRoute != null) {
                 // A dashboard link opened cold is remembered like an app
                 // link: the session start sends the owner to it, and without
-                // this the page he asked for was replaced by home. The
-                // deepest address wins: booting `/apps/<id>/overview` builds
-                // `/apps` and `/apps/<id>` too (see _guarded and _keepPending).
-                if (_sessionUserId == null) _keepPending(dashboardName);
+                // this the page he asked for was replaced by home. `??=` keeps
+                // the deepest address: booting `/apps/<id>/overview` builds
+                // `/apps` and `/apps/<id>` too (see _guarded).
+                if (_sessionUserId == null) _pendingLink ??= dashboardName;
                 // The page reads the app list; a cold link has to bind the
                 // account first, or the store never loads and the page spins.
                 final uid = _sessionUserId;
@@ -1645,7 +1622,7 @@ class _BannaAppState extends State<BannaApp> {
                     widget.features.whereType<AuthFeature>().isNotEmpty) {
                   // Same as a dashboard link: keep the address, ask for a
                   // session, and come back to it after signing in.
-                  _keepPending(settings.name);
+                  _pendingLink ??= settings.name;
                   return _signInRoute(
                     settings,
                     PlatformLoginNotice.signInToOpen,
