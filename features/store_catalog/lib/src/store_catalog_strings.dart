@@ -270,14 +270,17 @@ final class StoreCatalogStrings {
   String stars(String n) => AppMoney.oneCount(starTpl.replaceAll('{n}', n));
   String resultCount(String n) =>
       AppMoney.oneCount(resultCountTpl.replaceAll('{n}', n));
-  String openProduct(String name, String price) =>
-      openProductTpl.replaceAll('{name}', name).replaceAll('{price}', price);
+  String openProduct(String name, String price) => openProductTpl
+      .replaceAll('{name}', Bidi.isolateIfForeign(name))
+      .replaceAll('{price}', price);
   String discountMinus(String n) => discountMinusTpl.replaceAll('{n}', n);
-  String inFavorites(String name) => inFavoritesTpl.replaceAll('{name}', name);
+  String inFavorites(String name) =>
+      inFavoritesTpl.replaceAll('{name}', Bidi.isolateIfForeign(name));
   String savePercent(String n) => savePercentTpl.replaceAll('{n}', n);
   String colorOption(String c) => colorOptionTpl.replaceAll('{c}', c);
-  String addToCartTotal(String name, String total) =>
-      addToCartTotalTpl.replaceAll('{name}', name).replaceAll('{total}', total);
+  String addToCartTotal(String name, String total) => addToCartTotalTpl
+      .replaceAll('{name}', Bidi.isolateIfForeign(name))
+      .replaceAll('{total}', total);
   String addToCartTotalPlain(String total) =>
       addToCartTotalPlainTpl.replaceAll('{total}', total);
   String brand(String b) => brandTpl.replaceAll('{b}', b);
@@ -290,13 +293,13 @@ final class StoreCatalogStrings {
   String soldPlus(String n) => soldPlusTpl.replaceAll('{n}', n);
   String cartPieces(String n) => '$n $cartPiecesSuffix';
   String pickSizeAndColorFor(String name) =>
-      pickSizeAndColorForTpl.replaceAll('{name}', name);
+      pickSizeAndColorForTpl.replaceAll('{name}', Bidi.isolateIfForeign(name));
   String addToCartFor(String name) =>
-      addToCartForTpl.replaceAll('{name}', name);
+      addToCartForTpl.replaceAll('{name}', Bidi.isolateIfForeign(name));
   String addToFavoritesFor(String name) =>
-      addToFavoritesForTpl.replaceAll('{name}', name);
-  String removeFromFavoritesFor(String name) =>
-      removeFromFavoritesForTpl.replaceAll('{name}', name);
+      addToFavoritesForTpl.replaceAll('{name}', Bidi.isolateIfForeign(name));
+  String removeFromFavoritesFor(String name) => removeFromFavoritesForTpl
+      .replaceAll('{name}', Bidi.isolateIfForeign(name));
 
   static const StoreCatalogStrings ar = StoreCatalogStrings(
     error: 'حصل خطأ',

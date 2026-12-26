@@ -57,13 +57,15 @@ final class RatingStrings {
   static RatingStrings get forAppLanguage =>
       AppMoney.language.isArabic ? ar : en;
 
-  String question(String name) => questionTpl.replaceAll('{name}', name);
+  String question(String name) =>
+      questionTpl.replaceAll('{name}', Bidi.isolateIfForeign(name));
 
   String orderLine(String number, String delivered) => orderLineTpl
       .replaceAll('{number}', number)
       .replaceAll('{delivered}', delivered);
 
-  String courierName(String name) => courierNameTpl.replaceAll('{name}', name);
+  String courierName(String name) =>
+      courierNameTpl.replaceAll('{name}', Bidi.isolateIfForeign(name));
 
   /// «وصّل طلبك في ٢٥ دقيقة» / «Delivered your order in 25 minutes».
   String courierDelivered(int minutes) =>

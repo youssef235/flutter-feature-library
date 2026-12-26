@@ -119,17 +119,21 @@ final class CatalogStrings {
 
   String discount(String n) => discountTpl.replaceAll('{n}', n);
 
-  String open(String name) => openTpl.replaceAll('{name}', name);
+  String open(String name) =>
+      openTpl.replaceAll('{name}', Bidi.isolateIfForeign(name));
 
   String removeFavourite(String name) =>
-      removeFavTpl.replaceAll('{name}', name);
+      removeFavTpl.replaceAll('{name}', Bidi.isolateIfForeign(name));
 
-  String addFavourite(String name) => addFavTpl.replaceAll('{name}', name);
+  String addFavourite(String name) =>
+      addFavTpl.replaceAll('{name}', Bidi.isolateIfForeign(name));
 
-  String addToCart(String name) => addToCartTpl.replaceAll('{name}', name);
+  String addToCart(String name) =>
+      addToCartTpl.replaceAll('{name}', Bidi.isolateIfForeign(name));
 
-  String addSelection(String name, String price) =>
-      addSelectionTpl.replaceAll('{name}', name).replaceAll('{price}', price);
+  String addSelection(String name, String price) => addSelectionTpl
+      .replaceAll('{name}', Bidi.isolateIfForeign(name))
+      .replaceAll('{price}', price);
 
   String addToCartPrice(String price) =>
       addToCartPriceTpl.replaceAll('{price}', price);
