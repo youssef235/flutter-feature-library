@@ -185,10 +185,13 @@ final class OrdersStrings {
 
   String confirmOrder(String p) => confirmOrderTpl.replaceAll('{p}', p);
   String itemsHeading(String n) => itemsHeadingTpl.replaceAll('{n}', n);
+
   /// «1 item», not «1 items»: a count of one takes the singular noun.
   String itemsCountValue(String n) =>
-      (n == '1' || n == '١' ? itemsCountOneTpl : itemsCountTpl)
-          .replaceAll('{n}', n);
+      (n == '1' || n == '١' ? itemsCountOneTpl : itemsCountTpl).replaceAll(
+        '{n}',
+        n,
+      );
   String discount(String c) => discountTpl.replaceAll('{c}', c);
   String delivery(String s) => deliveryTpl.replaceAll('{s}', s);
 

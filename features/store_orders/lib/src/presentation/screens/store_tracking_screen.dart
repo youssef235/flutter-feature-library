@@ -79,7 +79,7 @@ class StoreTrackingScreen extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        AppMoney.serverText(order.etaLabel),
+                        PlatformText.of(order.etaLabel),
                         style: MidnightType.label.copyWith(
                           color: Midnight.action,
                         ),
@@ -181,14 +181,14 @@ class _StepTile extends StatelessWidget {
                   if (step.subtitle.isNotEmpty) ...[
                     const SizedBox(height: 3),
                     Text(
-                      AppMoney.serverText(step.subtitle),
+                      PlatformText.of(step.subtitle),
                       style: MidnightType.label.copyWith(color: Midnight.muted),
                     ),
                   ],
                   if (step.atLabel.isNotEmpty) ...[
                     const SizedBox(height: 3),
                     Text(
-                      AppMoney.serverText(step.atLabel),
+                      PlatformText.of(step.atLabel),
                       style: MidnightType.micro.copyWith(
                         color: Midnight.muted,
                         letterSpacing: 0,

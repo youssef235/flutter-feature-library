@@ -106,9 +106,10 @@ final class StoreOrdersStrings {
       name.isEmpty ? thanksNoName : thanksTpl.replaceAll('{name}', name);
   String shipmentStatus(String s) => shipmentStatusTpl.replaceAll('{s}', s);
   String trackingNumber(String n) => trackingNumberTpl.replaceAll('{n}', n);
+
   /// «1 item», not «1 items»: a count of one takes the singular noun.
-  String pieces(String n) => (n == '1' || n == '١' ? pieceOneTpl : piecesTpl)
-      .replaceAll('{n}', n);
+  String pieces(String n) =>
+      (n == '1' || n == '١' ? pieceOneTpl : piecesTpl).replaceAll('{n}', n);
   String each(String p) => eachTpl.replaceAll('{p}', p);
 
   /// The word on a status chip's tab.
