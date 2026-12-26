@@ -40,7 +40,7 @@ void main() {
     expect(find.text('Add a new address'), findsOneWidget);
     for (final arabic in [
       'العناوين المحفوظة',
-      'لسه مفيش عناوين محفوظة',
+      'لا توجد عناوين محفوظة بعد',
       'إضافة عنوان جديد',
     ]) {
       expect(find.text(arabic), findsNothing, reason: arabic);

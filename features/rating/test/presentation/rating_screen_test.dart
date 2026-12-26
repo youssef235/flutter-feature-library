@@ -147,9 +147,9 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.text('مفيش طلب مختار للتقييم'), findsOneWidget);
+      expect(find.text('لا يوجد طلب مختار للتقييم'), findsOneWidget);
       expect(
-        find.text('افتح التقييم من طلب مستلَم عشان تقيّمه.'),
+        find.text('افتح التقييم من طلب مستلَم لتقييمه.'),
         findsOneWidget,
       );
       expect(find.byIcon(Icons.star_rate_outlined), findsOneWidget);

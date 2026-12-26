@@ -59,9 +59,9 @@ void main() {
     for (final arabic in [
       'تقييم الحجز',
       'ضيف تعليقك (اختياري)...',
-      'عايز تسيب بقشيش؟',
+      'هل تريد ترك بقشيش؟',
       'إرسال التقييم',
-      'تخطي دلوقتي',
+      'تخطَّ الآن',
       'النضافة',
       'السعر',
     ]) {
@@ -98,7 +98,7 @@ void main() {
     await tester.tap(find.text('Send the rating'));
     await tester.pumpAndSettle();
     expect(find.text('Pick a star count first'), findsOneWidget);
-    expect(find.text('اختار كام نجمة الأول'), findsNothing);
+    expect(find.text('اختر عدد النجوم أولًا'), findsNothing);
   });
 
   testWidgets('a saved review and the owner reply speak the app language', (

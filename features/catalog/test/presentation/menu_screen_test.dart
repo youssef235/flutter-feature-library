@@ -156,7 +156,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('لسه مفيش أصناف في القسم ده.'), findsOneWidget);
+      expect(find.text('لا توجد أصناف في هذا القسم بعد.'), findsOneWidget);
     });
 
     testWidgets('a feature filling the top slot replaces the delivery strip', (
@@ -269,7 +269,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('مفيش صنف بالاسم ده.'), findsOneWidget);
+      expect(find.text('لا يوجد صنف بهذا الاسم.'), findsOneWidget);
     });
 
     testWidgets('the home shows the owner\'s offers and newest dishes', (

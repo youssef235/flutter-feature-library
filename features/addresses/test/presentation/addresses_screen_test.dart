@@ -31,7 +31,7 @@ void main() {
     testWidgets('shows the empty state and the add button', (tester) async {
       await _pumpScreen(tester);
       expect(find.text('العناوين المحفوظة'), findsOneWidget);
-      expect(find.text('لسه مفيش عناوين محفوظة'), findsOneWidget);
+      expect(find.text('لا توجد عناوين محفوظة بعد'), findsOneWidget);
       expect(find.byKey(const Key('addresses.add')), findsOneWidget);
     });
 
@@ -88,7 +88,7 @@ void main() {
       expect(find.text('حذف العنوان'), findsOneWidget);
       await tester.tap(find.byKey(const Key('addresses.confirmDelete')));
       await tester.pumpAndSettle();
-      expect(find.text('لسه مفيش عناوين محفوظة'), findsOneWidget);
+      expect(find.text('لا توجد عناوين محفوظة بعد'), findsOneWidget);
     });
 
     testWidgets('non-default cards offer تعيين كافتراضي', (tester) async {
