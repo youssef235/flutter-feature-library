@@ -145,12 +145,12 @@ void main() {
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(seconds: 3));
     }
-    expect(find.text('شوف حجوزاتي'), findsOneWidget);
+    expect(find.text('عرض حجوزاتي'), findsOneWidget);
     expect(find.text('ضبط التذكير'), findsOneWidget);
     // Paying must not wipe the booking the screen is about.
     expect(find.text('حلاقة + ذقن'), findsOneWidget);
     expect(find.text('صالون إنجانس'), findsOneWidget);
-    await tester.tap(find.text('شوف حجوزاتي'));
+    await tester.tap(find.text('عرض حجوزاتي'));
     await tester.pump();
     expect(done.single.bookingNumber, 'bk-1');
   });
