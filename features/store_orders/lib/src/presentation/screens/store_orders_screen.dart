@@ -92,10 +92,10 @@ class StoreOrdersScreen extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: LayoutBuilder(
                   builder: (context, constraints) {
-                    // Six English tabs in one row on a 320-wide phone shrank
-                    // each label to a few pixels. A narrow screen gets two
-                    // rows at a readable size instead.
-                    if (constraints.maxWidth < 340) {
+                    // Six English tabs in one row on a narrow phone shrank
+                    // each label to a few pixels. When the labels do not fit
+                    // at full size, the row becomes two rows that do.
+                    if (_needsWrap(context, s, tabs, constraints.maxWidth)) {
                       return Wrap(
                         spacing: 6,
                         runSpacing: 6,
@@ -297,7 +297,7 @@ class _OrderCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    AppMoney.serverText(order.etaLabel),
+                    PlatformText.of(order.etaLabel),
                     style: MidnightType.label.copyWith(color: Midnight.muted),
                   ),
                 ),
@@ -351,6 +351,37 @@ class _StatusBadge extends StatelessWidget {
       ),
     );
   }
+}
+
+/// True when the labels, at the size the tabs draw them, are wider than the
+/// row: six English labels on a phone, but not the shorter Arabic ones.
+bool _needsWrap(
+  BuildContext context,
+  StoreOrdersStrings s,
+  List<StoreOrdersTab> tabs,
+  double available,
+) {
+  final style = MidnightType.label.copyWith(
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+  );
+  final scaler = MediaQuery.textScalerOf(context);
+  final direction = Directionality.of(context);
+  // The share one tab gets in a single row, less the room it spends on its
+  // own border and padding.
+  final share = (available - 6.0 * (tabs.length - 1)) / tabs.length - 8;
+  for (final tab in tabs) {
+    final painter = TextPainter(
+      text: TextSpan(text: s.tabLabel(tab), style: style),
+      textDirection: direction,
+      textScaler: scaler,
+      maxLines: 1,
+    )..layout();
+    final tooWide = painter.width > share;
+    painter.dispose();
+    if (tooWide) return true;
+  }
+  return false;
 }
 
 /// One orders tab: a hairline square that fills its share of the row, the

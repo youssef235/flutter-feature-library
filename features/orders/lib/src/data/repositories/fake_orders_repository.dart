@@ -147,8 +147,6 @@ final class FakeOrdersRepository implements OrdersRepository {
     if (_demo && (_orders[userId] ?? const <Order>[]).isEmpty) {
       _orders[userId] = _demoOrders();
     }
-    return Future.value(
-      List.unmodifiable(_orders[userId] ?? const <Order>[]),
-    );
+    return Future.value(List.unmodifiable(_orders[userId] ?? const <Order>[]));
   }
 }

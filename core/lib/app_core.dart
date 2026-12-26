@@ -20,6 +20,7 @@ export 'src/navigation/embedded_in_shell.dart';
 export 'src/refresh/app_refresh.dart';
 export 'src/navigation/shell_home.dart';
 export 'src/format/platform_status.dart';
+export 'src/format/platform_text.dart';
 export 'src/theme/midnight.dart';
 export 'src/theme/error_retry.dart';
 export 'src/theme/friendly_error.dart';
