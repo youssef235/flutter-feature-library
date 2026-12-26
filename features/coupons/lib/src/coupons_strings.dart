@@ -51,7 +51,7 @@ final class CouponsStrings {
   String progressBody(String n, String reward) => progressBodyTpl
       .replaceAll('{n}', n)
       .replaceAll('{unit}', n == '1' || n == '١' ? orderOne : orderMany)
-      .replaceAll('{reward}', reward);
+      .replaceAll('{reward}', Bidi.isolateIfForeign(reward));
 
   static const CouponsStrings ar = CouponsStrings(
     title: 'الكوبونات والعروض',

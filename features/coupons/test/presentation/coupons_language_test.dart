@@ -57,6 +57,11 @@ void main() {
       en.progressBody('1', 'Free delivery'),
       'Order 1 more order and win Free delivery',
     );
+    // A coupon the shop named in Arabic keeps its words and its own run.
+    expect(
+      en.progressBody('2', 'كوبون خصم ٣٠٪'),
+      'Order 2 more orders and win \u2068كوبون خصم ٣٠٪\u2069',
+    );
 
     AppMoney.apply(languageCode: 'ar');
     final ar = CouponsStrings.forAppLanguage;
