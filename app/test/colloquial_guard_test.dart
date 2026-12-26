@@ -88,6 +88,18 @@ Map<String, List<String>> _colloquialNow() {
     }
   }
 
+  // The dashboard's own screens live in the app package; they are the
+  // platform's words too, so they carry the same guard.
+  for (final file in Directory('lib')
+      .listSync(recursive: true)
+      .whereType<File>()
+      .where((f) => f.path.endsWith('.dart'))) {
+    final source = file.readAsStringSync();
+    for (final match in _literal.allMatches(source)) {
+      record(file.path, match[1]!);
+    }
+  }
+
   final assets = Directory('assets/features');
   if (assets.existsSync()) {
     for (final file in assets.listSync().whereType<File>()) {

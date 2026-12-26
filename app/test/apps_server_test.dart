@@ -164,23 +164,23 @@ void main() {
     );
     expect(
       m(const ApiException('x', code: 'BUILD_NOT_READY', statusCode: 409)),
-      'البناء لسه ما اكتملش.',
+      'لم يكتمل البناء بعد.',
     );
     expect(
       m(
         const ApiException('x', code: 'BUILD_ALREADY_RUNNING', statusCode: 409),
       ),
-      contains('بناء شغال'),
+      contains('بناء جارٍ'),
     );
     // The account-wide busy signal the server really sends when another app of
     // the same owner is still building.
     expect(
       m(const ApiException('x', code: 'CLOUD_BUILD_BUSY', statusCode: 409)),
-      contains('بناء شغال بالفعل'),
+      contains('بناء جارٍ'),
     );
     expect(
       m(const ApiException('x', code: 'APP_NOT_FOUND', statusCode: 404)),
-      contains('مش موجود'),
+      contains('غير موجود'),
     );
     expect(
       m(const ApiException('Unauthorized', statusCode: 401)),

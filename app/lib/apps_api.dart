@@ -358,8 +358,8 @@ String buildFailureText(AppBuild build) {
       'GITHUB_UNAVAILABLE' =>
         'مش قادرين نوصل لـGitHub دلوقتي، فمافيش بناء بدأ.',
       'BUILD_NOT_CONFIGURED' => 'بناء التطبيقات مش متظبط على السيرفر.',
-      'BUILD_ALREADY_RUNNING' => 'فيه بناء شغال بالفعل للتطبيق ده.',
-      'CLOUD_BUILD_BUSY' => 'فيه بناء شغال على حسابك. استنى يخلص وبعدها ابدأ.',
+      'BUILD_ALREADY_RUNNING' => 'يوجد بناء جارٍ بالفعل لهذا التطبيق.',
+      'CLOUD_BUILD_BUSY' => 'يوجد بناء جارٍ على حسابك. انتظر انتهاءه ثم ابدأ.',
       'CANCELED' => 'البناء اتلغى قبل ما يخلص.',
       _ => 'البناء وقف بسبب $code.',
     };

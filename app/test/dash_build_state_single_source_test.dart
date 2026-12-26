@@ -101,7 +101,7 @@ void main() {
     expect(app.building, isTrue);
     expect(app.deliverable?.buildId, 'done', reason: 'the files stay the last success');
     expect(find.text('قيد البناء'), findsWidgets);
-    expect(find.text('فيه بناء شغال'), findsOneWidget);
+    expect(find.text('يوجد بناء جارٍ'), findsOneWidget);
     expect(find.text('إعادة البناء'), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -121,7 +121,7 @@ void main() {
     expect(store.byId(id)!.building, isFalse);
     // Ready, and the build control is there and usable, by name.
     expect(find.text('إعادة البناء'), findsOneWidget);
-    expect(find.text('فيه بناء شغال'), findsNothing);
+    expect(find.text('يوجد بناء جارٍ'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

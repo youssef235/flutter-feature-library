@@ -534,7 +534,7 @@ void main() {
     // The server's refusal is said in Arabic the owner can act on, and the
     // table stays where it is instead of vanishing behind an error screen.
     expect(
-      find.text('الحالة دي نهائية، مش ممكن تتغيّر تاني. حدّث الصفحة وشوف الحالة الحالية.'),
+      find.text('هذه الحالة نهائية ولا يمكن تغييرها مجددًا. حدّث الصفحة واطّلع على الحالة الحالية.'),
       findsOneWidget,
     );
     expect(find.text('b1'), findsOneWidget);
