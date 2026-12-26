@@ -108,7 +108,7 @@ class AuthCopy {
   );
 
   String get googleWorking => _s('بندخل…', 'Signing you in…');
-  String get googleRetry => _s('جرّب تاني', 'Try again');
+  String get googleRetry => _s('جرّب مجددًا', 'Try again');
   String get googleTimeout => _s(
     'خد وقت أطول من المتوقع. جرّب تاني.',
     'This is taking longer than it should. Try again.',

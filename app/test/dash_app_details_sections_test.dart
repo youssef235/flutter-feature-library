@@ -89,7 +89,7 @@ void main() {
     // No history yet: the block says so instead of showing an empty list.
     final (store, id, features) = await _pumpDetails(tester);
     expect(find.text('آخر البيلدات'), findsOneWidget);
-    expect(find.text('لسه مفيش بيلد. أول بيلد هيبان هنا.'), findsOneWidget);
+    expect(find.text('لا يوجد بناء بعد. أول بناء سيظهر هنا.'), findsOneWidget);
 
     final api = store.api!;
     for (var i = 0; i < 4; i++) {
@@ -220,7 +220,7 @@ void main() {
       ]);
       expect(api.artifacts, isEmpty);
       expect(find.text('اطلب نسخة'), findsNothing);
-      expect(find.text('البناء اتلغى'), findsWidgets);
+      expect(find.text('أُلغي البناء'), findsWidgets);
     },
   );
 }

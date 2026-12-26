@@ -204,7 +204,7 @@ class _DashStoreShippingCitiesPageState
           StoreMessage(
             t: t,
             text: _error!,
-            action: 'جرّب تاني',
+            action: 'جرّب مجددًا',
             onAction: _load,
           ),
           const SizedBox(height: 16),

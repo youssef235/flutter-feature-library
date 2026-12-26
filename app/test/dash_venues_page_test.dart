@@ -341,7 +341,7 @@ void main() {
 
     expect(find.byKey(const Key('venue.row.address.v1')), findsOneWidget);
     expect(find.text('١٢ ش التحرير، الدقي'), findsOneWidget);
-    expect(find.text('مفيش عنوان'), findsOneWidget);
+    expect(find.text('لا يوجد عنوان'), findsOneWidget);
   });
 
   testWidgets('the address the owner types reaches the server', (
@@ -464,12 +464,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(api.calls, contains('delete:v1'));
-    expect(find.text('مفيش فروع على التطبيق ده لسه.'), findsOneWidget);
+    expect(find.text('لا توجد فروع على هذا التطبيق بعد.'), findsOneWidget);
   });
 
   testWidgets('an empty list says so instead of a blank page', (tester) async {
     await tester.pumpWidget(_page(_Fake(const [])));
     await tester.pumpAndSettle();
-    expect(find.text('مفيش فروع على التطبيق ده لسه.'), findsOneWidget);
+    expect(find.text('لا توجد فروع على هذا التطبيق بعد.'), findsOneWidget);
   });
 }

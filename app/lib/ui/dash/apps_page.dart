@@ -40,7 +40,7 @@ String stageLabel(AppStage s) => switch (s) {
   AppStage.draft => 'مسودة',
   AppStage.building => 'قيد البناء',
   AppStage.failed => 'فشل البناء',
-  AppStage.canceled => 'البناء اتلغى',
+  AppStage.canceled => 'أُلغي البناء',
   AppStage.ready => 'جاهز',
   AppStage.unknown => 'حالة غير معروفة',
 };
@@ -295,7 +295,7 @@ class _TabsBar extends StatelessWidget {
       ('مسودة', AppStage.draft),
       ('قيد البناء', AppStage.building),
       ('فشل البناء', AppStage.failed),
-      if (canceled > 0) ('البناء اتلغى', AppStage.canceled),
+      if (canceled > 0) ('أُلغي البناء', AppStage.canceled),
     ];
     final narrow = MediaQuery.sizeOf(context).width < 900;
     final searchBox = Container(
@@ -748,7 +748,7 @@ class _BuildsBlock extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: Text(
-              'لسه مفيش بيلد. أول بيلد هيبان هنا.',
+              'لا يوجد بناء بعد. أول بناء سيظهر هنا.',
               style: t.p(11.5, FontWeight.w400, t.muted),
             ),
           )

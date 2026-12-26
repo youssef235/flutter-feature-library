@@ -136,7 +136,7 @@ void main() {
     // The count is the server's: 1–20 of 45, with the next page reachable.
     expect(find.textContaining('من ٤٥'), findsOneWidget);
     final prev = tester.widget<TextButton>(
-      find.widgetWithText(TextButton, 'اللي قبله'),
+      find.widgetWithText(TextButton, 'السابق'),
     );
     final next = tester.widget<TextButton>(
       find.widgetWithText(TextButton, 'التالي'),
@@ -162,7 +162,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('جرّب تاني'), findsOneWidget);
+    expect(find.text('جرّب مجددًا'), findsOneWidget);
   });
 
   testWidgets('a preparing order is cancelled from its row, after a '
@@ -199,7 +199,7 @@ void main() {
 
     // Nothing is sent before it is confirmed.
     expect(api.calls.where((c) => c.startsWith('setOrderStatus')), isEmpty);
-    expect(find.textContaining('هيتلغي نهائي'), findsOneWidget);
+    expect(find.textContaining('سيُلغى الطلب نهائيًا'), findsOneWidget);
 
     await tester.tap(find.text('الغي الطلب'));
     await tester.pumpAndSettle();
