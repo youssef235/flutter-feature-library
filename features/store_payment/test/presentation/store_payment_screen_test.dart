@@ -45,7 +45,7 @@ void main() {
     expect(find.text('محفظة إلكترونية'), findsWidgets);
     expect(find.text('تقسيط'), findsOneWidget);
     // Options that are not built yet say so and cannot be picked.
-    expect(find.text('لسه مش متاح'), findsWidgets);
+    expect(find.text('غير متاح بعد'), findsWidgets);
     expect(find.text('خطط تقسيط'), findsNothing);
     expect(find.textContaining('مشفر'), findsNothing);
     expect(find.textContaining('valU'), findsNothing);

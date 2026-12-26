@@ -144,7 +144,7 @@ void main() {
         throwsA(
           isA<StorePaymentException>()
               .having((e) => e.code, 'code', 'intent_not_found')
-              .having((e) => e.message, 'message', contains('النية مش موجودة')),
+              .having((e) => e.message, 'message', contains('النيّة غير موجودة')),
         ),
       );
     });
@@ -161,7 +161,7 @@ void main() {
         throwsA(
           isA<StorePaymentException>()
               .having((e) => e.code, 'code', 'payment_unavailable')
-              .having((e) => e.message, 'message', contains('مش متاحة')),
+              .having((e) => e.message, 'message', contains('غير متاحة')),
         ),
       );
     });

@@ -228,7 +228,7 @@ void main() {
       ),
     );
     expect(find.byKey(const Key('no_slots_state')), findsOneWidget);
-    expect(find.textContaining('كل المواعيد في اليوم ده محجوزة'), findsOneWidget);
+    expect(find.textContaining('كل المواعيد في هذا اليوم محجوزة'), findsOneWidget);
     expect(find.text('تأكيد الموعد'), findsNothing);
   });
 
@@ -245,7 +245,7 @@ void main() {
       ),
     );
     expect(find.byKey(const Key('no_slots_state')), findsOneWidget);
-    expect(find.textContaining('مفيش مواعيد متاحة في اليوم ده'), findsOneWidget);
+    expect(find.textContaining('لا توجد مواعيد متاحة في هذا اليوم'), findsOneWidget);
   });
 
   testWidgets('a closed day offers no slot even when the payload has some', (
@@ -268,7 +268,7 @@ void main() {
       ),
     );
     expect(find.byKey(const Key('no_slots_state')), findsOneWidget);
-    expect(find.textContaining('المكان مقفول في اليوم ده'), findsOneWidget);
+    expect(find.textContaining('المكان مغلق في هذا اليوم'), findsOneWidget);
     expect(find.textContaining('متاح'), findsNothing);
   });
 
@@ -285,6 +285,6 @@ void main() {
       ),
     );
     expect(find.byKey(const Key('no_slots_state')), findsOneWidget);
-    expect(find.textContaining('المكان مقفول في اليوم ده'), findsOneWidget);
+    expect(find.textContaining('المكان مغلق في هذا اليوم'), findsOneWidget);
   });
 }
