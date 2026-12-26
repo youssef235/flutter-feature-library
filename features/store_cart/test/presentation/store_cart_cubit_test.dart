@@ -223,7 +223,7 @@ void main() {
       await cubit.saveAddress('١٢ شارع الهرم');
       expect(cubit.state.addressLabel, '١٢ شارع الهرم');
       expect(cubit.state.addresses, isEmpty);
-      expect(cubit.state.errorMessage, contains('قايمة العناوين'));
+      expect(cubit.state.errorMessage, contains('قائمة العناوين'));
     },
   );
 

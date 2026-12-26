@@ -42,7 +42,7 @@ void main() {
 
     expect(find.text('Search'), findsWidgets);
     expect(find.text('Search for a product…'), findsOneWidget);
-    for (final arabic in ['البحث', 'دوّر على منتج…', 'ترند دلوقتي']) {
+    for (final arabic in ['البحث', 'دوّر على منتج…', 'الأكثر رواجًا الآن']) {
       expect(find.text(arabic), findsNothing, reason: arabic);
     }
   });

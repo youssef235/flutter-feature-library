@@ -121,10 +121,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.text('عروض الفلاش'), findsNothing);
     // An empty store says what is happening and what to do, not one bare line.
-    expect(find.text('لسه مفيش منتجات'), findsOneWidget);
-    expect(find.text('المتجر لسه بيجهّز أول منتجاته.'), findsOneWidget);
+    expect(find.text('لا توجد منتجات بعد'), findsOneWidget);
+    expect(find.text('المتجر يجهّز أول منتجاته.'), findsOneWidget);
     expect(
-      find.text('ارجع تاني قريب، أو اتفرج على الأقسام فوق.'),
+      find.text('عُد قريبًا، أو تصفّح الأقسام أعلاه.'),
       findsOneWidget,
     );
   });
@@ -331,7 +331,7 @@ void main() {
     await tester.tap(find.textContaining('أضف للسلة'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
-    expect(find.text('مقدرناش نضيف للسلة، جرّب تاني'), findsOneWidget);
+    expect(find.text('تعذّرت الإضافة إلى السلة، جرّب مجددًا'), findsOneWidget);
     expect(find.text('اتضاف للسلة'), findsNothing);
   });
 
@@ -389,7 +389,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     await tester.pump();
     expect(find.text('البحث'), findsOneWidget);
-    expect(find.text('ترند دلوقتي'), findsOneWidget);
+    expect(find.text('الأكثر رواجًا الآن'), findsOneWidget);
     // The chips come from this app's own catalog, so the first one is a
     // brand the catalog really has.
     expect(cubit.state.searchTrends, isNotEmpty);
@@ -549,7 +549,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('سجّل دخولك الأول عشان تضيف للمفضلة'), findsOneWidget);
+    expect(find.text('سجّل دخولك أولًا لإضافة المنتج إلى المفضلة'), findsOneWidget);
     expect(find.byIcon(Icons.favorite_border), findsOneWidget);
     expect(events, isEmpty);
     expect(cubit.state.favoriteIds, isEmpty);

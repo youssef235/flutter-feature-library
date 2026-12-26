@@ -159,7 +159,7 @@ void main() {
     expect(find.text('المنتجات'), findsOneWidget);
     expect(find.text('وصل حديثًا'), findsNothing);
     expect(find.text('عروض الفلاش'), findsNothing);
-    expect(find.text('لسه مفيش منتجات'), findsNothing);
+    expect(find.text('لا توجد منتجات بعد'), findsNothing);
     expect(find.text('سنيكرز إير رانر'), findsOneWidget);
   });
 
@@ -182,7 +182,7 @@ void main() {
     expect(find.text('تصفّح الأقسام'), findsOneWidget);
     expect(find.text('المنتجات'), findsOneWidget);
     expect(find.text('سنيكرز إير رانر'), findsOneWidget);
-    expect(find.text('لسه مفيش منتجات'), findsNothing);
+    expect(find.text('لا توجد منتجات بعد'), findsNothing);
   });
 
   testWidgets('a store with three products keeps the hero, and its product '
@@ -196,7 +196,7 @@ void main() {
 
     expect(find.byKey(const Key('store_home.hero')), findsOneWidget);
     // The link says what it does: the hero is a product.
-    expect(find.text('شوف المنتج'), findsOneWidget);
+    expect(find.text('عرض المنتج'), findsOneWidget);
     // The hero's product is not repeated below it.
     expect(find.text('سنيكرز إير رانر'), findsOneWidget);
     expect(find.text('حقيبة جلد'), findsOneWidget);
@@ -241,7 +241,7 @@ void main() {
     addTearDown(cubit.close);
     await pumpHome(tester, cubit);
 
-    expect(find.text('لسه مفيش منتجات'), findsOneWidget);
+    expect(find.text('لا توجد منتجات بعد'), findsOneWidget);
     expect(find.text('المنتجات'), findsNothing);
   });
 
@@ -256,9 +256,9 @@ void main() {
     await pumpHome(tester, cubit, onEmptyStoreAction: () => opened++);
 
     // The owner's words, not the customer's «ارجع تاني قريب».
-    expect(find.text('المتجر لسه مفيش فيه منتجات'), findsOneWidget);
+    expect(find.text('لا توجد منتجات في المتجر بعد'), findsOneWidget);
     expect(
-      find.text('ارجع تاني قريب، أو اتفرج على الأقسام فوق.'),
+      find.text('عُد قريبًا، أو تصفّح الأقسام أعلاه.'),
       findsNothing,
     );
 
