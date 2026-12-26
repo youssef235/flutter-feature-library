@@ -1,4 +1,5 @@
 import 'app_money.dart';
+import 'bidi.dart';
 
 /// The platform's own sentences, translated; the owner's words left alone.
 ///
@@ -16,7 +17,7 @@ abstract final class PlatformText {
     final sentence =
         _sentences[value.trim()] ??
         _sentences[AppMoney.normalizeDigits(value).trim()];
-    if (sentence != null) return sentence;
+    if (sentence != null) return Bidi.isolateArabicRuns(sentence);
     var s = AppMoney.normalizeDigits(value).replaceAll('،', ',');
     for (final rule in _patterns) {
       s = s.replaceAllMapped(rule.$1, rule.$2);
@@ -34,7 +35,9 @@ abstract final class PlatformText {
       (m) => '${m[1]} item${m[1] == '1' ? '' : 's'}',
     );
     s = s.replaceAll(RegExp(r' {2,}'), ' ');
-    return AppMoney.oneCount(s);
+    // What is still Arabic in an English line is the owner's own words, and
+    // they get their own run so the sentence keeps its order.
+    return Bidi.isolateArabicRuns(AppMoney.oneCount(s));
   }
 
   /// Replaces a whole word only: «الشحن» is not inside «الشحنة».
