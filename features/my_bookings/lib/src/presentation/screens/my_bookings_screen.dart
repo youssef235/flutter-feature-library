@@ -351,7 +351,9 @@ class _BookingCard extends StatelessWidget {
                   const Spacer(),
                   Flexible(
                     child: Text(
-                      booking.note ?? booking.venueName,
+                      booking.note == null
+                          ? booking.venueName
+                          : PlatformText.of(booking.note!),
                       overflow: TextOverflow.ellipsis,
                       style: MidnightType.label.copyWith(
                         color: Midnight.muted,
