@@ -104,8 +104,8 @@ void main() {
     expect(find.text(order.orderNumber), findsOneWidget);
     expect(
       find.text(
-        'شكرًا يا يوسف نادر، هنجهز طلبك ونشحنه في أقرب وقت، '
-        'وهيوصلك إشعار أول ما يتحرك.',
+        'شكرًا يا يوسف نادر، سنجهّز طلبك ونشحنه في أقرب وقت، '
+        'وسيصلك إشعار أول ما يتحرك.',
       ),
       findsOneWidget,
     );
@@ -182,8 +182,8 @@ void main() {
     expect(find.byType(StoreOrderConfirmedScreen), findsOneWidget);
     expect(
       find.text(
-        'شكرًا! هنجهز طلبك ونشحنه في أقرب وقت، '
-        'وهيوصلك إشعار أول ما يتحرك.',
+        'شكرًا! سنجهّز طلبك ونشحنه في أقرب وقت، '
+        'وسيصلك إشعار أول ما يتحرك.',
       ),
       findsOneWidget,
     );
