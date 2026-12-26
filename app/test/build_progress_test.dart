@@ -161,7 +161,7 @@ void main() {
       ),
     );
     expect(
-      find.text('مش قادرين نقرا حالة البناء. بنحاول تاني…'),
+      find.text('تعذّر قراءة حالة البناء. نعيد المحاولة…'),
       findsOneWidget,
     );
     expect(find.textContaining('البناء شغال من'), findsNothing);

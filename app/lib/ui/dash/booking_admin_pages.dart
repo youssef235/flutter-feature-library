@@ -67,7 +67,7 @@ class _DashSpecialtiesAdminPageState extends State<DashSpecialtiesAdminPage> {
     if (api == null) {
       setState(() {
         _loading = false;
-        _error = 'مفيش اتصال بالسيرفر من الشاشة دي.';
+        _error = 'لا يوجد اتصال بالسيرفر من هذه الشاشة.';
       });
       return;
     }
@@ -165,7 +165,7 @@ class _DashSpecialtiesAdminPageState extends State<DashSpecialtiesAdminPage> {
         backgroundColor: widget.t.panel,
         title: Text('مسح التخصص', style: widget.t.a(16)),
         content: Text(
-          'هيتشال «$name» من التطبيق. لو عليه خدمات، السيرفر هيرفض.',
+          'سيُحذف «$name» من التطبيق. وإذا كانت عليه خدمات، سيرفض السيرفر.',
           style: widget.t.p(12.5, FontWeight.w400, widget.t.ink),
         ),
         actions: [
@@ -198,7 +198,7 @@ class _DashSpecialtiesAdminPageState extends State<DashSpecialtiesAdminPage> {
       return StoreMessage(
         t: t,
         text: error,
-        action: 'جرّب تاني',
+        action: 'جرّب مجددًا',
         onAction: _load,
       );
     }
@@ -208,7 +208,7 @@ class _DashSpecialtiesAdminPageState extends State<DashSpecialtiesAdminPage> {
         Text('التخصصات', style: t.a(19, FontWeight.w700)),
         const SizedBox(height: 6),
         Text(
-          'التخصصات اللي التطبيق بيعرضها، زي ما السيرفر رجّعها.',
+          'التخصصات التي يعرضها التطبيق، كما أعادها السيرفر.',
           style: t.p(11.5, FontWeight.w500, t.muted),
         ),
         const SizedBox(height: 14),
@@ -267,7 +267,7 @@ class _DashSpecialtiesAdminPageState extends State<DashSpecialtiesAdminPage> {
               borderRadius: BorderRadius.circular(2),
             ),
             child: Text(
-              'مفيش تخصصات على التطبيق ده لسه.',
+              'لا توجد تخصصات على هذا التطبيق بعد.',
               style: t.p(11.5, FontWeight.w500, t.muted),
             ),
           )
@@ -419,7 +419,7 @@ class _DashVenuesAdminPageState extends State<DashVenuesAdminPage> {
     if (api == null) {
       setState(() {
         _loading = false;
-        _error = 'مفيش اتصال بالسيرفر من الشاشة دي.';
+        _error = 'لا يوجد اتصال بالسيرفر من هذه الشاشة.';
       });
       return;
     }
@@ -529,7 +529,7 @@ class _DashVenuesAdminPageState extends State<DashVenuesAdminPage> {
           backgroundColor: widget.t.panel,
           title: Text('مسح الفرع', style: widget.t.a(16)),
           content: Text(
-            'هيتشال «${venue.name}» من التطبيق.',
+            'سيُحذف «${venue.name}» من التطبيق.',
             style: widget.t.p(12.5, FontWeight.w400, widget.t.ink),
           ),
           actions: [
@@ -577,7 +577,7 @@ class _DashVenuesAdminPageState extends State<DashVenuesAdminPage> {
       return StoreMessage(
         t: t,
         text: error,
-        action: 'جرّب تاني',
+        action: 'جرّب مجددًا',
         onAction: _load,
       );
     }
@@ -597,7 +597,7 @@ class _DashVenuesAdminPageState extends State<DashVenuesAdminPage> {
         ),
         const SizedBox(height: 6),
         Text(
-          'الفروع اللي التطبيق بيخدم منها، زي ما السيرفر رجّعها.',
+          'الفروع التي يخدم منها التطبيق، كما أعادها السيرفر.',
           style: t.p(11.5, FontWeight.w500, t.muted),
         ),
         if (_notice != null) ...[
@@ -626,7 +626,7 @@ class _DashVenuesAdminPageState extends State<DashVenuesAdminPage> {
               borderRadius: BorderRadius.circular(2),
             ),
             child: Text(
-              'مفيش فروع على التطبيق ده لسه.',
+              'لا توجد فروع على هذا التطبيق بعد.',
               style: t.p(11.5, FontWeight.w500, t.muted),
             ),
           )
@@ -669,7 +669,7 @@ class _DashVenuesAdminPageState extends State<DashVenuesAdminPage> {
               // for: the owner must see what he typed without opening the
               // form again.
               Text(
-                v.address.isEmpty ? 'مفيش عنوان' : v.address,
+                v.address.isEmpty ? 'لا يوجد عنوان' : v.address,
                 key: Key('venue.row.address.${v.id}'),
                 style: t.p(
                   11,
@@ -1115,7 +1115,7 @@ class _DashServicesAdminPageState extends State<DashServicesAdminPage> {
     if (api == null) {
       setState(() {
         _loading = false;
-        _error = 'مفيش اتصال بالسيرفر من الشاشة دي.';
+        _error = 'لا يوجد اتصال بالسيرفر من هذه الشاشة.';
       });
       return;
     }
@@ -1244,7 +1244,7 @@ class _DashServicesAdminPageState extends State<DashServicesAdminPage> {
           backgroundColor: widget.t.panel,
           title: Text('مسح الخدمة', style: widget.t.a(16)),
           content: Text(
-            'هيتشال «${service.title}» من التطبيق.',
+            'سيُحذف «${service.title}» من التطبيق.',
             style: widget.t.p(12.5, FontWeight.w400, widget.t.ink),
           ),
           actions: [
@@ -1292,7 +1292,7 @@ class _DashServicesAdminPageState extends State<DashServicesAdminPage> {
       return StoreMessage(
         t: t,
         text: error,
-        action: 'جرّب تاني',
+        action: 'جرّب مجددًا',
         onAction: _load,
       );
     }
@@ -1312,7 +1312,7 @@ class _DashServicesAdminPageState extends State<DashServicesAdminPage> {
         ),
         const SizedBox(height: 6),
         Text(
-          'الخدمات اللي العميل بيحجزها، بفرعها وأخصائيها، زي ما السيرفر رجّعها.',
+          'الخدمات التي يحجزها العميل، بفرعها وأخصائيها، كما أعادها السيرفر.',
           style: t.p(11.5, FontWeight.w500, t.muted),
         ),
         if (_notice != null) ...[
@@ -1341,7 +1341,7 @@ class _DashServicesAdminPageState extends State<DashServicesAdminPage> {
               borderRadius: BorderRadius.circular(2),
             ),
             child: Text(
-              'مفيش خدمات على التطبيق ده لسه.',
+              'لا توجد خدمات على هذا التطبيق بعد.',
               style: t.p(11.5, FontWeight.w500, t.muted),
             ),
           )
@@ -1693,7 +1693,7 @@ class _DashSpecialistsAdminPageState extends State<DashSpecialistsAdminPage> {
     if (api == null) {
       setState(() {
         _loading = false;
-        _error = 'مفيش اتصال بالسيرفر من الشاشة دي.';
+        _error = 'لا يوجد اتصال بالسيرفر من هذه الشاشة.';
       });
       return;
     }
@@ -1824,7 +1824,7 @@ class _DashSpecialistsAdminPageState extends State<DashSpecialistsAdminPage> {
           backgroundColor: widget.t.panel,
           title: Text('مسح الأخصائي', style: widget.t.a(16)),
           content: Text(
-            'هيتشال «${person.name}» من التطبيق.',
+            'سيُحذف «${person.name}» من التطبيق.',
             style: widget.t.p(12.5, FontWeight.w400, widget.t.ink),
           ),
           actions: [
@@ -1872,7 +1872,7 @@ class _DashSpecialistsAdminPageState extends State<DashSpecialistsAdminPage> {
       return StoreMessage(
         t: t,
         text: error,
-        action: 'جرّب تاني',
+        action: 'جرّب مجددًا',
         onAction: _load,
       );
     }
@@ -1892,7 +1892,7 @@ class _DashSpecialistsAdminPageState extends State<DashSpecialistsAdminPage> {
         ),
         const SizedBox(height: 6),
         Text(
-          'الأخصائيين اللي بياخدوا الحجوزات، بفرعهم وتخصصهم، زي ما السيرفر رجّعهم.',
+          'الأخصائيون الذين يستقبلون الحجوزات، بفرعهم وتخصصهم، كما أعادهم السيرفر.',
           style: t.p(11.5, FontWeight.w500, t.muted),
         ),
         if (_notice != null) ...[
@@ -1921,7 +1921,7 @@ class _DashSpecialistsAdminPageState extends State<DashSpecialistsAdminPage> {
               borderRadius: BorderRadius.circular(2),
             ),
             child: Text(
-              'مفيش أخصائيين على التطبيق ده لسه.',
+              'لا يوجد أخصائيون على هذا التطبيق بعد.',
               style: t.p(11.5, FontWeight.w500, t.muted),
             ),
           )
@@ -2181,8 +2181,8 @@ class _SpecialistDialogState extends State<_SpecialistDialog> {
                   alignment: AlignmentDirectional.centerStart,
                   child: Text(
                     from.rating > 0
-                        ? 'التقييم ${dashDigits(from.rating.toStringAsFixed(1))} من السيرفر، مش بيتعدّل من هنا.'
-                        : 'مفيش تقييم لسه، والسيرفر هو اللي بيحسبه.',
+                        ? 'التقييم ${dashDigits(from.rating.toStringAsFixed(1))} من السيرفر، ولا يُعدَّل من هنا.'
+                        : 'لا يوجد تقييم بعد، والسيرفر هو من يحسبه.',
                     key: const Key('specialist.dialog.rating'),
                     style: t.p(11, FontWeight.w500, t.muted),
                   ),
@@ -2272,7 +2272,7 @@ class _DashBookingSettingsPageState extends State<DashBookingSettingsPage> {
     if (api == null) {
       setState(() {
         _loading = false;
-        _error = 'مفيش اتصال بالسيرفر من الشاشة دي.';
+        _error = 'لا يوجد اتصال بالسيرفر من هذه الشاشة.';
       });
       return;
     }
@@ -2344,7 +2344,7 @@ class _DashBookingSettingsPageState extends State<DashBookingSettingsPage> {
       return StoreMessage(
         t: t,
         text: error,
-        action: 'جرّب تاني',
+        action: 'جرّب مجددًا',
         onAction: _load,
       );
     }
@@ -2354,7 +2354,7 @@ class _DashBookingSettingsPageState extends State<DashBookingSettingsPage> {
         Text('إعدادات الحجز', style: t.a(19, FontWeight.w700)),
         const SizedBox(height: 6),
         Text(
-          'العربون اللي التطبيق بيطلبه من العميل وقت تأكيد الحجز.',
+          'العربون الذي يطلبه التطبيق من العميل عند تأكيد الحجز.',
           style: t.p(11.5, FontWeight.w500, t.muted),
         ),
         const SizedBox(height: 14),
@@ -2546,7 +2546,7 @@ class _DashBookingChatsPageState extends State<DashBookingChatsPage> {
     if (api == null) {
       setState(() {
         _loading = false;
-        _error = 'مفيش اتصال بالسيرفر من الشاشة دي.';
+        _error = 'لا يوجد اتصال بالسيرفر من هذه الشاشة.';
       });
       return;
     }
@@ -2672,7 +2672,7 @@ class _DashBookingChatsPageState extends State<DashBookingChatsPage> {
       return StoreMessage(
         t: t,
         text: error,
-        action: 'جرّب تاني',
+        action: 'جرّب مجددًا',
         onAction: _load,
       );
     }
@@ -2696,7 +2696,7 @@ class _DashBookingChatsPageState extends State<DashBookingChatsPage> {
               borderRadius: BorderRadius.circular(2),
             ),
             child: Text(
-              'مفيش استفسارات على التطبيق ده لسه.',
+              'لا توجد استفسارات على هذا التطبيق بعد.',
               style: t.p(11.5, FontWeight.w500, t.muted),
             ),
           )
@@ -2737,7 +2737,7 @@ class _DashBookingChatsPageState extends State<DashBookingChatsPage> {
                   Padding(
                     padding: const EdgeInsets.all(14),
                     child: Text(
-                      'مفيش رسايل في المحادثة دي.',
+                      'لا توجد رسائل في هذه المحادثة.',
                       style: t.p(11.5, FontWeight.w500, t.muted),
                     ),
                   )
@@ -2843,7 +2843,7 @@ class _DashBookingChatsPageState extends State<DashBookingChatsPage> {
                   Text(_labelOf(chat.userId), style: t.p(12.5, FontWeight.w600)),
                   const SizedBox(height: 2),
                   Text(
-                    chat.lastText.isEmpty ? 'مفيش رسايل' : chat.lastText,
+                    chat.lastText.isEmpty ? 'لا توجد رسائل' : chat.lastText,
                     style: t.p(11.5, FontWeight.w400, t.muted),
                   ),
                 ],
@@ -2911,7 +2911,7 @@ class _DashBookingRemindersPageState extends State<DashBookingRemindersPage> {
     if (api == null) {
       setState(() {
         _loading = false;
-        _error = 'مفيش اتصال بالسيرفر من الشاشة دي.';
+        _error = 'لا يوجد اتصال بالسيرفر من هذه الشاشة.';
       });
       return;
     }
@@ -3023,7 +3023,7 @@ class _DashBookingRemindersPageState extends State<DashBookingRemindersPage> {
       return StoreMessage(
         t: t,
         text: error,
-        action: 'جرّب تاني',
+        action: 'جرّب مجددًا',
         onAction: _load,
       );
     }
@@ -3033,7 +3033,7 @@ class _DashBookingRemindersPageState extends State<DashBookingRemindersPage> {
         Text('تذكيرات الحجز', style: t.a(19, FontWeight.w700)),
         const SizedBox(height: 6),
         Text(
-          'التذكيرات اللي كل عميل مفعّلها لحجوزاته.',
+          'التذكيرات التي فعّلها كل عميل لحجوزاته.',
           style: t.p(11.5, FontWeight.w500, t.muted),
         ),
         const SizedBox(height: 14),
@@ -3046,7 +3046,7 @@ class _DashBookingRemindersPageState extends State<DashBookingRemindersPage> {
               borderRadius: BorderRadius.circular(2),
             ),
             child: Text(
-              'مفيش تذكيرات على التطبيق ده لسه.',
+              'لا توجد تذكيرات على هذا التطبيق بعد.',
               style: t.p(11.5, FontWeight.w500, t.muted),
             ),
           )

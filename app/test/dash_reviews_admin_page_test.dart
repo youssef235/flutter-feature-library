@@ -39,7 +39,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(api.calls, contains('reviews:0'));
-    expect(find.text('مفيش مراجعات على التطبيق ده لحد دلوقتي.'), findsOneWidget);
+    expect(find.text('لا توجد مراجعات على هذا التطبيق حتى الآن.'), findsOneWidget);
     expect(find.text('إجمالي المراجعات: ٠'), findsOneWidget);
     // No table, so no invented columns for rows that do not exist.
     expect(find.text('النجوم'), findsNothing);
@@ -108,6 +108,6 @@ void main() {
     final api = FakeOwnerAdminApi()..error = Exception('boom');
     await tester.pumpWidget(_page(api));
     await tester.pumpAndSettle();
-    expect(find.text('جرّب تاني'), findsOneWidget);
+    expect(find.text('جرّب مجددًا'), findsOneWidget);
   });
 }

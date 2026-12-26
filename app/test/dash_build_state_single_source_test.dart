@@ -1,7 +1,7 @@
 // One source for the build state: the newest build the server knows, running
 // or finished. Before this the page could say «جاهز · آخر بيلد ناجح» in the
 // header while the build list right under it said «جاري» (24 Dec 2026), and it
-// drew «مسودة / مفيش بيلد لسه» for the moment before the first answer came.
+// drew «مسودة / لا يوجد بناء بعد» for the moment before the first answer came.
 import 'package:app_core/app_core.dart';
 import 'package:banna_app/apps_api.dart';
 import 'package:banna_app/apps_store.dart';

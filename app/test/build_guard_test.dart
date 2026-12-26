@@ -160,7 +160,7 @@ void main() {
     );
     await tester.pump();
     expect(store.byId(appId)!.buildUnknown, isTrue);
-    expect(find.text('مش قادر أجيب حالة البناء'), findsOneWidget);
+    expect(find.text('تعذّر جلب حالة البناء'), findsOneWidget);
     // The state row and the info row both carry the same honest word.
     expect(find.text('حالة البناء غير معروفة'), findsWidgets);
     expect(find.text('ابدأ البناء'), findsNothing);

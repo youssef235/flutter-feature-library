@@ -67,6 +67,6 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('جرّب تاني'), findsOneWidget);
+    expect(find.text('جرّب مجددًا'), findsOneWidget);
   });
 }

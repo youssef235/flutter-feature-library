@@ -38,7 +38,7 @@ Future<List<FeatureModule>> _signedOutFeatures() async {
   return <FeatureModule>[auth];
 }
 
-/// A cold link to an app's page (`#/apps/<id>`) used to say «التطبيق مش موجود —
+/// A cold link to an app's page (`#/apps/<id>`) used to say «التطبيق غير موجود —
 /// يمكن اتحذف» while the app list was still on its way, so a correct app read
 /// as a deleted one. These pin the three states the page can be in.
 void main() {
@@ -80,7 +80,7 @@ void main() {
 
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     expect(
-      find.text('التطبيق مش موجود'),
+      find.text('التطبيق غير موجود'),
       findsNothing,
       reason: 'the list is still loading, so nothing is known yet',
     );
@@ -89,7 +89,7 @@ void main() {
     api.hold = null;
     await settle(tester);
 
-    expect(find.text('التطبيق مش موجود'), findsOneWidget);
+    expect(find.text('التطبيق غير موجود'), findsOneWidget);
     expect(find.text('يمكن اتحذف، أو الرابط قديم.'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
   });
@@ -104,9 +104,9 @@ void main() {
     await pumpPage(tester, store, 'unknown-app');
     await settle(tester);
 
-    expect(find.text('مش قادرين نجيب تطبيقاتك'), findsOneWidget);
+    expect(find.text('تعذّر جلب تطبيقاتك'), findsOneWidget);
     expect(
-      find.text('التطبيق مش موجود'),
+      find.text('التطبيق غير موجود'),
       findsNothing,
       reason: 'a failed read is not the same answer as a missing app',
     );

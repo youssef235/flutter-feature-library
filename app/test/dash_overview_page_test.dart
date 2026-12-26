@@ -36,7 +36,7 @@ void main() {
     // read, so the page says that instead of drawing four zeros.
     expect(
       find.text(
-        'مفيش أرقام تتعرض لسه: التطبيق ده مفيهوش مبيعات ولا حجوزات '
+        'لا توجد أرقام للعرض بعد: هذا التطبيق ليس فيه مبيعات ولا حجوزات '
         'ولا حسابات عملاء.',
       ),
       findsOneWidget,

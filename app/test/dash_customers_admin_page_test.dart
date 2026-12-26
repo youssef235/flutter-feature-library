@@ -64,7 +64,7 @@ void main() {
     final api = FakeOwnerAdminApi()..error = Exception('boom');
     await tester.pumpWidget(_page(api));
     await tester.pumpAndSettle();
-    expect(find.text('جرّب تاني'), findsOneWidget);
-    expect(find.text('مفيش عملاء على التطبيق ده.'), findsNothing);
+    expect(find.text('جرّب مجددًا'), findsOneWidget);
+    expect(find.text('لا يوجد عملاء على هذا التطبيق.'), findsNothing);
   });
 }

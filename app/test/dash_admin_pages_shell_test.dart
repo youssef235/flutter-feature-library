@@ -36,7 +36,7 @@ Widget _inShell(Widget page) => MaterialApp(
 void main() {
   final cases = <String, (String, Widget Function(Dash, FakeOwnerAdminApi))>{
     'المتابعة': (
-      'مفيش طلبات لسه على التطبيق ده.',
+      'لا توجد طلبات على هذا التطبيق بعد.',
       (t, api) => DashOverviewPage(
         t: t,
         app: _app(),
@@ -45,7 +45,7 @@ void main() {
       ),
     ),
     'الطلبات': (
-      'مفيش طلبات على التطبيق ده.',
+      'لا توجد طلبات على هذا التطبيق.',
       (t, api) => DashOrdersAdminPage(
         t: t,
         app: _app(),
@@ -54,7 +54,7 @@ void main() {
       ),
     ),
     'العملاء': (
-      'مفيش عملاء على التطبيق ده.',
+      'لا يوجد عملاء على هذا التطبيق.',
       (t, api) => DashCustomersAdminPage(
         t: t,
         app: _app(),
@@ -72,7 +72,7 @@ void main() {
       ),
     ),
     'المراجعات': (
-      'تقييمات العملاء اللي السيرفر رجّعها للتطبيق',
+      'تقييمات العملاء التي أعادها السيرفر للتطبيق',
       (t, api) => DashReviewsAdminPage(
         t: t,
         app: _app(),

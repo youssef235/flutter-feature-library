@@ -414,7 +414,7 @@ void main() {
 
     expect(find.byKey(const Key('specialist.dialog.rating')), findsOneWidget);
     expect(
-      find.text('التقييم ٤.٨ من السيرفر، مش بيتعدّل من هنا.'),
+      find.text('التقييم ٤.٨ من السيرفر، ولا يُعدَّل من هنا.'),
       findsOneWidget,
     );
   });
@@ -452,6 +452,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(api.calls, contains('delete:p1'));
-    expect(find.text('مفيش أخصائيين على التطبيق ده لسه.'), findsOneWidget);
+    expect(find.text('لا يوجد أخصائيون على هذا التطبيق بعد.'), findsOneWidget);
   });
 }

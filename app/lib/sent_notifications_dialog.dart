@@ -151,7 +151,7 @@ class _SentNotificationsDialogState extends State<SentNotificationsDialog> {
                   TextButton(
                     key: const Key('sent.retry'),
                     onPressed: _load,
-                    child: const Text('جرّب تاني'),
+                    child: const Text('جرّب مجددًا'),
                   ),
                 ],
               )

@@ -117,7 +117,7 @@ class _DashFeatureSettingsPageState extends State<DashFeatureSettingsPage> {
         _saving = null;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('مقدرناش نحفظ الإعداد، جرّب تاني.')),
+        const SnackBar(content: Text('تعذّر حفظ الإعداد، جرّب مجددًا.')),
       );
     }
   }

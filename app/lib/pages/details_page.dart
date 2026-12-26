@@ -1176,7 +1176,7 @@ class _LocalBuildPanelState extends State<LocalBuildPanel> {
             key: const Key('local_build'),
             ghost: true,
             loading: _starting,
-            label: job == null ? 'ابنِ على جهازي' : 'جرّب تاني',
+            label: job == null ? 'ابنِ على جهازي' : 'جرّب مجددًا',
             onPressed: _starting ? null : _start,
           ),
         if (running)

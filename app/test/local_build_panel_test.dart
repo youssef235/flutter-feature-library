@@ -130,6 +130,6 @@ void main() {
     await tester.pump();
     expect(find.byKey(const Key('local_failed')), findsOneWidget);
     expect(find.textContaining('flutter not found'), findsOneWidget);
-    expect(find.text('جرّب تاني'), findsOneWidget);
+    expect(find.text('جرّب مجددًا'), findsOneWidget);
   });
 }

@@ -304,7 +304,7 @@ void main() {
   testWidgets('an empty list says so instead of a blank page', (tester) async {
     await tester.pumpWidget(_page(_Fake(const [])));
     await tester.pumpAndSettle();
-    expect(find.text('مفيش تخصصات على التطبيق ده لسه.'), findsOneWidget);
+    expect(find.text('لا توجد تخصصات على هذا التطبيق بعد.'), findsOneWidget);
   });
 
   testWidgets('adding sends the typed name and reloads the list', (
@@ -374,6 +374,6 @@ void main() {
     final api = _Fake(const [])..failOnce = Exception('boom');
     await tester.pumpWidget(_page(api));
     await tester.pumpAndSettle();
-    expect(find.text('جرّب تاني'), findsOneWidget);
+    expect(find.text('جرّب مجددًا'), findsOneWidget);
   });
 }
