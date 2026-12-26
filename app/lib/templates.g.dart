@@ -123,6 +123,7 @@ const AppTemplate pharmacyTemplate = AppTemplate(
     'store_cart',
     'store_payment',
     'store_orders',
+    'store_favorites',
     'prescription',
     'addresses',
     'notifications',
