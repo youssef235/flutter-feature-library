@@ -13,9 +13,16 @@ abstract final class PlatformText {
   static String of(String value) {
     if (AppMoney.language.isArabic) return value;
     if (value.isEmpty) return value;
+    final sentence =
+        _sentences[value.trim()] ??
+        _sentences[AppMoney.normalizeDigits(value).trim()];
+    if (sentence != null) return sentence;
     var s = AppMoney.normalizeDigits(value).replaceAll('،', ',');
+    for (final rule in _patterns) {
+      s = s.replaceAllMapped(rule.$1, rule.$2);
+    }
     for (final entry in _phrases.entries) {
-      s = s.replaceAll(entry.key, entry.value);
+      s = _replaceWord(s, entry.key, entry.value);
     }
     s = s.replaceAllMapped(
       _clock,
@@ -30,15 +37,72 @@ abstract final class PlatformText {
     return AppMoney.oneCount(s);
   }
 
+  /// Replaces a whole word only: «الشحن» is not inside «الشحنة».
+  static String _replaceWord(String text, String from, String to) {
+    final pattern = RegExp(
+      '(^|[^\\u0600-\\u06FF])${RegExp.escape(from)}(?![\\u0600-\\u06FF])',
+    );
+    return text.replaceAllMapped(pattern, (m) => '${m[1]}$to');
+  }
+
   static final _countedItem = RegExp(r'(\d+)\s+item\b');
 
   /// "١٠:٢٤ ص" reads "10:24 AM" once the digits are Latin.
+  /// The platform's own messages, whole. A message the dictionary does not
+  /// know stays exactly as the server wrote it.
+  static const Map<String, String> _sentences = {
+    'طلبك بيتجهز': 'Your order is being prepared',
+    'جهزنا طلبك وبيتجهز للشحن — التوصيل من 2 لـ 4 أيام عمل':
+        'We packed your order and it is ready to ship — delivery in 2 to 4 '
+        'working days',
+    'طلبك خرج للتوصيل': 'Your order is out for delivery',
+    'الشحنة مع شركة التوصيل، وهتوصلك خلال يومين':
+        'The shipment is with the courier and reaches you in two days',
+    'طلبك اتسلّم': 'Your order was delivered',
+    'نتمنى المقاس عجبك — قيّم تجربتك وساعدنا نحسّن':
+        'We hope the fit works — rate your experience and help us improve',
+    'عرض على الأحذية بدأ': 'A sale on shoes has started',
+    'خصومات لحد 30٪ على الأحذية الرياضية': 'Up to 30% off sports shoes',
+    'استبدال: خصم 25 ج.م': 'Redeemed: 25 EGP discount',
+    // The loyalty wallet: the platform's own rewards and tier perks.
+    'خصم 25 ج على طلبك': '25 EGP off your order',
+    'يُطبق على أي مطعم': 'Works at any restaurant',
+    'توصيل مجاني لمدة أسبوع': 'Free delivery for a week',
+    'كل الطلبات بلا رسوم توصيل': 'Every order with no delivery fee',
+    'وجبة مجانية من المنيو': 'A free meal from the menu',
+    'تتفتح عند 1200 نقطة': 'Unlocks at 1200 points',
+    'البلاتيني: توصيل مجاني دائم + عروض حصرية':
+        'Platinum: free delivery for life + exclusive offers',
+    'الذهبي: عروض أسبوعية خاصة': 'Gold: weekly special offers',
+  };
+
+  /// Rows the platform builds from a template: an order number, a rating, a
+  /// redeemed discount.
+  static final List<(RegExp, String Function(Match))> _patterns = [
+    (RegExp(r'^تقييم طلب #'), (m) => 'Rated order #'),
+    (RegExp(r'^طلب #'), (m) => 'Order #'),
+    (
+      RegExp(r'^استبدال: خصم (\S+) ج\.م$'),
+      (m) => 'Redeemed: ${m[1]} EGP discount',
+    ),
+    (RegExp(r'(\d+)\s*٪'), (m) => '${m[1]}%'),
+  ];
+
   static final _clock = RegExp(r'(\d{1,2}:\d{2})\s*([صم])');
 
   /// Longest first: "التوصيل المتوقع" has to win before "التوصيل".
   static const Map<String, String> _phrases = {
     // The platform's delivery wording.
     'التوصيل المتوقع': 'Expected delivery',
+    'صالح حتى': 'Valid until',
+    'صالح لمدة': 'Valid for',
+    'انتهى في': 'Expired on',
+    'نهاية الأسبوع': 'the end of the week',
+    'أقرب موعد': 'Next available',
+    'أقرب ميعاد': 'Next available',
+    'العضوية البلاتينية': 'Platinum membership',
+    'العضوية الذهبية': 'Gold membership',
+    'العضوية البرونزية': 'Bronze membership',
     'موعد التوصيل': 'Delivery time',
     'التوصيل': 'Delivery',
     'متوقع': 'Expected',
