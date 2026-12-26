@@ -8,6 +8,7 @@ import 'package:feature_booking_flow/feature_booking_flow.dart';
 import 'package:feature_catalog/feature_catalog.dart';
 import 'package:feature_my_bookings/feature_my_bookings.dart';
 import 'package:feature_store_catalog/feature_store_catalog.dart';
+import 'package:feature_store_payment/feature_store_payment.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -25,6 +26,8 @@ void main() {
     expect(BookingCatalogStrings.forAppLanguage.minutes('1'), '1 minute');
     expect(CatalogStrings.forAppLanguage.calories('1'), '1 calorie');
     expect(StoreCatalogStrings.forAppLanguage.soldTimes('1'), 'Sold 1 time');
+    expect(StorePaymentStrings.forAppLanguage.months('1'), '1 month');
+    expect(StorePaymentStrings.forAppLanguage.months('6'), '6 months');
   });
 
   test('Arabic keeps its own template', () {
