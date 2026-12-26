@@ -167,8 +167,9 @@ final class AuthStrings {
   String codeBody(String email) => codeBodyTpl.replaceAll('{email}', email);
 
   /// «١٨٤ دولة» / «184 countries».
-  String countries(String n) =>
-      countriesTpl.replaceAll('{n}', AppMoney.digits(n));
+  String countries(String n) => AppMoney.oneCount(
+    countriesTpl.replaceAll('{n}', AppMoney.digits(n)),
+  );
 
   static const AuthStrings ar = AuthStrings(
     loginTitle: 'أهلًا بعودتك',
