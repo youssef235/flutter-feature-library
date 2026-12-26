@@ -40,7 +40,7 @@ final class SettingsStrings {
     language: 'اللغة',
     notifications: 'الإشعارات',
     notificationsHint: 'تحديثات التطبيق والإعلانات',
-    unavailable: 'الإعدادات مش متاحة دلوقتي.',
+    unavailable: 'الإعدادات غير متاحة الآن.',
     back: 'رجوع',
   );
 

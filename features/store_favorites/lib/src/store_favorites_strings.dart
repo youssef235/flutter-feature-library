@@ -59,16 +59,16 @@ final class StoreFavoritesStrings {
   static const StoreFavoritesStrings ar = StoreFavoritesStrings(
     title: 'المفضلة',
     error: 'حصل خطأ',
-    signInToSee: 'سجّل دخولك عشان تشوف مفضلتك',
-    empty: 'لسه مضفتش حاجة للمفضلة',
+    signInToSee: 'سجّل دخولك لعرض مفضلتك',
+    empty: 'لم تُضف أي شيء إلى المفضلة بعد',
     one: 'منتج واحد',
     two: 'منتجين',
     countTpl: '{n} منتجات',
     openTpl: 'افتح {name}',
     removeTpl: 'شيل {name} من المفضلة',
     remove: 'مسح',
-    notFound: 'المنتج ده مش موجود',
-    disabled: 'المفضلة مش مفعّلة في المتجر ده',
+    notFound: 'هذا المنتج غير موجود',
+    disabled: 'المفضلة غير مفعّلة في هذا المتجر',
   );
 
   static const StoreFavoritesStrings en = StoreFavoritesStrings(

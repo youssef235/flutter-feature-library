@@ -59,12 +59,12 @@ final class CouponsStrings {
     expiredHeading: 'منتهية',
     use: 'استخدام',
     progressTitle: 'قريب من كوبون جديد!',
-    progressBodyTpl: 'اطلب {n} {unit} كمان واكسب {reward}',
+    progressBodyTpl: 'اطلب {n} {unit} إضافية واكسب {reward}',
     orderOne: 'مرة',
     orderMany: 'مرات',
-    notFound: 'الكوبون ده مش موجود',
-    alreadyUsed: 'استخدمت الكوبون ده قبل كده',
-    expiredError: 'الكوبون ده منتهي',
+    notFound: 'هذا الكوبون غير موجود',
+    alreadyUsed: 'استخدمت هذا الكوبون من قبل',
+    expiredError: 'هذا الكوبون منتهي',
   );
 
   static const CouponsStrings en = CouponsStrings(

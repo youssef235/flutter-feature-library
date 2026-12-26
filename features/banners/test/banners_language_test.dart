@@ -19,7 +19,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('No offers published right now'), findsOneWidget);
-    expect(find.text('مفيش عروض منشورة دلوقتي'), findsNothing);
+    expect(find.text('لا توجد عروض منشورة الآن'), findsNothing);
   });
 
   test('the feature title and the back name follow the app language', () {

@@ -134,7 +134,7 @@
           },
           "options": [
             {
-              "ar": "لأ",
+              "ar": "لا",
               "en": "Off",
               "value": "off"
             },
@@ -217,7 +217,7 @@
               "value": "yes"
             },
             {
-              "ar": "لأ",
+              "ar": "لا",
               "en": "No",
               "value": "no"
             }
@@ -245,7 +245,7 @@
               "value": "yes"
             },
             {
-              "ar": "لأ",
+              "ar": "لا",
               "en": "No",
               "value": "no"
             }
@@ -273,7 +273,7 @@
               "value": "yes"
             },
             {
-              "ar": "لأ",
+              "ar": "لا",
               "en": "No",
               "value": "no"
             }
@@ -301,7 +301,7 @@
               "value": "yes"
             },
             {
-              "ar": "لأ",
+              "ar": "لا",
               "en": "No",
               "value": "no"
             }
@@ -329,7 +329,7 @@
               "value": "yes"
             },
             {
-              "ar": "لأ",
+              "ar": "لا",
               "en": "No",
               "value": "no"
             }
@@ -357,7 +357,7 @@
               "value": "yes"
             },
             {
-              "ar": "لأ",
+              "ar": "لا",
               "en": "No",
               "value": "no"
             }
@@ -385,7 +385,7 @@
               "value": "yes"
             },
             {
-              "ar": "لأ",
+              "ar": "لا",
               "en": "No",
               "value": "no"
             }
@@ -509,7 +509,7 @@
               "value": "yes"
             },
             {
-              "ar": "لأ",
+              "ar": "لا",
               "en": "No",
               "value": "no"
             }
@@ -565,7 +565,7 @@
               "value": "yes"
             },
             {
-              "ar": "لأ",
+              "ar": "لا",
               "en": "No",
               "value": "no"
             }
@@ -593,7 +593,7 @@
               "value": "yes"
             },
             {
-              "ar": "لأ",
+              "ar": "لا",
               "en": "No",
               "value": "no"
             }
@@ -727,7 +727,7 @@
           "customerEditable": true,
           "default": "full",
           "label": {
-            "ar": "العميل يعدّل إيه في بياناته",
+            "ar": "ما الذي يعدّله العميل في بياناته",
             "en": "What a customer can edit"
           },
           "options": [
@@ -899,7 +899,7 @@
               "value": "yes"
             },
             {
-              "ar": "لأ",
+              "ar": "لا",
               "en": "No",
               "value": "no"
             }
@@ -919,7 +919,7 @@
               "value": "yes"
             },
             {
-              "ar": "لأ",
+              "ar": "لا",
               "en": "No",
               "value": "no"
             }
@@ -947,7 +947,7 @@
               "value": "yes"
             },
             {
-              "ar": "لأ",
+              "ar": "لا",
               "en": "No",
               "value": "no"
             }
@@ -1003,7 +1003,7 @@
               "value": "yes"
             },
             {
-              "ar": "لأ",
+              "ar": "لا",
               "en": "No",
               "value": "no"
             }
@@ -1031,7 +1031,7 @@
               "value": "yes"
             },
             {
-              "ar": "لأ",
+              "ar": "لا",
               "en": "No",
               "value": "no"
             }
@@ -1059,7 +1059,7 @@
               "value": "yes"
             },
             {
-              "ar": "لأ",
+              "ar": "لا",
               "en": "No",
               "value": "no"
             }
@@ -1087,7 +1087,7 @@
               "value": "yes"
             },
             {
-              "ar": "لأ",
+              "ar": "لا",
               "en": "No",
               "value": "no"
             }
