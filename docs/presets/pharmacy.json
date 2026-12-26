@@ -6,7 +6,7 @@
   "blurb": "منتجات صيدلية، سلة ودفع، توصيل للعنوان، ورفع صورة الروشتة على الطلب.",
   "screens": 24,
   "color": "111418",
-  "components": ["auth", "store_catalog", "store_cart", "store_payment", "store_orders", "prescription", "addresses", "notifications", "profile", "settings"],
+  "components": ["auth", "store_catalog", "store_cart", "store_payment", "store_orders", "store_favorites", "prescription", "addresses", "notifications", "profile", "settings"],
   "previewFeature": "store_catalog",
   "openComponents": false,
   "icon": "local_pharmacy",
