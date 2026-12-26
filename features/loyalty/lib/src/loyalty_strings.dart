@@ -84,10 +84,10 @@ final class LoyaltyStrings {
     locked: 'مقفلة',
     costTpl: '{n} نقطة',
     redeemTitle: 'استبدال النقاط',
-    redeemBodyTpl: 'هتخصم {n} نقطة مقابل "{title}". متأكد؟',
+    redeemBodyTpl: 'سيُخصم {n} نقطة مقابل "{title}". هل أنت متأكد؟',
     cancel: 'إلغاء',
     redeem: 'استبدال',
-    notFound: 'المكافأة دي مش موجودة',
+    notFound: 'هذه المكافأة غير موجودة',
   );
 
   static const LoyaltyStrings en = LoyaltyStrings(

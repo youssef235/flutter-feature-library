@@ -61,7 +61,7 @@ void main() {
       expect(await cubit.use('FIRST40'), isFalse);
       expect(cubit.state.errorMessage, contains('منتهي'));
       expect(await cubit.use('NOPE'), isFalse);
-      expect(cubit.state.errorMessage, contains('مش موجود'));
+      expect(cubit.state.errorMessage, contains('غير موجود'));
     });
   });
 }

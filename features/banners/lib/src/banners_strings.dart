@@ -32,7 +32,7 @@ final class BannersStrings {
   static const BannersStrings ar = BannersStrings(
     title: 'بانرات',
     back: 'رجوع',
-    empty: 'مفيش عروض منشورة دلوقتي',
+    empty: 'لا توجد عروض منشورة الآن',
     failed: 'تعذّر تحميل العروض',
     retry: 'إعادة المحاولة',
   );

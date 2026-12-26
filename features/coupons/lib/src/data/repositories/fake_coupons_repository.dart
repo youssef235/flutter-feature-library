@@ -73,7 +73,7 @@ final class FakeCouponsRepository implements CouponsRepository {
   Future<Coupon> use(String userId, String code) async {
     final coupon = catalog.where((c) => c.code == code).firstOrNull;
     if (coupon == null) {
-      throw const CouponsException('not_found', 'الكوبون ده مش موجود');
+      throw const CouponsException('not_found', 'هذا الكوبون غير موجود');
     }
     if (coupon.state == CouponState.expired) {
       throw const CouponsException('expired', 'الكوبون ده منتهي');
