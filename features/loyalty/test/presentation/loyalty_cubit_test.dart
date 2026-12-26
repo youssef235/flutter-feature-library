@@ -57,7 +57,7 @@ void main() {
       expect(await cubit.redeem('FREE_MEAL'), isFalse);
       expect(cubit.state.errorMessage, contains('مقفلة'));
       expect(await cubit.redeem('NOPE'), isFalse);
-      expect(cubit.state.errorMessage, contains('مش موجودة'));
+      expect(cubit.state.errorMessage, contains('غير موجودة'));
     });
   });
 }

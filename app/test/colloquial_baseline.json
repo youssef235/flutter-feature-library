@@ -1,0 +1,1330 @@
+[
+ {
+  "file": "features/booking_payment/lib/src/booking_payment_strings.dart",
+  "text": "العربون المطلوب دلوقتي",
+  "markers": [
+   "دلوقتي"
+  ]
+ },
+ {
+  "file": "features/booking_payment/lib/src/booking_payment_strings.dart",
+  "text": "شوف حجوزاتي",
+  "markers": [
+   "شوف"
+  ]
+ },
+ {
+  "file": "features/booking_payment/lib/src/booking_payment_strings.dart",
+  "text": "لو صفحة الدفع اتقفلت قبل ما تخلص، اضغط ادفع تاني.",
+  "markers": [
+   "تاني"
+  ]
+ },
+ {
+  "file": "features/booking_payment/lib/src/booking_payment_strings.dart",
+  "text": "لسه مفيش تأكيد",
+  "markers": [
+   "لسه",
+   "مفيش"
+  ]
+ },
+ {
+  "file": "features/booking_payment/lib/src/booking_payment_strings.dart",
+  "text": "الدفع ما وصلناش. لو اتخصم منك، هيتأكد لوحده بعد شوية.",
+  "markers": [
+   "شوية"
+  ]
+ },
+ {
+  "file": "features/booking_payment/lib/src/booking_payment_strings.dart",
+  "text": "مبلغ العربون مش مطابق",
+  "markers": [
+   "مش"
+  ]
+ },
+ {
+  "file": "features/booking_payment/lib/src/booking_payment_strings.dart",
+  "text": "السيرفر رجّع مبلغ مختلف عن الحجز. مش هنسحب أي مبلغ قبل ما يتراضوا.",
+  "markers": [
+   "مش",
+   "هنسحب"
+  ]
+ },
+ {
+  "file": "features/booking_payment/lib/src/booking_payment_strings.dart",
+  "text": "مش قادرين نبدأ الدفع",
+  "markers": [
+   "مش"
+  ]
+ },
+ {
+  "file": "features/booking_payment/lib/src/booking_payment_strings.dart",
+  "text": "جرّب تاني.",
+  "markers": [
+   "تاني"
+  ]
+ },
+ {
+  "file": "features/booking_payment/lib/src/booking_payment_strings.dart",
+  "text": "مفيش عربون مطلوب",
+  "markers": [
+   "مفيش"
+  ]
+ },
+ {
+  "file": "features/booking_payment/lib/src/booking_payment_strings.dart",
+  "text": "الحجز ده مش محتاج دفع دلوقتي.",
+  "markers": [
+   "دلوقتي",
+   "ده",
+   "محتاج",
+   "مش"
+  ]
+ },
+ {
+  "file": "features/booking_payment/lib/src/booking_payment_strings.dart",
+  "text": "الحجز مش موجود",
+  "markers": [
+   "مش"
+  ]
+ },
+ {
+  "file": "features/booking_payment/lib/src/booking_payment_strings.dart",
+  "text": "الحجز ده مش عليه عربون، مفيش مبلغ يتدفع",
+  "markers": [
+   "ده",
+   "مش",
+   "مفيش"
+  ]
+ },
+ {
+  "file": "features/booking_payment/lib/src/booking_payment_strings.dart",
+  "text": "الطلب فيه أكتر من مرجع، مش قادرين نبدأ الدفع",
+  "markers": [
+   "مش"
+  ]
+ },
+ {
+  "file": "features/booking_payment/lib/src/booking_payment_strings.dart",
+  "text": "مش مسموح بالدفع ده",
+  "markers": [
+   "ده",
+   "مش"
+  ]
+ },
+ {
+  "file": "features/store_cart/lib/src/store_cart_strings.dart",
+  "text": "لسه مضفتش أي منتج.",
+  "markers": [
+   "لسه",
+   "مضفتش"
+  ]
+ },
+ {
+  "file": "features/store_cart/lib/src/store_cart_strings.dart",
+  "text": "اتفرج على المنتجات، وأي حاجة تضيفها هتلاقيها هنا.",
+  "markers": [
+   "حاجة",
+   "هنا"
+  ]
+ },
+ {
+  "file": "features/store_cart/lib/src/store_cart_strings.dart",
+  "text": "هيتحدد بعد اختيار المدينة",
+  "markers": [
+   "هيتحدد"
+  ]
+ },
+ {
+  "file": "features/store_cart/lib/src/store_cart_strings.dart",
+  "text": "مفيش عنوان لسه — دوس تغيير",
+  "markers": [
+   "لسه",
+   "مفيش"
+  ]
+ },
+ {
+  "file": "features/store_cart/lib/src/store_cart_strings.dart",
+  "text": "المالك لسه مضيفش مدن توصيل، فالأوردر هيبقى استلام من الفرع.",
+  "markers": [
+   "لسه",
+   "هيبقى"
+  ]
+ },
+ {
+  "file": "features/store_cart/lib/src/store_cart_strings.dart",
+  "text": "مفيش مدينة مختارة",
+  "markers": [
+   "مفيش"
+  ]
+ },
+ {
+  "file": "features/store_cart/lib/src/store_cart_strings.dart",
+  "text": "المالك لسه مضيفش مدن توصيل، والتوصيل مش هيشتغل من غير مدينة.",
+  "markers": [
+   "لسه",
+   "مش",
+   "هيشتغل"
+  ]
+ },
+ {
+  "file": "features/store_cart/lib/src/store_cart_strings.dart",
+  "text": "اختار المدينة عشان نحسب سعر التوصيل.",
+  "markers": [
+   "عشان"
+  ]
+ },
+ {
+  "file": "features/store_cart/lib/src/store_cart_strings.dart",
+  "text": "الاستلام من الفرع مش محتاج مدينة.",
+  "markers": [
+   "محتاج",
+   "مش"
+  ]
+ },
+ {
+  "file": "features/store_cart/lib/src/store_cart_strings.dart",
+  "text": "مفيش مدن توصيل لسه. صاحب المتجر لازم يضيف مدينة الأول.",
+  "markers": [
+   "لسه",
+   "مفيش"
+  ]
+ },
+ {
+  "file": "features/store_cart/lib/src/store_cart_strings.dart",
+  "text": "العنوان اتحط للأوردر ده، بس مش اتحفظ في قايمة العناوين ({e})",
+  "markers": [
+   "مش"
+  ]
+ },
+ {
+  "file": "features/store_cart/lib/src/store_cart_strings.dart",
+  "text": "اكتب عنوان الشحن الأول، عشان الأوردر يوصل صح.",
+  "markers": [
+   "عشان"
+  ]
+ },
+ {
+  "file": "features/store_cart/lib/src/store_cart_strings.dart",
+  "text": "مش قادرين نأكد الطلب دلوقتي. اقفل التطبيق وافتحه وجرّب تاني.",
+  "markers": [
+   "تاني",
+   "دلوقتي",
+   "مش"
+  ]
+ },
+ {
+  "file": "features/store_cart/lib/src/store_cart_strings.dart",
+  "text": "السيرفر مردّش على الطلب. جرّب تأكيد الطلب تاني.",
+  "markers": [
+   "تاني"
+  ]
+ },
+ {
+  "file": "features/catalog/lib/src/catalog_strings.dart",
+  "text": "مفيش صنف بالاسم ده.",
+  "markers": [
+   "ده",
+   "مفيش"
+  ]
+ },
+ {
+  "file": "features/catalog/lib/src/catalog_strings.dart",
+  "text": "لسه مفيش أصناف في القسم ده.",
+  "markers": [
+   "ده",
+   "لسه",
+   "مفيش"
+  ]
+ },
+ {
+  "file": "features/catalog/lib/src/catalog_strings.dart",
+  "text": "جرّب قسم تاني",
+  "markers": [
+   "تاني"
+  ]
+ },
+ {
+  "file": "features/catalog/lib/src/catalog_strings.dart",
+  "text": "اطلب دلوقتي ووصلك في {time}",
+  "markers": [
+   "دلوقتي"
+  ]
+ },
+ {
+  "file": "features/prescription/lib/src/prescription_strings.dart",
+  "text": "ارفع صورة واضحة للروشتة على الطلب {number}، والصيدلي هيشوفها ويجهّز الطلب.",
+  "markers": [
+   "هيشوفه"
+  ]
+ },
+ {
+  "file": "features/prescription/lib/src/prescription_strings.dart",
+  "text": "لسه مفيش طلب. اعمل طلب من المتجر الأول، وبعدها ارفع الروشتة عليه.",
+  "markers": [
+   "لسه",
+   "مفيش"
+  ]
+ },
+ {
+  "file": "features/prescription/lib/src/prescription_strings.dart",
+  "text": "صورة الروشتة بتترفع من جوه الطلب نفسه، علشان تتربط بالطلب الصح.",
+  "markers": [
+   "علشان"
+  ]
+ },
+ {
+  "file": "features/prescription/lib/src/prescription_strings.dart",
+  "text": "رفع الصور مش متاح في النسخة دي",
+  "markers": [
+   "دي",
+   "مش"
+  ]
+ },
+ {
+  "file": "features/prescription/lib/src/prescription_strings.dart",
+  "text": "التطبيق ده اتبني من غير اختيار صور، فمفيش طريقة ترفع الروشتة منه. اطلب من صاحب المتجر نسخة فيها الرفع.",
+  "markers": [
+   "ده"
+  ]
+ },
+ {
+  "file": "features/prescription/lib/src/prescription_strings.dart",
+  "text": "الرفع مش متاح في النسخة دي من التطبيق.",
+  "markers": [
+   "دي",
+   "مش"
+  ]
+ },
+ {
+  "file": "features/prescription/lib/src/prescription_strings.dart",
+  "text": "قراءة الروشتة مش متاحة في النسخة دي من التطبيق.",
+  "markers": [
+   "دي",
+   "مش"
+  ]
+ },
+ {
+  "file": "features/prescription/lib/src/prescription_strings.dart",
+  "text": "الطلب مش موجود. حدّث الصفحة وجرّب تاني.",
+  "markers": [
+   "تاني",
+   "مش"
+  ]
+ },
+ {
+  "file": "features/prescription/lib/src/prescription_strings.dart",
+  "text": "مفيش روشتة على الطلب ده.",
+  "markers": [
+   "ده",
+   "مفيش"
+  ]
+ },
+ {
+  "file": "features/prescription/lib/src/prescription_strings.dart",
+  "text": "الطلب ده مش بتاعك.",
+  "markers": [
+   "ده",
+   "مش"
+  ]
+ },
+ {
+  "file": "features/prescription/lib/src/prescription_strings.dart",
+  "text": "مش مسموح لك تشوف الطلبات دي.",
+  "markers": [
+   "دي",
+   "مش"
+  ]
+ },
+ {
+  "file": "features/prescription/lib/src/prescription_strings.dart",
+  "text": "الجلسة دي مش مناسبة للطلب ده. سجّل دخول تاني.",
+  "markers": [
+   "تاني",
+   "ده",
+   "دي",
+   "مش"
+  ]
+ },
+ {
+  "file": "features/prescription/lib/src/prescription_strings.dart",
+  "text": "الصورة كبيرة على الرفع. صوّرها بجودة أقل وجرّب تاني.",
+  "markers": [
+   "تاني"
+  ]
+ },
+ {
+  "file": "features/prescription/lib/src/prescription_strings.dart",
+  "text": "الطلب ناقص حاجة. حدّث الصفحة وجرّب تاني.",
+  "markers": [
+   "تاني",
+   "حاجة"
+  ]
+ },
+ {
+  "file": "features/prescription/lib/src/prescription_strings.dart",
+  "text": "مش قادرين نكمّل دلوقتي. جرّب تاني.",
+  "markers": [
+   "تاني",
+   "دلوقتي",
+   "مش"
+  ]
+ },
+ {
+  "file": "features/booking_branches/lib/src/booking_branches_strings.dart",
+  "text": "الفروع مش متحدّدة على الخريطة",
+  "markers": [
+   "مش"
+  ]
+ },
+ {
+  "file": "features/booking_branches/lib/src/booking_branches_strings.dart",
+  "text": "احجز في الفرع ده",
+  "markers": [
+   "ده"
+  ]
+ },
+ {
+  "file": "features/store_orders/lib/src/store_orders_strings.dart",
+  "text": "لسه مفيش طلبات",
+  "markers": [
+   "لسه",
+   "مفيش"
+  ]
+ },
+ {
+  "file": "features/store_orders/lib/src/store_orders_strings.dart",
+  "text": "مفيش طلبات {tab}",
+  "markers": [
+   "مفيش"
+  ]
+ },
+ {
+  "file": "features/store_orders/lib/src/store_orders_strings.dart",
+  "text": "أول ما تطلب حاجة هتلاقيها هنا ومتابعة توصيلها.",
+  "markers": [
+   "حاجة",
+   "هنا"
+  ]
+ },
+ {
+  "file": "features/store_orders/lib/src/store_orders_strings.dart",
+  "text": "ارجع للمتجر واختار اللي يعجبك.",
+  "markers": [
+   "اللي"
+  ]
+ },
+ {
+  "file": "features/store_orders/lib/src/store_orders_strings.dart",
+  "text": "طلبك اتأكد!",
+  "markers": [
+   "اتأكد"
+  ]
+ },
+ {
+  "file": "features/store_orders/lib/src/store_orders_strings.dart",
+  "text": "شكرًا يا {name}، هنجهز طلبك ونشحنه في أقرب وقت، وهيوصلك إشعار ",
+  "markers": [
+   "هنجهز"
+  ]
+ },
+ {
+  "file": "features/store_orders/lib/src/store_orders_strings.dart",
+  "text": "شكرًا! هنجهز طلبك ونشحنه في أقرب وقت، وهيوصلك إشعار أول ما ",
+  "markers": [
+   "هنجهز"
+  ]
+ },
+ {
+  "file": "features/store_orders/lib/src/store_orders_strings.dart",
+  "text": "حصل خطأ في تحميل الطلبات. جرّب تاني.",
+  "markers": [
+   "تاني"
+  ]
+ },
+ {
+  "file": "features/store_orders/lib/src/store_orders_strings.dart",
+  "text": "الطلب ده مش موجود",
+  "markers": [
+   "ده",
+   "مش"
+  ]
+ },
+ {
+  "file": "features/store_orders/lib/src/store_orders_strings.dart",
+  "text": "مش قادرين نحمّل طلباتك دلوقتي. اتأكد من النت وجرّب تاني.",
+  "markers": [
+   "اتأكد",
+   "تاني",
+   "دلوقتي",
+   "مش"
+  ]
+ },
+ {
+  "file": "features/notifications/lib/src/notifications_strings.dart",
+  "text": "الإشعارات غير متاحة دلوقتي.",
+  "markers": [
+   "دلوقتي"
+  ]
+ },
+ {
+  "file": "features/notifications/lib/src/notifications_strings.dart",
+  "text": "دلوقتي",
+  "markers": [
+   "دلوقتي"
+  ]
+ },
+ {
+  "file": "features/notifications/lib/src/notifications_strings.dart",
+  "text": "الإشعار مااتبعتش. جرّب تاني.",
+  "markers": [
+   "تاني"
+  ]
+ },
+ {
+  "file": "features/auth/lib/src/auth_strings.dart",
+  "text": "ليس عندك حساب؟",
+  "markers": [
+   "عندك"
+  ]
+ },
+ {
+  "file": "features/auth/lib/src/auth_strings.dart",
+  "text": "عندك حساب؟",
+  "markers": [
+   "عندك"
+  ]
+ },
+ {
+  "file": "features/auth/lib/src/auth_strings.dart",
+  "text": "لو {email} مسجّل عندنا، صاحب التطبيق بياخد لك كود. اكتبه هنا مع كلمة المرور الجديدة.",
+  "markers": [
+   "هنا"
+  ]
+ },
+ {
+  "file": "features/auth/lib/src/auth_strings.dart",
+  "text": "طلبك وصل المتجر، هيوصلك كود منهم.",
+  "markers": [
+   "هيوصلك"
+  ]
+ },
+ {
+  "file": "features/auth/lib/src/auth_strings.dart",
+  "text": "كل الأجهزة اللي كانت داخلة بالكلمة القديمة خرجت. سجّل دخولك بالكلمة الجديدة.",
+  "markers": [
+   "اللي"
+  ]
+ },
+ {
+  "file": "features/auth/lib/src/auth_strings.dart",
+  "text": "مفيش دولة بالاسم أو الكود ده",
+  "markers": [
+   "ده",
+   "مفيش"
+  ]
+ },
+ {
+  "file": "features/auth/lib/src/auth_strings.dart",
+  "text": "مفيش طلب استعادة للإيميل ده.",
+  "markers": [
+   "ده",
+   "مفيش"
+  ]
+ },
+ {
+  "file": "features/auth/lib/src/auth_strings.dart",
+  "text": "حاولت كتير. استنى شوية وجرب تاني.",
+  "markers": [
+   "تاني",
+   "شوية"
+  ]
+ },
+ {
+  "file": "features/addresses/lib/src/addresses_strings.dart",
+  "text": "لسه مفيش عناوين محفوظة",
+  "markers": [
+   "لسه",
+   "مفيش"
+  ]
+ },
+ {
+  "file": "features/addresses/lib/src/addresses_strings.dart",
+  "text": "مقدرناش نحفظ العنوان. جرّب تاني.",
+  "markers": [
+   "تاني"
+  ]
+ },
+ {
+  "file": "features/addresses/lib/src/addresses_strings.dart",
+  "text": "اكتب اسم العنوان والعنوان بالتفصيل عشان تقدر تحفظ",
+  "markers": [
+   "تقدر",
+   "عشان"
+  ]
+ },
+ {
+  "file": "features/addresses/lib/src/addresses_strings.dart",
+  "text": "متأكد إنك عايز تحذف \"{name}\"؟",
+  "markers": [
+   "عايز"
+  ]
+ },
+ {
+  "file": "features/addresses/lib/src/addresses_strings.dart",
+  "text": "العنوان ده مش موجود",
+  "markers": [
+   "ده",
+   "مش"
+  ]
+ },
+ {
+  "file": "features/booking_rating/lib/src/booking_rating_strings.dart",
+  "text": "اختار حجز سابق من حجوزاتي علشان تقيّمه",
+  "markers": [
+   "علشان"
+  ]
+ },
+ {
+  "file": "features/booking_rating/lib/src/booking_rating_strings.dart",
+  "text": "عايز تسيب بقشيش؟",
+  "markers": [
+   "عايز"
+  ]
+ },
+ {
+  "file": "features/booking_rating/lib/src/booking_rating_strings.dart",
+  "text": "لأ",
+  "markers": [
+   "لأ"
+  ]
+ },
+ {
+  "file": "features/booking_rating/lib/src/booking_rating_strings.dart",
+  "text": "تخطي دلوقتي",
+  "markers": [
+   "دلوقتي"
+  ]
+ },
+ {
+  "file": "features/booking_rating/lib/src/booking_rating_strings.dart",
+  "text": "لسه ماردش على تقييمك. لما يرد هتلاقيه هنا.",
+  "markers": [
+   "لسه",
+   "هنا"
+  ]
+ },
+ {
+  "file": "features/store_payment/lib/src/store_payment_strings.dart",
+  "text": "لسه مش متاح",
+  "markers": [
+   "لسه",
+   "مش"
+  ]
+ },
+ {
+  "file": "features/store_payment/lib/src/store_payment_strings.dart",
+  "text": "مفيش مبلغ اتخصم، تقدر تحاول تاني",
+  "markers": [
+   "تاني",
+   "تقدر",
+   "مفيش"
+  ]
+ },
+ {
+  "file": "features/store_payment/lib/src/store_payment_strings.dart",
+  "text": "لسه مفيش عملية دفع",
+  "markers": [
+   "لسه",
+   "مفيش"
+  ]
+ },
+ {
+  "file": "features/store_payment/lib/src/store_payment_strings.dart",
+  "text": "الطلب اتأكد",
+  "markers": [
+   "اتأكد"
+  ]
+ },
+ {
+  "file": "features/store_payment/lib/src/store_payment_strings.dart",
+  "text": "البوابة رفضت العملية، تقدر تحاول تاني",
+  "markers": [
+   "تاني",
+   "تقدر"
+  ]
+ },
+ {
+  "file": "features/store_payment/lib/src/store_payment_strings.dart",
+  "text": "اتلغى الدفع",
+  "markers": [
+   "اتلغى"
+  ]
+ },
+ {
+  "file": "features/store_payment/lib/src/store_payment_strings.dart",
+  "text": "مفيش مبلغ اتخصم",
+  "markers": [
+   "مفيش"
+  ]
+ },
+ {
+  "file": "features/store_payment/lib/src/store_payment_strings.dart",
+  "text": "لسه مستنيين التأكيد",
+  "markers": [
+   "لسه"
+  ]
+ },
+ {
+  "file": "features/store_payment/lib/src/store_payment_strings.dart",
+  "text": "لو دفعت بالفعل، الحالة هتظهر في الطلبات",
+  "markers": [
+   "هتظهر"
+  ]
+ },
+ {
+  "file": "features/store_payment/lib/src/store_payment_strings.dart",
+  "text": "حاول تاني",
+  "markers": [
+   "تاني"
+  ]
+ },
+ {
+  "file": "features/store_payment/lib/src/store_payment_strings.dart",
+  "text": "الأوردر مش متسجل، مش قادرين نبدأ الدفع",
+  "markers": [
+   "مش"
+  ]
+ },
+ {
+  "file": "features/store_payment/lib/src/store_payment_strings.dart",
+  "text": "ده مش موجود",
+  "markers": [
+   "ده",
+   "مش"
+  ]
+ },
+ {
+  "file": "features/store_payment/lib/src/store_payment_strings.dart",
+  "text": "البوابة رفضت العملية. مفيش مبلغ اتخصم، جرّب تاني أو اختار الدفع عند الاستلام",
+  "markers": [
+   "تاني",
+   "مفيش"
+  ]
+ },
+ {
+  "file": "features/store_payment/lib/src/store_payment_strings.dart",
+  "text": "البوابة ردّت بشكل غير متوقع. مفيش مبلغ اتخصم، جرّب تاني",
+  "markers": [
+   "تاني",
+   "مفيش"
+  ]
+ },
+ {
+  "file": "features/store_payment/lib/src/store_payment_strings.dart",
+  "text": "مش قادرين نوصل للبوابة دلوقتي. مفيش مبلغ اتخصم، جرّب بعد شوية",
+  "markers": [
+   "دلوقتي",
+   "شوية",
+   "مش",
+   "مفيش"
+  ]
+ },
+ {
+  "file": "features/store_payment/lib/src/store_payment_strings.dart",
+  "text": "الأوردر مش موجود على السيرفر، فمش قادرين نبدأ الدفع",
+  "markers": [
+   "مش"
+  ]
+ },
+ {
+  "file": "features/store_payment/lib/src/store_payment_strings.dart",
+  "text": "النية مش موجودة",
+  "markers": [
+   "مش"
+  ]
+ },
+ {
+  "file": "features/store_payment/lib/src/store_payment_strings.dart",
+  "text": "خدمة الدفع مش متاحة دلوقتي",
+  "markers": [
+   "دلوقتي",
+   "مش"
+  ]
+ },
+ {
+  "file": "features/booking_catalog/lib/src/booking_catalog_strings.dart",
+  "text": "لسه مفيش خدمات متاحة هنا. ارجع تاني قريب.",
+  "markers": [
+   "تاني",
+   "لسه",
+   "مفيش",
+   "هنا"
+  ]
+ },
+ {
+  "file": "features/booking_catalog/lib/src/booking_catalog_strings.dart",
+  "text": "محتاج تحجز إيه النهاردة؟",
+  "markers": [
+   "إيه",
+   "محتاج"
+  ]
+ },
+ {
+  "file": "features/booking_catalog/lib/src/booking_catalog_strings.dart",
+  "text": "الحجز من صفحة الأخصائي مش متاح دلوقتي — احجز من صفحة الخدمة.",
+  "markers": [
+   "دلوقتي",
+   "مش"
+  ]
+ },
+ {
+  "file": "features/cart/lib/src/cart_strings.dart",
+  "text": "لسه مضفتش أي منتج.",
+  "markers": [
+   "لسه",
+   "مضفتش"
+  ]
+ },
+ {
+  "file": "features/cart/lib/src/cart_strings.dart",
+  "text": "اتفرج على المنتجات، وأي حاجة تضيفها هتلاقيها هنا.",
+  "markers": [
+   "حاجة",
+   "هنا"
+  ]
+ },
+ {
+  "file": "features/cart/lib/src/cart_strings.dart",
+  "text": "عندك كود خصم؟",
+  "markers": [
+   "عندك"
+  ]
+ },
+ {
+  "file": "features/rating/lib/src/rating_strings.dart",
+  "text": "الصوص حلو",
+  "markers": [
+   "حلو"
+  ]
+ },
+ {
+  "file": "features/rating/lib/src/rating_strings.dart",
+  "text": "مفيش طلب مختار للتقييم",
+  "markers": [
+   "مفيش"
+  ]
+ },
+ {
+  "file": "features/rating/lib/src/rating_strings.dart",
+  "text": "افتح التقييم من طلب مستلَم عشان تقيّمه.",
+  "markers": [
+   "عشان"
+  ]
+ },
+ {
+  "file": "features/admin/lib/src/admin_strings.dart",
+  "text": "هيتحذف \"{name}\" من التطبيق.",
+  "markers": [
+   "هيتحذف"
+  ]
+ },
+ {
+  "file": "features/admin/lib/src/admin_strings.dart",
+  "text": "لسه مفيش عناصر. اضغط + للإضافة.",
+  "markers": [
+   "لسه",
+   "مفيش"
+  ]
+ },
+ {
+  "file": "features/admin/lib/src/admin_strings.dart",
+  "text": "كل أيقونة وصورة واسم بيظهر في التطبيق بيتعدّل من هنا.",
+  "markers": [
+   "هنا"
+  ]
+ },
+ {
+  "file": "features/admin/lib/src/admin_strings.dart",
+  "text": "مش مسموح لك تعدّل التطبيق ده.",
+  "markers": [
+   "ده",
+   "مش"
+  ]
+ },
+ {
+  "file": "features/admin/lib/src/admin_strings.dart",
+  "text": "العنصر مش موجود.",
+  "markers": [
+   "مش"
+  ]
+ },
+ {
+  "file": "features/admin/lib/src/admin_strings.dart",
+  "text": "رفع الصور مش متاح هنا.",
+  "markers": [
+   "مش",
+   "هنا"
+  ]
+ },
+ {
+  "file": "features/admin/lib/src/store_admin/store_admin_strings.dart",
+  "text": "مفيش نتائج مطابقة للبحث.",
+  "markers": [
+   "مفيش"
+  ]
+ },
+ {
+  "file": "features/admin/lib/src/store_admin/store_admin_strings.dart",
+  "text": "الصفحة اللي بعدها",
+  "markers": [
+   "اللي"
+  ]
+ },
+ {
+  "file": "features/admin/lib/src/store_admin/store_admin_strings.dart",
+  "text": "الصفحة اللي قبلها",
+  "markers": [
+   "اللي"
+  ]
+ },
+ {
+  "file": "features/admin/lib/src/store_admin/store_admin_strings.dart",
+  "text": "مفيش أقسام لسه. أضف أول قسم.",
+  "markers": [
+   "لسه",
+   "مفيش"
+  ]
+ },
+ {
+  "file": "features/admin/lib/src/store_admin/store_admin_strings.dart",
+  "text": "مفيش منتجات لسه.",
+  "markers": [
+   "لسه",
+   "مفيش"
+  ]
+ },
+ {
+  "file": "features/admin/lib/src/store_admin/store_admin_strings.dart",
+  "text": "مفيش طلبات لسه.",
+  "markers": [
+   "لسه",
+   "مفيش"
+  ]
+ },
+ {
+  "file": "features/admin/lib/src/store_admin/store_admin_strings.dart",
+  "text": "أي طلب جديد من تطبيقك هيظهر هنا.",
+  "markers": [
+   "هنا",
+   "هيظهر"
+  ]
+ },
+ {
+  "file": "features/admin/lib/src/store_admin/store_admin_strings.dart",
+  "text": "نوع الصورة مش مدعوم. المسموح: PNG أو JPEG أو WebP أو GIF.",
+  "markers": [
+   "مش"
+  ]
+ },
+ {
+  "file": "features/admin/lib/src/store_admin/store_admin_strings.dart",
+  "text": "الصورة أكبر من 5 ميجا. صغّرها وارفعها تاني.",
+  "markers": [
+   "تاني"
+  ]
+ },
+ {
+  "file": "features/admin/lib/src/store_admin/store_admin_strings.dart",
+  "text": "القسم مش موجود.",
+  "markers": [
+   "مش"
+  ]
+ },
+ {
+  "file": "features/admin/lib/src/store_admin/store_admin_strings.dart",
+  "text": "المنتج مش موجود.",
+  "markers": [
+   "مش"
+  ]
+ },
+ {
+  "file": "features/admin/lib/src/store_admin/store_admin_strings.dart",
+  "text": "الطلب مش موجود.",
+  "markers": [
+   "مش"
+  ]
+ },
+ {
+  "file": "features/admin/lib/src/store_admin/store_admin_strings.dart",
+  "text": "مينفعش تغيّر حالة الطلب لكده.",
+  "markers": [
+   "مينفعش"
+  ]
+ },
+ {
+  "file": "features/admin/lib/src/store_admin/store_admin_strings.dart",
+  "text": "رفع الصور مش متاح هنا.",
+  "markers": [
+   "مش",
+   "هنا"
+  ]
+ },
+ {
+  "file": "features/admin/lib/src/store_admin/store_admin_strings.dart",
+  "text": "مش مسموح لك تدير المتجر ده.",
+  "markers": [
+   "ده",
+   "مش"
+  ]
+ },
+ {
+  "file": "features/admin/lib/src/store_admin/store_admin_strings.dart",
+  "text": "العنصر مش موجود.",
+  "markers": [
+   "مش"
+  ]
+ },
+ {
+  "file": "features/store_catalog/lib/src/store_catalog_strings.dart",
+  "text": "شوف المنتج",
+  "markers": [
+   "شوف"
+  ]
+ },
+ {
+  "file": "features/store_catalog/lib/src/store_catalog_strings.dart",
+  "text": "لسه مفيش منتجات",
+  "markers": [
+   "لسه",
+   "مفيش"
+  ]
+ },
+ {
+  "file": "features/store_catalog/lib/src/store_catalog_strings.dart",
+  "text": "المتجر لسه بيجهّز أول منتجاته.",
+  "markers": [
+   "لسه"
+  ]
+ },
+ {
+  "file": "features/store_catalog/lib/src/store_catalog_strings.dart",
+  "text": "ارجع تاني قريب، أو اتفرج على الأقسام فوق.",
+  "markers": [
+   "تاني"
+  ]
+ },
+ {
+  "file": "features/store_catalog/lib/src/store_catalog_strings.dart",
+  "text": "المتجر لسه مفيش فيه منتجات",
+  "markers": [
+   "لسه",
+   "مفيش"
+  ]
+ },
+ {
+  "file": "features/store_catalog/lib/src/store_catalog_strings.dart",
+  "text": "ضيف أول منتج من لوحة التحكم، وهيظهر هنا للعملاء على طول.",
+  "markers": [
+   "هنا"
+  ]
+ },
+ {
+  "file": "features/store_catalog/lib/src/store_catalog_strings.dart",
+  "text": "مقدرناش نضيف للسلة، جرّب تاني",
+  "markers": [
+   "تاني"
+  ]
+ },
+ {
+  "file": "features/store_catalog/lib/src/store_catalog_strings.dart",
+  "text": "مفيش تقييمات مطابقة",
+  "markers": [
+   "مفيش"
+  ]
+ },
+ {
+  "file": "features/store_catalog/lib/src/store_catalog_strings.dart",
+  "text": "لازم تشتري المنتج الأول عشان تكتب تقييم.",
+  "markers": [
+   "عشان"
+  ]
+ },
+ {
+  "file": "features/store_catalog/lib/src/store_catalog_strings.dart",
+  "text": "مقدرناش ننشر التقييم، جرّب تاني",
+  "markers": [
+   "تاني"
+  ]
+ },
+ {
+  "file": "features/store_catalog/lib/src/store_catalog_strings.dart",
+  "text": "ترند دلوقتي",
+  "markers": [
+   "دلوقتي"
+  ]
+ },
+ {
+  "file": "features/store_catalog/lib/src/store_catalog_strings.dart",
+  "text": "مفيش نتائج مطابقة",
+  "markers": [
+   "مفيش"
+  ]
+ },
+ {
+  "file": "features/store_catalog/lib/src/store_catalog_strings.dart",
+  "text": "أو اتفرج على الأقسام وترند دلوقتي فوق.",
+  "markers": [
+   "دلوقتي"
+  ]
+ },
+ {
+  "file": "features/store_catalog/lib/src/store_catalog_strings.dart",
+  "text": "سجّل دخولك الأول عشان تضيف للمفضلة",
+  "markers": [
+   "عشان"
+  ]
+ },
+ {
+  "file": "features/store_catalog/lib/src/store_catalog_strings.dart",
+  "text": "ده مش موجود",
+  "markers": [
+   "ده",
+   "مش"
+  ]
+ },
+ {
+  "file": "features/my_bookings/lib/src/my_bookings_strings.dart",
+  "text": "مفيش حجوزات هنا",
+  "markers": [
+   "مفيش",
+   "هنا"
+  ]
+ },
+ {
+  "file": "features/my_bookings/lib/src/my_bookings_strings.dart",
+  "text": "تقدر تلغي حجزك من هنا في أي وقت قبل الموعد.",
+  "markers": [
+   "تقدر",
+   "هنا"
+  ]
+ },
+ {
+  "file": "features/my_bookings/lib/src/my_bookings_strings.dart",
+  "text": "الحجز هيتلغي نهائي ومش هينفع ترجعه.",
+  "markers": [
+   "هيتلغي",
+   "هينفع"
+  ]
+ },
+ {
+  "file": "features/my_bookings/lib/src/my_bookings_strings.dart",
+  "text": "الحجز ده مينفعش يتلغى.",
+  "markers": [
+   "ده",
+   "مينفعش"
+  ]
+ },
+ {
+  "file": "features/my_bookings/lib/src/my_bookings_strings.dart",
+  "text": "الحجز ده مش موجود.",
+  "markers": [
+   "ده",
+   "مش"
+  ]
+ },
+ {
+  "file": "features/my_bookings/lib/src/my_bookings_strings.dart",
+  "text": "سجّل دخولك تاني وجرّب.",
+  "markers": [
+   "تاني"
+  ]
+ },
+ {
+  "file": "features/orders/lib/src/orders_strings.dart",
+  "text": "مش قادرين نجيب طلباتك دلوقتي. جرّب تاني.",
+  "markers": [
+   "تاني",
+   "دلوقتي",
+   "مش"
+  ]
+ },
+ {
+  "file": "features/orders/lib/src/orders_strings.dart",
+  "text": "مش قادرين نأكد الطلب دلوقتي. جرّب تاني.",
+  "markers": [
+   "تاني",
+   "دلوقتي",
+   "مش"
+  ]
+ },
+ {
+  "file": "features/orders/lib/src/orders_strings.dart",
+  "text": "مفيش طلب حديث",
+  "markers": [
+   "مفيش"
+  ]
+ },
+ {
+  "file": "features/orders/lib/src/orders_strings.dart",
+  "text": "هنبعتلك إشعار أول ما طلبك يبقى جاهز للاستلام.",
+  "markers": [
+   "هنبعتلك"
+  ]
+ },
+ {
+  "file": "features/orders/lib/src/orders_strings.dart",
+  "text": "هنبعتلك إشعار أول ما الطيار يتحرك.",
+  "markers": [
+   "هنبعتلك"
+  ]
+ },
+ {
+  "file": "features/orders/lib/src/orders_strings.dart",
+  "text": "مفيش تتبع متاح للطلب ده",
+  "markers": [
+   "ده",
+   "مفيش"
+  ]
+ },
+ {
+  "file": "features/orders/lib/src/orders_strings.dart",
+  "text": "مفيش طلبات هنا لسه",
+  "markers": [
+   "لسه",
+   "مفيش",
+   "هنا"
+  ]
+ },
+ {
+  "file": "features/orders/lib/src/orders_strings.dart",
+  "text": "لما تطلب من أي مطعم، الطلب هيظهر هنا.",
+  "markers": [
+   "هنا",
+   "هيظهر"
+  ]
+ },
+ {
+  "file": "features/orders/lib/src/orders_strings.dart",
+  "text": "مفيش طلبات خلصت لحد دلوقتي.",
+  "markers": [
+   "دلوقتي",
+   "مفيش"
+  ]
+ },
+ {
+  "file": "features/booking_flow/lib/src/booking_flow_strings.dart",
+  "text": "المكان مقفول في اليوم ده",
+  "markers": [
+   "ده"
+  ]
+ },
+ {
+  "file": "features/booking_flow/lib/src/booking_flow_strings.dart",
+  "text": "كل المواعيد في اليوم ده محجوزة",
+  "markers": [
+   "ده"
+  ]
+ },
+ {
+  "file": "features/booking_flow/lib/src/booking_flow_strings.dart",
+  "text": "مفيش مواعيد متاحة في اليوم ده",
+  "markers": [
+   "ده",
+   "مفيش"
+  ]
+ },
+ {
+  "file": "features/booking_flow/lib/src/booking_flow_strings.dart",
+  "text": "اختار يوم تاني من الشريط اللي فوق.",
+  "markers": [
+   "اللي",
+   "تاني"
+  ]
+ },
+ {
+  "file": "features/booking_flow/lib/src/booking_flow_strings.dart",
+  "text": "الأسبوع اللي فات",
+  "markers": [
+   "اللي"
+  ]
+ },
+ {
+  "file": "features/booking_flow/lib/src/booking_flow_strings.dart",
+  "text": "الأسبوع اللي جاي",
+  "markers": [
+   "اللي"
+  ]
+ },
+ {
+  "file": "features/booking_flow/lib/src/booking_flow_strings.dart",
+  "text": "مش قادر أوصل للسيرفر. جرّب تاني.",
+  "markers": [
+   "تاني",
+   "مش"
+  ]
+ },
+ {
+  "file": "features/booking_flow/lib/src/booking_flow_strings.dart",
+  "text": "الميعاد ده اتحجز قبل كده. اختار ميعاد تاني.",
+  "markers": [
+   "تاني",
+   "ده",
+   "كده"
+  ]
+ },
+ {
+  "file": "features/booking_flow/lib/src/booking_flow_strings.dart",
+  "text": "اليوم ده إجازة. اختار يوم تاني.",
+  "markers": [
+   "تاني",
+   "ده"
+  ]
+ },
+ {
+  "file": "features/booking_flow/lib/src/booking_flow_strings.dart",
+  "text": "الحجز ده مينفعش يتأجل.",
+  "markers": [
+   "ده",
+   "مينفعش"
+  ]
+ },
+ {
+  "file": "features/booking_flow/lib/src/booking_flow_strings.dart",
+  "text": "الباقة دي مش موجودة. ارجع واختار الباقة تاني.",
+  "markers": [
+   "تاني",
+   "دي",
+   "مش"
+  ]
+ },
+ {
+  "file": "features/booking_flow/lib/src/booking_flow_strings.dart",
+  "text": "سجّل دخولك تاني وجرّب.",
+  "markers": [
+   "تاني"
+  ]
+ },
+ {
+  "file": "features/booking_flow/lib/src/booking_flow_strings.dart",
+  "text": "الحجز ده مش بتاعك.",
+  "markers": [
+   "ده",
+   "مش"
+  ]
+ },
+ {
+  "file": "features/booking_flow/lib/src/booking_flow_strings.dart",
+  "text": "تقدر تلغي حجزك من «حجوزاتي» قبل الموعد.",
+  "markers": [
+   "تقدر"
+  ]
+ },
+ {
+  "file": "features/booking_flow/lib/src/booking_flow_strings.dart",
+  "text": "ومفيش حاجة مطلوبة في المكان",
+  "markers": [
+   "حاجة"
+  ]
+ }
+]

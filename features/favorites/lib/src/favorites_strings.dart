@@ -48,7 +48,7 @@ final class FavoritesStrings {
 
   static const FavoritesStrings ar = FavoritesStrings(
     title: 'المفضلة',
-    empty: 'لسه مفيش أصناف في المفضلة',
+    empty: 'لا توجد أصناف في المفضلة بعد',
     countTpl: '{n} أصناف',
     itemOne: 'صنف',
     itemMany: 'أصناف',

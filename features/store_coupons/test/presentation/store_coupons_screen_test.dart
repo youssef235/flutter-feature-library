@@ -41,7 +41,7 @@ void main() {
     expect(find.text('SEASON30'), findsOneWidget);
     expect(find.text('مجاني'), findsOneWidget);
     expect(find.text('استخدام'), findsNWidgets(3));
-    expect(find.text('اتستخدمتها قبل كده'), findsOneWidget);
+    expect(find.text('استخدمتها من قبل'), findsOneWidget);
     expect(find.text('منتهي'), findsOneWidget);
     expect(find.text('مستخدم'), findsOneWidget);
   });
@@ -62,7 +62,7 @@ void main() {
     // The used card moved into the history section, which the shorter
     // list now brings into view.
     expect(find.text('SEASON30'), findsOneWidget);
-    expect(find.text('اتستخدمتها قبل كده'), findsOneWidget);
+    expect(find.text('استخدمتها من قبل'), findsOneWidget);
     expect(find.text('مستخدم'), findsNWidgets(2));
   });
 }

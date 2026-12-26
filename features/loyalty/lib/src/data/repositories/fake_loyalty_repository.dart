@@ -99,7 +99,7 @@ final class FakeLoyaltyRepository implements LoyaltyRepository {
   Future<LoyaltyOverview> redeem(String userId, String rewardId) async {
     final reward = catalog.where((r) => r.id == rewardId).firstOrNull;
     if (reward == null) {
-      throw const LoyaltyException('not_found', 'المكافأة دي مش موجودة');
+      throw const LoyaltyException('not_found', 'هذه المكافأة غير موجودة');
     }
     if (reward.id == 'FREE_MEAL' && _lifetimeOf(userId) < 1200) {
       throw const LoyaltyException('locked', 'المكافأة دي لسه مقفلة');
