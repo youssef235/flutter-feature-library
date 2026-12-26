@@ -57,8 +57,8 @@ final class NotificationsStrings {
     back: 'رجوع',
     markAllRead: 'قراءة الكل',
     empty: 'لا إشعارات بعد',
-    unavailable: 'الإشعارات غير متاحة دلوقتي.',
-    now: 'دلوقتي',
+    unavailable: 'الإشعارات غير متاحة الآن.',
+    now: 'الآن',
     minutesAgoTpl: 'قبل {n} د',
     hoursAgoTpl: 'قبل {n} س',
     yesterday: 'أمس',
@@ -69,7 +69,7 @@ final class NotificationsStrings {
     cancel: 'إلغاء',
     send: 'ابعت',
     sending: 'بيتبعت…',
-    sendFailed: 'الإشعار مااتبعتش. جرّب تاني.',
+    sendFailed: 'لم يُرسل الإشعار. جرّب مجددًا.',
   );
 
   static const NotificationsStrings en = NotificationsStrings(

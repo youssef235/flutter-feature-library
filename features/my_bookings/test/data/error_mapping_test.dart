@@ -30,7 +30,7 @@ void main() {
       const ApiException('x', statusCode: 409, code: 'NOT_CANCELABLE'),
     );
     expect(a.code, 'not_cancelable');
-    expect(a.message, contains('مينفعش'));
+    expect(a.message, contains('لا يمكن إلغاء'));
     final b = await cancelWith(
       const ApiException('x', statusCode: 404, code: 'BOOKING_NOT_FOUND'),
     );

@@ -93,7 +93,7 @@ void main() {
     // The name is on the branch's own row and again on the chosen card.
     expect(find.text('صالون إليجانس — فرع الدقي'), findsWidgets);
     expect(find.text('مفتوح'), findsWidgets);
-    expect(find.text('احجز في الفرع ده'), findsOneWidget);
+    expect(find.text('احجز في هذا الفرع'), findsOneWidget);
     expect(find.text('الاتجاهات'), findsOneWidget);
     // The distance is a number the owner types in the dashboard; a branch row
     // shows it once there is one.
@@ -125,7 +125,7 @@ void main() {
     // The map has no pin and the owner typed no address: a maps button would
     // open nothing, so it is not offered.
     expect(find.text('الاتجاهات'), findsNothing);
-    expect(find.text('احجز في الفرع ده'), findsOneWidget);
+    expect(find.text('احجز في هذا الفرع'), findsOneWidget);
     expect(find.byKey(const Key('branches.map_note')), findsOneWidget);
   });
 

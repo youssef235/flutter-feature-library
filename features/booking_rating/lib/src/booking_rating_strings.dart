@@ -62,7 +62,7 @@ final class BookingRatingStrings {
   /// «٣ من ٥» / «3 of 5».
   String ofFive(int n) => isArabic ? '${_arabicCount(n)} من ٥' : '$n of 5';
 
-  /// A tip amount's word: a number, or «لأ» / «No» for none.
+  /// A tip amount's word: a number, or «لا» / «No» for none.
   String tip(int amount) => amount == 0 ? noTip : AppMoney.price(amount);
 
   /// The five criteria chips. The chip a review stores keeps its own word; this
@@ -86,18 +86,18 @@ final class BookingRatingStrings {
 
   static const BookingRatingStrings ar = BookingRatingStrings(
     title: 'تقييم الحجز',
-    empty: 'اختار حجز سابق من حجوزاتي علشان تقيّمه',
+    empty: 'اختر حجزًا سابقًا من حجوزاتي لتقييمه',
     backToBookings: 'رجوع لحجوزاتي',
     thanks: 'شكراً على تقييمك',
     commentHint: 'ضيف تعليقك (اختياري)...',
-    tipQuestion: 'عايز تسيب بقشيش؟',
-    noTip: 'لأ',
+    tipQuestion: 'هل تريد ترك بقشيش؟',
+    noTip: 'لا',
     submit: 'إرسال التقييم',
-    skip: 'تخطي دلوقتي',
+    skip: 'تخطَّ الآن',
     yourRating: 'تقييمك',
     ownerReply: 'رد صاحب النشاط',
-    noReply: 'لسه ماردش على تقييمك. لما يرد هتلاقيه هنا.',
-    starsRequired: 'اختار كام نجمة الأول',
+    noReply: 'لم يردّ على تقييمك بعد. عندما يرد ستجده هنا.',
+    starsRequired: 'اختر عدد النجوم أولًا',
     tagCleanliness: 'النضافة',
     tagOnTime: 'الدقة في الميعاد',
     tagPrice: 'السعر',

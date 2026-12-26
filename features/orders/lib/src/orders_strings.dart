@@ -196,8 +196,8 @@ final class OrdersStrings {
   String delivery(String s) => deliveryTpl.replaceAll('{s}', s);
 
   static const OrdersStrings ar = OrdersStrings(
-    errorLoad: 'مش قادرين نجيب طلباتك دلوقتي. جرّب تاني.',
-    errorConfirm: 'مش قادرين نأكد الطلب دلوقتي. جرّب تاني.',
+    errorLoad: 'لا يمكننا جلب طلباتك الآن. جرّب مجددًا.',
+    errorConfirm: 'لا يمكننا تأكيد الطلب الآن. جرّب مجددًا.',
     startFromCart: 'ابدأ الطلب من السلة',
     deliveryAddress: 'عنوان التوصيل',
     addDeliveryAddress: 'أضف عنوان التوصيل',
@@ -209,16 +209,16 @@ final class OrdersStrings {
     confirmOrderTpl: 'تأكيد الطلب — {p}',
     checkoutTitle: 'إتمام الطلب',
     change: 'تغيير',
-    noRecentOrder: 'مفيش طلب حديث',
+    noRecentOrder: 'لا يوجد طلب حديث',
     trackNow: 'تتبع الطلب مباشرة',
     backHome: 'العودة للرئيسية',
     orderReceived: 'تم استلام طلبك!',
     confirmPickupBody:
         'أكّد المطعم طلبك وبدأ التحضير.\n'
-        'هنبعتلك إشعار أول ما طلبك يبقى جاهز للاستلام.',
+        'سنرسل لك إشعارًا أول ما يصبح طلبك جاهزًا للاستلام.',
     confirmDeliveryBody:
         'أكّد المطعم طلبك وبدأ التحضير.\n'
-        'هنبعتلك إشعار أول ما الطيار يتحرك.',
+        'سنرسل لك إشعارًا أول ما يتحرك الطيار.',
     stepOrdered: 'تم الطلب',
     stepReadyPickup: 'جاهز للاستلام',
     stepPreparing: 'التحضير',
@@ -253,10 +253,10 @@ final class OrdersStrings {
     readyPickupBranch: 'طلبك جاهز للاستلام من الفرع',
     chat: 'راسل',
     call: 'اتصل',
-    noTracking: 'مفيش تتبع متاح للطلب ده',
-    noOrders: 'مفيش طلبات هنا لسه',
-    noOrdersHint: 'لما تطلب من أي مطعم، الطلب هيظهر هنا.',
-    noPastOrders: 'مفيش طلبات خلصت لحد دلوقتي.',
+    noTracking: 'لا يوجد تتبع متاح لهذا الطلب',
+    noOrders: 'لا توجد طلبات هنا بعد',
+    noOrdersHint: 'عند الطلب من أي مطعم، سيظهر الطلب هنا.',
+    noPastOrders: 'لا توجد طلبات مكتملة حتى الآن.',
     latestPast: 'أحدث الطلبات السابقة',
     myOrders: 'طلباتي',
     tabOngoing: 'جارية',

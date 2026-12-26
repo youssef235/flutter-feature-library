@@ -63,14 +63,14 @@ final class BookingBranchesStrings {
   static const BookingBranchesStrings ar = BookingBranchesStrings(
     title: 'الفروع على الخريطة',
     error: 'حصل خطأ',
-    noPins: 'الفروع مش متحدّدة على الخريطة',
+    noPins: 'الفروع غير محدّدة على الخريطة',
     you: 'أنت',
     open: 'مفتوح',
     closed: 'مقفول',
     distanceTpl: 'يبعد {n} كم',
     closesTpl: 'يقفل {time}',
     addressClosesTpl: '{address} — يقفل {time}',
-    bookHere: 'احجز في الفرع ده',
+    bookHere: 'احجز في هذا الفرع',
     directions: 'الاتجاهات',
   );
 

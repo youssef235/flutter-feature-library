@@ -62,7 +62,7 @@ void main() {
       'التوصيل',
       'رسوم الخدمة',
       'الإجمالي',
-      'عندك كود خصم؟',
+      'هل لديك كود خصم؟',
       'تطبيق',
       'إضافة المزيد من المنيو',
     ]) {
@@ -83,7 +83,7 @@ void main() {
       find.text('Browse the products; anything you add will be here.'),
       findsOneWidget,
     );
-    for (final arabic in ['سلتك فاضية', 'لسه مضفتش أي منتج.']) {
+    for (final arabic in ['سلتك فاضية', 'لم تُضف أي منتج بعد.']) {
       expect(find.text(arabic), findsNothing, reason: arabic);
     }
   });
