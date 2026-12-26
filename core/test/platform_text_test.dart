@@ -65,7 +65,7 @@ void main() {
 
     test('a word the dictionary knows is not replaced inside a longer one', () {
       // «الشحن» lives inside «الشحنة»; the sentence must not be cut up.
-      expect(PlatformText.of('الشحنة'), 'الشحنة');
+      expect(PlatformText.of('الشحنة'), '\u2068الشحنة\u2069');
     });
 
     test('a coupon validity line reads in English', () {
@@ -89,7 +89,7 @@ void main() {
       expect(PlatformText.of('العضوية الذهبية'), 'Gold membership');
       expect(
         PlatformText.of('طلب #١٠٤٣ — مطعم الشرق'),
-        'Order #1043 — مطعم الشرق',
+        'Order #1043 — \u2068مطعم الشرق\u2069',
       );
       expect(
         PlatformText.of('استبدال: خصم ٢٥ ج.م'),
@@ -99,7 +99,8 @@ void main() {
     });
 
     test('the owner\'s words pass through untouched', () {
-      expect(PlatformText.of('صيدلية النور'), 'صيدلية النور');
+      // The owner's words keep their own direction inside an English line.
+      expect(PlatformText.of('صيدلية النور'), '\u2068صيدلية النور\u2069');
       expect(PlatformText.of('Amoxicillin 500mg'), 'Amoxicillin 500mg');
     });
   });
