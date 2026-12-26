@@ -52,7 +52,7 @@ void main() {
       onOpenOrders: () => orders++,
     );
 
-    expect(find.textContaining('لسه مفيش طلب'), findsOneWidget);
+    expect(find.textContaining('لا يوجد طلب بعد'), findsOneWidget);
     expect(find.text('طلباتي'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('prescription.entry')));

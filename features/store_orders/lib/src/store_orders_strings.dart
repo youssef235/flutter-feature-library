@@ -125,21 +125,21 @@ final class StoreOrdersStrings {
   static const StoreOrdersStrings ar = StoreOrdersStrings(
     error: 'حصل خطأ',
     myOrders: 'طلباتي',
-    emptyAll: 'لسه مفيش طلبات',
-    emptyTabTpl: 'مفيش طلبات {tab}',
-    emptyMessage: 'أول ما تطلب حاجة هتلاقيها هنا ومتابعة توصيلها.',
-    emptyHint: 'ارجع للمتجر واختار اللي يعجبك.',
+    emptyAll: 'لا توجد طلبات بعد',
+    emptyTabTpl: 'لا توجد طلبات {tab}',
+    emptyMessage: 'أول ما تطلب شيئًا ستجده هنا مع متابعة توصيله.',
+    emptyHint: 'ارجع إلى المتجر واختر ما يعجبك.',
     emptyAction: 'ارجع للمتجر',
     orderNumberTpl: 'طلب رقم {n}',
     uploadPrescription: 'ارفع صورة الروشتة',
     trackOrder: 'تتبع الطلب',
     continueShopping: 'متابعة التسوق',
-    confirmed: 'طلبك اتأكد!',
+    confirmed: 'تم تأكيد طلبك!',
     thanksTpl:
-        'شكرًا يا {name}، هنجهز طلبك ونشحنه في أقرب وقت، وهيوصلك إشعار '
+        'شكرًا يا {name}، سنجهّز طلبك ونشحنه في أقرب وقت، وسيصلك إشعار '
         'أول ما يتحرك.',
     thanksNoName:
-        'شكرًا! هنجهز طلبك ونشحنه في أقرب وقت، وهيوصلك إشعار أول ما '
+        'شكرًا! سنجهّز طلبك ونشحنه في أقرب وقت، وسيصلك إشعار أول ما '
         'يتحرك.',
     orderNumberRow: 'رقم الطلب',
     itemsCountRow: 'عدد القطع',
@@ -157,10 +157,10 @@ final class StoreOrdersStrings {
     seasonDiscount: 'خصم التخفيضات',
     shipping: 'الشحن',
     total: 'الإجمالي',
-    loadFailed: 'حصل خطأ في تحميل الطلبات. جرّب تاني.',
-    notFound: 'الطلب ده مش موجود',
+    loadFailed: 'حدث خطأ في تحميل الطلبات. جرّب مجددًا.',
+    notFound: 'هذا الطلب غير موجود',
     loadFailedNetwork:
-        'مش قادرين نحمّل طلباتك دلوقتي. اتأكد من النت وجرّب تاني.',
+        'لا يمكننا تحميل طلباتك الآن. تأكد من الشبكة وجرّب مجددًا.',
     tabAll: 'الكل',
     tabPreparing: 'قيد التحضير',
     tabAwaitingPayment: 'بانتظار الدفع',
