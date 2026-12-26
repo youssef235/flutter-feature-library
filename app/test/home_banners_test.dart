@@ -66,7 +66,7 @@ void main() {
     expect(find.byType(Image), findsNothing);
     // The empty state is a line, not silence: an owner who published nothing
     // must be able to tell that apart from a strip that never loaded.
-    expect(find.text('مفيش عروض منشورة دلوقتي'), findsOneWidget);
+    expect(find.text('لا توجد عروض منشورة الآن'), findsOneWidget);
     expect(find.text('إعادة المحاولة'), findsNothing);
   });
 
@@ -88,7 +88,7 @@ void main() {
     expect(find.text('تعذّر تحميل العروض'), findsOneWidget);
     expect(find.text('إعادة المحاولة'), findsOneWidget);
     // The two states must never read the same.
-    expect(find.text('مفيش عروض منشورة دلوقتي'), findsNothing);
+    expect(find.text('لا توجد عروض منشورة الآن'), findsNothing);
   });
 
   testWidgets('an app without the feature draws nothing and says nothing', (
@@ -111,7 +111,7 @@ void main() {
     // Not one word, and no retry: there is nothing for the owner to fix.
     expect(find.text('تعذّر تحميل العروض'), findsNothing);
     expect(find.text('إعادة المحاولة'), findsNothing);
-    expect(find.text('مفيش عروض منشورة دلوقتي'), findsNothing);
+    expect(find.text('لا توجد عروض منشورة الآن'), findsNothing);
     expect(find.byType(PageView), findsNothing);
     expect(tester.takeException(), isNull);
   });
