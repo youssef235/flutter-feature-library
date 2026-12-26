@@ -36,9 +36,9 @@
   },
   "values": {
     "yes": {"en": "Yes", "ar": "آه"},
-    "no": {"en": "No", "ar": "لأ"},
+    "no": {"en": "No", "ar": "لا"},
     "on": {"en": "On", "ar": "آه"},
-    "off": {"en": "Off", "ar": "لأ"},
+    "off": {"en": "Off", "ar": "لا"},
     "enabled": {"en": "Enabled", "ar": "مفعّل"},
     "disabled": {"en": "Off", "ar": "مقفول"},
     "true": {"en": "Allowed", "ar": "مسموح"},
@@ -142,7 +142,7 @@
     "orders.notes": {"en": "Notes on an order", "ar": "ملاحظات على الطلب"},
     "profile.editable_fields": {
       "en": "What a customer can edit",
-      "ar": "العميل يعدّل إيه في بياناته",
+      "ar": "ما الذي يعدّله العميل في بياناته",
       "options": {
         "name_only": {"ar": "الاسم بس", "en": "Name only"},
         "name_and_phone": {"ar": "الاسم والموبايل", "en": "Name and phone"},
