@@ -833,7 +833,6 @@ class _BannaAppState extends State<BannaApp> {
         // the user actually opens, which keeps shared-IP rate limits safe.
         final uid = session.userId;
         _sessionUserId = uid;
-        _openSessionGate();
         _customerName = session.displayName;
         unawaited(PushService.instance.start(uid));
         _loadedGroups.clear();
@@ -871,7 +870,6 @@ class _BannaAppState extends State<BannaApp> {
       },
       onSessionEnding: () {
         _sessionUserId = null;
-        _openSessionGate();
         _loadedGroups.clear();
       },
       onSessionEnded: () {
@@ -955,23 +953,12 @@ class _BannaAppState extends State<BannaApp> {
     }
     // Keep the user signed in across reloads: once every listener above is
     // registered and the navigator exists, restore the saved session.
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final auth = widget.features.whereType<AuthFeature>().firstOrNull;
-      try {
-        await auth?.restoreSavedSession();
-      } catch (_) {
-        // A read that throws is not a visitor without a session; the gate
-        // opens below and the sign-in page answers, which is where a broken
-        // storage already left him.
-      } finally {
-        _openSessionGate();
-      }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      widget.features
+          .whereType<AuthFeature>()
+          .firstOrNull
+          ?.restoreSavedSession();
     });
-    // The read talks to the server on a cold start, and a slow link can keep
-    // it waiting far longer than a visitor will wait for a blank screen. The
-    // gate opens on its own after this long so the app is never stuck on the
-    // loading screen; a session that arrives later still signs him in.
-    _sessionGateTimer = Timer(const Duration(seconds: 6), _openSessionGate);
   }
 
   /// Puts the profile screen into preview mode with the identity the preview
@@ -1024,14 +1011,6 @@ class _BannaAppState extends State<BannaApp> {
   }
 
   String? _sessionUserId;
-
-  /// True until the saved session has been read out of storage. The router
-  /// must not answer «not signed in» while that read is still in flight: a
-  /// cold boot (a reload, or the retry button on the slow-link boot screen)
-  /// showed the sign-in page to a visitor whose session was perfectly valid
-  /// (26 Dec 2026). The gate opens when the read answers, when a session
-  /// arrives, or after the fallback below, whichever comes first.
-  bool _sessionRestoring = true;
   String _customerName = '';
 
   /// The app link a signed-out visitor opened, kept until sign-in.
@@ -1043,21 +1022,6 @@ class _BannaAppState extends State<BannaApp> {
 
   /// Why the app put the sign-in page on screen, when it did.
   PlatformLoginNotice _loginNotice = PlatformLoginNotice.none;
-
-  /// The fallback that opens the gate if the read never answers. Held so a
-  /// dispose (or the gate opening first) can cancel it: a timer left running
-  /// fails every widget test in the suite with «pending timers».
-  Timer? _sessionGateTimer;
-
-  /// Opens the sign-in gate above, once. Called from the read itself, from
-  /// the session events, and from the fallback timer; whichever gets there
-  /// first wins and the rest are no-ops.
-  void _openSessionGate() {
-    _sessionGateTimer?.cancel();
-    _sessionGateTimer = null;
-    if (!mounted || !_sessionRestoring) return;
-    setState(() => _sessionRestoring = false);
-  }
 
   late final _RouteTracker _routeTracker = _RouteTracker((name) {
     _lastRoute = name;
@@ -1361,19 +1325,6 @@ class _BannaAppState extends State<BannaApp> {
   Route<void> _platformRoute(RouteSettings settings) {
     final link = AppLink.parse(settings.name);
     if (link != null) {
-      // A cold boot has not read the saved session yet, and answering «not
-      // signed in» before it does put the sign-in page in front of a visitor
-      // whose session is valid. The address is kept and a loading screen
-      // answers until the read returns (see _openSessionGate).
-      // This route only ever serves an app address: AppLink.parse answers
-      // null for anything else, and a preview embed has its own route.
-      if (_sessionRestoring && _sessionUserId == null) {
-        _pendingLink = link.routeName;
-        return MaterialPageRoute<void>(
-          settings: settings,
-          builder: (_) => const SessionRestoringPage(),
-        );
-      }
       return MaterialPageRoute<void>(
         settings: settings,
         builder: (ctx) {
@@ -1482,7 +1433,6 @@ class _BannaAppState extends State<BannaApp> {
 
   @override
   void dispose() {
-    _sessionGateTimer?.cancel();
     for (final sub in _storeFlow) {
       sub.cancel();
     }
@@ -1867,25 +1817,4 @@ class PreviewSignedIn extends StatelessWidget {
       );
     },
   );
-}
-
-/// The screen a cold boot shows while the saved session is being read.
-/// It is the app's own background with the same spinner the platform uses,
-/// so a visitor sees the app starting, not a flash of the sign-in page.
-class SessionRestoringPage extends StatelessWidget {
-  const SessionRestoringPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(
-      backgroundColor: Color(0xFFF7F8FA),
-      body: Center(
-        child: SizedBox(
-          width: 26,
-          height: 26,
-          child: CircularProgressIndicator(strokeWidth: 2.6),
-        ),
-      ),
-    );
-  }
 }
