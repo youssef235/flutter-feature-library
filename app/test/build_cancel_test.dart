@@ -99,7 +99,7 @@ void main() {
 
       final cancelled = projectWith('CANCELED');
       expect(stageOf(cancelled), AppStage.canceled);
-      expect(stageLabel(stageOf(cancelled)), 'البناء اتلغى');
+      expect(stageLabel(stageOf(cancelled)), 'أُلغي البناء');
       expect(
         stageLabel(stageOf(cancelled)),
         isNot(stageLabel(AppStage.failed)),

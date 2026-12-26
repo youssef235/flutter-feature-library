@@ -46,14 +46,14 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     await tester.pump(const Duration(milliseconds: 50));
-    expect(find.textContaining('غير متاح: محتاج بناء أندرويد'), findsOneWidget);
+    expect(find.textContaining('غير متاح: يلزم بناء أندرويد'), findsOneWidget);
     expect(
-      find.textContaining('غير متاح: محتاج بناء ناجح الأول'),
+      find.textContaining('غير متاح: يلزم بناء ناجح أولًا'),
       findsWidgets,
     );
     expect(
-      find.textContaining('غير متاح: التطبيق لسه من غير مفتاح'),
-      findsOneWidget,
+      find.textContaining('غير متاح: التطبيق بلا مفتاح'),
+      findsWidgets,
     );
     expect(find.text('حمّل APK'), findsNothing);
   });

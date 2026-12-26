@@ -76,7 +76,7 @@ class _DashOverviewPageState extends State<DashOverviewPage> {
     if (api == null) {
       setState(() {
         _loading = false;
-        _error = 'مفيش اتصال بالسيرفر من الشاشة دي.';
+        _error = 'لا يوجد اتصال بالسيرفر من هذه الشاشة.';
       });
       return;
     }
@@ -119,7 +119,7 @@ class _DashOverviewPageState extends State<DashOverviewPage> {
           const SizedBox(height: 16),
           StoreMessage(
             t: t,
-            text: 'مفيش أرقام تتعرض لسه: التطبيق ده مفيهوش مبيعات ولا حجوزات '
+            text: 'لا توجد أرقام للعرض بعد: هذا التطبيق ليس فيه مبيعات ولا حجوزات '
                 'ولا حسابات عملاء.',
           ),
         ],
@@ -128,7 +128,7 @@ class _DashOverviewPageState extends State<DashOverviewPage> {
     if (_loading) return const Center(child: CircularProgressIndicator());
     final error = _error;
     if (error != null) {
-      return StoreMessage(t: t, text: error, action: 'جرّب تاني', onAction: _load);
+      return StoreMessage(t: t, text: error, action: 'جرّب مجددًا', onAction: _load);
     }
     final s = _summary!;
     final kpis = <Widget>[
@@ -167,7 +167,7 @@ class _DashOverviewPageState extends State<DashOverviewPage> {
         Text('المتابعة', style: t.a(19, FontWeight.w700)),
         const SizedBox(height: 6),
         Text(
-          'أرقام التطبيق زي ما السيرفر راجعها دلوقتي.',
+          'أرقام التطبيق كما راجعها السيرفر الآن.',
           style: t.p(11.5, FontWeight.w500, t.muted),
         ),
         const SizedBox(height: 16),
@@ -186,7 +186,7 @@ class _DashOverviewPageState extends State<DashOverviewPage> {
           Text('آخر الطلبات', style: t.p(12.5, FontWeight.w700)),
           const SizedBox(height: 8),
           if (_latestOrders.isEmpty)
-            _emptyRow(t, 'مفيش طلبات لسه على التطبيق ده.')
+            _emptyRow(t, 'لا توجد طلبات على هذا التطبيق بعد.')
           else
             OwnerTable(
               t: t,
@@ -195,7 +195,7 @@ class _DashOverviewPageState extends State<DashOverviewPage> {
                 (2, 'النوع'),
                 (2, 'الإجمالي'),
                 (2, 'الحالة'),
-                (3, 'اتعمل'),
+                (3, 'تم'),
               ],
               rows: [
                 for (final o in _latestOrders)
@@ -220,7 +220,7 @@ class _DashOverviewPageState extends State<DashOverviewPage> {
           Text('آخر الحجوزات', style: t.p(12.5, FontWeight.w700)),
           const SizedBox(height: 8),
           if (_latestBookings.isEmpty)
-            _emptyRow(t, 'مفيش حجوزات لسه على التطبيق ده.')
+            _emptyRow(t, 'لا توجد حجوزات على هذا التطبيق بعد.')
           else
             OwnerTable(
               t: t,
@@ -369,7 +369,7 @@ class _DashOrdersAdminPageState extends State<DashOrdersAdminPage> {
     if (api == null) {
       setState(() {
         _loading = false;
-        _error = 'مفيش اتصال بالسيرفر من الشاشة دي.';
+        _error = 'لا يوجد اتصال بالسيرفر من هذه الشاشة.';
       });
       return;
     }
@@ -457,7 +457,7 @@ class _DashOrdersAdminPageState extends State<DashOrdersAdminPage> {
                   fit: BoxFit.contain,
                   errorBuilder: (_, _, _) => const Padding(
                     padding: EdgeInsets.all(24),
-                    child: Text('الصورة مش واضحة للعرض.'),
+                    child: Text('الصورة غير واضحة للعرض.'),
                   ),
                 ),
               ),
@@ -556,8 +556,8 @@ class _DashOrdersAdminPageState extends State<DashOrdersAdminPage> {
         title: Text('تغيير حالة الطلب ${order.number}؟'),
         content: Text(
           status == OrderStatus.canceled
-              ? 'الطلب هيتلغي نهائي ومفيش رجوع بعد كده. الطلب نفسه مش بيتمسح.'
-              : 'الحالة هتبقى «${status.label}»، ومش هينفع ترجع عنها.',
+              ? 'سيُلغى الطلب نهائيًا ولا رجعة بعد ذلك. والطلب نفسه لا يُحذف.'
+              : 'ستكون الحالة «${status.label}»، ولن يمكن التراجع عنها.',
         ),
         actions: [
           TextButton(
@@ -610,7 +610,7 @@ class _DashOrdersAdminPageState extends State<DashOrdersAdminPage> {
       return StoreMessage(
         t: t,
         text: error,
-        action: 'جرّب تاني',
+        action: 'جرّب مجددًا',
         onAction: () => _load(_page),
       );
     }
@@ -631,7 +631,7 @@ class _DashOrdersAdminPageState extends State<DashOrdersAdminPage> {
         const SizedBox(height: 6),
         Text(
           widget.onlyWithPrescription
-              ? 'الطلبات اللي العميل بعت معاها صورة روشتة. الصورة بتتقرأ لما '
+              ? 'الطلبات التي أرسل العميل معها صورة روشتة. تُقرأ الصورة عند '
                     'تفتحها، والحالة بتتغير من نفس الصفحة.'
               : 'كل طلب التطبيق سجّله، من المتجر ومن المطعم، زي ما السيرفر رجّعه.',
           style: t.p(11.5, FontWeight.w500, t.muted),
@@ -648,10 +648,10 @@ class _DashOrdersAdminPageState extends State<DashOrdersAdminPage> {
             child: Text(
               widget.onlyWithPrescription
                   ? (_items.isEmpty
-                        ? 'مفيش طلبات على التطبيق ده لسه.'
-                        : 'مفيش روشتات على الطلبات اللي في الصفحة دي. '
-                              'الطلبات اللي من غير روشتة مش بتظهر هنا.')
-                  : 'مفيش طلبات على التطبيق ده.',
+                        ? 'لا توجد طلبات على هذا التطبيق بعد.'
+                        : 'لا توجد روشتات على الطلبات في هذه الصفحة. '
+                              'الطلبات التي بلا روشتة لا تظهر هنا.')
+                  : 'لا توجد طلبات على هذا التطبيق.',
               style: t.p(11.5, FontWeight.w500, t.muted),
             ),
           )
@@ -664,7 +664,7 @@ class _DashOrdersAdminPageState extends State<DashOrdersAdminPage> {
               (2, 'العميل'),
               (2, 'الإجمالي'),
               (2, 'الحالة'),
-              (3, 'اتعمل'),
+              (3, 'تم'),
               (1, 'إجراء'),
             ],
             rows: [
@@ -725,7 +725,7 @@ class _DashOrdersAdminPageState extends State<DashOrdersAdminPage> {
               const Spacer(),
               TextButton(
                 onPressed: canPrev ? () => _load(_page - 1) : null,
-                child: Text('اللي قبله', style: t.p(11.5, FontWeight.w600)),
+                child: Text('السابق', style: t.p(11.5, FontWeight.w600)),
               ),
               const SizedBox(width: 4),
               TextButton(
@@ -784,7 +784,7 @@ class _DashCustomersAdminPageState extends State<DashCustomersAdminPage> {
     if (api == null) {
       setState(() {
         _loading = false;
-        _error = 'مفيش اتصال بالسيرفر من الشاشة دي.';
+        _error = 'لا يوجد اتصال بالسيرفر من هذه الشاشة.';
       });
       return;
     }
@@ -825,7 +825,7 @@ class _DashCustomersAdminPageState extends State<DashCustomersAdminPage> {
       return StoreMessage(
         t: t,
         text: error,
-        action: 'جرّب تاني',
+        action: 'جرّب مجددًا',
         onAction: () => _load(_page),
       );
     }
@@ -839,7 +839,7 @@ class _DashCustomersAdminPageState extends State<DashCustomersAdminPage> {
         Text('العملاء', style: t.a(19, FontWeight.w700)),
         const SizedBox(height: 6),
         Text(
-          'الحسابات اللي سجّلت على التطبيق، زي ما السيرفر رجّعها.',
+          'الحسابات التي سجّلت على التطبيق، كما أعادها السيرفر.',
           style: t.p(11.5, FontWeight.w500, t.muted),
         ),
         const SizedBox(height: 16),
@@ -852,7 +852,7 @@ class _DashCustomersAdminPageState extends State<DashCustomersAdminPage> {
               borderRadius: BorderRadius.circular(2),
             ),
             child: Text(
-              'مفيش عملاء على التطبيق ده.',
+              'لا يوجد عملاء على هذا التطبيق.',
               style: t.p(11.5, FontWeight.w500, t.muted),
             ),
           )
@@ -892,7 +892,7 @@ class _DashCustomersAdminPageState extends State<DashCustomersAdminPage> {
               const Spacer(),
               TextButton(
                 onPressed: canPrev ? () => _load(_page - 1) : null,
-                child: Text('اللي قبله', style: t.p(11.5, FontWeight.w600)),
+                child: Text('السابق', style: t.p(11.5, FontWeight.w600)),
               ),
               const SizedBox(width: 4),
               TextButton(
@@ -947,7 +947,7 @@ class _DashReportsAdminPageState extends State<DashReportsAdminPage> {
     if (api == null) {
       setState(() {
         _loading = false;
-        _error = 'مفيش اتصال بالسيرفر من الشاشة دي.';
+        _error = 'لا يوجد اتصال بالسيرفر من هذه الشاشة.';
       });
       return;
     }
@@ -977,7 +977,7 @@ class _DashReportsAdminPageState extends State<DashReportsAdminPage> {
     if (_loading) return const Center(child: CircularProgressIndicator());
     final error = _error;
     if (error != null) {
-      return StoreMessage(t: t, text: error, action: 'جرّب تاني', onAction: _load);
+      return StoreMessage(t: t, text: error, action: 'جرّب مجددًا', onAction: _load);
     }
     final s = _summary!;
     return Column(
@@ -986,7 +986,7 @@ class _DashReportsAdminPageState extends State<DashReportsAdminPage> {
         Text('التقارير', style: t.a(19, FontWeight.w700)),
         const SizedBox(height: 6),
         Text(
-          'أعداد التطبيق زي ما السيرفر راجعها دلوقتي. مفيش رقم محسوب هنا.',
+          'أعداد التطبيق كما راجعها السيرفر الآن. لا يوجد رقم محسوب هنا.',
           style: t.p(11.5, FontWeight.w500, t.muted),
         ),
         const SizedBox(height: 16),
@@ -1076,7 +1076,7 @@ class _DashReviewsAdminPageState extends State<DashReviewsAdminPage> {
     if (api == null) {
       setState(() {
         _loading = false;
-        _error = 'مفيش اتصال بالسيرفر من الشاشة دي.';
+        _error = 'لا يوجد اتصال بالسيرفر من هذه الشاشة.';
       });
       return;
     }
@@ -1142,7 +1142,7 @@ class _DashReviewsAdminPageState extends State<DashReviewsAdminPage> {
     if (_loading) return const Center(child: CircularProgressIndicator());
     final error = _error;
     if (error != null) {
-      return StoreMessage(t: t, text: error, action: 'جرّب تاني', onAction: _load);
+      return StoreMessage(t: t, text: error, action: 'جرّب مجددًا', onAction: _load);
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1150,14 +1150,14 @@ class _DashReviewsAdminPageState extends State<DashReviewsAdminPage> {
         Text('المراجعات', style: t.a(19, FontWeight.w700)),
         const SizedBox(height: 6),
         Text(
-          'تقييمات العملاء اللي السيرفر رجّعها للتطبيق، وردّك عليها.',
+          'تقييمات العملاء التي أعادها السيرفر للتطبيق، وردّك عليها.',
           style: t.p(11.5, FontWeight.w500, t.muted),
         ),
         const SizedBox(height: 16),
         if (_items.isEmpty)
           StoreMessage(
             t: t,
-            text: 'مفيش مراجعات على التطبيق ده لحد دلوقتي.',
+            text: 'لا توجد مراجعات على هذا التطبيق حتى الآن.',
             action: 'تحديث',
             onAction: _load,
           )

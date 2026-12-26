@@ -906,7 +906,7 @@ void main() {
       size: 20,
       total: 1,
     );
-    await tester.tap(find.text('حاول تاني'));
+    await tester.tap(find.text('حاول مجددًا'));
     await tester.pump(const Duration(milliseconds: 50));
     expect(fake.calls.length, 2);
     expect(find.text('b1'), findsOneWidget);

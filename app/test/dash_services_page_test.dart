@@ -415,6 +415,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(api.calls, contains('delete:s1'));
-    expect(find.text('مفيش خدمات على التطبيق ده لسه.'), findsOneWidget);
+    expect(find.text('لا توجد خدمات على هذا التطبيق بعد.'), findsOneWidget);
   });
 }

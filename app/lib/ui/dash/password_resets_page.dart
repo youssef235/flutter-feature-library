@@ -168,7 +168,7 @@ class _DashPasswordResetsPageState extends State<DashPasswordResetsPage> {
       return StoreMessage(
         t: t,
         text: error,
-        action: 'جرّب تاني',
+        action: 'جرّب مجددًا',
         onAction: _load,
       );
     }

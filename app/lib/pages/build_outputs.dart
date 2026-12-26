@@ -81,7 +81,7 @@ class _BuildOutputsSectionState extends State<BuildOutputsSection> {
           content: Text(
             result.saved
                 ? 'نزل مفتاح التوقيع: ${file.fileName}'
-                : 'المتصفح مش قادر يحفظ الملف — انسخ الباسوردات من اللي جاي.',
+                : 'المتصفح لا يستطيع حفظ الملف — انسخ كلمات المرور مما يلي.',
           ),
         ),
       );
@@ -127,7 +127,7 @@ class _BuildOutputsSectionState extends State<BuildOutputsSection> {
         title: 'ملف APK',
         line: built && !ios
             ? 'جاهز للتحميل — ملف التثبيت على أندرويد.'
-            : 'غير متاح: محتاج بناء أندرويد ناجح الأول.',
+            : 'غير متاح: يلزم بناء أندرويد ناجح أولًا.',
         action: built && !ios
             ? _Action(
                 'حمّل APK',
@@ -147,7 +147,7 @@ class _BuildOutputsSectionState extends State<BuildOutputsSection> {
         key: const Key('output.aab'),
         title: 'حزمة AAB',
         line: ios
-            ? 'غير متاح: التطبيق ده بيتحسب لـiOS.'
+            ? 'غير متاح: هذا التطبيق محسوب على iOS.'
             : built
             ? 'جاهز للتحميل — حزمة جوجل بلاي من نفس البناء.'
             : 'بتطلع مع البناء نفسه: أول ما البناء ينجح تتحمّل من هنا.',
@@ -166,8 +166,8 @@ class _BuildOutputsSectionState extends State<BuildOutputsSection> {
         key: const Key('output.ios'),
         title: 'ملف iOS (غير موقّع)',
         line: built && ios
-            ? 'جاهز للتحميل. التثبيت على الآيفون محتاج توقيع بحساب Apple Developer.'
-            : 'غير متاح: محتاج بناء iOS ناجح الأول.',
+            ? 'جاهز للتحميل. التثبيت على الآيفون يحتاج توقيعًا بحساب Apple Developer.'
+            : 'غير متاح: يلزم بناء iOS ناجح أولًا.',
         action: built && ios
             ? _Action(
                 'تحميل ملف iOS',
@@ -184,7 +184,7 @@ class _BuildOutputsSectionState extends State<BuildOutputsSection> {
         title: 'كود المصدر',
         line: built
             ? 'كود Flutter الكامل للتطبيق ده، من نفس البناء.'
-            : 'غير متاح: محتاج بناء ناجح الأول.',
+            : 'غير متاح: يلزم بناء ناجح أولًا.',
         action: built
             ? _Action(
                 'تحميل السورس',
@@ -204,7 +204,7 @@ class _BuildOutputsSectionState extends State<BuildOutputsSection> {
         line: _loadingSigning
             ? 'بنسأل السيرفر عن مفتاح التوقيع…'
             : !_signing.configured
-            ? 'المفتاح مش متاح: التطبيق لسه من غير مفتاح توقيع على السيرفر.'
+            ? 'المفتاح غير متاح: التطبيق بلا مفتاح توقيع على السيرفر بعد.'
             : _exporting
             ? 'بنصدّر المفتاح وبننزّله…'
             : _keystoreSaved != null
@@ -214,7 +214,7 @@ class _BuildOutputsSectionState extends State<BuildOutputsSection> {
             : 'المفتاح موجود على السيرفر ومستعد للتصدير.',
         note: _signing.configured
             ? 'المفتاح بيتحمّل مرة واحدة بس، واللينك صالح ٥ دقايق. '
-                  'احفظ الملف بعد التحميل — من غيره مش هتقدر تحدّث التطبيق على Play.'
+                  'احفظ الملف بعد التحميل — بدونه لن تتمكن من تحديث التطبيق على Play.'
             : null,
         action: _signing.configured && !_exporting
             ? _Action(
@@ -232,7 +232,7 @@ class _BuildOutputsSectionState extends State<BuildOutputsSection> {
             ? 'بنسأل السيرفر عن مفتاح التوقيع…'
             : _signing.configured && _signing.certificateSha256 != null
             ? 'SHA-256: ${_signing.certificateSha256}'
-            : 'غير متاح: التطبيق لسه من غير مفتاح توقيع على السيرفر.',
+            : 'غير متاح: التطبيق بلا مفتاح توقيع على السيرفر بعد.',
         action: null,
       ),
     ];
@@ -251,7 +251,7 @@ class _BuildOutputsSectionState extends State<BuildOutputsSection> {
                   ? 'من السيرفر'
                   : widget.app.building
                   ? 'البناء شغال'
-                  : 'لسه مفيش بناء',
+                  : 'لا يوجد بناء بعد',
               tone: built
                   ? PuiTone.ok
                   : widget.app.building
@@ -263,10 +263,10 @@ class _BuildOutputsSectionState extends State<BuildOutputsSection> {
         const SizedBox(height: 4),
         Text(
           widget.app.building && !built
-              ? 'البناء شغال دلوقتي. الملفات هتظهر هنا أول ما يخلص، '
-                    'وكل كارت بيقول إيه اللي ناقص لحد ساعتها.'
-              : 'الملفات دي من بناء ${app.name} نفسه على السيرفر، والتحميل بيرجع ملف حقيقي. '
-                    'أي حاجة السيرفر مش بيوفّرها مكتوب عليها غير متاح.',
+              ? 'البناء جارٍ الآن. ستظهر الملفات هنا فور انتهائه، '
+                    'وكل بطاقة تبيّن ما ينقص حتى ذلك الحين.'
+              : 'هذه الملفات من بناء ${app.name} نفسه على السيرفر، والتحميل يعيد ملفًا حقيقيًا. '
+                    'كل ما لا يوفّره السيرفر مكتوب عليه غير متاح.',
           style: PuiText.mut,
         ),
         // The same staged progress the app's own page draws. Measured live on
@@ -352,10 +352,10 @@ class _NotificationsOffCard extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          'النسخة دي اتبنت من غير إعداد الإشعارات، فالتطبيق هيفتح ويشتغل عادي '
-          'بس مش هيوصله إشعارات. بنسجّل التطبيق عندنا تلقائي ومع كل بناء بنحاول '
-          'تاني، ومش محتاج تعمل حاجة: أول ما التسجيل ينفع، النسخة الجديدة هتطلع '
-          'بإشعارات شغالة والتنبيه ده هيختفي لوحده.',
+          'بُنيت هذه النسخة دون إعداد الإشعارات، فيفتح التطبيق ويعمل عاديًا '
+          'لكن لن تصله إشعارات. نسجّل التطبيق لدينا تلقائيًا ومع كل بناء نحاول '
+          'مجددًا، ولا تحتاج إلى فعل شيء: أول ما ينجح التسجيل، تصدر النسخة الجديدة '
+          'بإشعارات عاملة، ويختفي هذا التنبيه تلقائيًا.',
           style: PuiText.mut,
         ),
       ],
@@ -453,8 +453,8 @@ class _KeystoreSecretsDialogState extends State<_KeystoreSecretsDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'دول بيتظهروا مرة واحدة بس. انسخهم وحطهم في مكان آمن قبل ما تقفل، '
-              'ومن غيرهم مش هتقدر ترفع المفتاح على Play.',
+              'تظهر مرة واحدة فقط. انسخها واحفظها في مكان آمن قبل الإغلاق، '
+              'وبدونها لن تتمكن من رفع المفتاح على Play.',
               style: PuiText.mut.copyWith(color: Pui.warn),
             ),
             const SizedBox(height: 12),
@@ -474,7 +474,7 @@ class _KeystoreSecretsDialogState extends State<_KeystoreSecretsDialog> {
               ),
             ] else
               Text(
-                widget.file.passwordError ?? 'الباسوردات مش متاحة من السيرفر.',
+                widget.file.passwordError ?? 'كلمات المرور غير متاحة من السيرفر.',
                 style: PuiText.mut,
               ),
           ],

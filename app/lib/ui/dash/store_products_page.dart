@@ -562,7 +562,7 @@ class _Notice extends StatelessWidget {
       children: [
         Text(text, style: t.p(12.5, FontWeight.w400, const Color(0xFF8C1D18))),
         const SizedBox(height: 12),
-        PuiButton(label: 'جرّب تاني', onPressed: onRetry, ghost: true),
+        PuiButton(label: 'جرّب مجددًا', onPressed: onRetry, ghost: true),
       ],
     ),
   );

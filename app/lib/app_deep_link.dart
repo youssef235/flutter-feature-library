@@ -84,7 +84,7 @@ class AppLinkPage extends StatelessWidget {
                         const SizedBox(height: 12),
                         OutlinedButton(
                           onPressed: store.reload,
-                          child: const Text('جرّب تاني'),
+                          child: const Text('جرّب مجددًا'),
                         ),
                       ],
                     )

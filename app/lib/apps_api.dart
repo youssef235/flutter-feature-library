@@ -345,7 +345,7 @@ String buildFailureText(AppBuild build) {
       'SIGNING_FAILED' => 'مفتاح التوقيع مش جاهز، والبناء وقف عنده.',
       'BUILD_TIMED_OUT' || 'BUILD_TIMEOUT' =>
         'البناء عدّى الوقت المسموح قبل ما يخلص.',
-      'BUILD_CANCELED' => 'البناء اتلغى قبل ما يخلص.',
+      'BUILD_CANCELED' => 'أُلغي البناء قبل اكتماله.',
       'GRADLE_FAILED' || 'GRADLE_BUILD_FAILED' || 'BUILD_FAILED' =>
         build.target == BuildTarget.ios
           ? 'البناء فشل جوه Xcode. التفاصيل في سجل البناء.'

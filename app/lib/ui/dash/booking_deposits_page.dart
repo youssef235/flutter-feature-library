@@ -99,7 +99,7 @@ class _DashBookingDepositsPageState extends State<DashBookingDepositsPage> {
     if (_loading) return const Center(child: CircularProgressIndicator());
     final error = _error;
     if (error != null) {
-      return StoreMessage(t: t, text: error, action: 'جرّب تاني', onAction: () => _load(_page));
+      return StoreMessage(t: t, text: error, action: 'جرّب مجددًا', onAction: () => _load(_page));
     }
     final deposits = _deposits;
     return Column(

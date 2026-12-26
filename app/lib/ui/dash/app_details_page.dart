@@ -301,7 +301,7 @@ class _Header extends StatelessWidget {
     if (app.build == null && app.buildUnknown) {
       return DashGhostButton(
         t,
-        label: 'مش قادر أجيب حالة البناء',
+        label: 'تعذّر جلب حالة البناء',
         enabled: false,
         onTap: () {},
       );
@@ -328,7 +328,7 @@ class _Header extends StatelessWidget {
     }
     return DashPrimaryButton(
       t,
-      label: app.build == null ? 'ابدأ البناء' : 'جرّب تاني',
+      label: app.build == null ? 'ابدأ البناء' : 'جرّب مجددًا',
       onTap: () => showBuildSheet(context, store: store, app: app),
     );
   }
@@ -432,12 +432,12 @@ class _BuildState extends StatelessWidget {
         : app.building
         ? 'قيد البناء'
         : canceled
-        ? 'البناء اتلغى'
+        ? 'أُلغي البناء'
         : (ready
               ? 'جاهز'
               : (failed
                     ? 'فشل البناء'
-                    : (unknown ? 'حالة البناء غير معروفة' : 'مفيش بيلد لسه')));
+                    : (unknown ? 'حالة البناء غير معروفة' : 'لا يوجد بناء بعد')));
     // No duration is written by hand here: while a build runs the screen
     // counts how long it has actually been running, and the stages view adds
     // what is left only when the server's medians back that number.
@@ -453,14 +453,14 @@ class _BuildState extends StatelessWidget {
                     ? 'بنبلّغك أول ما يخلص'
                     : 'بيتبني من ${_elapsed(build.createdAt!)}'))
         : canceled
-        ? 'البيلد اتلغى قبل ما يخلص، ومش فشل'
+        ? 'أُلغي البناء قبل اكتماله، ولم يفشل'
         : (ready
               ? 'آخر بيلد ناجح'
               : (failed
                     ? buildFailureText(build)
                     : (unknown
                           ? 'آخر محاولة للسيرفر ما رجعتش بحالة، جرّب تحديث الصفحة'
-                          : 'لسه مفيش بيلد اتعمل للتطبيق ده')));
+                          : 'لم يُجرَ بناء لهذا التطبيق بعد')));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -721,7 +721,7 @@ class _AppAdmin extends StatelessWidget {
         child: AlertDialog(
           title: Text('حذف «${app.name}»؟', style: t.a(17)),
           content: Text(
-            'هيتحذف من حسابك نهائيًا.',
+            'سيُحذف من حسابك نهائيًا.',
             style: t.p(13, FontWeight.w400, t.muted),
           ),
           actions: [
@@ -833,7 +833,7 @@ String _stateWord(AppProject app) {
   if (app.hasSuccessfulBuild) return 'جاهز';
   if (app.build == null && app.buildUnknown) return 'حالة البناء غير معروفة';
   final status = app.build?.status;
-  if (status == BuildStatus.canceled) return 'البناء اتلغى';
+  if (status == BuildStatus.canceled) return 'أُلغي البناء';
   if (status == BuildStatus.failure || status == BuildStatus.timedOut) {
     return 'فشل البناء';
   }
@@ -881,7 +881,7 @@ class _Components extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                'من ${dashDigits('$allowed')} متاحة للقالب ده',
+                'من ${dashDigits('$allowed')} متاحة لهذا القالب',
                 style: t.p(11, FontWeight.w400, t.muted),
               ),
             ),
@@ -911,7 +911,7 @@ class _Components extends StatelessWidget {
           Padding(
             padding: const EdgeInsetsDirectional.only(top: 8),
             child: Text(
-              'و${dashDigits('$rest')} كمان',
+              'و${dashDigits('$rest')} أيضًا',
               style: t.p(11, FontWeight.w400, t.muted),
             ),
           ),
@@ -1042,7 +1042,7 @@ class _BrowserPreviewState extends State<_BrowserPreview> {
               style: t.p(12, FontWeight.w600, t.ink)),
           const SizedBox(height: 4),
           Text(
-            'المعاينة بتتعمل مع كل بناء، وبتغيب لما التطبيق بيستخدم حاجة '
+            'تُنشأ المعاينة مع كل بناء، وتغيب عندما يستخدم التطبيق شيئًا '
             'المتصفح مابيشغّلهاش. التطبيق نفسه شغال وملف التحميل زي ما هو.',
             style: t.p(11, FontWeight.w400, t.muted),
           ),
@@ -1210,7 +1210,7 @@ class _Delivery extends StatelessWidget {
         key: const Key('delivery.ios'),
         icon: Icons.phone_iphone,
         name: 'iOS',
-        meta: 'ملف غير موقّع — مش بيتثبت على آيفون',
+        meta: 'ملف غير موقّع — لا يُثبَّت على آيفون',
         action: 'تحميل',
         onTap: () => _download(
           context,
@@ -1222,7 +1222,7 @@ class _Delivery extends StatelessWidget {
       key: const Key('delivery.signing'),
       icon: Icons.vpn_key_outlined,
       name: 'مفتاح التوقيع',
-      meta: 'بصمة الشهادة وحالتها — المفتاح نفسه مش بيتعرض',
+      meta: 'بصمة الشهادة وحالتها — المفتاح نفسه لا يُعرض',
       action: 'اعرض',
       onTap: () => _showSigning(context, store, app),
     ),
@@ -1452,7 +1452,7 @@ class _NotificationsState extends State<_Notifications> {
               !on
                   ? 'الإشعارات مقفولة'
                   : blocked
-                      ? 'الإشعارات مش متاحة'
+                      ? 'الإشعارات غير متاحة'
                       : 'الإشعارات مفعّلة',
               key: const Key('notifications.state'),
               style: t.p(12, FontWeight.w600,
@@ -1495,7 +1495,7 @@ class _NotificationsState extends State<_Notifications> {
         if (blocked) ...[
           const SizedBox(height: 6),
           Text(
-            'التطبيق مش متسجل على Firebase، فمفيش إشعار بيتبعت لعملائه. '
+            'التطبيق غير مسجّل على Firebase، فلا يُرسل إشعار لعملائه. '
             'التسجيل بيتم وقت البناء، ولو المشروع رفض التسجيل التطبيق بيفضل '
             'من غير إشعارات لحد ما التسجيل ينجح.',
             key: const Key('notifications.blocked.reason'),
@@ -1508,7 +1508,7 @@ class _NotificationsState extends State<_Notifications> {
           const SizedBox(height: 12),
           Text(
             _last?.title ??
-                (_read ? 'مفيش إشعار اتبعت لسه.' : 'بنقرأ آخر إشعار…'),
+                (_read ? 'لم يُرسل إشعار بعد.' : 'بنقرأ آخر إشعار…'),
             style: t.p(12, FontWeight.w600, t.ink),
           ),
           if (_last?.createdAt != null) ...[
@@ -1574,7 +1574,7 @@ Future<void> _showSigning(
             const SizedBox(height: 14),
             if (!info.configured)
               Text(
-                'مفيش مفتاح توقيع للتطبيق ده لسه.',
+                'لا يوجد مفتاح توقيع لهذا التطبيق بعد.',
                 style: t.p(12, FontWeight.w400, t.muted),
               )
             else ...[
@@ -1703,7 +1703,7 @@ class _LastBuildsState extends State<_LastBuilds> {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: Text(
-              _read ? 'لسه مفيش بيلد. أول بيلد هيبان هنا.' : 'بنقرأ البيلدات…',
+              _read ? 'لا يوجد بناء بعد. أول بناء سيظهر هنا.' : 'بنقرأ البيلدات…',
               style: t.p(11.5, FontWeight.w400, t.muted),
             ),
           )
@@ -1749,7 +1749,7 @@ String _buildWord(BuildStatus status) => switch (status) {
   BuildStatus.success => 'نجح',
   BuildStatus.failure => 'فشل',
   BuildStatus.timedOut => 'فشل',
-  BuildStatus.canceled => 'اتلغى',
+  BuildStatus.canceled => 'أُلغي',
   BuildStatus.queued => 'جاري',
   BuildStatus.dispatched => 'جاري',
   BuildStatus.inProgress => 'جاري',
@@ -1861,7 +1861,7 @@ class _DashboardPagesState extends State<_DashboardPages> {
         const SizedBox(height: 12),
         if (_read && _pages.isEmpty)
           Text(
-            'مفيش صفحات في داشبورد التطبيق ده.',
+            'لا توجد صفحات في داشبورد هذا التطبيق.',
             style: t.p(11, FontWeight.w400, t.muted),
           )
         else
@@ -1935,7 +1935,7 @@ class _DashboardPagesState extends State<_DashboardPages> {
 ///
 /// A cold link (`#/apps/<id>` — the dashboard's «فتح» and every notification
 /// point at it) opens this page before the app list has arrived. The page used
-/// to say «التطبيق مش موجود — يمكن اتحذف» in that window, so a correct app read
+/// to say «التطبيق غير موجود — يمكن اتحذف» in that window, so a correct app read
 /// as a deleted one for the seconds the list took. It now waits, and only says
 /// the app is not there when the list is here and the app is not in it. A load
 /// that failed says that instead, and offers the retry the apps page has.
@@ -1957,7 +1957,7 @@ class _MissingApp extends StatelessWidget {
           Text('سجّل الدخول الأول', style: t.a(17)),
           const SizedBox(height: 8),
           Text(
-            'الصفحة دي بتفتح على حسابك، والتطبيق هيفضل هنا بعد الدخول.',
+            'هذه الصفحة تفتح على حسابك، ويبقى التطبيق هنا بعد الدخول.',
             style: t.p(12, FontWeight.w400, t.muted),
           ),
           const SizedBox(height: 12),
@@ -1981,7 +1981,7 @@ class _MissingApp extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          error == null ? 'التطبيق مش موجود' : 'مش قادرين نجيب تطبيقاتك',
+          error == null ? 'التطبيق غير موجود' : 'تعذّر جلب تطبيقاتك',
           style: t.a(17),
         ),
         const SizedBox(height: 8),
@@ -1994,7 +1994,7 @@ class _MissingApp extends StatelessWidget {
           TextButton(
             key: const Key('app_details.retry'),
             onPressed: () => store.reload(),
-            child: const Text('جرّب تاني'),
+            child: const Text('جرّب مجددًا'),
           ),
         ],
       ],

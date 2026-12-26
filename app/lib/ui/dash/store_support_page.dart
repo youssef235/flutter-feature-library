@@ -157,7 +157,7 @@ class _DashSupportInboxPageState extends State<DashSupportInboxPage> {
               style: t.p(12.5, FontWeight.w400, const Color(0xFF8C1D18)),
             ),
             const SizedBox(height: 12),
-            PuiButton(label: 'جرّب تاني', onPressed: _load, ghost: true),
+            PuiButton(label: 'جرّب مجددًا', onPressed: _load, ghost: true),
           ],
         ),
       );

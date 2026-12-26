@@ -1,13 +1,6 @@
 [
  {
   "file": "lib/app_deep_link.dart",
-  "text": "جرّب تاني",
-  "markers": [
-   "تاني"
-  ]
- },
- {
-  "file": "lib/app_deep_link.dart",
   "text": "التطبيق ده مش موجود في حسابك.",
   "markers": [
    "ده",
@@ -39,13 +32,6 @@
  {
   "file": "lib/ui/platform_auth_shell.dart",
   "text": "تعذّر الوصول إلى Google. تحقّق من الشبكة وجرّب تاني.",
-  "markers": [
-   "تاني"
-  ]
- },
- {
-  "file": "lib/ui/platform_auth_shell.dart",
-  "text": "جرّب تاني",
   "markers": [
    "تاني"
   ]
@@ -377,13 +363,6 @@
  },
  {
   "file": "lib/ui/dash/store_categories_page.dart",
-  "text": "جرّب تاني",
-  "markers": [
-   "تاني"
-  ]
- },
- {
-  "file": "lib/ui/dash/store_categories_page.dart",
   "text": "مفيش أيقونات من السيرفر دلوقتي.",
   "markers": [
    "دلوقتي",
@@ -450,13 +429,6 @@
  },
  {
   "file": "lib/ui/dash/store_notifications_page.dart",
-  "text": "جرّب تاني",
-  "markers": [
-   "تاني"
-  ]
- },
- {
-  "file": "lib/ui/dash/store_notifications_page.dart",
   "text": "لسه مفيش إشعارات متبعتة",
   "markers": [
    "لسه",
@@ -471,183 +443,6 @@
   ]
  },
  {
-  "file": "lib/ui/dash/booking_admin_pages.dart",
-  "text": "مفيش اتصال بالسيرفر من الشاشة دي.",
-  "markers": [
-   "دي",
-   "مفيش"
-  ]
- },
- {
-  "file": "lib/ui/dash/booking_admin_pages.dart",
-  "text": "هيتشال «$name» من التطبيق. لو عليه خدمات، السيرفر هيرفض.",
-  "markers": [
-   "هيتش",
-   "هيرفض"
-  ]
- },
- {
-  "file": "lib/ui/dash/booking_admin_pages.dart",
-  "text": "جرّب تاني",
-  "markers": [
-   "تاني"
-  ]
- },
- {
-  "file": "lib/ui/dash/booking_admin_pages.dart",
-  "text": "التخصصات اللي التطبيق بيعرضها، زي ما السيرفر رجّعها.",
-  "markers": [
-   "اللي"
-  ]
- },
- {
-  "file": "lib/ui/dash/booking_admin_pages.dart",
-  "text": "مفيش تخصصات على التطبيق ده لسه.",
-  "markers": [
-   "ده",
-   "لسه",
-   "مفيش"
-  ]
- },
- {
-  "file": "lib/ui/dash/booking_admin_pages.dart",
-  "text": "هيتشال «${venue.name}» من التطبيق.",
-  "markers": [
-   "هيتش"
-  ]
- },
- {
-  "file": "lib/ui/dash/booking_admin_pages.dart",
-  "text": "الفروع اللي التطبيق بيخدم منها، زي ما السيرفر رجّعها.",
-  "markers": [
-   "اللي"
-  ]
- },
- {
-  "file": "lib/ui/dash/booking_admin_pages.dart",
-  "text": "مفيش فروع على التطبيق ده لسه.",
-  "markers": [
-   "ده",
-   "لسه",
-   "مفيش"
-  ]
- },
- {
-  "file": "lib/ui/dash/booking_admin_pages.dart",
-  "text": "مفيش عنوان",
-  "markers": [
-   "مفيش"
-  ]
- },
- {
-  "file": "lib/ui/dash/booking_admin_pages.dart",
-  "text": "هيتشال «${service.title}» من التطبيق.",
-  "markers": [
-   "هيتش"
-  ]
- },
- {
-  "file": "lib/ui/dash/booking_admin_pages.dart",
-  "text": "الخدمات اللي العميل بيحجزها، بفرعها وأخصائيها، زي ما السيرفر رجّعها.",
-  "markers": [
-   "اللي"
-  ]
- },
- {
-  "file": "lib/ui/dash/booking_admin_pages.dart",
-  "text": "مفيش خدمات على التطبيق ده لسه.",
-  "markers": [
-   "ده",
-   "لسه",
-   "مفيش"
-  ]
- },
- {
-  "file": "lib/ui/dash/booking_admin_pages.dart",
-  "text": "هيتشال «${person.name}» من التطبيق.",
-  "markers": [
-   "هيتش"
-  ]
- },
- {
-  "file": "lib/ui/dash/booking_admin_pages.dart",
-  "text": "الأخصائيين اللي بياخدوا الحجوزات، بفرعهم وتخصصهم، زي ما السيرفر رجّعهم.",
-  "markers": [
-   "اللي"
-  ]
- },
- {
-  "file": "lib/ui/dash/booking_admin_pages.dart",
-  "text": "مفيش أخصائيين على التطبيق ده لسه.",
-  "markers": [
-   "ده",
-   "لسه",
-   "مفيش"
-  ]
- },
- {
-  "file": "lib/ui/dash/booking_admin_pages.dart",
-  "text": "التقييم ${dashDigits(from.rating.toStringAsFixed(1))} من السيرفر، مش بيتعدّل من هنا.",
-  "markers": [
-   "مش"
-  ]
- },
- {
-  "file": "lib/ui/dash/booking_admin_pages.dart",
-  "text": "مفيش تقييم لسه، والسيرفر هو اللي بيحسبه.",
-  "markers": [
-   "اللي",
-   "مفيش"
-  ]
- },
- {
-  "file": "lib/ui/dash/booking_admin_pages.dart",
-  "text": "العربون اللي التطبيق بيطلبه من العميل وقت تأكيد الحجز.",
-  "markers": [
-   "اللي"
-  ]
- },
- {
-  "file": "lib/ui/dash/booking_admin_pages.dart",
-  "text": "مفيش استفسارات على التطبيق ده لسه.",
-  "markers": [
-   "ده",
-   "لسه",
-   "مفيش"
-  ]
- },
- {
-  "file": "lib/ui/dash/booking_admin_pages.dart",
-  "text": "مفيش رسايل في المحادثة دي.",
-  "markers": [
-   "دي",
-   "مفيش"
-  ]
- },
- {
-  "file": "lib/ui/dash/booking_admin_pages.dart",
-  "text": "مفيش رسايل",
-  "markers": [
-   "مفيش"
-  ]
- },
- {
-  "file": "lib/ui/dash/booking_admin_pages.dart",
-  "text": "التذكيرات اللي كل عميل مفعّلها لحجوزاته.",
-  "markers": [
-   "اللي"
-  ]
- },
- {
-  "file": "lib/ui/dash/booking_admin_pages.dart",
-  "text": "مفيش تذكيرات على التطبيق ده لسه.",
-  "markers": [
-   "ده",
-   "لسه",
-   "مفيش"
-  ]
- },
- {
   "file": "lib/ui/dash/app_preview_page.dart",
   "text": "شوف شاشة الدخول",
   "markers": [
@@ -655,185 +450,11 @@
   ]
  },
  {
-  "file": "lib/ui/dash/admin_pages.dart",
-  "text": "مفيش اتصال بالسيرفر من الشاشة دي.",
-  "markers": [
-   "دي",
-   "مفيش"
-  ]
- },
- {
-  "file": "lib/ui/dash/admin_pages.dart",
-  "text": "مفيش أرقام تتعرض لسه: التطبيق ده مفيهوش مبيعات ولا حجوزات ",
-  "markers": [
-   "ده",
-   "لسه",
-   "مفيش"
-  ]
- },
- {
-  "file": "lib/ui/dash/admin_pages.dart",
-  "text": "جرّب تاني",
-  "markers": [
-   "تاني"
-  ]
- },
- {
-  "file": "lib/ui/dash/admin_pages.dart",
-  "text": "أرقام التطبيق زي ما السيرفر راجعها دلوقتي.",
-  "markers": [
-   "دلوقتي"
-  ]
- },
- {
-  "file": "lib/ui/dash/admin_pages.dart",
-  "text": "مفيش طلبات لسه على التطبيق ده.",
-  "markers": [
-   "ده",
-   "لسه",
-   "مفيش"
-  ]
- },
- {
-  "file": "lib/ui/dash/admin_pages.dart",
-  "text": "اتعمل",
-  "markers": [
-   "اتعمل"
-  ]
- },
- {
-  "file": "lib/ui/dash/admin_pages.dart",
-  "text": "مفيش حجوزات لسه على التطبيق ده.",
-  "markers": [
-   "ده",
-   "لسه",
-   "مفيش"
-  ]
- },
- {
-  "file": "lib/ui/dash/admin_pages.dart",
-  "text": "الصورة مش واضحة للعرض.",
-  "markers": [
-   "مش"
-  ]
- },
- {
-  "file": "lib/ui/dash/admin_pages.dart",
-  "text": "الطلب هيتلغي نهائي ومفيش رجوع بعد كده. الطلب نفسه مش بيتمسح.",
-  "markers": [
-   "كده",
-   "مش",
-   "هيتلغي"
-  ]
- },
- {
-  "file": "lib/ui/dash/admin_pages.dart",
-  "text": "الحالة هتبقى «${status.label}»، ومش هينفع ترجع عنها.",
-  "markers": [
-   "هتبقى",
-   "هينفع"
-  ]
- },
- {
-  "file": "lib/ui/dash/admin_pages.dart",
-  "text": "الطلبات اللي العميل بعت معاها صورة روشتة. الصورة بتتقرأ لما ",
-  "markers": [
-   "اللي"
-  ]
- },
- {
-  "file": "lib/ui/dash/admin_pages.dart",
-  "text": "مفيش طلبات على التطبيق ده لسه.",
-  "markers": [
-   "ده",
-   "لسه",
-   "مفيش"
-  ]
- },
- {
-  "file": "lib/ui/dash/admin_pages.dart",
-  "text": "مفيش روشتات على الطلبات اللي في الصفحة دي. ",
-  "markers": [
-   "اللي",
-   "دي",
-   "مفيش"
-  ]
- },
- {
-  "file": "lib/ui/dash/admin_pages.dart",
-  "text": "الطلبات اللي من غير روشتة مش بتظهر هنا.",
-  "markers": [
-   "اللي",
-   "مش"
-  ]
- },
- {
-  "file": "lib/ui/dash/admin_pages.dart",
-  "text": "مفيش طلبات على التطبيق ده.",
-  "markers": [
-   "ده",
-   "مفيش"
-  ]
- },
- {
-  "file": "lib/ui/dash/admin_pages.dart",
-  "text": "اللي قبله",
-  "markers": [
-   "اللي"
-  ]
- },
- {
-  "file": "lib/ui/dash/admin_pages.dart",
-  "text": "الحسابات اللي سجّلت على التطبيق، زي ما السيرفر رجّعها.",
-  "markers": [
-   "اللي"
-  ]
- },
- {
-  "file": "lib/ui/dash/admin_pages.dart",
-  "text": "مفيش عملاء على التطبيق ده.",
-  "markers": [
-   "ده",
-   "مفيش"
-  ]
- },
- {
-  "file": "lib/ui/dash/admin_pages.dart",
-  "text": "أعداد التطبيق زي ما السيرفر راجعها دلوقتي. مفيش رقم محسوب هنا.",
-  "markers": [
-   "دلوقتي",
-   "مفيش"
-  ]
- },
- {
-  "file": "lib/ui/dash/admin_pages.dart",
-  "text": "تقييمات العملاء اللي السيرفر رجّعها للتطبيق، وردّك عليها.",
-  "markers": [
-   "اللي"
-  ]
- },
- {
-  "file": "lib/ui/dash/admin_pages.dart",
-  "text": "مفيش مراجعات على التطبيق ده لحد دلوقتي.",
-  "markers": [
-   "دلوقتي",
-   "ده",
-   "مفيش"
-  ]
- },
- {
   "file": "lib/ui/dash/booking_deposits_page.dart",
   "text": "مفيش اتصال بالسيرفر من الشاشة دي.",
   "markers": [
    "دي",
    "مفيش"
-  ]
- },
- {
-  "file": "lib/ui/dash/booking_deposits_page.dart",
-  "text": "جرّب تاني",
-  "markers": [
-   "تاني"
   ]
  },
  {
@@ -909,13 +530,6 @@
  },
  {
   "file": "lib/ui/dash/store_shipping_cities_page.dart",
-  "text": "جرّب تاني",
-  "markers": [
-   "تاني"
-  ]
- },
- {
-  "file": "lib/ui/dash/store_shipping_cities_page.dart",
   "text": "مفيش مدن توصيل لسه.",
   "markers": [
    "لسه",
@@ -936,13 +550,6 @@
   "markers": [
    "تاني",
    "مش"
-  ]
- },
- {
-  "file": "lib/ui/dash/store_support_page.dart",
-  "text": "جرّب تاني",
-  "markers": [
-   "تاني"
   ]
  },
  {
@@ -1012,181 +619,10 @@
  },
  {
   "file": "lib/ui/dash/store_products_page.dart",
-  "text": "جرّب تاني",
-  "markers": [
-   "تاني"
-  ]
- },
- {
-  "file": "lib/ui/dash/store_products_page.dart",
   "text": "مفيش أقسام في التطبيق ده",
   "markers": [
    "ده",
    "مفيش"
-  ]
- },
- {
-  "file": "lib/ui/dash/app_details_page.dart",
-  "text": "مش قادر أجيب حالة البناء",
-  "markers": [
-   "مش"
-  ]
- },
- {
-  "file": "lib/ui/dash/app_details_page.dart",
-  "text": "جرّب تاني",
-  "markers": [
-   "تاني"
-  ]
- },
- {
-  "file": "lib/ui/dash/app_details_page.dart",
-  "text": "البناء اتلغى",
-  "markers": [
-   "اتلغى"
-  ]
- },
- {
-  "file": "lib/ui/dash/app_details_page.dart",
-  "text": "مفيش بيلد لسه",
-  "markers": [
-   "لسه",
-   "مفيش"
-  ]
- },
- {
-  "file": "lib/ui/dash/app_details_page.dart",
-  "text": "البيلد اتلغى قبل ما يخلص، ومش فشل",
-  "markers": [
-   "اتلغى"
-  ]
- },
- {
-  "file": "lib/ui/dash/app_details_page.dart",
-  "text": "لسه مفيش بيلد اتعمل للتطبيق ده",
-  "markers": [
-   "اتعمل",
-   "ده",
-   "لسه",
-   "مفيش"
-  ]
- },
- {
-  "file": "lib/ui/dash/app_details_page.dart",
-  "text": "هيتحذف من حسابك نهائيًا.",
-  "markers": [
-   "هيتحذف"
-  ]
- },
- {
-  "file": "lib/ui/dash/app_details_page.dart",
-  "text": ")} متاحة للقالب ده",
-  "markers": [
-   "ده"
-  ]
- },
- {
-  "file": "lib/ui/dash/app_details_page.dart",
-  "text": ")} كمان",
-  "markers": [
-   "كمان"
-  ]
- },
- {
-  "file": "lib/ui/dash/app_details_page.dart",
-  "text": "المعاينة بتتعمل مع كل بناء، وبتغيب لما التطبيق بيستخدم حاجة ",
-  "markers": [
-   "حاجة"
-  ]
- },
- {
-  "file": "lib/ui/dash/app_details_page.dart",
-  "text": "ملف غير موقّع — مش بيتثبت على آيفون",
-  "markers": [
-   "مش"
-  ]
- },
- {
-  "file": "lib/ui/dash/app_details_page.dart",
-  "text": "بصمة الشهادة وحالتها — المفتاح نفسه مش بيتعرض",
-  "markers": [
-   "مش"
-  ]
- },
- {
-  "file": "lib/ui/dash/app_details_page.dart",
-  "text": "الإشعارات مش متاحة",
-  "markers": [
-   "مش"
-  ]
- },
- {
-  "file": "lib/ui/dash/app_details_page.dart",
-  "text": "التطبيق مش متسجل على Firebase، فمفيش إشعار بيتبعت لعملائه. ",
-  "markers": [
-   "مش"
-  ]
- },
- {
-  "file": "lib/ui/dash/app_details_page.dart",
-  "text": "مفيش إشعار اتبعت لسه.",
-  "markers": [
-   "لسه",
-   "مفيش"
-  ]
- },
- {
-  "file": "lib/ui/dash/app_details_page.dart",
-  "text": "مفيش مفتاح توقيع للتطبيق ده لسه.",
-  "markers": [
-   "ده",
-   "لسه",
-   "مفيش"
-  ]
- },
- {
-  "file": "lib/ui/dash/app_details_page.dart",
-  "text": "لسه مفيش بيلد. أول بيلد هيبان هنا.",
-  "markers": [
-   "لسه",
-   "مفيش"
-  ]
- },
- {
-  "file": "lib/ui/dash/app_details_page.dart",
-  "text": "اتلغى",
-  "markers": [
-   "اتلغى"
-  ]
- },
- {
-  "file": "lib/ui/dash/app_details_page.dart",
-  "text": "مفيش صفحات في داشبورد التطبيق ده.",
-  "markers": [
-   "ده",
-   "مفيش"
-  ]
- },
- {
-  "file": "lib/ui/dash/app_details_page.dart",
-  "text": "الصفحة دي بتفتح على حسابك، والتطبيق هيفضل هنا بعد الدخول.",
-  "markers": [
-   "دي",
-   "هيفضل"
-  ]
- },
- {
-  "file": "lib/ui/dash/app_details_page.dart",
-  "text": "التطبيق مش موجود",
-  "markers": [
-   "مش"
-  ]
- },
- {
-  "file": "lib/ui/dash/app_details_page.dart",
-  "text": "مش قادرين نجيب تطبيقاتك",
-  "markers": [
-   "مش"
   ]
  },
  {
@@ -1216,13 +652,6 @@
   "text": "مفيش قالب مختار",
   "markers": [
    "مفيش"
-  ]
- },
- {
-  "file": "lib/ui/dash/apps_page.dart",
-  "text": "البناء اتلغى",
-  "markers": [
-   "اتلغى"
   ]
  },
  {
@@ -1281,14 +710,6 @@
   "text": "شوف",
   "markers": [
    "شوف"
-  ]
- },
- {
-  "file": "lib/ui/dash/apps_page.dart",
-  "text": "لسه مفيش بيلد. أول بيلد هيبان هنا.",
-  "markers": [
-   "لسه",
-   "مفيش"
   ]
  },
  {
@@ -1357,13 +778,6 @@
  },
  {
   "file": "lib/ui/dash/password_resets_page.dart",
-  "text": "جرّب تاني",
-  "markers": [
-   "تاني"
-  ]
- },
- {
-  "file": "lib/ui/dash/password_resets_page.dart",
   "text": "العميل بيطلب كود من التطبيق، وانت بتعمله الكود هنا. مفيش إيميل ",
   "markers": [
    "مفيش"
@@ -1422,13 +836,6 @@
   ]
  },
  {
-  "file": "lib/ui/dash/store_banners_page.dart",
-  "text": "جرّب تاني",
-  "markers": [
-   "تاني"
-  ]
- },
- {
   "file": "lib/ui/dash/menu_admin_pages.dart",
   "text": "مش قادر أوصل للسيرفر. سجّل دخولك تاني.",
   "markers": [
@@ -1479,13 +886,6 @@
   "text": "مفيش أقسام في المنيو",
   "markers": [
    "مفيش"
-  ]
- },
- {
-  "file": "lib/ui/dash/feature_settings_page.dart",
-  "text": "مقدرناش نحفظ الإعداد، جرّب تاني.",
-  "markers": [
-   "تاني"
   ]
  },
  {
@@ -1718,13 +1118,6 @@
  },
  {
   "file": "lib/apps_api.dart",
-  "text": "البناء اتلغى قبل ما يخلص.",
-  "markers": [
-   "اتلغى"
-  ]
- },
- {
-  "file": "lib/apps_api.dart",
   "text": "Codemagic مش متاح دلوقتي، والبناء مابدأش.",
   "markers": [
    "مش"
@@ -1742,6 +1135,13 @@
   "text": "بناء التطبيقات مش متظبط على السيرفر.",
   "markers": [
    "مش"
+  ]
+ },
+ {
+  "file": "lib/apps_api.dart",
+  "text": "البناء اتلغى قبل ما يخلص.",
+  "markers": [
+   "اتلغى"
   ]
  },
  {
@@ -1853,166 +1253,6 @@
   ]
  },
  {
-  "file": "lib/pages/build_outputs.dart",
-  "text": "المتصفح مش قادر يحفظ الملف — انسخ الباسوردات من اللي جاي.",
-  "markers": [
-   "اللي",
-   "مش"
-  ]
- },
- {
-  "file": "lib/pages/build_outputs.dart",
-  "text": "غير متاح: محتاج بناء أندرويد ناجح الأول.",
-  "markers": [
-   "محتاج"
-  ]
- },
- {
-  "file": "lib/pages/build_outputs.dart",
-  "text": "غير متاح: التطبيق ده بيتحسب لـiOS.",
-  "markers": [
-   "ده"
-  ]
- },
- {
-  "file": "lib/pages/build_outputs.dart",
-  "text": "جاهز للتحميل. التثبيت على الآيفون محتاج توقيع بحساب Apple Developer.",
-  "markers": [
-   "محتاج"
-  ]
- },
- {
-  "file": "lib/pages/build_outputs.dart",
-  "text": "غير متاح: محتاج بناء iOS ناجح الأول.",
-  "markers": [
-   "محتاج"
-  ]
- },
- {
-  "file": "lib/pages/build_outputs.dart",
-  "text": "غير متاح: محتاج بناء ناجح الأول.",
-  "markers": [
-   "محتاج"
-  ]
- },
- {
-  "file": "lib/pages/build_outputs.dart",
-  "text": "المفتاح مش متاح: التطبيق لسه من غير مفتاح توقيع على السيرفر.",
-  "markers": [
-   "لسه",
-   "مش"
-  ]
- },
- {
-  "file": "lib/pages/build_outputs.dart",
-  "text": "احفظ الملف بعد التحميل — من غيره مش هتقدر تحدّث التطبيق على Play.",
-  "markers": [
-   "مش",
-   "هتقدر"
-  ]
- },
- {
-  "file": "lib/pages/build_outputs.dart",
-  "text": "غير متاح: التطبيق لسه من غير مفتاح توقيع على السيرفر.",
-  "markers": [
-   "لسه"
-  ]
- },
- {
-  "file": "lib/pages/build_outputs.dart",
-  "text": "لسه مفيش بناء",
-  "markers": [
-   "لسه",
-   "مفيش"
-  ]
- },
- {
-  "file": "lib/pages/build_outputs.dart",
-  "text": "البناء شغال دلوقتي. الملفات هتظهر هنا أول ما يخلص، ",
-  "markers": [
-   "دلوقتي",
-   "هتظهر"
-  ]
- },
- {
-  "file": "lib/pages/build_outputs.dart",
-  "text": "وكل كارت بيقول إيه اللي ناقص لحد ساعتها.",
-  "markers": [
-   "إيه",
-   "اللي"
-  ]
- },
- {
-  "file": "lib/pages/build_outputs.dart",
-  "text": "الملفات دي من بناء ${app.name} نفسه على السيرفر، والتحميل بيرجع ملف حقيقي. ",
-  "markers": [
-   "دي"
-  ]
- },
- {
-  "file": "lib/pages/build_outputs.dart",
-  "text": "أي حاجة السيرفر مش بيوفّرها مكتوب عليها غير متاح.",
-  "markers": [
-   "حاجة",
-   "مش"
-  ]
- },
- {
-  "file": "lib/pages/build_outputs.dart",
-  "text": "النسخة دي اتبنت من غير إعداد الإشعارات، فالتطبيق هيفتح ويشتغل عادي ",
-  "markers": [
-   "دي",
-   "هيفتح"
-  ]
- },
- {
-  "file": "lib/pages/build_outputs.dart",
-  "text": "بس مش هيوصله إشعارات. بنسجّل التطبيق عندنا تلقائي ومع كل بناء بنحاول ",
-  "markers": [
-   "مش",
-   "هيوصله"
-  ]
- },
- {
-  "file": "lib/pages/build_outputs.dart",
-  "text": "تاني، ومش محتاج تعمل حاجة: أول ما التسجيل ينفع، النسخة الجديدة هتطلع ",
-  "markers": [
-   "حاجة",
-   "محتاج",
-   "هتطلع"
-  ]
- },
- {
-  "file": "lib/pages/build_outputs.dart",
-  "text": "بإشعارات شغالة والتنبيه ده هيختفي لوحده.",
-  "markers": [
-   "ده",
-   "هيختفي"
-  ]
- },
- {
-  "file": "lib/pages/build_outputs.dart",
-  "text": "دول بيتظهروا مرة واحدة بس. انسخهم وحطهم في مكان آمن قبل ما تقفل، ",
-  "markers": [
-   "دول"
-  ]
- },
- {
-  "file": "lib/pages/build_outputs.dart",
-  "text": "ومن غيرهم مش هتقدر ترفع المفتاح على Play.",
-  "markers": [
-   "مش",
-   "هتقدر"
-  ]
- },
- {
-  "file": "lib/pages/build_outputs.dart",
-  "text": "الباسوردات مش متاحة من السيرفر.",
-  "markers": [
-   "مش"
-  ]
- },
- {
   "file": "lib/pages/money_section.dart",
   "text": "مفيش تحويل: السعر اللي هو ١٠٠ هيفضل ١٠٠، والرمز اللي جنبه هو اللي ",
   "markers": [
@@ -2026,13 +1266,6 @@
   "text": "لو الأرقام دي متسعّرة بالعملة القديمة، عدّلها بإيدك بعد التغيير.",
   "markers": [
    "دي"
-  ]
- },
- {
-  "file": "lib/pages/money_section.dart",
-  "text": "مقدرناش نحفظ الإعداد، جرّب تاني.",
-  "markers": [
-   "تاني"
   ]
  },
  {
@@ -2168,21 +1401,6 @@
   ]
  },
  {
-  "file": "lib/pages/details_page.dart",
-  "text": "جرّب تاني",
-  "markers": [
-   "تاني"
-  ]
- },
- {
-  "file": "lib/pages/preview_widgets.dart",
-  "text": "مش قادرين نقرا حالة البناء. بنحاول تاني…",
-  "markers": [
-   "تاني",
-   "مش"
-  ]
- },
- {
   "file": "lib/pages/preview_widgets.dart",
   "text": "الشريط ده تقدير، مش نسبة دقيقة",
   "markers": [
@@ -2278,13 +1496,6 @@
   "text": "الأزرار والعناوين والأشرطة. تقدر تختار لون مخصص من عجلة الألوان.",
   "markers": [
    "تقدر"
-  ]
- },
- {
-  "file": "lib/sent_notifications_dialog.dart",
-  "text": "جرّب تاني",
-  "markers": [
-   "تاني"
   ]
  },
  {

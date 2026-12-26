@@ -129,7 +129,7 @@ class _MoneySectionState extends State<MoneySection> {
       if (!mounted) return;
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('مقدرناش نحفظ الإعداد، جرّب تاني.')),
+        const SnackBar(content: Text('تعذّر حفظ الإعداد، جرّب مجددًا.')),
       );
     }
   }

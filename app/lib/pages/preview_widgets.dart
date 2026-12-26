@@ -169,7 +169,7 @@ class BuildProgressView extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           const Text(
-            'مش قادرين نقرا حالة البناء. بنحاول تاني…',
+            'تعذّر قراءة حالة البناء. نعيد المحاولة…',
             key: Key('build_elapsed'),
             style: TextStyle(
               color: amber,
@@ -224,7 +224,7 @@ class BuildProgressView extends StatelessWidget {
         if (p == null)
           Text(
             elapsed == null
-                ? 'بنقرا حالة البناء من السيرفر، والصفحة بتتحدّث لوحدها.'
+                ? 'نقرأ حالة البناء من السيرفر، والصفحة تتحدّث تلقائيًا.'
                 : 'البناء شغال من ${_sinceLabel(elapsed)}',
             key: const Key('build_elapsed'),
             style: const TextStyle(
