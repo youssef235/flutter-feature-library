@@ -1358,7 +1358,12 @@ class _BannaAppState extends State<BannaApp> {
       // signed in» before it does put the sign-in page in front of a visitor
       // whose session is valid. The address is kept and a loading screen
       // answers until the read returns (see _openSessionGate).
-      if (widget.features.whereType<AuthFeature>().isNotEmpty &&
+      // Only the customer's own app address waits for the read: a preview
+      // embed has no session to restore and must draw at once, and a signed
+      // out visitor with no saved session gets the sign-in page as before.
+      if (widget.embed == null &&
+          link.appId != null &&
+          widget.features.whereType<AuthFeature>().isNotEmpty &&
           _sessionRestoring &&
           _sessionUserId == null) {
         _pendingLink = link.routeName;
