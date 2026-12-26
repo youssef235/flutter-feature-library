@@ -90,19 +90,41 @@ class StoreOrdersScreen extends StatelessWidget {
               // could not be reached without discovering a sideways swipe.
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Row(
-                  children: [
-                    for (var i = 0; i < tabs.length; i++) ...[
-                      if (i > 0) const SizedBox(width: 6),
-                      Expanded(
-                        child: _TabBox(
-                          label: s.tabLabel(tabs[i]),
-                          selected: tabs[i] == state.tab,
-                          onTap: () => cubit.selectTab(userId, tabs[i]),
-                        ),
-                      ),
-                    ],
-                  ],
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    // Six English tabs in one row on a 320-wide phone shrank
+                    // each label to a few pixels. A narrow screen gets two
+                    // rows at a readable size instead.
+                    if (constraints.maxWidth < 340) {
+                      return Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          for (final tab in tabs)
+                            _TabBox(
+                              label: s.tabLabel(tab),
+                              selected: tab == state.tab,
+                              onTap: () => cubit.selectTab(userId, tab),
+                              autoWidth: true,
+                            ),
+                        ],
+                      );
+                    }
+                    return Row(
+                      children: [
+                        for (var i = 0; i < tabs.length; i++) ...[
+                          if (i > 0) const SizedBox(width: 6),
+                          Expanded(
+                            child: _TabBox(
+                              label: s.tabLabel(tabs[i]),
+                              selected: tabs[i] == state.tab,
+                              onTap: () => cubit.selectTab(userId, tabs[i]),
+                            ),
+                          ),
+                        ],
+                      ],
+                    );
+                  },
                 ),
               ),
               const SizedBox(height: 12),
@@ -338,11 +360,15 @@ class _TabBox extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.autoWidth = false,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
+
+  /// A tab that takes the width its label needs, for the wrapped row.
+  final bool autoWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -351,23 +377,34 @@ class _TabBox extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       child: Container(
         height: 40,
-        alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(horizontal: 4),
+        // A wrapped tab hugs its label; a full-width one centres in its share.
+        alignment: autoWidth ? null : Alignment.center,
+        padding: EdgeInsets.symmetric(horizontal: autoWidth ? 10 : 4),
         decoration: BoxDecoration(
           border: Border.all(color: selected ? Midnight.action : Midnight.line),
         ),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            label,
-            maxLines: 1,
-            style: MidnightType.label.copyWith(
-              fontSize: 12,
-              color: selected ? Midnight.action : Midnight.muted,
-              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-            ),
-          ),
-        ),
+        child: autoWidth
+            ? Text(
+                label,
+                maxLines: 1,
+                style: MidnightType.label.copyWith(
+                  fontSize: 12,
+                  color: selected ? Midnight.action : Midnight.muted,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                ),
+              )
+            : FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: MidnightType.label.copyWith(
+                    fontSize: 12,
+                    color: selected ? Midnight.action : Midnight.muted,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                  ),
+                ),
+              ),
       ),
     );
   }
