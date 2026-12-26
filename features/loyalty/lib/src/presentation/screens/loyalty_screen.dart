@@ -166,7 +166,7 @@ class _HeroCard extends StatelessWidget {
                 AppIcon('loyalty', size: 11, color: _accent),
                 const SizedBox(width: 5),
                 Text(
-                  AppMoney.serverText(account.tierLabel),
+                  PlatformText.of(account.tierLabel),
                   style: TextStyle(
                     fontFamily: MidnightType.textFamily,
                     fontSize: 11,
@@ -233,7 +233,7 @@ class _TierProgressCard extends StatelessWidget {
           if (account.nextTierPerks != null) ...[
             const SizedBox(height: 6),
             Text(
-              account.nextTierPerks!,
+              PlatformText.of(account.nextTierPerks!),
               style: _fine.copyWith(color: Midnight.muted, fontSize: 11),
             ),
           ],
@@ -285,7 +285,7 @@ class _RewardRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    AppMoney.serverText(reward.title),
+                    PlatformText.of(reward.title),
                     style: TextStyle(
                       fontFamily: MidnightType.textFamily,
                       fontSize: 11.5,
@@ -296,7 +296,7 @@ class _RewardRow extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    reward.subtitle,
+                    PlatformText.of(reward.subtitle),
                     style: _fine.copyWith(color: Midnight.muted),
                   ),
                 ],
@@ -338,7 +338,7 @@ class _HistoryRow extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                AppMoney.serverText(entry.label),
+                PlatformText.of(entry.label),
                 style: TextStyle(
                   fontFamily: MidnightType.textFamily,
                   fontSize: 11,
@@ -383,7 +383,7 @@ class _RedeemDialog extends StatelessWidget {
       child: AlertDialog(
         title: Text(s.redeemTitle),
         content: Text(
-          s.redeemBody(s.count(reward.cost), AppMoney.serverText(reward.title)),
+          s.redeemBody(s.count(reward.cost), PlatformText.of(reward.title)),
         ),
         actions: [
           TextButton(

@@ -93,7 +93,7 @@ class NotificationTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  AppMoney.serverText(notification.title),
+                  PlatformText.of(notification.title),
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: notification.isRead
                         ? FontWeight.normal
@@ -102,7 +102,7 @@ class NotificationTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  AppMoney.serverText(notification.body),
+                  PlatformText.of(notification.body),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: Midnight.muted,
                   ),
