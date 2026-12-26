@@ -188,7 +188,7 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
-    expect(find.textContaining('اللينك انتهى، اضغط تاني'), findsWidgets);
+    expect(find.textContaining('انتهت صلاحية الرابط، اضغط مجددًا'), findsWidgets);
     expect(find.text('إعادة تصدير المفتاح'), findsOneWidget);
   });
 
@@ -212,7 +212,7 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
-    expect(find.textContaining('المفتاح مش متاح.'), findsWidgets);
+    expect(find.textContaining('المفتاح غير متاح.'), findsWidgets);
     expect(find.textContaining('نزل الملف'), findsNothing);
   });
 }

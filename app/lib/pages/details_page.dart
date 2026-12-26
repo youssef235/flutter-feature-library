@@ -1026,7 +1026,7 @@ class _BuildButtonState extends State<_BuildButton> {
           // One build at a time: while one runs the button says so and sends
           // nothing, and an unknown state never offers a new build.
           label: app.building
-              ? 'فيه بناء شغال'
+              ? 'يوجد بناء جارٍ'
               : (app.build == null && app.buildUnknown)
               ? 'مش قادر أجيب حالة البناء'
               : ios
