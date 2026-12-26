@@ -93,8 +93,9 @@ final class MyBookingsStrings {
   static MyBookingsStrings get forAppLanguage =>
       AppMoney.language.isArabic ? ar : en;
 
-  String hours(String n) => hoursTpl.replaceAll('{n}', n);
-  String minutes(String n) => minutesTpl.replaceAll('{n}', n);
+  String hours(String n) => AppMoney.oneCount(hoursTpl.replaceAll('{n}', n));
+  String minutes(String n) =>
+      AppMoney.oneCount(minutesTpl.replaceAll('{n}', n));
 
   static const MyBookingsStrings ar = MyBookingsStrings(
     error: 'حصل خطأ',

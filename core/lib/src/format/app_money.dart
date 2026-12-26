@@ -189,11 +189,15 @@ abstract final class AppMoney {
     final match = RegExp(r'(^|[^\d])1(\s+)([A-Za-z]+)').firstMatch(rendered);
     if (match == null) return rendered;
     final word = match[3]!;
-    final one = word.endsWith('ies') && word.length > 3
-        ? '${word.substring(0, word.length - 3)}y'
-        : word.endsWith('s') && !word.endsWith('ss')
-        ? word.substring(0, word.length - 1)
-        : word;
+    // A few nouns already end in -ie, so they only lose the s.
+    const keepTheE = {'calories': 'calorie', 'cookies': 'cookie'};
+    final one =
+        keepTheE[word] ??
+        (word.endsWith('ies') && word.length > 3
+            ? '${word.substring(0, word.length - 3)}y'
+            : word.endsWith('s') && !word.endsWith('ss')
+            ? word.substring(0, word.length - 1)
+            : word);
     if (one == word) return rendered;
     final start =
         match.start + match[1]!.length + 1 + match[2]!.length;

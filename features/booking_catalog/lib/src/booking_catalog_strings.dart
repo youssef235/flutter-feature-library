@@ -115,12 +115,14 @@ final class BookingCatalogStrings {
   String greeting(String g, String name) => name.isEmpty
       ? g
       : greetingTpl.replaceAll('{greeting}', g).replaceAll('{name}', name);
-  String reviewsCount(String n) => reviewsCountTpl.replaceAll('{n}', n);
-  String years(String n) => yearsTpl.replaceAll('{n}', n);
+  String reviewsCount(String n) =>
+      AppMoney.oneCount(reviewsCountTpl.replaceAll('{n}', n));
+  String years(String n) => AppMoney.oneCount(yearsTpl.replaceAll('{n}', n));
   String commitmentPct(String n) => commitmentTpl.replaceAll('{n}', n);
   String bookWith(String name) => bookWithTpl.replaceAll('{name}', name);
   String ratingValue(String r) => ratingTpl.replaceAll('{r}', r);
-  String minutes(String n) => minutesTpl.replaceAll('{n}', n);
+  String minutes(String n) =>
+      AppMoney.oneCount(minutesTpl.replaceAll('{n}', n));
   String km(String n) => kmTpl.replaceAll('{n}', n);
   String millions(String n) => millionsTpl.replaceAll('{n}', n);
   String million(String n) => millionTpl.replaceAll('{n}', n);

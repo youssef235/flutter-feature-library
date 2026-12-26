@@ -125,7 +125,8 @@ final class BookingFlowStrings {
       tpl.replaceAll('{$key}', value);
   String closedWeek(String day, String date) =>
       closedWeekTpl.replaceAll('{day}', day).replaceAll('{date}', date);
-  String minutes(String n) => minutesTpl.replaceAll('{n}', n);
+  String minutes(String n) =>
+      AppMoney.oneCount(minutesTpl.replaceAll('{n}', n));
   String confirmDeposit(String v) => confirmDepositTpl.replaceAll('{v}', v);
   String confirmPay(String v) => confirmPayTpl.replaceAll('{v}', v);
   String depositPercent(String n) => depositPercentTpl.replaceAll('{n}', n);
