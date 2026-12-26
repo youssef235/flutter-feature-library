@@ -483,7 +483,7 @@ class _VenueRow extends StatelessWidget {
             ),
             const SizedBox(height: 2),
             Text(
-              AppMoney.serverText(venue.nextSlotLabel),
+              PlatformText.of(venue.nextSlotLabel),
               style: MidnightType.meta.copyWith(color: Midnight.muted),
             ),
           ],

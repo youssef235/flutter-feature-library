@@ -261,7 +261,7 @@ class _Header extends StatelessWidget {
                   Text(
                     // The server's words; only the digits follow the
                     // app's language.
-                    AppMoney.serverText(venue.nextSlotLabel),
+                    PlatformText.of(venue.nextSlotLabel),
                     style: TextStyle(color: Midnight.muted, fontSize: 11.5),
                   ),
               ],

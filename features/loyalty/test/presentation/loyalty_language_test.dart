@@ -58,8 +58,10 @@ void main() {
     final en = LoyaltyStrings.forAppLanguage;
     expect(en.cost(en.count(150)), '150 points');
     expect(
+      // The platform's own tier name translates; a name it does not know
+      // would pass through as written.
       en.pointsToNext('40', 'العضوية الذهبية'),
-      '40 points to the الذهبية tier',
+      '40 points to the Gold tier',
     );
     expect(
       en.redeemBody('150', 'Free dessert'),

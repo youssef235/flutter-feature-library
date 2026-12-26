@@ -64,6 +64,11 @@ final class LoyaltyStrings {
   /// front of it, which the line does not want; a name that does not carry it
   /// is used as it is.
   String tierName(String label) {
+    if (!AppMoney.language.isArabic) {
+      // "Gold membership" answers the chip; a line that reads "the {tier}
+      // tier" wants the name alone.
+      return PlatformText.of(label).replaceAll(' membership', '');
+    }
     const prefix = 'العضوية ';
     return label.startsWith(prefix) ? label.substring(prefix.length) : label;
   }

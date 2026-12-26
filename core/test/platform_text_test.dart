@@ -41,6 +41,63 @@ void main() {
       );
     });
 
+    test('the platform\'s own inbox messages read in English', () {
+      expect(PlatformText.of('طلبك بيتجهز'), 'Your order is being prepared');
+      expect(
+        PlatformText.of('طلبك خرج للتوصيل'),
+        'Your order is out for delivery',
+      );
+      expect(
+        PlatformText.of(
+          'جهزنا طلبك وبيتجهز للشحن — التوصيل من ٢ لـ ٤ أيام عمل',
+        ),
+        'We packed your order and it is ready to ship — delivery in 2 to 4 '
+        'working days',
+      );
+    });
+
+    test('a whole message with an Arabic comma keeps its words', () {
+      expect(
+        PlatformText.of('الشحنة مع شركة التوصيل، وهتوصلك خلال يومين'),
+        'The shipment is with the courier and reaches you in two days',
+      );
+    });
+
+    test('a word the dictionary knows is not replaced inside a longer one', () {
+      // «الشحن» lives inside «الشحنة»; the sentence must not be cut up.
+      expect(PlatformText.of('الشحنة'), 'الشحنة');
+    });
+
+    test('a coupon validity line reads in English', () {
+      expect(
+        PlatformText.of('صالح حتى الخميس ٢٧ نوفمبر'),
+        'Valid until Thursday 27 November',
+      );
+      expect(
+        PlatformText.of('صالح حتى نهاية الأسبوع'),
+        'Valid until the end of the week',
+      );
+      expect(PlatformText.of('انتهى في ٢٠ نوفمبر'), 'Expired on 20 November');
+    });
+
+    test('the next available slot reads in English', () {
+      expect(PlatformText.of('أقرب موعد ٤:٣٠ م'), 'Next available 4:30 PM');
+      expect(PlatformText.of('أقرب موعد بكرة'), 'Next available Tomorrow');
+    });
+
+    test('a loyalty row reads in English and keeps the shop name', () {
+      expect(PlatformText.of('العضوية الذهبية'), 'Gold membership');
+      expect(
+        PlatformText.of('طلب #١٠٤٣ — مطعم الشرق'),
+        'Order #1043 — مطعم الشرق',
+      );
+      expect(
+        PlatformText.of('استبدال: خصم ٢٥ ج.م'),
+        'Redeemed: 25 EGP discount',
+      );
+      expect(PlatformText.of('تقييم طلب #١٠٣٩'), 'Rated order #1039');
+    });
+
     test('the owner\'s words pass through untouched', () {
       expect(PlatformText.of('صيدلية النور'), 'صيدلية النور');
       expect(PlatformText.of('Amoxicillin 500mg'), 'Amoxicillin 500mg');

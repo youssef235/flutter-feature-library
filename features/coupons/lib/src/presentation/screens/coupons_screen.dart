@@ -175,7 +175,7 @@ class _CouponCard extends StatelessWidget {
                       if (!off) ...[
                         const SizedBox(height: 6),
                         Text(
-                          AppMoney.serverText(coupon.validityLabel),
+                          PlatformText.of(coupon.validityLabel),
                           style: _validityStyle.copyWith(color: Midnight.muted),
                         ),
                       ],
