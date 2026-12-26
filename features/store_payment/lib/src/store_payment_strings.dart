@@ -127,7 +127,7 @@ final class StorePaymentStrings {
 
   String installmentsOn(String m) => installmentsOnTpl.replaceAll('{m}', m);
   String payAmount(String p) => payAmountTpl.replaceAll('{p}', p);
-  String months(String n) => monthsTpl.replaceAll('{n}', n);
+  String months(String n) => AppMoney.oneCount(monthsTpl.replaceAll('{n}', n));
   String cardEnding(String n) => cardEndingTpl.replaceAll('{n}', n);
   String cardExpiry(String b, String e) =>
       cardExpiryTpl.replaceAll('{b}', b).replaceAll('{e}', e);
