@@ -10,35 +10,10 @@ import 'bidi.dart';
 /// name, a colour) passes through exactly as the server wrote it, which is
 /// what the owner asked for: the platform's words translate, the owner's stay.
 abstract final class PlatformText {
-  /// The فصحى spelling of a platform sentence, mapped back to the spelling
-  /// the server still sends, so an English app keeps reading it until the
-  /// server's own text changes.
-  static const Map<String, String> _msaAliases = {
-    'أهلًا، معك سارة من الدعم. كيف أساعدك؟':
-        'أهلًا يا فندم، معاك سارة من الدعم. أقدر أساعدك في إيه؟',
-    'شكرًا لتواصلك معنا. سيرد عليك فريق الدعم خلال دقيقة.':
-        'شكرًا لتواصلك معانا يا فندم. فريق الدعم هيرد عليك خلال دقيقة.',
-    'أتحقق من حالة الشحنة الآن، وسأرد عليك بآخر تحديث خلال دقيقة.':
-        'بشيك على حالة الشحنة دلوقتي يا فندم، هرد عليك بآخر تحديث خلال دقيقة.',
-    'لتغيير عنوان التوصيل لطلب لم يُسلَّم بعد، أرسل لي رقم الطلب والعنوان الجديد وهعدله فورًا.':
-        'عشان أغير عنوان التوصيل لطلب لسه متسلمش، ابعتلي رقم الطلب والعنوان الجديد وهعدله فورًا.',
-    'شكرًا لتواصلك معنا. سيرد عليك فريق دعم ستايل هب خلال دقيقة.':
-        'شكرًا لتواصلك معانا يا فندم. فريق دعم ستايل هب هيرد عليك خلال دقيقة.',
-    'أهلًا يا يوسف، معك ريهام من دعم ستايل هب. كيف أساعدك اليوم؟':
-        'أهلاً يا يوسف، معاك ريهام من دعم ستايل هب. أقدر أساعدك في إيه النهاردة؟',
-    'أُلغي قبل الموعد بيوم':
-        'اتلغى قبل الموعد بيوم',
-    'تم التسليم ٢٨ أكتوبر — منتج واحد':
-        'اتسلم ٢٨ أكتوبر — منتج واحد',
-    'تم التسليم ١٢ نوفمبر — ٣ منتجات':
-        'اتسلم ١٢ نوفمبر — ٣ منتجات',
-  };
-
   /// The sentence in the app's language.
   static String of(String value) {
     if (AppMoney.language.isArabic) return value;
     if (value.isEmpty) return value;
-    value = _msaAliases[value.trim()] ?? value;
     final sentence =
         _sentences[value.trim()] ??
         _sentences[AppMoney.normalizeDigits(value).trim()];
@@ -104,6 +79,8 @@ abstract final class PlatformText {
     'الذهبي: عروض أسبوعية خاصة': 'Gold: weekly special offers',
     // What a support agent says: the platform's words, the shop's brand left
     // inside them as written.
+    'أهلًا، معك سارة من الدعم. كيف أساعدك؟':
+        'Hello, this is Sara from support. What can I help you with?',
     'أهلًا يا فندم، معاك سارة من الدعم. أقدر أساعدك في إيه؟':
         'Hello, this is Sara from support. What can I help you with?',
     'حقك علينا والله. الطيار عنده زحمة في التحرير، هيوصل خلال 8 دقايق كحد '
@@ -119,8 +96,13 @@ abstract final class PlatformText {
             'مراجعة العملية دلوقتي.':
         'Our apologies. If the discount went through by mistake it comes back '
         'within 3 to 5 working days, and we are reviewing the charge now.',
+    'شكرًا لتواصلك معنا. سيرد عليك فريق الدعم خلال دقيقة.':
+        'Thank you for reaching out. The support team answers within a minute.',
     'شكرًا لتواصلك معانا يا فندم. فريق الدعم هيرد عليك خلال دقيقة.':
         'Thank you for reaching out. The support team answers within a minute.',
+    'أتحقق من حالة الشحنة الآن، وسأرد عليك بآخر تحديث خلال دقيقة.':
+        'I am checking the shipment now and will come back with the latest '
+        'update within a minute.',
     'بشيك على حالة الشحنة دلوقتي يا فندم، هرد عليك بآخر تحديث خلال دقيقة.':
         'I am checking the shipment now and will come back with the latest '
         'update within a minute.',
@@ -128,14 +110,24 @@ abstract final class PlatformText {
             'أساعدك تبدأ الطلب من هنا.':
         'You can ask for a return from the order page within 14 days of '
         'delivery, and I can start that for you from here.',
+    'لتغيير عنوان التوصيل لطلب لم يُسلَّم بعد، أرسل لي رقم الطلب والعنوان الجديد وهعدله فورًا.':
+        'To change the delivery address on an order that has not arrived yet, '
+        'send me the order number and the new address and I will change it '
+        'right away.',
     'عشان أغير عنوان التوصيل لطلب لسه متسلمش، ابعتلي رقم الطلب والعنوان '
             'الجديد وهعدله فورًا.':
         'To change the delivery address on an order that has not arrived yet, '
         'send me the order number and the new address and I will change it '
         'right away.',
+    'شكرًا لتواصلك معنا. سيرد عليك فريق دعم ستايل هب خلال دقيقة.':
+        'Thank you for reaching out. The ستايل هب support team answers within '
+        'a minute.',
     'شكرًا لتواصلك معانا يا فندم. فريق دعم ستايل هب هيرد عليك خلال دقيقة.':
         'Thank you for reaching out. The ستايل هب support team answers within '
         'a minute.',
+    'أهلًا يا يوسف، معك ريهام من دعم ستايل هب. كيف أساعدك اليوم؟':
+        'Hi يوسف, this is ريهام from ستايل هب support. What can I help you '
+        'with today?',
     'أهلاً يا يوسف، معاك ريهام من دعم ستايل هب. أقدر أساعدك في إيه النهاردة؟':
         'Hi يوسف, this is ريهام from ستايل هب support. What can I help you '
         'with today?',
@@ -145,6 +137,7 @@ abstract final class PlatformText {
         'distribution centre and should go out for delivery tomorrow '
         'morning.',
     // The platform's notes on a booking.
+    'أُلغي قبل الموعد بيوم': 'Canceled a day before',
     'اتلغى قبل الموعد بيوم': 'Canceled a day before',
     'تم إلغاء الحجز': 'Booking canceled',
   };
