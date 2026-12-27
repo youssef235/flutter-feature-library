@@ -69,7 +69,7 @@ class _DashStoreShippingCitiesPageState
     if (api == null) {
       setState(() {
         _loading = false;
-        _error = 'مفيش اتصال بالسيرفر من الشاشة دي.';
+        _error = 'لا يوجد اتصال بالسيرفر من هذه الشاشة.';
       });
       return;
     }
@@ -166,8 +166,8 @@ class _DashStoreShippingCitiesPageState
     final go = await storeConfirm(
       context,
       title:
-          'حذف مدينة «${city.name}»؟ التوصيل لها هيقف، والطلبات اللي '
-          'اتعملت قبل كده مش بتتأثر.',
+          'حذف مدينة «${city.name}»؟ سيتوقف التوصيل إليها، والطلبات التي '
+          'أُنشئت قبل ذلك لا تتأثر.',
       confirm: 'احذف المدينة',
     );
     if (go != true || !mounted) return;
@@ -196,7 +196,7 @@ class _DashStoreShippingCitiesPageState
         const SizedBox(height: 6),
         Text(
           'المدينة وسعر التوصيل فيها. العميل بيختار مدينته وقت الطلب، '
-          'والسعر اللي هنا هو اللي بيتحسب.',
+          'والسعر المذكور هنا هو الذي يُحتسب.',
           style: t.p(11.5, FontWeight.w500, t.muted),
         ),
         const SizedBox(height: 16),
@@ -277,12 +277,12 @@ class _DashStoreShippingCitiesPageState
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'مفيش مدن توصيل لسه.',
+                  'لا توجد مدن توصيل بعد.',
                   style: t.p(12.5, FontWeight.w600, t.ink),
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'التوصيل مش هيشتغل غير لما تضيف مدينة واحدة على الأقل. '
+                  'التوصيل لا يعمل حتى تضيف مدينة واحدة على الأقل. '
                   'الاستلام من الفرع شغال من غير مدن.',
                   style: t.p(11.5, FontWeight.w400, t.muted),
                 ),

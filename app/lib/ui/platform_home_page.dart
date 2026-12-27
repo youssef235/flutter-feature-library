@@ -482,7 +482,7 @@ class _Hero extends StatelessWidget {
         const SizedBox(
           width: 500,
           child: Text(
-            'اختار القالب والمكوّنات، شوف المعاينة الحية، وحمل تطبيق Android جاهز. كل ده من مكان واحد.',
+            'اختر القالب والمكوّنات، شاهد المعاينة الحية، وحمّل تطبيق Android جاهزًا. كل ذلك من مكان واحد.',
             style: TextStyle(
               fontSize: 18,
               height: 1.85,
@@ -496,7 +496,7 @@ class _Hero extends StatelessWidget {
           runSpacing: 12,
           children: [
             _Btn('تطبيق جديد', onNew, large: true),
-            _Btn('شوف القوالب', onTemplates, outline: true, large: true),
+            _Btn('عرض القوالب', onTemplates, outline: true, large: true),
           ],
         ),
         const SizedBox(height: 28),
@@ -612,7 +612,7 @@ class _Features extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         const Text(
-          'كل اللي تحتاجه عشان تحوّل فكرتك لتطبيق شغال.',
+          'كل ما تحتاجه لتحويل فكرتك إلى تطبيق عامل.',
           style: TextStyle(fontSize: 14, height: 1.7, color: HomePalette.muted),
         ),
         const SizedBox(height: 16),
@@ -728,7 +728,7 @@ class _ComingSoon extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         const Text(
-          'نظام نقاط بيع ومخزون للصيدليات والسوبرماركت — لسه مش مبني، بنجهّزه بعد باقي القايمة.',
+          'نظام نقاط بيع ومخزون للصيدليات والسوبرماركت — لم يُبنَ بعد، ونجهّزه بعد بقية القائمة.',
           style: TextStyle(fontSize: 12.5, height: 1.7, color: HomePalette.muted),
         ),
       ],
@@ -955,7 +955,7 @@ class _PhoneSection extends StatelessWidget {
         const SizedBox(
           width: 430,
           child: Text(
-            'شوف تطبيقك على شاشة موبايل حقيقية قبل ما تبنيه، وحمله جاهز للتجربة والنشر.',
+            'شاهد تطبيقك على شاشة موبايل حقيقية قبل بنائه، وحمّله جاهزًا للتجربة والنشر.',
             style: TextStyle(
               fontSize: 17,
               height: 1.85,
@@ -1153,7 +1153,7 @@ class _Soon extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               const Text(
-                'إضافات هتتوفر في المنصة نفسها، مش جزء من تسليم تطبيق معيّن.',
+                'إضافات ستتوفر في المنصة نفسها، وليست جزءًا من تسليم تطبيق معيّن.',
                 style: TextStyle(fontSize: 14, color: HomePalette.muted),
               ),
             ],

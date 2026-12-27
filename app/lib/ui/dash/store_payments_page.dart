@@ -67,7 +67,7 @@ class _DashStorePaymentsPageState extends State<DashStorePaymentsPage> {
     if (api == null || uid == null) {
       setState(() {
         _loading = false;
-        _error = 'مش قادر أوصل للسيرفر. سجّل دخولك تاني.';
+        _error = 'تعذّر الوصول إلى السيرفر. سجّل دخولك مجددًا.';
         _readOnly = true;
       });
       return;
@@ -107,7 +107,7 @@ class _DashStorePaymentsPageState extends State<DashStorePaymentsPage> {
     if (api == null || uid == null || _saving) return;
     final values = _values();
     if (values.isEmpty) {
-      storeSnack(context, 'مفيش حاجة جديدة تتحفظ.');
+      storeSnack(context, 'لا يوجد جديد يُحفظ.');
       return;
     }
     setState(() => _saving = true);
@@ -163,7 +163,7 @@ class _DashStorePaymentsPageState extends State<DashStorePaymentsPage> {
     if (api == null || uid == null) return;
     final yes = await storeConfirm(
       context,
-      title: 'مسح مفاتيح الدفع؟ التطبيق هيرجع لمفاتيح السيرفر',
+      title: 'مسح مفاتيح الدفع؟ سيعود التطبيق إلى مفاتيح السيرفر',
       confirm: 'مسح',
     );
     if (!yes || !mounted) return;
@@ -210,8 +210,8 @@ class _DashStorePaymentsPageState extends State<DashStorePaymentsPage> {
             child: Text(
               [
                 view.source == 'app'
-                    ? 'التطبيق ده بيدفع بمفاتيحه'
-                    : 'التطبيق ده بيدفع بمفاتيح السيرفر',
+                    ? 'هذا التطبيق يدفع بمفاتيحه'
+                    : 'هذا التطبيق يدفع بمفاتيح السيرفر',
                 if (view.provider != null && view.provider!.isNotEmpty)
                   'البوابة ${view.provider}',
                 if (view.mode != null && view.mode!.isNotEmpty)
@@ -241,7 +241,7 @@ class _DashStorePaymentsPageState extends State<DashStorePaymentsPage> {
               Text('مفاتيح Paymob', style: t.a(16)),
               const SizedBox(height: 6),
               Text(
-                'المفاتيح دي بتاعت حساب Paymob بتاعك، وبتتخزن مشفرة ومش بتظهر تاني بعد الحفظ',
+                'هذه المفاتيح لحساب Paymob الخاص بك، وتُخزَّن مشفّرة ولا تظهر مجددًا بعد الحفظ',
                 style: t.p(11.5, FontWeight.w400, t.muted),
               ),
               const SizedBox(height: 18),
@@ -307,7 +307,7 @@ class _Field extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = status.configured
         ? 'مضبوط ••••${status.last4 ?? ''}'
-        : 'مش مضبوط';
+        : 'غير مضبوط';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

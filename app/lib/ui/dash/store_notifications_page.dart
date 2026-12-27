@@ -71,7 +71,7 @@ class _DashStoreNotificationsPageState
     if (api == null) {
       setState(() {
         _loading = false;
-        _error = 'مش قادر أوصل للسيرفر. سجّل دخولك تاني.';
+        _error = 'تعذّر الوصول إلى السيرفر. سجّل دخولك مجددًا.';
       });
       return;
     }
@@ -165,11 +165,11 @@ class _DashStoreNotificationsPageState
     }
     final message = switch (r.reason) {
       'NOTIFICATION_NO_DEVICES' =>
-        'اتسجل في صندوق ${dashDigits('${r.count}')} عميل بس مفيش أجهزة مسجلة، '
-            'محدش هيتوصله إشعار دلوقتي',
+        'اتسجل في صندوق ${dashDigits('${r.count}')} عميل لكن لا توجد أجهزة مسجّلة، '
+            'لن يصل إشعار إلى أحد الآن',
       'NOTIFICATION_NOT_DELIVERED' =>
-        'مفيش إشعار اتقبل من ${dashDigits('${r.devices}')} جهاز مسجل',
-      _ => 'مفيش إشعار اتقبل.',
+        'لم يُقبل أي إشعار من ${dashDigits('${r.devices}')} جهاز مسجل',
+      _ => 'لم يُقبل أي إشعار.',
     };
     _amber(message);
   }
@@ -237,7 +237,7 @@ class _DashStoreNotificationsPageState
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'بيتبعت لكل عميل عنده التطبيق ده.',
+                      'يُرسل إلى كل عميل لديه هذا التطبيق.',
                       style: t.p(11.5, FontWeight.w400, t.muted),
                     ),
                   ),
@@ -247,7 +247,7 @@ class _DashStoreNotificationsPageState
           ),
         ),
         const SizedBox(height: 20),
-        Text('اللي اتبعت', style: t.a(15)),
+        Text('ما أُرسل', style: t.a(15)),
         const SizedBox(height: 10),
         if (_loading)
           Padding(
@@ -292,7 +292,7 @@ class _DashStoreNotificationsPageState
                 borderRadius: BorderRadius.circular(2),
               ),
               child: Text(
-                'لسه مفيش إشعارات متبعتة',
+                'لا توجد إشعارات مُرسلة بعد',
                 style: t.p(12.5, FontWeight.w400, t.muted),
               ),
             )
@@ -385,7 +385,7 @@ class _DashStoreNotificationsPageState
                                 borderRadius: BorderRadius.circular(2),
                               ),
                               child: Text(
-                                n.read ? 'مقروء' : 'لسه',
+                                n.read ? 'مقروء' : 'بعد',
                                 textAlign: TextAlign.center,
                                 style: t.p(
                                   11,

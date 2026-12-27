@@ -63,7 +63,7 @@ class _DashBookingDepositsPageState extends State<DashBookingDepositsPage> {
     if (api == null) {
       setState(() {
         _loading = false;
-        _error = 'مفيش اتصال بالسيرفر من الشاشة دي.';
+        _error = 'لا يوجد اتصال بالسيرفر من هذه الشاشة.';
       });
       return;
     }
@@ -108,8 +108,8 @@ class _DashBookingDepositsPageState extends State<DashBookingDepositsPage> {
         Text('دفعات العربون', style: t.a(19, FontWeight.w700)),
         const SizedBox(height: 6),
         Text(
-          'الحجوزات اللي العميل دفع فيها عربون وقت الحجز. العربون على الحجز نفسه، '
-          'مش دفعة منفصلة.',
+          'الحجوزات التي دفع العميل فيها عربونًا عند الحجز. العربون على الحجز نفسه، '
+          'وليس دفعة منفصلة.',
           style: t.p(11.5, FontWeight.w500, t.muted),
         ),
         const SizedBox(height: 16),
@@ -117,9 +117,9 @@ class _DashBookingDepositsPageState extends State<DashBookingDepositsPage> {
           StoreMessage(
             t: t,
             text: _items.isEmpty
-                ? 'مفيش حجوزات على التطبيق ده لسه.'
-                : 'مفيش عربون على الحجوزات اللي في الصفحة دي. '
-                      'الحجوزات اللي اتحجزت من غير عربون مش بتظهر هنا.',
+                ? 'لا توجد حجوزات على هذا التطبيق بعد.'
+                : 'لا يوجد عربون على الحجوزات في هذه الصفحة. '
+                      'الحجوزات التي حُجزت دون عربون لا تظهر هنا.',
             action: 'حدّث',
             onAction: () => _load(_page),
           )

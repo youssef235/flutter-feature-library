@@ -72,10 +72,10 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
   static String serverLine(PaymobSettings s) {
     final server = s.server;
     if (server == null) {
-      return 'حالة بوابة الدفع على السيرفر: مش معروفة دلوقتي';
+      return 'حالة بوابة الدفع على السيرفر: غير معروفة الآن';
     }
     if (!server.configured) {
-      return 'السيرفر مش مربوط ببوابة دفع حقيقية'
+      return 'السيرفر غير مربوط ببوابة دفع حقيقية'
           '${server.provider.isEmpty ? '' : ' (${server.provider})'}';
     }
     return 'السيرفر مربوط ببوابة الدفع — '
@@ -94,7 +94,7 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
     final names = s.missingKeys.map((k) => keyNames[k] ?? k).join('، ');
     final ready = s.server?.configured == true;
     return 'ناقص: $names — '
-        '${ready ? 'الدفع شغال على السيرفر، والمفاتيح دي بتخلي الفلوس توصل لك' : 'لسه متحفظوش'}';
+        '${ready ? 'الدفع يعمل على السيرفر، وهذه المفاتيح تجعل المبالغ تصلك' : 'لم تُحفظ بعد'}';
   }
 
   /// A Paymob key must carry the mode it belongs to: a live key in test mode
@@ -106,8 +106,8 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
     final live = v.startsWith('${prefix}live_');
     final test = v.startsWith('${prefix}test_');
     if (!live && !test) return 'المفتاح لازم يكون live أو test';
-    if (live && mode == 'test') return 'ده مفتاح live والوضع test';
-    if (test && mode == 'live') return 'ده مفتاح test والوضع live';
+    if (live && mode == 'test') return 'هذا مفتاح live والوضع test';
+    if (test && mode == 'live') return 'هذا مفتاح test والوضع live';
     return null;
   }
 
@@ -172,7 +172,7 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _error = 'مقدرتش أحفظ. جرّب تاني.';
+        _error = 'تعذّر الحفظ. جرّب مجددًا.';
       });
     }
   }
@@ -199,7 +199,7 @@ class _PaymobSetupCardState extends State<PaymobSetupCard> {
         ),
         const SizedBox(height: 4),
         Text(
-          'مفاتيح حساب Paymob بتاعك انت، عشان الفلوس تروح لك على طول. '
+          'مفاتيح حساب Paymob الخاص بك، لتصل المبالغ إليك مباشرة. '
           'بتتحفظ على حسابك في المنصة، والسيرفر بيرجّع آخر ٤ أرقام بس. '
           'أي خانة تسيبها فاضية بتفضل زي ما هي محفوظة.',
           style: TextStyle(

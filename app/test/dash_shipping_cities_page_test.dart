@@ -45,10 +45,10 @@ void main() {
     await _pump(tester, api);
 
     expect(api.calls, contains('shippingCities'));
-    expect(find.text('مفيش مدن توصيل لسه.'), findsOneWidget);
+    expect(find.text('لا توجد مدن توصيل بعد.'), findsOneWidget);
     expect(
       find.text(
-        'التوصيل مش هيشتغل غير لما تضيف مدينة واحدة على الأقل. '
+        'التوصيل لا يعمل حتى تضيف مدينة واحدة على الأقل. '
         'الاستلام من الفرع شغال من غير مدن.',
       ),
       findsOneWidget,
@@ -120,7 +120,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(api.calls, contains('deleteCity:cty-1'));
-    expect(find.text('مفيش مدن توصيل لسه.'), findsOneWidget);
+    expect(find.text('لا توجد مدن توصيل بعد.'), findsOneWidget);
   });
 
   testWidgets('editing a price sends only the field that changed', (
