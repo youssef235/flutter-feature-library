@@ -95,13 +95,13 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(
-      find.textContaining('فريق الدعم هيرد عليك'),
+      find.textContaining('فريق الدعم خلال دقيقة'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
     expect(find.text('شكرًا ليكم'), findsOneWidget);
-    expect(find.textContaining('فريق الدعم هيرد عليك'), findsOneWidget);
+    expect(find.textContaining('فريق الدعم خلال دقيقة'), findsOneWidget);
   });
 
   testWidgets('quick_replies_enabled: no hides the chips', (tester) async {

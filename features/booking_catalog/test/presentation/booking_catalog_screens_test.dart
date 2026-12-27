@@ -86,7 +86,7 @@ void main() {
     expect(find.text('ما الذي تريد حجزه اليوم؟'), findsOneWidget);
     expect(find.text('دور على خدمة أو أخصائي...'), findsOneWidget);
     expect(find.text('خصم ٢٥٪ على أول حجز'), findsOneWidget);
-    expect(find.text('احجز دلوقتي'), findsOneWidget);
+    expect(find.text('احجز الآن'), findsOneWidget);
     expect(find.text('التخصصات'), findsOneWidget);
     expect(find.text('حلاقة'), findsOneWidget);
     expect(find.text('تدريب'), findsOneWidget);

@@ -1,5 +1,5 @@
 /// Store orders feature module (designs store/s11 + s12): the طلباتي
-/// list with tabs (الكل / قيد التوصيل / اتسلمت / ملغية) and the live
+/// list with tabs (الكل / قيد التوصيل / تم التسليم / ملغية) and the live
 /// tracking timeline (courier, tracking number, steps, totals). Compose
 /// by mounting `StoreOrdersFeature`; opening a timeline leaves as
 /// `StoreOrderTrackingViewed` on the event bus — never by import

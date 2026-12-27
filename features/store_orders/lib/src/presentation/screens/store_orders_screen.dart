@@ -41,7 +41,7 @@ Widget _thumb(StoreOrder order, int i, String id) {
 }
 
 /// The s11 orders screen: the طلباتي header, the tab chips
-/// (الكل / قيد التوصيل / اتسلمت / ملغية) and the order cards.
+/// (الكل / قيد التوصيل / تم التسليم / ملغية) and the order cards.
 /// Pure UI (rule 12).
 class StoreOrdersScreen extends StatelessWidget {
   const StoreOrdersScreen({

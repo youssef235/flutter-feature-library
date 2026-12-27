@@ -43,13 +43,13 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
 
     // The error used to merge into the textbox and rename it to the error, so
-    // a reader heard «الكود ده مش موجود» as the field's own name.
+    // a reader heard «هذا الكود غير موجود» as the field's own name.
     final field = tester.getSemantics(
       find.byKey(const Key('cart.coupon.field')),
     );
     expect(field.label, isNot(contains('مش موجود')));
     expect(field.value, 'TEST123');
-    expect(find.bySemanticsLabel('الكود ده مش موجود'), findsOneWidget);
+    expect(find.bySemanticsLabel('هذا الكود غير موجود'), findsOneWidget);
     handle.dispose();
   });
 

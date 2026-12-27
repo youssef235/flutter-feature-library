@@ -102,12 +102,12 @@ final class FakeLoyaltyRepository implements LoyaltyRepository {
       throw const LoyaltyException('not_found', 'هذه المكافأة غير موجودة');
     }
     if (reward.id == 'FREE_MEAL' && _lifetimeOf(userId) < 1200) {
-      throw const LoyaltyException('locked', 'المكافأة دي لسه مقفلة');
+      throw const LoyaltyException('locked', 'هذه المكافأة ما زالت مقفلة');
     }
     if (_pointsOf(userId) < reward.cost) {
       throw const LoyaltyException(
         'insufficient',
-        'نقاطك مش كفاية للمكافأة دي',
+        'نقاطك غير كافية لهذه المكافأة',
       );
     }
     _points[userId] = _pointsOf(userId) - reward.cost;

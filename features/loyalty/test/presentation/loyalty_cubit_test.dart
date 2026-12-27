@@ -49,7 +49,7 @@ void main() {
       final ok = await cubit.redeem('FREEDLVR_WEEK'); // 800 > 720
       expect(ok, isFalse);
       expect(cubit.state.status, LoyaltyStatus.failure);
-      expect(cubit.state.errorMessage, contains('مش كفاية'));
+      expect(cubit.state.errorMessage, contains('غير كافية'));
       expect(cubit.state.account!.points, 720); // untouched
     });
 

@@ -52,7 +52,7 @@ final class FakeStorePaymentRepository implements StorePaymentRepository {
     if (orderNumber.trim().isEmpty) {
       throw const StorePaymentException(
         'order_not_found',
-        'الأوردر مش موجود، مش قادرين نبدأ الدفع',
+        'الطلب غير موجود، لا نستطيع بدء الدفع',
       );
     }
     final amount = _amount(orderNumber, provided: amountMinor);
@@ -93,7 +93,7 @@ final class FakeStorePaymentRepository implements StorePaymentRepository {
     await Future<void>.delayed(const Duration(milliseconds: 20));
     final found = _intents[intentId];
     if (found == null) {
-      throw const StorePaymentException('intent_not_found', 'النية مش موجودة');
+      throw const StorePaymentException('intent_not_found', 'النية غير موجودة');
     }
     return found;
   }
@@ -115,7 +115,7 @@ final class FakeStorePaymentRepository implements StorePaymentRepository {
     if (!RegExp(r'^\d{4}$').hasMatch(last4)) {
       throw const StorePaymentException(
         'invalid',
-        'آخر ٤ أرقام من البطاقة مش صح',
+        'آخر ٤ أرقام من البطاقة غير صحيحة',
       );
     }
     final method = StorePaymentMethod(

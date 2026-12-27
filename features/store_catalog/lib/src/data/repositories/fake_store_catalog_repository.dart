@@ -217,7 +217,7 @@ final class FakeStoreCatalogRepository implements StoreCatalogRepository {
     if (sampleCategories.every((c) => c.id != categoryId)) {
       throw const StoreCatalogException(
         'category_not_found',
-        'القسم ده مش موجود',
+        'هذا القسم غير موجود',
       );
     }
     final list = sampleProducts
@@ -272,7 +272,7 @@ final class FakeStoreCatalogRepository implements StoreCatalogRepository {
       (p) => p.id == productId,
       orElse: () => throw const StoreCatalogException(
         'product_not_found',
-        'المنتج ده مش موجود',
+        'هذا المنتج غير موجود',
       ),
     );
   }

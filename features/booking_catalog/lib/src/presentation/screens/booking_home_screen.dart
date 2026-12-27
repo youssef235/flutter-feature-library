@@ -43,7 +43,7 @@ class BookingHomeScreen extends StatelessWidget {
   /// plain avatar instead of a button that goes nowhere.
   final bool profileEnabled;
 
-  /// The promo CTA (design b1 «احجز دلوقتي»). The banner promises a first
+  /// The promo CTA (design b1 «احجز الآن»). The banner promises a first
   /// booking, so it opens a real bookable route: the nearest venue's service
   /// list. A hardcoded service id can be missing from the server, and then the
   /// most prominent button on the home leads to a dead end.
@@ -591,7 +591,7 @@ class _GreetingHeader extends StatelessWidget {
   }
 }
 
-/// The promo banner (design b1): خصم ٢٥٪ على أول حجز + احجز دلوقتي.
+/// The promo banner (design b1): خصم ٢٥٪ على أول حجز + احجز الآن.
 class _PromoBanner extends StatelessWidget {
   const _PromoBanner({required this.promo, required this.onTap});
 

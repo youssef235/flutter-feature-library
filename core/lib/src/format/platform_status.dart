@@ -28,7 +28,9 @@ abstract final class PlatformStatus {
     'مسترجع': 'Refunded',
     // Shipment steps: the platform's own timeline, not the owner's words.
     'اتأكد الطلب': 'Order confirmed',
+    'تم تأكيد الطلب': 'Order confirmed',
     'اتجهز واتسلم للشحن': 'Packed and handed to the courier',
+    'تم التجهيز والتسليم للشحن': 'Packed and handed to the courier',
     'في الطريق إليك': 'On the way to you',
     'تم الشحن': 'Shipped',
     'وصل': 'Arrived',

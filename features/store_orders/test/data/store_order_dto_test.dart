@@ -53,7 +53,7 @@ void main() {
       ],
       'steps': [
         {
-          'title': 'اتأكد الطلب',
+          'title': 'تم تأكيد الطلب',
           'subtitle': '',
           'atLabel': 'النهاردة ١٠:٢٤ ص',
           'state': 'DONE',

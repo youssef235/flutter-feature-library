@@ -45,7 +45,7 @@ final class FakeAdminRepository implements AdminRepository {
       return created;
     }
     final i = bucket.indexWhere((r) => r.id == record.id);
-    if (i < 0) throw const AdminException('not_found', 'العنصر مش موجود');
+    if (i < 0) throw const AdminException('not_found', 'العنصر غير موجود');
     bucket[i] = record;
     return record;
   }

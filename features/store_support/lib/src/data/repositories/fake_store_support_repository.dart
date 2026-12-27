@@ -14,11 +14,11 @@ final class FakeStoreSupportRepository implements StoreSupportRepository {
         final base = DateTime(now.year, now.month, now.day, 19, 2);
         return [
           const StoreSupportMessageSeed.agent(
-            'أهلاً يا يوسف، معاك ريهام '
-            'من دعم ستايل هب. أقدر أساعدك في إيه النهاردة؟',
+            'أهلًا يا يوسف، معك ريهام '
+            'من دعم ستايل هب. كيف أساعدك اليوم؟',
           ).at(base),
           const StoreSupportMessageSeed.user(
-            'عايز أعرف شحنة طلب رقم SO-2841 وصلت فين',
+            'أريد أن أعرف أين وصلت شحنة الطلب رقم SO-2841',
           ).at(base.add(const Duration(minutes: 1))),
           const StoreSupportMessageSeed.agent(
             'لحظة واحدة أشيك ليك... '
@@ -63,22 +63,22 @@ final class FakeStoreSupportRepository implements StoreSupportRepository {
   /// quick-reply topics (design so3).
   static String cannedReplyFor(String body) {
     if (body.contains('شحنة') || body.contains('تتبع')) {
-      return 'بشيك على حالة الشحنة دلوقتي يا فندم، هرد عليك بآخر تحديث '
+      return 'أتحقق من حالة الشحنة الآن، وسأرد عليك بآخر تحديث '
           'خلال دقيقة.';
     }
     if (body.contains('إرجاع')) {
-      return 'تقدر تطلب الإرجاع من صفحة الطلب خلال ١٤ يوم من الاستلام، '
-          'وأنا أقدر أساعدك تبدأ الطلب من هنا.';
+      return 'يمكنك طلب الإرجاع من صفحة الطلب خلال ١٤ يومًا من الاستلام، '
+          'ويمكنني مساعدتك في بدء الطلب من هنا.';
     }
     if (body.contains('دفع') || body.contains('فلوس') || body.contains('خصم')) {
-      return 'حقك علينا. لو الخصم اتم بالغلط هيرجع خلال من ٣ لـ ٥ أيام عمل، '
-          'وجاري مراجعة العملية دلوقتي.';
+      return 'نعتذر عن ذلك. إذا تم الخصم بالخطأ فسيُعاد خلال ٣ إلى ٥ أيام عمل، '
+          'وتجري مراجعة العملية الآن.';
     }
     if (body.contains('عنوان')) {
-      return 'عشان أغير عنوان التوصيل لطلب لسه متسلمش، ابعتلي رقم الطلب '
-          'والعنوان الجديد وهعدله فورًا.';
+      return 'لتغيير عنوان التوصيل لطلب لم يُسلَّم بعد، أرسل لي رقم الطلب '
+          'والعنوان الجديد وسأعدّله فورًا.';
     }
-    return 'شكرًا لتواصلك معانا يا فندم. فريق دعم ستايل هب هيرد عليك '
+    return 'شكرًا لتواصلك معنا. سيرد عليك فريق دعم ستايل هب '
         'خلال دقيقة.';
   }
 }

@@ -172,7 +172,7 @@ final class FakeAuthRepository implements AuthRepository {
     await Future<void>.delayed(_latency);
     final key = _normalize(email);
     if (_resetCodes[key] == null) {
-      throw const AuthException('مفيش طلب استعادة للإيميل ده.');
+      throw const AuthException('لا يوجد طلب لاستعادة هذا البريد.');
     }
     if (_resetCodes[key] != code.trim()) {
       throw const AuthException(

@@ -54,7 +54,7 @@ void main() {
       expect(await cubit.use('FREEDLVR'), isTrue);
       expect(await cubit.use('FREEDLVR'), isFalse);
       expect(cubit.state.status, CouponsStatus.failure);
-      expect(cubit.state.errorMessage, contains('قبل كده'));
+      expect(cubit.state.errorMessage, contains('من قبل'));
     });
 
     test('expired and unknown codes are refused', () async {

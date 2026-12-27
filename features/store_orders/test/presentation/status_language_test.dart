@@ -61,6 +61,6 @@ void main() {
     expect(find.text('Order confirmed'), findsOneWidget);
     expect(find.text('Packed and handed to the courier'), findsOneWidget);
     expect(find.text('On the way to you'), findsOneWidget);
-    expect(find.text('اتأكد الطلب'), findsNothing);
+    expect(find.text('تم تأكيد الطلب'), findsNothing);
   });
 }
