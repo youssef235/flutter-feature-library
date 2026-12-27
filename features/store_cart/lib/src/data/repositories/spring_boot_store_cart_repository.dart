@@ -13,7 +13,7 @@ final class SpringBootStoreCartRepository implements StoreCartRepository {
   final ApiClient _apiClient;
 
   StoreCartException _failure(ApiException e) => switch (e.statusCode) {
-    404 => const StoreCartException('not_found', 'ده مش موجود'),
+    404 => const StoreCartException('not_found', 'هذا غير موجود'),
     400 => StoreCartException('invalid', e.message),
     _ => StoreCartException('server', e.message),
   };
@@ -139,7 +139,7 @@ final class SpringBootStoreCartRepository implements StoreCartRepository {
     } on ApiException catch (e) {
       // 404 is the server's COUPON_NOT_FOUND: the code is not one it honours.
       if (e.statusCode == 404) {
-        throw const StoreCartException('coupon_not_found', 'الكود ده مش موجود');
+        throw const StoreCartException('coupon_not_found', 'هذا الكود غير موجود');
       }
       throw _failure(e);
     }

@@ -10,10 +10,35 @@ import 'bidi.dart';
 /// name, a colour) passes through exactly as the server wrote it, which is
 /// what the owner asked for: the platform's words translate, the owner's stay.
 abstract final class PlatformText {
+  /// The فصحى spelling of a platform sentence, mapped back to the spelling
+  /// the server still sends, so an English app keeps reading it until the
+  /// server's own text changes.
+  static const Map<String, String> _msaAliases = {
+    'أهلًا، معك سارة من الدعم. كيف أساعدك؟':
+        'أهلًا يا فندم، معاك سارة من الدعم. أقدر أساعدك في إيه؟',
+    'شكرًا لتواصلك معنا. سيرد عليك فريق الدعم خلال دقيقة.':
+        'شكرًا لتواصلك معانا يا فندم. فريق الدعم هيرد عليك خلال دقيقة.',
+    'أتحقق من حالة الشحنة الآن، وسأرد عليك بآخر تحديث خلال دقيقة.':
+        'بشيك على حالة الشحنة دلوقتي يا فندم، هرد عليك بآخر تحديث خلال دقيقة.',
+    'لتغيير عنوان التوصيل لطلب لم يُسلَّم بعد، أرسل لي رقم الطلب والعنوان الجديد وهعدله فورًا.':
+        'عشان أغير عنوان التوصيل لطلب لسه متسلمش، ابعتلي رقم الطلب والعنوان الجديد وهعدله فورًا.',
+    'شكرًا لتواصلك معنا. سيرد عليك فريق دعم ستايل هب خلال دقيقة.':
+        'شكرًا لتواصلك معانا يا فندم. فريق دعم ستايل هب هيرد عليك خلال دقيقة.',
+    'أهلًا يا يوسف، معك ريهام من دعم ستايل هب. كيف أساعدك اليوم؟':
+        'أهلاً يا يوسف، معاك ريهام من دعم ستايل هب. أقدر أساعدك في إيه النهاردة؟',
+    'أُلغي قبل الموعد بيوم':
+        'اتلغى قبل الموعد بيوم',
+    'تم التسليم ٢٨ أكتوبر — منتج واحد':
+        'اتسلم ٢٨ أكتوبر — منتج واحد',
+    'تم التسليم ١٢ نوفمبر — ٣ منتجات':
+        'اتسلم ١٢ نوفمبر — ٣ منتجات',
+  };
+
   /// The sentence in the app's language.
   static String of(String value) {
     if (AppMoney.language.isArabic) return value;
     if (value.isEmpty) return value;
+    value = _msaAliases[value.trim()] ?? value;
     final sentence =
         _sentences[value.trim()] ??
         _sentences[AppMoney.normalizeDigits(value).trim()];

@@ -76,13 +76,13 @@ final class FakeCouponsRepository implements CouponsRepository {
       throw const CouponsException('not_found', 'هذا الكوبون غير موجود');
     }
     if (coupon.state == CouponState.expired) {
-      throw const CouponsException('expired', 'الكوبون ده منتهي');
+      throw const CouponsException('expired', 'هذا الكوبون منتهي');
     }
     final used = _usedByUser.putIfAbsent(userId, () => <String>{});
     if (!used.add(code)) {
       throw const CouponsException(
         'already_used',
-        'استخدمت الكوبون ده قبل كده',
+        'استخدمت هذا الكوبون من قبل',
       );
     }
     return coupon.copyWith(state: CouponState.used);

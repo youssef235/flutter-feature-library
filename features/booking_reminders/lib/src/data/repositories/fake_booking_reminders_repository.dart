@@ -64,7 +64,7 @@ final class FakeBookingRemindersRepository
         key: 'twoHours',
         title: 'تذكير قبل الموعد بساعتين',
         channel: 'إشعار داخل التطبيق',
-        description: 'معاك وقت تجهز وتتحرك.',
+        description: 'لديك وقت لتستعد وتتحرك.',
         enabled: _twoHours,
       ),
       ReminderOption(

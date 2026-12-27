@@ -62,14 +62,14 @@ final class FakeMyBookingsRepository implements MyBookingsRepository {
       status: 'canceled',
       payNowEgp: 0,
       remainingEgp: 0,
-      note: 'اتلغى قبل الموعد بيوم',
+      note: 'أُلغي قبل الموعد بيوم',
     ),
   ];
 
   MyBooking _find(String bookingId) {
     final i = _items.indexWhere((b) => b.id == bookingId);
     if (i < 0) {
-      throw const MyBookingsException('not_found', 'الحجز ده مش موجود');
+      throw const MyBookingsException('not_found', 'هذا الحجز غير موجود');
     }
     return _items[i];
   }
@@ -93,7 +93,7 @@ final class FakeMyBookingsRepository implements MyBookingsRepository {
     if (!b.cancelable) {
       throw const MyBookingsException(
         'not_cancelable',
-        'الحجز ده مينفعش يتلغى',
+        'لا يمكن إلغاء هذا الحجز',
       );
     }
     final canceled = MyBooking(

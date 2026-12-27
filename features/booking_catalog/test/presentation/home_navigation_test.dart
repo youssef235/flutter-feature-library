@@ -110,7 +110,7 @@ void main() {
   ) async {
     await pumpHome(tester);
     expect(find.text('الكل'), findsNothing);
-    await tester.tap(find.text('احجز دلوقتي'));
+    await tester.tap(find.text('احجز الآن'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     // The nearest venue's service list, so the banner can never land on a

@@ -93,7 +93,7 @@ final class FakeCatalogRepository implements CatalogRepository {
     if (restaurantId.isNotEmpty && restaurantId != sampleRestaurantId) {
       throw const CatalogException(
         'restaurant_not_found',
-        'المطعم ده مش موجود.',
+        'هذا المطعم غير موجود.',
       );
     }
     return Future.value(menu);

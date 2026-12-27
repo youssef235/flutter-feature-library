@@ -110,7 +110,7 @@ final class FakeBookingFlowRepository implements BookingFlowRepository {
       'bsvc-training-session',
     };
     if (!known.contains(serviceId)) {
-      throw const BookingFlowException('not_found', 'الخدمة دي مش موجودة');
+      throw const BookingFlowException('not_found', 'هذه الخدمة غير موجودة');
     }
     return BookingAvailability(
       serviceId: serviceId,
@@ -148,19 +148,19 @@ final class FakeBookingFlowRepository implements BookingFlowRepository {
     final availability = await this.availability(serviceId);
     final day = availability.days.where((d) => d.dateId == dateId).firstOrNull;
     if (day == null) {
-      throw const BookingFlowException('not_found', 'اليوم ده مش متاح للحجز');
+      throw const BookingFlowException('not_found', 'هذا اليوم غير متاح للحجز');
     }
     if (day.closed) {
-      throw const BookingFlowException('day_closed', 'اليوم ده إجازة');
+      throw const BookingFlowException('day_closed', 'هذا اليوم إجازة');
     }
     final slot = day.slots.where((s) => s.timeLabel == timeLabel).firstOrNull;
     if (slot == null) {
-      throw const BookingFlowException('not_found', 'الميعاد ده مش موجود');
+      throw const BookingFlowException('not_found', 'هذا الموعد غير موجود');
     }
     if (!slot.available) {
       throw const BookingFlowException(
         'slot_taken',
-        'الميعاد ده اتحجز قبل كده',
+        'هذا الموعد محجوز من قبل',
       );
     }
     final deposit = (priceEgp * 0.25).round();
@@ -198,19 +198,19 @@ final class FakeBookingFlowRepository implements BookingFlowRepository {
     final days = _days;
     final day = days.where((d) => d.dateId == dateId).firstOrNull;
     if (day == null) {
-      throw const BookingFlowException('not_found', 'اليوم ده مش متاح للحجز');
+      throw const BookingFlowException('not_found', 'هذا اليوم غير متاح للحجز');
     }
     if (day.closed) {
-      throw const BookingFlowException('day_closed', 'اليوم ده إجازة');
+      throw const BookingFlowException('day_closed', 'هذا اليوم إجازة');
     }
     final slot = day.slots.where((s) => s.timeLabel == timeLabel).firstOrNull;
     if (slot == null) {
-      throw const BookingFlowException('not_found', 'الميعاد ده مش موجود');
+      throw const BookingFlowException('not_found', 'هذا الموعد غير موجود');
     }
     if (!slot.available) {
       throw const BookingFlowException(
         'slot_taken',
-        'الميعاد ده اتحجز قبل كده',
+        'هذا الموعد محجوز من قبل',
       );
     }
   }

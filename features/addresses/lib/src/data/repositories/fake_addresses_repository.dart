@@ -66,7 +66,7 @@ final class FakeAddressesRepository implements AddressesRepository {
     final addresses = _list(userId);
     final index = addresses.indexWhere((a) => a.id == addressId);
     if (index < 0) {
-      throw const AddressesException('not_found', 'العنوان ده مش موجود');
+      throw const AddressesException('not_found', 'هذا العنوان غير موجود');
     }
     final updated = addresses[index].copyWith(
       label: label,
@@ -83,7 +83,7 @@ final class FakeAddressesRepository implements AddressesRepository {
     final addresses = _list(userId);
     final index = addresses.indexWhere((a) => a.id == addressId);
     if (index < 0) {
-      throw const AddressesException('not_found', 'العنوان ده مش موجود');
+      throw const AddressesException('not_found', 'هذا العنوان غير موجود');
     }
     final wasDefault = addresses[index].isDefault;
     addresses.removeAt(index);
@@ -98,7 +98,7 @@ final class FakeAddressesRepository implements AddressesRepository {
     final addresses = _list(userId);
     final index = addresses.indexWhere((a) => a.id == addressId);
     if (index < 0) {
-      throw const AddressesException('not_found', 'العنوان ده مش موجود');
+      throw const AddressesException('not_found', 'هذا العنوان غير موجود');
     }
     for (var i = 0; i < addresses.length; i++) {
       addresses[i] = addresses[i].copyWith(isDefault: false);

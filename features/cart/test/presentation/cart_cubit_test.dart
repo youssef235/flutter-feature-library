@@ -112,7 +112,7 @@ void main() {
 
         await cubit.applyCoupon('FAKE50');
 
-        expect(cubit.state.couponError, 'كود الخصم ده مش صحيح.');
+        expect(cubit.state.couponError, 'كود الخصم هذا غير صحيح.');
         expect(cubit.state.cart.coupon, isNull);
       },
     );

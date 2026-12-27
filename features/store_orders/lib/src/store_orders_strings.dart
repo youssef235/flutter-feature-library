@@ -165,7 +165,7 @@ final class StoreOrdersStrings {
     tabPreparing: 'قيد التحضير',
     tabAwaitingPayment: 'بانتظار الدفع',
     tabOnTheWay: 'قيد التوصيل',
-    tabDelivered: 'اتسلمت',
+    tabDelivered: 'تم التسليم',
     tabCanceled: 'ملغية',
   );
 

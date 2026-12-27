@@ -57,7 +57,7 @@ final class StoreOrdersCubit extends Cubit<StoreOrdersState> {
     }
   }
 
-  /// The s11 tab chips (الكل / قيد التوصيل / اتسلمت / ملغية).
+  /// The s11 tab chips (الكل / قيد التوصيل / تم التسليم / ملغية).
   Future<void> selectTab(String userId, StoreOrdersTab tab) async {
     if (tab == state.tab) return;
     emit(state.copyWith(tab: tab, status: StoreOrdersStatus.loading));

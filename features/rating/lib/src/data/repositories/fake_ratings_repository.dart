@@ -14,7 +14,7 @@ final class FakeRatingsRepository implements RatingsRepository {
   @override
   Future<OrderRating> submit(String userId, OrderRating rating) {
     if (_ratings.containsKey(_key(userId, rating.orderId))) {
-      throw const RatingsException('already_rated', 'قيّمت الطلب ده قبل كده.');
+      throw const RatingsException('already_rated', 'قيّمت هذا الطلب من قبل.');
     }
     _ratings[_key(userId, rating.orderId)] = rating;
     return Future.value(rating);

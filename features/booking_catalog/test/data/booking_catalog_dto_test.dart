@@ -29,13 +29,13 @@ void main() {
       'promo': {
         'title': 'خصم ٢٥٪ على أول حجز',
         'subtitle': 'للعملاء الجداد — على كل خدمات العناية والسبا',
-        'cta': 'احجز دلوقتي',
+        'cta': 'احجز الآن',
       },
     });
     expect(dto.home.specialties.single.name, 'حلاقة');
     expect(dto.home.featuredSpecialists.single.initial, 'أ');
     expect(dto.home.nearbyVenues.single.distanceKm, 1.2);
-    expect(dto.home.promo.cta, 'احجز دلوقتي');
+    expect(dto.home.promo.cta, 'احجز الآن');
   });
 
   test('the service payload parses the packages', () {

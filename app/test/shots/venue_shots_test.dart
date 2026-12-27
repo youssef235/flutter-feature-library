@@ -21,7 +21,7 @@ class _Missing implements BookingCatalogRepository {
   Future<BookingVenueDetail> venueDetail(String id) =>
       throw const BookingCatalogException(
         'not_found',
-        'المكان ده مش موجود أو حُذف.',
+        'المكان هذا غير موجود أو حُذف.',
       );
 }
 
