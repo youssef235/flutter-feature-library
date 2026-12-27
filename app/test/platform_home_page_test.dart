@@ -57,7 +57,7 @@ void main() {
       findsOneWidget,
       reason: 'the POS system is named as coming, not as done',
     );
-    expect(find.textContaining('لسه مش مبني'), findsOneWidget);
+    expect(find.textContaining('لم يُبنَ بعد'), findsOneWidget);
   });
 
   testWidgets('wide: shows the platform sections and no client app', (

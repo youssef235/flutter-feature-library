@@ -51,7 +51,7 @@ class _DashStoreBannersPageState extends State<DashStoreBannersPage> {
     if (api == null || uid == null) {
       setState(() {
         _loading = false;
-        _error = 'مش قادر أوصل للسيرفر. سجّل دخولك تاني.';
+        _error = 'تعذّر الوصول إلى السيرفر. سجّل دخولك مجددًا.';
       });
       return;
     }
@@ -206,7 +206,7 @@ class _DashStoreBannersPageState extends State<DashStoreBannersPage> {
             ),
             child: Column(
               children: [
-                Text('لسه مفيش بنرات', style: t.a(16)),
+                Text('لا توجد بنرات بعد', style: t.a(16)),
                 const SizedBox(height: 18),
                 PuiButton(label: 'أضف بنر', onPressed: () => _openForm()),
               ],
@@ -408,7 +408,7 @@ class _LegacyBannerCardState extends State<_LegacyBannerCard> {
       if (!mounted) return;
       setState(() => _saving = false);
       if (saved.isEmpty) {
-        storeSnack(context, 'البنر مش اتحفظ: الصورة ناقصة');
+        storeSnack(context, 'لم يُحفظ البنر: الصورة ناقصة');
         return;
       }
       widget.onSaved(saved);
@@ -473,7 +473,7 @@ class _LegacyBannerCardState extends State<_LegacyBannerCard> {
           Text('بنر الرئيسية', style: t.a(16)),
           const SizedBox(height: 6),
           Text(
-            'التطبيق ده على القالب القديم: بنر واحد بس في الرئيسية.',
+            'هذا التطبيق على القالب القديم: بنر واحد فقط في الرئيسية.',
             style: t.p(11.5, FontWeight.w400, t.muted),
           ),
           const SizedBox(height: 16),
@@ -569,7 +569,7 @@ class _BannerFormState extends State<_BannerForm> {
   Future<void> _save() async {
     if (_saving) return;
     if (_imageUrl == null) {
-      setState(() => _imageError = 'البنر محتاج صورة.');
+      setState(() => _imageError = 'البنر يحتاج صورة.');
       return;
     }
     setState(() {

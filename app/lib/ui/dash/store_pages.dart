@@ -292,7 +292,7 @@ class _DashStorePageState extends State<DashStorePage> {
                   ? const CircularProgressIndicator()
                   : StoreMessage(
                       t: t,
-                      text: store.loadError ?? 'التطبيق ده مش موجود في حسابك.',
+                      text: store.loadError ?? 'هذا التطبيق غير موجود في حسابك.',
                       action: 'رجوع',
                       onAction: () => _back(null),
                     ),
@@ -304,7 +304,7 @@ class _DashStorePageState extends State<DashStorePage> {
             child: Center(
               child: StoreMessage(
                 t: t,
-                text: 'الميزة دي مش مفعّلة على التطبيق ده، فالصفحة دي مش موجودة فيه. فعّلها من إعدادات التطبيق.',
+                text: 'هذه الميزة غير مفعّلة على هذا التطبيق، فهذه الصفحة غير موجودة فيه. فعّلها من إعدادات التطبيق.',
                 action: 'رجوع للتطبيق',
                 onAction: () => _back(app),
               ),
@@ -701,21 +701,21 @@ void storeSnack(BuildContext context, String message, {bool ok = false}) {
 /// transport failure) is ours, and an internal English string never reaches the
 /// screen.
 String storeErrorMessage(Object e) {
-  if (e is! ApiException) return 'مش قادر أوصل للسيرفر. جرّب تاني.';
+  if (e is! ApiException) return 'تعذّر الوصول إلى السيرفر. جرّب مجددًا.';
   final code = e.code ?? '';
   // The server answers in English: say the same thing in the owner's words.
   const known = <String, String>{
     'STORE_NOT_EMPTY':
-        'الكتالوج التجريبي بينزل على متجر فاضي بس. المتجر ده فيه أقسام بالفعل.',
-    'CITY_EXISTS': 'المدينة دي مضافة بالفعل.',
+        'الكتالوج التجريبي يُنزَّل على متجر فارغ فقط. هذا المتجر فيه أقسام بالفعل.',
+    'CITY_EXISTS': 'هذه المدينة مضافة بالفعل.',
     'INVALID_CITY_NAME': 'اكتب اسم المدينة الأول.',
     'INVALID_CITY_PRICE': 'سعر التوصيل لازم يكون رقم صفر أو أكبر.',
-    'CITY_NOT_FOUND': 'المدينة دي مش موجودة. حدّث الصفحة وجرّب تاني.',
+    'CITY_NOT_FOUND': 'هذه المدينة غير موجودة. حدّث الصفحة وجرّب مجددًا.',
     'CITY_REQUIRED': 'اختار مدينة التوصيل الأول.',
   };
   final said = known[code];
   if (said != null) return said;
-  if (code.isEmpty || e.message.isEmpty) return 'حصل خطأ غير متوقع. جرّب تاني.';
+  if (code.isEmpty || e.message.isEmpty) return 'حدث خطأ غير متوقع. جرّب مجددًا.';
   return e.message;
 }
 

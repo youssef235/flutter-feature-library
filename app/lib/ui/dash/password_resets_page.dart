@@ -59,7 +59,7 @@ class _DashPasswordResetsPageState extends State<DashPasswordResetsPage> {
     if (api == null) {
       setState(() {
         _loading = false;
-        _error = 'مش قادر أوصل للسيرفر. سجّل دخولك تاني.';
+        _error = 'تعذّر الوصول إلى السيرفر. سجّل دخولك مجددًا.';
       });
       return;
     }
@@ -141,7 +141,7 @@ class _DashPasswordResetsPageState extends State<DashPasswordResetsPage> {
               ),
               const SizedBox(height: 12),
               Text(
-                'الكود ده بيظهر مرة واحدة بس. ابعته للعميل، وهو بيشتغل ١٥ دقيقة '
+                'هذا الكود يظهر مرة واحدة فقط. أرسله إلى العميل، وهو صالح 15 دقيقة '
                 'وبعدها لازم تعمل كود جديد.',
                 style: t.p(11.5, FontWeight.w500, t.muted),
               ),
@@ -178,8 +178,8 @@ class _DashPasswordResetsPageState extends State<DashPasswordResetsPage> {
         Text('استعادة كلمة المرور', style: t.a(19, FontWeight.w700)),
         const SizedBox(height: 6),
         Text(
-          'العميل بيطلب كود من التطبيق، وانت بتعمله الكود هنا. مفيش إيميل '
-          'بيتبعت، فالكود هو اللي بتوصله بنفسك.',
+          'العميل يطلب كودًا من التطبيق، وأنت تُنشئ الكود هنا. لا يُرسل بريد '
+          'إلكتروني، فالكود هو ما توصله بنفسك.',
           style: t.p(11.5, FontWeight.w500, t.muted),
         ),
         const SizedBox(height: 16),
@@ -192,7 +192,7 @@ class _DashPasswordResetsPageState extends State<DashPasswordResetsPage> {
               borderRadius: BorderRadius.circular(2),
             ),
             child: Text(
-              'مفيش طلبات استعادة لسه.',
+              'لا توجد طلبات استعادة بعد.',
               style: t.p(11.5, FontWeight.w500, t.muted),
             ),
           )

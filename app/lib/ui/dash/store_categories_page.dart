@@ -46,7 +46,7 @@ class _DashStoreCategoriesPageState extends State<DashStoreCategoriesPage> {
     if (api == null) {
       setState(() {
         _loading = false;
-        _error = 'مش قادر أوصل للسيرفر. سجّل دخولك تاني.';
+        _error = 'تعذّر الوصول إلى السيرفر. سجّل دخولك مجددًا.';
       });
       return;
     }
@@ -217,7 +217,7 @@ class _DashStoreCategoriesPageState extends State<DashStoreCategoriesPage> {
           children: [
             Text(
               _total == 0
-                  ? 'مفيش أقسام لسه'
+                  ? 'لا توجد أقسام بعد'
                   : '${dashDigits('$_total')} أقسام',
               style: t.p(12, FontWeight.w400, t.muted),
             ),
@@ -385,7 +385,7 @@ class _Empty extends StatelessWidget {
     ),
     child: Column(
       children: [
-        Text('لسه مفيش أقسام', style: t.a(16)),
+        Text('لا توجد أقسام بعد', style: t.a(16)),
         const SizedBox(height: 18),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -556,7 +556,7 @@ class _CategoryFormState extends State<_CategoryForm> {
                 ? const Center(child: CircularProgressIndicator())
                 : _iconKeys.isEmpty
                 ? Text(
-                    'مفيش أيقونات من السيرفر دلوقتي.',
+                    'لا توجد أيقونات من السيرفر الآن.',
                     style: t.p(12, FontWeight.w400, t.muted),
                   )
                 : SingleChildScrollView(
@@ -659,7 +659,7 @@ class _CategoryFormState extends State<_CategoryForm> {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            _iconKey.isEmpty ? 'مفيش أيقونة مختارة' : _iconKey,
+                            _iconKey.isEmpty ? 'لا توجد أيقونة مختارة' : _iconKey,
                             style: t.p(12, FontWeight.w400, t.muted),
                           ),
                         ],
