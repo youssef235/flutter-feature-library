@@ -57,10 +57,10 @@ class RequirementsUnresolved implements Exception {
   final List<ResolveError> errors;
 
   String get message => errors.any((e) => e.code == 'TARGET_UNSUPPORTED')
-      ? 'مكوّن من هذا الاختيار غير مدعوم على المخرج المطلوب: ${errors.where((e) => e.code == 'TARGET_UNSUPPORTED').map((e) => '${e.feature} (${e.ref})').join('، ')}. '
-            'أزله أو اختر مخرجًا آخر.'
-      : 'هذا الاختيار لا يمكن بناؤه: ${errors.map((e) => '${e.code} ${e.feature} ${e.ref}'.trim()).join('، ')}. '
-      'أزل المكوّن المتعارض أو غير المعروف وجرّب مجددًا.';
+      ? 'مكوّن من الاختيار ده مش مدعوم على المخرج المطلوب: ${errors.where((e) => e.code == 'TARGET_UNSUPPORTED').map((e) => '${e.feature} (${e.ref})').join('، ')}. '
+            'شيله أو اختار مخرج تاني.'
+      : 'الاختيار ده مش هينفع يتبني: ${errors.map((e) => '${e.code} ${e.feature} ${e.ref}'.trim()).join('، ')}. '
+      'شيل المكوّن المتعارض أو غير المعروف وجرّب تاني.';
 }
 
 /// The features [selected] needs but does not contain, transitively, in the
