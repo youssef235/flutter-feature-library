@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart' as http_parser;
 
+import '../format/app_money.dart';
 import 'server_messages.dart';
 
 /// Failure returned by an [ApiClient] call.
@@ -426,6 +427,7 @@ final class HttpApiClient
       // surface it so repositories can hand users a real explanation.
       var message = _genericMessage;
       String? code;
+      List<Object?>? violations;
       if (response.statusCode == 401 && bearerToken != null) {
         // An expired or revoked session is not a generic failure: the user
         // has to sign in again, and the host is told to do that once.
@@ -445,13 +447,20 @@ final class HttpApiClient
           if (body['message'] is String) message = body['message'] as String;
           final c = body['code'] ?? body['error'];
           if (c is String) code = c;
+          final v = body['violations'];
+          if (v is List) violations = v;
         }
       } catch (_) {
         // Non-JSON error body: keep the generic message.
       }
       // The server's English text never reaches a screen: the code decides the
       // Arabic line, and the original words go to the log with the code.
-      final shown = arabicErrorMessage(code, message);
+      // An English app reads the server's own words; an Arabic one gets the
+      // app's sentence, built from the fields that failed when the body names
+      // them.
+      final shown = AppMoney.language.isArabic
+          ? arabicErrorMessage(code, message, violations: violations)
+          : (message.isEmpty ? genericServerMessage : message);
       if (shown != message) {
         logServerError(status: response.statusCode, code: code, raw: message);
       }
@@ -474,9 +483,9 @@ final class HttpApiClient
 
 /// Shown when a signed-in request gets 401.
 const sessionExpiredMessage = 'انتهت الجلسة. سجّل دخولك من جديد.';
-const _genericMessage = 'حصل خطأ. جرّب مرة تانية.';
-const _offlineMessage = 'تعذّر الاتصال بالسيرفر. جرّب مرة تانية.';
-const _unreadableMessage = 'السيرفر رد برد غير مفهوم. جرّب مرة تانية.';
+const _genericMessage = 'حصل خطأ. جرّب مرة أخرى.';
+const _offlineMessage = 'تعذّر الاتصال بالسيرفر. جرّب مرة أخرى.';
+const _unreadableMessage = 'السيرفر رد برد غير مفهوم. جرّب مرة أخرى.';
 
 /// Turns transport failures (no network, CORS block, DNS, timeout) into an
 /// [ApiException] so every repository and cubit shows an error with a

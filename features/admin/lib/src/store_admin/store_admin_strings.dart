@@ -383,7 +383,7 @@ final class StoreAdminStrings {
     couponTemplate: 'كوبون {code}',
     orderNumberTemplate: 'طلب رقم {n}',
     changeOrderStatus: 'تغيير حالة الطلب',
-    fileEmpty: 'الملف فاضي. اختار صورة تانية.',
+    fileEmpty: 'الملف فاضي. اختر صورة أخرى.',
     imageTypeUnsupported:
         'نوع الصورة غير مدعوم. المسموح: PNG أو JPEG أو WebP أو GIF.',
     imageTooBig: 'الصورة أكبر من 5 ميجا. صغّرها وارفعها مجددًا.',

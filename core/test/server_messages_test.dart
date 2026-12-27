@@ -17,7 +17,7 @@ void main() {
       );
       expect(
         arabicErrorMessage('INVALID_CREDENTIALS', null),
-        contains('الباسورد'),
+        contains('كلمة المرور'),
       );
     });
 
@@ -28,7 +28,7 @@ void main() {
       );
       expect(line, isNot(genericServerMessage));
       expect(line, contains('Google'));
-      expect(line, contains('الباسورد'));
+      expect(line, contains('كلمة المرور'));
     });
 
     test('an unknown code gets the generic Arabic line', () {
@@ -60,6 +60,56 @@ void main() {
           reason: '${entry.key} must have an Arabic sentence',
         );
       }
+    });
+  });
+
+  group('a rejected body names the field that failed', () {
+    setUp(() => AppMoney.apply(languageCode: 'ar'));
+
+    test('a missing name is «الاسم الكامل مطلوب»', () {
+      expect(
+        arabicErrorMessage('VALIDATION_ERROR', 'displayName: Display name is required.',
+            violations: [
+              {'field': 'displayName', 'kind': 'REQUIRED'},
+            ]),
+        'الاسم الكامل مطلوب.',
+      );
+    });
+
+    test('a wrong email is «البريد الإلكتروني غير صحيح»', () {
+      expect(
+        arabicErrorMessage('VALIDATION_ERROR', 'email: Email is invalid.',
+            violations: [
+              {'field': 'email', 'kind': 'INVALID'},
+            ]),
+        'البريد الإلكتروني غير صحيح.',
+      );
+    });
+
+    test('two failing fields are two sentences', () {
+      expect(
+        arabicErrorMessage('VALIDATION_ERROR', 'x', violations: [
+          {'field': 'displayName', 'kind': 'REQUIRED'},
+          {'field': 'password', 'kind': 'INVALID'},
+        ]),
+        'الاسم الكامل مطلوب. كلمة المرور غير صحيحة.',
+      );
+    });
+
+    test('a body with no field the app knows falls back to the code line', () {
+      expect(
+        arabicErrorMessage('VALIDATION_ERROR', 'x', violations: const []),
+        'البيانات غير صحيحة. راجع الحقول المطلوبة.',
+      );
+    });
+
+    test('a field the app has no label for keeps the server name', () {
+      expect(
+        arabicErrorMessage('VALIDATION_ERROR', 'x', violations: [
+          {'field': 'courierRating', 'kind': 'INVALID'},
+        ]),
+        'courierRating غير صحيح.',
+      );
     });
   });
 }

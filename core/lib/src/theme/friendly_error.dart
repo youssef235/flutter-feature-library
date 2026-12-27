@@ -13,9 +13,9 @@ String friendlyError(String? raw) {
   }
   if (l.contains('not found')) return 'مش لاقيين اللي بتدوّر عليه.';
   if (l.contains('timeout') || l.contains('timed out')) {
-    return 'الاتصال أخد وقت طويل. جرّب مرة تانية.';
+    return 'الاتصال أخد وقت طويل. جرّب مرة أخرى.';
   }
   return _generic;
 }
 
-const _generic = 'حصل خطأ غير متوقع. جرّب مرة تانية.';
+const _generic = 'حصل خطأ غير متوقع. جرّب مرة أخرى.';

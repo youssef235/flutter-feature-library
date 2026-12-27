@@ -180,8 +180,8 @@ final class BookingCatalogStrings {
     thousandsTpl: '{n} آلاف',
     thousandTpl: '{n} ألف',
     decimalSeparator: '٫',
-    loadFailed: 'تعذّر التحميل، جرّب مرة تانية',
-    venueLoadFailed: 'تعذّر تحميل المكان، جرّب مرة تانية',
+    loadFailed: 'تعذّر التحميل، جرّب مرة أخرى',
+    venueLoadFailed: 'تعذّر تحميل المكان، جرّب مرة أخرى',
   );
 
   static const BookingCatalogStrings en = BookingCatalogStrings(
