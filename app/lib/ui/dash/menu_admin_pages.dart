@@ -55,7 +55,7 @@ class _DashMenuCategoriesPageState extends State<DashMenuCategoriesPage> {
     if (api == null) {
       setState(() {
         _loading = false;
-        _error = 'مش قادر أوصل للسيرفر. سجّل دخولك تاني.';
+        _error = 'تعذّر الوصول إلى السيرفر. سجّل دخولك مجددًا.';
       });
       return;
     }
@@ -154,7 +154,7 @@ class _DashMenuCategoriesPageState extends State<DashMenuCategoriesPage> {
         ),
         const SizedBox(height: 6),
         Text(
-          'الأقسام اللي بتظهر في التطبيق. أي تعديل هنا يظهر في المنيو على طول.',
+          'الأقسام التي تظهر في التطبيق. أي تعديل هنا يظهر في المنيو فورًا.',
           style: t.p(11.5, FontWeight.w400, t.muted),
         ),
         const SizedBox(height: 16),
@@ -174,7 +174,7 @@ class _DashMenuCategoriesPageState extends State<DashMenuCategoriesPage> {
             child: Row(
               children: [
                 Expanded(child: Text(_error!, style: t.p(12, FontWeight.w400, t.ink))),
-                PuiButton(label: 'حاول تاني', ghost: true, onPressed: _load),
+                PuiButton(label: 'حاول مجددًا', ghost: true, onPressed: _load),
               ],
             ),
           )
@@ -182,7 +182,7 @@ class _DashMenuCategoriesPageState extends State<DashMenuCategoriesPage> {
           PuiCard(
             child: Column(
               children: [
-                Text('لسه مفيش أقسام في المنيو', style: t.a(15)),
+                Text('لا توجد أقسام في المنيو بعد', style: t.a(15)),
                 const SizedBox(height: 6),
                 Text(
                   'ابدأ بقسم واحد، وبعدها ضيف الأصناف جواه.',
@@ -302,7 +302,7 @@ class _DashMenuItemsPageState extends State<DashMenuItemsPage> {
     if (api == null) {
       setState(() {
         _loading = false;
-        _error = 'مش قادر أوصل للسيرفر. سجّل دخولك تاني.';
+        _error = 'تعذّر الوصول إلى السيرفر. سجّل دخولك مجددًا.';
       });
       return;
     }
@@ -453,7 +453,7 @@ class _DashMenuItemsPageState extends State<DashMenuItemsPage> {
             child: Row(
               children: [
                 Expanded(child: Text(_error!, style: t.p(12, FontWeight.w400, t.ink))),
-                PuiButton(label: 'حاول تاني', ghost: true, onPressed: _load),
+                PuiButton(label: 'حاول مجددًا', ghost: true, onPressed: _load),
               ],
             ),
           )
@@ -463,8 +463,8 @@ class _DashMenuItemsPageState extends State<DashMenuItemsPage> {
               children: [
                 Text(
                   widget.categoryFilter == null
-                      ? 'لسه مفيش أصناف في المنيو'
-                      : 'مفيش أصناف في القسم ده',
+                      ? 'لا توجد أصناف في المنيو بعد'
+                      : 'لا توجد أصناف في هذا القسم',
                   style: t.a(15),
                 ),
                 const SizedBox(height: 6),
@@ -853,7 +853,7 @@ class _MenuItemFormState extends State<_MenuItemForm> {
                     isExpanded: true,
                     hint: Text(
                       widget.categories.isEmpty
-                          ? 'مفيش أقسام في المنيو'
+                          ? 'لا توجد أقسام في المنيو'
                           : 'اختار القسم',
                       style: t.p(12, FontWeight.w400, t.muted),
                     ),

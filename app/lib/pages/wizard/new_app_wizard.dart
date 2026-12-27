@@ -42,7 +42,7 @@ import 'custom_color_dialog.dart';
 /// the real elapsed time, and no percentage it cannot back.
 const List<StageEntry> createStages = [
   StageEntry('بنجهّز إعدادات التطبيق'),
-  StageEntry('بنركّب الميزات اللي اخترتها'),
+  StageEntry('نجهّز الميزات التي اخترتها'),
   StageEntry('بنسجّل التطبيق على حسابك'),
 ];
 
@@ -115,7 +115,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
       width = frame.image.width;
       height = frame.image.height;
     } catch (_) {
-      setState(() => _error = 'الملف ده مش صورة نقدر نقراها.');
+      setState(() => _error = 'هذا الملف ليس صورة يمكن قراءتها.');
       return;
     }
     if (width != height) {
@@ -274,7 +274,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
         setState(() {
           _creating = false;
           _phase = null;
-          _error = 'حصلت مشكلة وإحنا بننشئ التطبيق، جرّب تاني.';
+          _error = 'حدثت مشكلة أثناء إنشاء التطبيق، جرّب مجددًا.';
         });
         return;
       }
@@ -453,7 +453,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
               title: _phase == null
                   ? 'جاري إنشاء تطبيقك، برجاء الانتظار'
                   : '$_phase…',
-              hint: 'لما يخلص هتفتح صفحة التطبيق على طول.',
+              hint: 'عند انتهائه تُفتح صفحة التطبيق فورًا.',
               stages: createStages,
             ),
         ],
@@ -613,7 +613,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
               Expanded(
                 child: Text(
                   _name.text.trim().isEmpty
-                      ? 'لسه مفيش اسم للتطبيق'
+                      ? 'لا يوجد اسم للتطبيق بعد'
                       : _name.text.trim(),
                   style: TextStyle(
                     color: Pui.ink,
@@ -857,7 +857,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
           ),
           const SizedBox(height: 3),
           Text(
-            'الاسم اللي هيظهر تحت الأيقونة على الموبايل',
+            'الاسم الذي سيظهر تحت الأيقونة على الموبايل',
             style: TextStyle(color: Pui.muted, fontSize: 12),
           ),
           const SizedBox(height: 10),
@@ -904,7 +904,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
           ),
           const SizedBox(height: 8),
           Text(
-            'حرفين على الأقل. تقدر تغيّره بعدين من صفحة التطبيق.',
+            'حرفان على الأقل. يمكنك تغييره لاحقًا من صفحة التطبيق.',
             style: TextStyle(color: Pui.muted, fontSize: 11.5),
           ),
           const SizedBox(height: 14),
@@ -1009,7 +1009,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
           ),
           const SizedBox(height: 3),
           Text(
-            'ده اللي بيتكتب في المتاجر وفي كود التطبيق. لو سيبته فاضي، بنكوّنه من اسم التطبيق.',
+            'هذا ما يُكتب في المتاجر وفي كود التطبيق. إذا تركته فارغًا، نكوّنه من اسم التطبيق.',
             style: TextStyle(color: Pui.muted, fontSize: 12),
           ),
           const SizedBox(height: 8),
@@ -1540,7 +1540,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
           if (_lookOpen) ...[
             swatchBlock(
               'اللون الأساسي',
-              'الأزرار والعناوين والأشرطة. تقدر تختار لون مخصص من عجلة الألوان.',
+              'الأزرار والعناوين والأشرطة. يمكنك اختيار لون مخصص من عجلة الألوان.',
               _primaryHex,
               (v) => setState(() {
                 _primaryHex = v;

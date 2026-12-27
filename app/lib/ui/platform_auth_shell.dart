@@ -54,13 +54,13 @@ class AuthCopy {
   /// 23 Dec 2026: a dashboard deep link with no session drew an empty page, so
   /// the sign-in page is what he gets, and it has to say why it is there.
   String get noticeSignInToOpen => _s(
-    'سجّل الدخول الأول عشان تفتح الصفحة دي.',
+    'سجّل الدخول أولًا لفتح هذه الصفحة.',
     'Sign in first to open this page.',
   );
 
   /// The same, when he had a session and it ended under him.
   String get noticeSessionExpired => _s(
-    'جلستك انتهت، سجّل الدخول تاني.',
+    'انتهت جلستك، سجّل الدخول مجددًا.',
     'Your session ended. Sign in again.',
   );
   String get subtitleRegister => _s(
@@ -87,7 +87,7 @@ class AuthCopy {
   String get toLogin =>
       _s('لديك حساب بالفعل؟ تسجيل الدخول', 'Already have an account? Sign in');
   String get googleSoon => _s(
-    'الدخول بحساب Google قريبًا — سجّل ببريدك الإلكتروني دلوقتي.',
+    'الدخول بحساب Google قريبًا — سجّل ببريدك الإلكتروني الآن.',
     'Google sign-in is coming soon — use your email for now.',
   );
   String get googleNotConfigured => _s(
@@ -103,14 +103,14 @@ class AuthCopy {
     'The account chooser was closed before an account was picked.',
   );
   String get googleNetwork => _s(
-    'تعذّر الوصول إلى Google. تحقّق من الشبكة وجرّب تاني.',
+    'تعذّر الوصول إلى Google. تحقّق من الشبكة وجرّب مجددًا.',
     'Google could not be reached. Check your connection and try again.',
   );
 
   String get googleWorking => _s('بندخل…', 'Signing you in…');
   String get googleRetry => _s('جرّب مجددًا', 'Try again');
   String get googleTimeout => _s(
-    'خد وقت أطول من المتوقع. جرّب تاني.',
+    'استغرق وقتًا أطول من المتوقع. جرّب مجددًا.',
     'This is taking longer than it should. Try again.',
   );
   String get googleButtonUnavailable => _s(
@@ -145,7 +145,7 @@ class AuthCopy {
   }
 
   String get googleFailed => _s(
-    'تعذّر الدخول بحساب Google. جرّب تاني.',
+    'تعذّر الدخول بحساب Google. جرّب مجددًا.',
     'Google sign-in did not work. Try again.',
   );
   String get forgotSoon => _s(
@@ -154,7 +154,7 @@ class AuthCopy {
   );
   String get emailRequired => _s('اكتب بريدك الإلكتروني.', 'Enter your email.');
   String get emailInvalid =>
-      _s('البريد ده شكله غلط.', 'That email looks wrong.');
+      _s('هذا البريد يبدو غير صحيح.', 'That email looks wrong.');
   String get passwordRequired =>
       _s('اكتب كلمة المرور.', 'Enter your password.');
   String get passwordShort => _s('٨ حروف على الأقل.', 'At least 8 characters.');

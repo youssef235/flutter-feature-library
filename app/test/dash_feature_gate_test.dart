@@ -97,7 +97,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 120));
     expect(
-      find.text('الميزة دي مش مفعّلة على التطبيق ده، فالصفحة دي مش موجودة فيه. فعّلها من إعدادات التطبيق.'),
+      find.text('هذه الميزة غير مفعّلة على هذا التطبيق، فهذه الصفحة غير موجودة فيه. فعّلها من إعدادات التطبيق.'),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);

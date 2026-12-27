@@ -155,9 +155,9 @@ class _DashAppsPageState extends State<DashAppsPage> {
     if (store.loadError != null) {
       return _ErrorState(
         t,
-        title: 'مش قادرين نجيب تطبيقاتك',
+        title: 'تعذّر جلب تطبيقاتك',
         lines: const [
-          'الطلب للخادم مارجعش. التطبيقات اللي بنيتها محفوظة ومش ضايعة.',
+          'لم يستجب الخادم. التطبيقات التي بنيتها محفوظة ولم تُفقد.',
           'جرّب تاني، ولو المشكلة كملت كلّمنا.',
         ],
         onRetry: store.reload,
@@ -182,12 +182,12 @@ class _DashAppsPageState extends State<DashAppsPage> {
       final searching = q.isNotEmpty || _tab != null;
       return _EmptyState(
         t,
-        title: searching ? 'مفيش تطبيق بالاسم ده' : 'لسه مفيش تطبيق',
+        title: searching ? 'لا يوجد تطبيق بهذا الاسم' : 'لا يوجد تطبيق بعد',
         desc: searching
-            ? 'جرّب اسم تاني، أو شيل الفلتر وشوف كل التطبيقات.'
+            ? 'جرّب اسم تاني، أو شيل الفلتر وعرض كل التطبيقات.'
             : 'ابدأ من قالب جاهز، وبَنّاء يطلعلك تطبيق كامل بمكوّناته وشاشاته.',
         onNew: _newApp,
-        secondary: searching ? 'شوف كل التطبيقات' : null,
+        secondary: searching ? 'عرض كل التطبيقات' : null,
         onSecondary: searching
             ? () {
                 _search.clear();
@@ -239,7 +239,7 @@ class _Head extends StatelessWidget {
       if (failed > 0)
         _stateCount(failed, one: 'واحد فشل بناؤه', few: 'فشل بناؤهم'),
       if (canceled > 0)
-        _stateCount(canceled, one: 'واحد اتلغى بناؤه', few: 'اتلغى بناؤهم'),
+        _stateCount(canceled, one: 'واحد أُلغي بناؤه', few: 'أُلغي بناؤهم'),
     ];
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -557,8 +557,8 @@ class DashAppRow extends StatelessWidget {
       AppStage.ready => 'فتح',
       AppStage.building => 'تابع',
       AppStage.failed => 'أصلح',
-      AppStage.canceled => 'شوف',
-      AppStage.unknown => 'شوف',
+      AppStage.canceled => 'عرض',
+      AppStage.unknown => 'عرض',
       AppStage.draft => 'كمل',
     };
     // One button per row: the row opens the app, and the menu inside it is a
@@ -776,8 +776,8 @@ class _BuildsBlock extends StatelessWidget {
                       switch (stageOf(a)) {
                         AppStage.ready => 'نجح',
                         AppStage.failed => 'فشل',
-                        AppStage.canceled => 'اتلغى',
-                        AppStage.unknown => 'مش معروف',
+                        AppStage.canceled => 'أُلغي',
+                        AppStage.unknown => 'غير معروف',
                         AppStage.building => 'جاري',
                         AppStage.draft => '—',
                       },
@@ -1062,7 +1062,7 @@ Future<bool> deleteAppFlow(
       child: AlertDialog(
         title: Text('حذف «${app.name}»؟', style: t.a(17)),
         content: Text(
-          'هيتحذف من حسابك نهائيًا.',
+          'سيُحذف من حسابك نهائيًا.',
           style: t.p(13, FontWeight.w400, t.muted),
         ),
         actions: [

@@ -73,7 +73,7 @@ class _DashStoreProductsPageState extends State<DashStoreProductsPage> {
     if (api == null) {
       setState(() {
         _loading = false;
-        _error = 'مش قادر أوصل للسيرفر. سجّل دخولك تاني.';
+        _error = 'تعذّر الوصول إلى السيرفر. سجّل دخولك مجددًا.';
       });
       return;
     }
@@ -145,7 +145,7 @@ class _DashStoreProductsPageState extends State<DashStoreProductsPage> {
     if (api == null) return;
     final yes = await storeConfirm(
       context,
-      title: 'حذف المنتج؟ مش هينفع ترجعه',
+      title: 'حذف المنتج؟ لن يمكن التراجع',
       confirm: 'حذف',
     );
     if (!yes || !mounted) return;
@@ -283,8 +283,8 @@ class _DashStoreProductsPageState extends State<DashStoreProductsPage> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'التطبيق لسه بيتبني. اللي بتعدّله هنا بيتحفظ، وهيظهر في '
-                    'النسخة الجاية — البناء الشغال دلوقتي مش هياخد التعديل ده.',
+                    'التطبيق قيد البناء. ما تعدّله هنا يُحفظ، وسيظهر في '
+                    'النسخة القادمة — البناء الجاري الآن لن يأخذ هذا التعديل.',
                     style: t.p(11.5, FontWeight.w500, t.ink),
                   ),
                 ),
@@ -483,7 +483,7 @@ class _Table extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.all(24),
               child: Text(
-                'مفيش منتج بالاسم ده في الصفحة دي.',
+                'لا يوجد منتج بهذا الاسم في هذه الصفحة.',
                 style: t.p(12, FontWeight.w400, t.muted),
               ),
             ),
@@ -523,7 +523,7 @@ class _EmptyState extends StatelessWidget {
     ),
     child: Column(
       children: [
-        Text('لسه مفيش منتجات في المتجر', style: t.a(16)),
+        Text('لا توجد منتجات في المتجر بعد', style: t.a(16)),
         const SizedBox(height: 18),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -773,7 +773,7 @@ class _ProductFormState extends State<_ProductForm> {
                       dropdownColor: t.panel,
                       hint: Text(
                         widget.categories.isEmpty
-                            ? 'مفيش أقسام في التطبيق ده'
+                            ? 'لا توجد أقسام في هذا التطبيق'
                             : 'اختار القسم',
                         style: t.p(12, FontWeight.w400, t.muted),
                       ),
