@@ -1009,7 +1009,7 @@ class _BuildButtonState extends State<_BuildButton> {
           TextButton(
             key: const Key('build_another_apk'),
             onPressed: () => setState(() => _another = true),
-            child: const Text('بناء نسخة تانية (نوع مختلف)'),
+            child: const Text('بناء نسخة أخرى (نوع مختلف)'),
           ),
         ],
       );

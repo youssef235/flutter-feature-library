@@ -138,7 +138,7 @@ class _FlakyOnce implements StorePaymentRepository {
     calls++;
     if (failures == 0) {
       failures++;
-      throw StorePaymentException(code, 'تعذّر الاتصال بالسيرفر. جرّب مرة تانية.');
+      throw StorePaymentException(code, 'تعذّر الاتصال بالسيرفر. جرّب مرة أخرى.');
     }
     return _inner.methods(userId);
   }

@@ -35,7 +35,7 @@ class _Api implements ApiClient {
 }
 
 void main() {
-  const failure = ApiException('تعذّر الاتصال بالسيرفر. جرّب مرة تانية.');
+  const failure = ApiException('تعذّر الاتصال بالسيرفر. جرّب مرة أخرى.');
   final repo = SpringBootCartRepository(apiClient: _Api(failure));
 
   test('cartOf maps ApiException to CartException with the message', () {
