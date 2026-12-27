@@ -22,6 +22,23 @@ void main() {
       expect(PlatformText.of('اتسلم ١٢ نوفمبر'), 'Delivered 12 November');
     });
 
+    test('the فصحى sentence the server now sends reads in English', () {
+      // Without its own entry the sentence falls through to word replacement
+      // and comes back Arabic, which is what an English app must never show.
+      expect(
+        PlatformText.of('أهلًا، معك سارة من الدعم. كيف أساعدك؟'),
+        'Hello, this is Sara from support. What can I help you with?',
+      );
+      expect(
+        PlatformText.of('شكرًا لتواصلك معنا. سيرد عليك فريق الدعم خلال دقيقة.'),
+        'Thank you for reaching out. The support team answers within a minute.',
+      );
+      expect(
+        PlatformText.of('تم التسليم ١٢ نوفمبر'),
+        'Delivered 12 November',
+      );
+    });
+
     test('a count of one takes the singular noun', () {
       expect(
         PlatformText.of('اتسلم ٢٨ أكتوبر — منتج واحد'),
