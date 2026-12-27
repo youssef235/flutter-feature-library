@@ -263,7 +263,7 @@ class BuildProgressView extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 3),
               child: Text(
-                'الشريط ده تقدير، مش نسبة دقيقة',
+                'هذا الشريط تقديري، وليس نسبة دقيقة',
                 key: const Key('build_estimate'),
                 style: TextStyle(color: Pui.muted, fontSize: 11.5),
               ),
@@ -411,7 +411,7 @@ class EmulatorSplitState extends State<EmulatorSplit> {
             key: const Key('wizard.emulator.open'),
             icon: const Icon(Icons.phone_iphone_rounded),
             label: const Text(
-              'شوف المعاينة',
+              'عرض المعاينة',
               style: TextStyle(decoration: TextDecoration.underline),
             ),
             style: TextButton.styleFrom(foregroundColor: Pui.ink),
@@ -707,7 +707,7 @@ class LookPreview extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(8 * k),
                               ),
                               child: Text(
-                                'تسوّق دلوقتي',
+                                'تسوّق الآن',
                                 style: TextStyle(
                                   color: primary,
                                   fontSize: 11,

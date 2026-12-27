@@ -103,6 +103,6 @@ void main() {
     await pump(tester, <String>{'auth'});
     await tester.enterText(find.byKey(const Key('component-search')), 'السلة');
     await tester.pumpAndSettle();
-    expect(find.text('مفيش مكوّن بالاسم ده.'), findsNothing);
+    expect(find.text('لا يوجد مكوّن بهذا الاسم.'), findsNothing);
   });
 }

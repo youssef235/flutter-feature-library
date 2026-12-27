@@ -1246,12 +1246,12 @@ class _BannaAppState extends State<BannaApp> {
                   // this origin's own session, the same call the preview
                   // panel makes. No owner token crosses into a frame here.
                   if (client == null) {
-                    throw const PreviewSessionRefused('مفيش اتصال بالسيرفر');
+                    throw const PreviewSessionRefused('لا يوجد اتصال بالسيرفر');
                   }
                   final own = ownerTokenHere();
                   if (own == null) {
                     throw const PreviewSessionRefused(
-                      'مفيش جلسة للمالك في المتصفح ده',
+                      'لا توجد جلسة للمالك في هذا المتصفح',
                     );
                   }
                   client.bearerToken = own;

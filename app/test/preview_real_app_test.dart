@@ -101,7 +101,7 @@ void main() {
     );
     expect(find.byKey(const Key('preview_notice')), findsOneWidget);
     expect(
-      find.text('معاينة ببيانات تجريبية للقالب، مش محتوى تطبيقك'),
+      find.text('معاينة ببيانات تجريبية للقالب، وليست محتوى تطبيقك'),
       findsOneWidget,
     );
   });

@@ -630,7 +630,7 @@ class _Features extends StatelessWidget {
       _FeatureCard(
         icon: Icons.auto_awesome,
         title: 'ركّب المكوّنات',
-        text: 'اختار من $featureCount ميزة جاهزة وشوف المعاينة الحية.',
+        text: 'اختار من $featureCount ميزة جاهزة وعرض المعاينة الحية.',
         link: 'المكوّنات',
         onTap: onComponents,
       ),

@@ -288,7 +288,7 @@ enum OrderStatus {
   // «قيد التحضير»): the owner must read the same status the buyer reads.
   preparing('PREPARING', 'قيد التحضير'),
   onTheWay('ON_THE_WAY', 'في الطريق'),
-  delivered('DELIVERED', 'اتسلم'),
+  delivered('DELIVERED', 'تم التسليم'),
   canceled('CANCELED', 'ملغية');
 
   const OrderStatus(this.wire, this.label);

@@ -150,7 +150,7 @@ class _DashFeatureSettingsPageState extends State<DashFeatureSettingsPage> {
         ),
         const SizedBox(height: 6),
         Text(
-          'كل ميزة في التطبيق والقيم اللي بتشتغل بيها. اللي بتغيّره هنا بيتحفظ على التطبيق، وبيوصل للبناء الجاي، وبيبان في المعاينة على طول.',
+          'كل ميزة في التطبيق والقيم التي تعمل بها. ما تغيّره هنا يُحفظ على التطبيق، ويصل إلى البناء القادم، ويظهر في المعاينة فورًا.',
           style: t.p(11.5, FontWeight.w500, t.muted),
         ),
         const SizedBox(height: 18),
@@ -210,7 +210,7 @@ class _Empty extends StatelessWidget {
       border: Border.all(color: t.line),
     ),
     child: Text(
-      'مفيش ميزة في التطبيق ده بتعلن إعدادات.',
+      'لا توجد ميزة في هذا التطبيق تعلن إعدادات.',
       style: t.p(12, FontWeight.w500, t.muted),
     ),
   );

@@ -31,7 +31,7 @@ const _sampleBanner = StoreBanner(
       '?w=1200&q=80&auto=format&fit=crop',
   title: 'تخفيضات نهاية الموسم',
   subtitle: 'خصومات على تشكيلة الشتا',
-  ctaLabel: 'تسوّق دلوقتي',
+  ctaLabel: 'تسوّق الآن',
 );
 
 /// Per product: its photo, whether it is new, and a plainer name and brand
@@ -461,7 +461,7 @@ class PreviewStoreCatalogRepository implements StoreCatalogRepository {
     if (backend == null) {
       throw const StoreCatalogException(
         'preview_only',
-        'المعاينة مش بتكتب مراجعات من غير سيرفر',
+        'المعاينة لا تكتب مراجعات دون سيرفر',
       );
     }
     return backend.submitReview(productId, stars: stars, text: text);

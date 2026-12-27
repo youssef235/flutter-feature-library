@@ -131,7 +131,7 @@ class _EmbedFrameState extends State<_EmbedFrame> {
       // No session for this app: the preview is told why and shows that.
       // It is never handed the template's data instead.
       win.postMessage(
-        EmbedMessage.sessionFailedMessage(got.reason ?? 'مفيش اتصال بالسيرفر')
+        EmbedMessage.sessionFailedMessage(got.reason ?? 'لا يوجد اتصال بالسيرفر')
             .jsify(),
         web.window.location.origin.toJS,
       );

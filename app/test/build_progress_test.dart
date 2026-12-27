@@ -62,7 +62,7 @@ void main() {
     // (7ec7ff4 unified the numbers): 6/11 and 312s (5 minutes).
     expect(find.text('الخطوة ٦ من ١١'), findsOneWidget);
     expect(find.text('البناء شغال من ٥ دقايق'), findsOneWidget);
-    expect(find.textContaining('مش نسبة دقيقة'), findsOneWidget);
+    expect(find.textContaining('نسبة دقيقة'), findsOneWidget);
     // The number the server sends can sit still for half an hour, so it is
     // never printed as if it were the real progress.
     expect(find.textContaining('٪'), findsNothing);

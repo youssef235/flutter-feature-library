@@ -224,7 +224,7 @@ class ComponentPickerState extends State<ComponentPicker> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 24),
                 child: Text(
-                  'مفيش مكوّن بالاسم ده.',
+                  'لا يوجد مكوّن بهذا الاسم.',
                   style: TextStyle(color: Pui.muted, fontSize: 13),
                 ),
               ),

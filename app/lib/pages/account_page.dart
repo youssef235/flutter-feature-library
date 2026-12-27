@@ -54,8 +54,8 @@ class AccountPage extends StatelessWidget {
               Text('حسابي', style: t.a(30)),
               const SizedBox(height: 10),
               Text(
-                'دي بياناتك انت في المنصة، مش بيانات تطبيق معيّن. '
-                'أي حاجة هنا بتتطبق على كل تطبيقاتك.',
+                'هذه بياناتك أنت في المنصة، وليست بيانات تطبيق معيّن. '
+                'كل ما هنا يُطبَّق على كل تطبيقاتك.',
                 style: t.p(12.5, FontWeight.w400, t.muted),
               ),
               const SizedBox(height: 22),

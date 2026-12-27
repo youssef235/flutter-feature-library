@@ -80,7 +80,7 @@ class _BroadcastDialogState extends State<BroadcastDialog> {
         content: done
             ? Text(
                 _count == 0
-                    ? 'ما اتبعت لحد: مفيش عملاء مسجلين لسه.'
+                    ? 'لم يُرسل إلى أحد: لا يوجد عملاء مسجّلون بعد.'
                     : 'اتبعت لـ $_count عميل.',
                 key: const Key('broadcast.result'),
               )
@@ -109,7 +109,7 @@ class _BroadcastDialogState extends State<BroadcastDialog> {
                       controller: _customer,
                       decoration: _dec(
                         'رقم عميل معين (اختياري)',
-                        hint: 'سيبه فاضي عشان يوصل لكل العملاء',
+                        hint: 'اتركه فارغًا ليصل إلى كل العملاء',
                       ),
                     ),
                     if (_error != null) ...[

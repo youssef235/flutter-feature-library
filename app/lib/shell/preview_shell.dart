@@ -19,7 +19,7 @@ class PreviewTab {
 
 /// The line the platform preview shows: its data is the template's.
 const String previewDataNotice =
-    'معاينة ببيانات تجريبية للقالب، مش محتوى تطبيقك';
+    'معاينة ببيانات تجريبية للقالب، وليست محتوى تطبيقك';
 
 /// The tabs each preset's preview shows, read from the presets (data in
 /// `docs/presets/*.json`). Only tabs whose route exists in the app are drawn,
