@@ -27,7 +27,15 @@ const colloquialWords = [
   'لأ', 'عندك', 'معاك', 'محتاج', 'تقدر', 'ينفع', 'مينفعش', 'مبقاش',
   'متنساش', 'بعدين', 'خليك', 'مضفتش', 'اتشال', 'اتلغى', 'اتسلم',
   'اتأكد', 'اتعمل', 'اتجهز',
+  // The same verbs in the past with the ت ending: «اتسلمت» is «تم التسليم».
+  // The bare forms above miss them, and one shipped as an orders tab label.
+  'اتسلمت', 'اتلغت', 'اتأكدت', 'اتعملت', 'اتجهزت', 'اتشالت', 'مبيشتغلش',
 ];
+
+/// The server's own spelling of a platform sentence, kept only so an English
+/// app can still translate what an older server sent. A key here is data, not
+/// words the app draws, so the guard leaves it alone.
+const _serverSpellings = {'اتسلمت'};
 
 /// A verb in the colloquial future: هيوصل، هتلاقي، هنجهز. فصحى writes
 /// «سيصل» or «سوف يصل» instead.
@@ -63,6 +71,10 @@ List<String> colloquialMarks(String text) {
 Map<String, List<String>> _colloquialNow() {
   final found = <String, List<String>>{};
   void record(String file, String text) {
+    if (file.endsWith('format/platform_text.dart') &&
+        _serverSpellings.contains(text.trim())) {
+      return;
+    }
     final marks = colloquialMarks(text);
     if (marks.isEmpty) return;
     // One path shape in the baseline, whatever the runner's working dir is.
