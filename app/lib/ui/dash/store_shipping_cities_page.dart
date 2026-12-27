@@ -176,7 +176,7 @@ class _DashStoreShippingCitiesPageState
       await api.deleteShippingCity(widget.app.id, city.id);
       if (!mounted) return;
       setState(() => _removing = null);
-      storeSnack(context, 'المدينة «${city.name}» اتشالت.', ok: true);
+      storeSnack(context, 'المدينة «${city.name}» أُزيلت.', ok: true);
       await _load();
     } catch (e) {
       if (!mounted) return;
