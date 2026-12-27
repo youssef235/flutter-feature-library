@@ -311,14 +311,14 @@ String buildFailureText(AppBuild build) {
   final status = dispatchHttpStatus(msg);
   if (status != null || code == 'DISPATCH_FAILED') {
     if (status == 401 || status == 403) {
-      return 'GitHub رفض طلب البناء (HTTP $status): مفتاح المنصة مش مقبول. ده خلل عندنا بنصلحه.';
+      return 'GitHub رفض طلب البناء (HTTP $status): مفتاح المنصة غير مقبول. هذا خلل عندنا نصلحه.';
     }
     if (status == 404) {
-      return 'GitHub مش لاقي مسار البناء (HTTP 404). ده خلل في إعدادات المنصة بنصلحه.';
+      return 'GitHub لا يجد مسار البناء (HTTP 404). هذا خلل في إعدادات المنصة نصلحه.';
     }
     return status == null
         ? 'البناء مابدأش: السيرفر ماقدرش يبعت الطلب لـGitHub.'
-        : 'GitHub رفض طلب بدء البناء (HTTP $status): إعداد في مسار البناء مش مطابق. ده خلل في المنصة مش في تطبيقك، وبنصلحه.';
+        : 'GitHub رفض طلب بدء البناء (HTTP $status): إعداد في مسار البناء غير مطابق. هذا خلل في المنصة لا في تطبيقك، ونصلحه.';
   }
   if (code.isNotEmpty) {
     return switch (code) {
@@ -328,21 +328,21 @@ String buildFailureText(AppBuild build) {
       // registration yet. The owner cannot fix it and must not read it as his
       // own mistake, so the sentence says whose gap it is.
       'NOTIFICATIONS_NOT_REGISTERED' =>
-        'بناء iOS وقف لأن التطبيق لسه ما اتسجّلش عندنا في خدمة الإشعارات، '
-            'والبناء محتاج الملف اللي بيطلع من التسجيل ده. النقص عندنا مش في '
+        'توقف بناء iOS لأن التطبيق لم يُسجَّل عندنا في خدمة الإشعارات بعد، '
+            'والبناء يحتاج الملف الذي ينتج عن هذا التسجيل. النقص عندنا لا في '
             'تطبيقك، وبنحاول التسجيل تلقائي مع كل بناء.',
       'GOOGLE_SERVICES_MISSING' =>
-        'ملف إعدادات الإشعارات (google-services.json) مش موجود، والبناء محتاجه.',
+        'ملف إعدادات الإشعارات (google-services.json) غير موجود، والبناء يحتاجه.',
       'GOOGLE_SERVICES_MISMATCH' =>
-        'ملف إعدادات الإشعارات مسجّل باسم حزمة تاني غير اللي بنبنيها، والبناء وقف.',
+        'ملف إعدادات الإشعارات مسجّل باسم حزمة آخر غير الذي نبنيه، والبناء متوقف.',
       'DEPENDENCY_DOWNLOAD_FAILED' =>
         'البناء ماقدرش ينزّل مكتباته: السيرفر رفض الطلب أو الشبكة وقعت. '
-            'ده مش خطأ في تطبيقك، وإعادة البناء بتحلّه غالبًا.',
+            'هذا ليس خطأ في تطبيقك، وإعادة البناء تحلّه غالبًا.',
       'DART_COMPILE_FAILED' => 'كود التطبيق فيه خطأ منع الترجمة.',
       'ARTIFACT_VERIFY_FAILED' =>
-        'الملفات اللي طلعت من البناء مش مطابقة لاختياراتك، فوقفناها قبل ما توصلك.',
+        'الملفات التي نتجت من البناء غير مطابقة لاختياراتك، فأوقفناها قبل أن تصلك.',
       'SHELL_COMMAND_FAILED' => 'خطوة في البناء فشلت قبل ما تكمّل.',
-      'SIGNING_FAILED' => 'مفتاح التوقيع مش جاهز، والبناء وقف عنده.',
+      'SIGNING_FAILED' => 'مفتاح التوقيع غير جاهز، والبناء متوقف عنده.',
       'BUILD_TIMED_OUT' || 'BUILD_TIMEOUT' =>
         'البناء عدّى الوقت المسموح قبل ما يخلص.',
       'BUILD_CANCELED' => 'أُلغي البناء قبل اكتماله.',
@@ -353,14 +353,14 @@ String buildFailureText(AppBuild build) {
       'TIMEOUT' || 'TIMED_OUT' || 'BUILD_TIMEOUT' =>
         'البناء عدّى الوقت المسموح قبل ما يخلص.',
       'NO_SIGNING_KEY' || 'SIGNING_FAILED' =>
-        'مفتاح التوقيع مش جاهز، والبناء وقف عنده.',
-      'CODEMAGIC_UNAVAILABLE' => 'Codemagic مش متاح دلوقتي، والبناء مابدأش.',
+        'مفتاح التوقيع غير جاهز، والبناء متوقف عنده.',
+      'CODEMAGIC_UNAVAILABLE' => 'Codemagic غير متاح الآن، ولم يبدأ البناء.',
       'GITHUB_UNAVAILABLE' =>
-        'مش قادرين نوصل لـGitHub دلوقتي، فمافيش بناء بدأ.',
-      'BUILD_NOT_CONFIGURED' => 'بناء التطبيقات مش متظبط على السيرفر.',
+        'لا يمكننا الوصول إلى GitHub الآن، فلم يبدأ أي بناء.',
+      'BUILD_NOT_CONFIGURED' => 'بناء التطبيقات غير مضبوط على السيرفر.',
       'BUILD_ALREADY_RUNNING' => 'يوجد بناء جارٍ بالفعل لهذا التطبيق.',
       'CLOUD_BUILD_BUSY' => 'يوجد بناء جارٍ على حسابك. انتظر انتهاءه ثم ابدأ.',
-      'CANCELED' => 'البناء اتلغى قبل ما يخلص.',
+      'CANCELED' => 'أُلغي البناء قبل اكتماله.',
       _ => 'البناء وقف بسبب $code.',
     };
   }
@@ -1103,7 +1103,7 @@ class HttpAppsApi implements AppsApi, AppsApiOne {
       }
     } on ApiException catch (e) {
       if (e.statusCode == 404 || e.statusCode == 501) {
-        passwordError = 'باسوردات المفتاح لسه مش متاحة من السيرفر.';
+        passwordError = 'كلمات مرور المفتاح غير متاحة من السيرفر بعد.';
       } else {
         rethrow;
       }

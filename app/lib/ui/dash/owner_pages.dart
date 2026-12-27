@@ -70,7 +70,7 @@ class _DashOwnerBookingsPageState extends State<DashOwnerBookingsPage> {
     if (api == null) {
       setState(() {
         _loading = false;
-        _error = 'مش قادر أوصل للسيرفر. سجّل دخولك تاني.';
+        _error = 'تعذّر الوصول إلى السيرفر. سجّل دخولك مجددًا.';
       });
       return;
     }
@@ -185,8 +185,8 @@ class _DashOwnerBookingsPageState extends State<DashOwnerBookingsPage> {
           _Empty(
             t: t,
             text: _filter == null
-                ? 'مفيش حجوزات على التطبيق ده لحد دلوقتي.'
-                : 'مفيش حجوزات بحالة «${_filter!.label}».',
+                ? 'لا توجد حجوزات على هذا التطبيق حتى الآن.'
+                : 'لا توجد حجوزات بحالة «${_filter!.label}».',
           )
         else ...[
           OwnerTable(
@@ -314,7 +314,7 @@ class _DashOwnerCouponsPageState extends State<DashOwnerCouponsPage> {
     if (api == null) {
       setState(() {
         _loading = false;
-        _error = 'مش قادر أوصل للسيرفر. سجّل دخولك تاني.';
+        _error = 'تعذّر الوصول إلى السيرفر. سجّل دخولك مجددًا.';
       });
       return;
     }
@@ -446,8 +446,8 @@ class _DashOwnerCouponsPageState extends State<DashOwnerCouponsPage> {
     if (api == null || _removing != null) return;
     final go = await storeConfirm(
       context,
-      title: 'حذف كوبون «${coupon.code}»؟ العميل اللي معاه الكود مش هيقدر '
-          'يستخدمه بعد كده، والاستخدامات اللي فاتت بتفضل في السجل.',
+      title: 'حذف كوبون «${coupon.code}»؟ العميل الذي معه الكود لن يتمكن '
+          'من استخدامه بعد ذلك، والاستخدامات السابقة تبقى في السجل.',
       confirm: 'احذف الكوبون',
     );
     if (go != true || !mounted) return;
@@ -464,8 +464,8 @@ class _DashOwnerCouponsPageState extends State<DashOwnerCouponsPage> {
       storeSnack(
         context,
         still
-            ? 'الكوبون «${coupon.code}» لسه موجود، متحذفش.'
-            : 'الكوبون «${coupon.code}» اتشال.',
+            ? 'الكوبون «${coupon.code}» ما زال موجودًا، ولم يُحذف.'
+            : 'حُذف الكوبون «${coupon.code}».',
         ok: !still,
       );
       await _load();
@@ -617,7 +617,7 @@ class _DashOwnerCouponsPageState extends State<DashOwnerCouponsPage> {
               borderRadius: BorderRadius.circular(2),
             ),
             child: Text(
-              'مفيش كوبونات على التطبيق ده لحد دلوقتي.',
+              'لا توجد كوبونات على هذا التطبيق حتى الآن.',
               style: t.p(12.5, FontWeight.w600, t.ink),
             ),
           )
@@ -995,7 +995,7 @@ class _DashOwnerLoyaltyPageState extends State<DashOwnerLoyaltyPage> {
     if (api == null) {
       setState(() {
         _loading = false;
-        _error = 'مش قادر أوصل للسيرفر. سجّل دخولك تاني.';
+        _error = 'تعذّر الوصول إلى السيرفر. سجّل دخولك مجددًا.';
       });
       return;
     }
@@ -1046,7 +1046,7 @@ class _DashOwnerLoyaltyPageState extends State<DashOwnerLoyaltyPage> {
     if (_loading) return _Loading(t: t);
     if (_error != null) return _Notice(t: t, text: _error!, onRetry: _load);
     if (_items.isEmpty) {
-      return _Empty(t: t, text: 'مفيش أعضاء في برنامج الولاء لحد دلوقتي.');
+      return _Empty(t: t, text: 'لا يوجد أعضاء في برنامج الولاء حتى الآن.');
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1489,7 +1489,7 @@ class _BookingDialogState extends State<_BookingDialog> {
         ('السعر', '${dashDigits('${b.priceEgp}')} ج'),
         ('اتدفع', '${dashDigits('${b.payNowEgp}')} ج'),
         ('المتبقي', '${dashDigits('${b.remainingEgp}')} ج'),
-        ('اتعمل', dashIsoDay(b.createdAt)),
+        ('تم', dashIsoDay(b.createdAt)),
       ],
     );
   }
@@ -1681,7 +1681,7 @@ class _CouponUsesDialogState extends State<_CouponUsesDialog> {
               ? Text(_error!, style: t.p(12.5, FontWeight.w400, t.ink))
               : _uses.isEmpty
               ? Text(
-                  'الكود ده ما اتستعملش لسه.',
+                  'هذا الكود لم يُستخدم بعد.',
                   style: t.p(12.5, FontWeight.w400, t.muted),
                 )
               : Column(

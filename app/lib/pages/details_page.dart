@@ -477,7 +477,7 @@ class _AppDetailsBody extends StatelessWidget {
             style: TextStyle(color: Pui.ink, fontSize: 16),
           ),
           content: Text(
-            'هيتحذف من حسابك نهائيًا.',
+            'سيُحذف من حسابك نهائيًا.',
             style: TextStyle(color: Pui.muted),
           ),
           actions: [
@@ -602,8 +602,8 @@ class _EditComponentsPageState extends State<EditComponentsPage> {
           ..addAll(kept);
         _auto.clear();
         _note =
-            'السيرفر مش قابِل ${_names(dropped)}: الميزة دي مش مسموحة في '
-            'القالب، محتاج تغيّر القالب الأول.';
+            'السيرفر لا يقبل ${_names(dropped)}: هذه الميزة غير مسموحة في '
+            'القالب، ويلزم تغيير القالب أولًا.';
       });
       return;
     }
@@ -711,7 +711,7 @@ class _BuildButtonState extends State<_BuildButton> {
     (
       ApkAbi.emulator,
       'محاكي (\u2066x86_64\u2069)',
-      'يشتغل على محاكي الكمبيوتر، وفيه كمان \u2066ARM\u2069. أكبر حجمًا.',
+      'يعمل على محاكي الكمبيوتر، وفيه أيضًا \u2066ARM\u2069. أكبر حجمًا.',
     ),
   ];
 
@@ -729,7 +729,7 @@ class _BuildButtonState extends State<_BuildButton> {
         'ios',
         BuildTarget.ios,
         'iOS (ملف غير موقّع)',
-        'ملف غير موقّع: مش هيتثبّت على الآيفون. التوقيع محتاج حساب Apple Developer.',
+        'ملف غير موقّع: لا يُثبَّت على الآيفون. التوقيع يحتاج حساب Apple Developer.',
       ),
     ];
     return Column(
@@ -805,8 +805,8 @@ class _BuildButtonState extends State<_BuildButton> {
           SizedBox(width: 8),
           Expanded(
             child: Text(
-              'هيتنزّل ملف \u2066zip\u2069 فيه التطبيق بدون توقيع. '
-              'مش هيتثبّت على الآيفون، ومحتاج توقيع بحساب \u2066Apple Developer\u2069 على \u2066Mac\u2069.',
+              'سيُنزَّل ملف \u2066zip\u2069 فيه التطبيق دون توقيع. '
+              'لا يُثبَّت على الآيفون، ويحتاج توقيعًا بحساب \u2066Apple Developer\u2069 على \u2066Mac\u2069.',
               style: TextStyle(fontSize: 12, height: 1.5),
             ),
           ),
@@ -896,7 +896,7 @@ class _BuildButtonState extends State<_BuildButton> {
       builder: (ctx) => AlertDialog(
         title: const Text('إلغاء البناء؟'),
         content: const Text(
-          'البناء هيتوقف ومش هيكمّل. تقدر تبدأ بناء جديد بعدها.',
+          'سيتوقف البناء ولن يكمل. يمكنك بدء بناء جديد بعدها.',
         ),
         actions: [
           TextButton(
@@ -954,7 +954,7 @@ class _BuildButtonState extends State<_BuildButton> {
                     ? await widget.store.downloadIos(app.id)
                     : await widget.store.downloadApk(app.id);
                 msg = saved
-                    ? 'بدأ التحميل. المتصفح هيعرض شريط التقدّم، والملف كبير فممكن ياخد وقت.'
+                    ? 'بدأ التحميل. سيعرض المتصفح شريط التقدّم، والملف كبير فقد يستغرق وقتًا.'
                     : 'التنزيل متاح من المتصفح فقط.';
               } on AppsFailure catch (e) {
                 msg = e.message;
@@ -1028,7 +1028,7 @@ class _BuildButtonState extends State<_BuildButton> {
           label: app.building
               ? 'يوجد بناء جارٍ'
               : (app.build == null && app.buildUnknown)
-              ? 'مش قادر أجيب حالة البناء'
+              ? 'تعذّر جلب حالة البناء'
               : ios
               ? 'ابدأ بناء iOS'
               : (status == null ? 'ابدأ البناء' : 'إعادة البناء'),
@@ -1118,7 +1118,7 @@ class _LocalBuildPanelState extends State<LocalBuildPanel> {
     } on LocalRunnerException catch (e) {
       _error = e.message;
     } catch (_) {
-      _error = 'ما قدرتش أوصل للبرنامج على جهازك. اتأكد إنه شغال.';
+      _error = 'تعذّر الوصول إلى البرنامج على جهازك. تأكد من أنه يعمل.';
       _connected = false;
     } finally {
       if (mounted) setState(() => _starting = false);
@@ -1160,7 +1160,7 @@ class _LocalBuildPanelState extends State<LocalBuildPanel> {
               ? 'بنفحص البرنامج على جهازك…'
               : connected
               ? 'البرنامج متصل. اضغط وهنبني الـ APK على جهازك.'
-              : 'البرنامج مش شغال على جهازك. شغّله (run.ps1) وبعدها اضغط «افحص الاتصال».',
+              : 'البرنامج لا يعمل على جهازك. شغّله (run.ps1) ثم اضغط «افحص الاتصال».',
           key: const Key('local_status'),
           style: const TextStyle(fontSize: 12),
         ),

@@ -161,7 +161,7 @@ void main() {
     expect(find.byKey(const Key('abi_picker')), findsNothing);
     expect(find.byKey(const Key('ios_unsigned_note')), findsOneWidget);
     expect(
-      find.textContaining('مش هيتثبّت على الآيفون'),
+      find.textContaining('لا يُثبَّت على الآيفون'),
       findsNWidgets(2),
       reason: 'the option itself and the note above the button',
     );
