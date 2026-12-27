@@ -706,7 +706,7 @@ class _BuildButtonState extends State<_BuildButton> {
     (
       ApkAbi.arm,
       'أصغر للموبايل (\u2066ARM\u2069)',
-      'نفس التطبيق بحجم أصغر، لمعالج \u2066ARM\u2069 اللي في أغلب الموبايلات.',
+      'نفس التطبيق بحجم أصغر، لمعالج \u2066ARM\u2069 الموجود في أغلب الموبايلات.',
     ),
     (
       ApkAbi.emulator,

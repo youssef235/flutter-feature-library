@@ -90,7 +90,7 @@ class HttpLocalRunnerClient implements LocalRunnerClient {
       'blueprint': blueprint,
     });
     if (j['error'] == 'busy') {
-      throw const LocalRunnerException('في بناء شغال على جهازك دلوقتي.');
+      throw const LocalRunnerException('يوجد بناء جارٍ على جهازك الآن.');
     }
     final id = j['jobId'] as String?;
     if (id == null) {

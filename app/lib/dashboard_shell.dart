@@ -121,7 +121,7 @@ class _DashboardShellState extends State<DashboardShell> {
                   child: Padding(
                     padding: const EdgeInsets.all(24),
                     child: Text(
-                      'التطبيق ده مفيهوش ميزات ليها صفحات إدارة.',
+                      'هذا التطبيق ليس فيه ميزات لها صفحات إدارة.',
                       key: Key('shell.none'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
@@ -386,7 +386,7 @@ class _NotConnected extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'الصفحة دي لسه مش متوصلة ببيانات التطبيق.',
+            'هذه الصفحة غير موصولة ببيانات التطبيق بعد.',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: Midnight.label,

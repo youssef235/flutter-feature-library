@@ -94,7 +94,7 @@ class AppLinkPage extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const Text(
-                          'التطبيق ده مش موجود في حسابك.',
+                          'هذا التطبيق غير موجود في حسابك.',
                           key: Key('link.missing'),
                         ),
                         const SizedBox(height: 12),

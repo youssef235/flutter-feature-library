@@ -193,7 +193,7 @@ class _TemplateStepState extends State<TemplateStep>
           ),
           const SizedBox(height: 4),
           const Text(
-            'اختر القالب الذي يناسب فكرتك، وتقدر تخصصه بعدين.',
+            'اختر القالب الذي يناسب فكرتك، ويمكنك تخصيصه لاحقًا.',
             style: TextStyle(color: Pui.muted, fontSize: 13.5),
           ),
           const SizedBox(height: 14),
@@ -295,7 +295,7 @@ class _TemplateStepState extends State<TemplateStep>
               _arrow(
                 key: const Key('template.prev'),
                 icon: Icons.arrow_back_rounded,
-                label: 'القالب اللي قبله',
+                label: 'القالب السابق',
                 onTap: canPrev
                     ? () => _glideTo(_pos.roundToDouble() - 1)
                     : null,
@@ -304,7 +304,7 @@ class _TemplateStepState extends State<TemplateStep>
               _arrow(
                 key: const Key('template.next'),
                 icon: Icons.arrow_forward_rounded,
-                label: 'القالب اللي بعده',
+                label: 'القالب التالي',
                 onTap: canNext
                     ? () => _glideTo(_pos.roundToDouble() + 1)
                     : null,
@@ -379,7 +379,7 @@ class _TemplateStepState extends State<TemplateStep>
     final picked = widget.selected;
     final line = Text(
       picked == null
-          ? 'اختار قالب عشان تكمّل'
+          ? 'اختر قالبًا للمتابعة'
           : 'القالب المحدد: ${picked.title} — '
                 '${dashDigits('${picked.components.length}')} مكونات ستُضاف تلقائيًا',
       key: const Key('template.summary'),

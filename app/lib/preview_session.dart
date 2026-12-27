@@ -151,7 +151,7 @@ class PreviewSession {
         token: null,
         userId: null,
         appId: null,
-        reason: 'مفيش اتصال بالسيرفر',
+        reason: 'لا يوجد اتصال بالسيرفر',
       );
     }
     try {
@@ -169,10 +169,10 @@ class PreviewSession {
       final s = error.statusCode;
       if (s == 401 || s == 403) return 'السيرفر رفض فتح جلسة المعاينة (رمز $s)';
       if (s != null && s >= 500) return 'السيرفر بيرجّع خطأ (رمز $s)';
-      if (s == null) return 'مفيش اتصال بالسيرفر';
+      if (s == null) return 'لا يوجد اتصال بالسيرفر';
       return 'السيرفر رد برمز $s';
     }
-    return 'مفيش اتصال بالسيرفر';
+    return 'لا يوجد اتصال بالسيرفر';
   }
 
   /// Stamps a session the page handed the preview on its own client.

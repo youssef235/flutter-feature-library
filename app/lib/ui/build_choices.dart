@@ -40,7 +40,7 @@ const kBuildChoices = <BuildChoice>[
   BuildChoice(
     key: 'apk_phone',
     label: 'APK أصغر للموبايل (\u2066ARM\u2069)',
-    note: 'نفس التطبيق بحجم أصغر، لمعالج \u2066ARM\u2069 اللي في أغلب الموبايلات.',
+    note: 'نفس التطبيق بحجم أصغر، لمعالج \u2066ARM\u2069 الموجود في أغلب الموبايلات.',
     target: BuildTarget.android,
     abi: ApkAbi.arm,
     advanced: true,
@@ -48,7 +48,7 @@ const kBuildChoices = <BuildChoice>[
   BuildChoice(
     key: 'apk_emulator',
     label: 'APK للمحاكي (\u2066x86_64\u2069)',
-    note: 'يشتغل على محاكي الكمبيوتر، وفيه كمان \u2066ARM\u2069. أكبر حجمًا.',
+    note: 'يعمل على محاكي الكمبيوتر، وفيه أيضًا \u2066ARM\u2069. أكبر حجمًا.',
     target: BuildTarget.android,
     abi: ApkAbi.emulator,
     advanced: true,

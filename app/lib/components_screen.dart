@@ -138,7 +138,7 @@ class _ComponentsScreenState extends State<ComponentsScreen> {
             Text(
               appName == null
                   ? 'كل مكوّن جاهز يتركّب في تطبيقك — افتح أي واحد لتجربته'
-                  : 'اختر القسم اللي تريده',
+                  : 'اختر القسم الذي تريده',
               style: TextStyle(color: Pui.muted, fontSize: 13),
             ),
             const SizedBox(height: 20),
@@ -230,7 +230,7 @@ class _ComponentsScreenState extends State<ComponentsScreen> {
                       child: Align(
                         alignment: AlignmentDirectional.centerStart,
                         child: Text(
-                          'مفيش مكوّن بالاسم ده.',
+                          'لا يوجد مكوّن بهذا الاسم.',
                           style: TextStyle(color: Pui.muted, fontSize: 12.5),
                         ),
                       ),

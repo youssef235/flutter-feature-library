@@ -112,7 +112,7 @@ class _DashboardCustomizerState extends State<DashboardCustomizer> {
       if (!mounted) return;
       setState(() => _saving = false);
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        const SnackBar(content: Text('مقدرتش أحفظ لوحة التحكم، جرّب تاني')),
+        const SnackBar(content: Text('تعذّر حفظ لوحة التحكم، جرّب مجددًا')),
       );
     }
   }
@@ -133,7 +133,7 @@ class _DashboardCustomizerState extends State<DashboardCustomizer> {
           border: Border.all(color: Midnight.line),
         ),
         child: Text(
-          'مفيش صفحات إدارة للتطبيق ده لسه. لوحة التحكم بتتبني من المكوّنات اللي بتضيفها.',
+          'لا توجد صفحات إدارة لهذا التطبيق بعد. تُبنى لوحة التحكم من المكوّنات التي تضيفها.',
           style: TextStyle(
             fontFamily: 'Cairo',
             fontSize: 12.5,
@@ -165,7 +165,7 @@ class _DashboardCustomizerState extends State<DashboardCustomizer> {
           ),
           const SizedBox(height: 4),
           Text(
-            'اختار الصفحات اللي تظهر في لوحة تحكم تطبيقك، وترتيبها، والاسم اللي يظهر عليها.',
+            'اختر الصفحات التي تظهر في لوحة تحكم تطبيقك وترتيبها والاسم الذي يظهر عليها.',
             style: TextStyle(
               fontFamily: 'Cairo',
               fontSize: 11.5,

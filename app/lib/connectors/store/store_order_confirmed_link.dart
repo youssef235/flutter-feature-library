@@ -34,7 +34,7 @@ final class StoreOrderConfirmedLink extends StorePart {
             itemCount: event.itemCount,
             total: event.total,
             etaLabel: event.etaLabel.isEmpty
-                ? 'هيوصلك إشعار بموعد التوصيل'
+                ? 'سيصلك إشعار بموعد التوصيل'
                 : event.etaLabel,
             courier: event.shippingLabel,
             onTrack: () {

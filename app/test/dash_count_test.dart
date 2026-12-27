@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// تطبيقات» is wrong and the dual never takes a digit.
 void main() {
   test('apps: none, one, dual, a few, many', () {
-    expect(dashCount(0, dashApps), 'مفيش تطبيقات');
+    expect(dashCount(0, dashApps), 'لا توجد تطبيقات');
     expect(dashCount(1, dashApps), 'تطبيق واحد');
     expect(dashCount(2, dashApps), 'تطبيقان');
     expect(dashCount(5, dashApps), '٥ تطبيقات');
@@ -17,7 +17,7 @@ void main() {
     expect(dashCount(2, dashFeatures), 'ميزتان');
     expect(dashCount(14, dashFeatures), '١٤ ميزة');
     expect(dashCount(1, dashScreens), 'شاشة واحدة');
-    expect(dashCount(0, dashBuilds), 'مفيش بيلدات');
+    expect(dashCount(0, dashBuilds), 'لا توجد بيلدات');
     expect(dashCount(12, dashBuilds), '١٢ بيلد');
   });
 

@@ -113,7 +113,7 @@ void main() {
       PreviewSession.reasonFor(const ApiException('x', statusCode: 502)),
       'السيرفر بيرجّع خطأ (رمز 502)',
     );
-    expect(PreviewSession.reasonFor(StateError('x')), 'مفيش اتصال بالسيرفر');
+    expect(PreviewSession.reasonFor(StateError('x')), 'لا يوجد اتصال بالسيرفر');
   });
 
   test('the session-failed message only carries a short reason', () {

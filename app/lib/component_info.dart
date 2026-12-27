@@ -52,7 +52,7 @@ const Map<String, ComponentInfo> componentInfo = {
   ),
   'booking_chat': ComponentInfo(
     Icons.chat_bubble_rounded,
-    'العميل يتواصل معاك بخصوص حجزه.',
+    'يتواصل العميل معك بخصوص حجزه.',
     ['الدردشة'],
   ),
   'booking_flow': ComponentInfo(
@@ -150,12 +150,12 @@ const Map<String, ComponentInfo> componentInfo = {
   ),
   'booking_payment': ComponentInfo(
     Icons.payments_rounded,
-    'العميل يدفع عربون الحجز أونلاين من المبلغ اللي السيرفر أكّده.',
+    'يدفع العميل عربون الحجز أونلاين من المبلغ الذي أكّده السيرفر.',
     ['دفع العربون', 'تأكيد الدفع'],
   ),
   'store_payment': ComponentInfo(
     Icons.payments_rounded,
-    'شاشة اختيار طريقة الدفع. الدفع الإلكتروني الفعلي لسه مش موصول.',
+    'شاشة اختيار طريقة الدفع. الدفع الإلكتروني الفعلي غير موصول بعد.',
     ['الدفع'],
   ),
   'store_support': ComponentInfo(
@@ -165,7 +165,7 @@ const Map<String, ComponentInfo> componentInfo = {
   ),
   'banners': ComponentInfo(
     Icons.view_carousel_rounded,
-    'بانرات صور في أعلى الرئيسية، تقدر تغيّرها من الداشبورد.',
+    'بانرات صور في أعلى الرئيسية، يمكنك تغييرها من الداشبورد.',
     ['بانرات الرئيسية'],
   ),
 };

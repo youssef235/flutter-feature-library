@@ -162,7 +162,7 @@ class _SentNotificationsDialogState extends State<SentNotificationsDialog> {
               )
             : items.isEmpty
             ? const Text(
-                'مفيش إشعارات اتبعتت من التطبيق ده لسه.',
+                'لم تُرسل إشعارات من هذا التطبيق بعد.',
                 key: Key('sent.empty'),
                 style: TextStyle(fontSize: 13),
               )
