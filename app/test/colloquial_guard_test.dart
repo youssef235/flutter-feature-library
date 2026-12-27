@@ -89,7 +89,8 @@ Map<String, List<String>> _colloquialNow() {
             .whereType<File>(),
       ].where(
         (f) =>
-            f.path.endsWith('_strings.dart') &&
+            (f.path.endsWith('_strings.dart') ||
+                f.path.endsWith('_messages.dart')) &&
             f.path.contains('/lib/') &&
             !f.path.contains('/test/'),
       );

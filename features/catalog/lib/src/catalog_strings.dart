@@ -139,7 +139,7 @@ final class CatalogStrings {
       addToCartPriceTpl.replaceAll('{price}', price);
 
   static const CatalogStrings ar = CatalogStrings(
-    loadFailed: 'تعذّر تحميل القائمة، جرّب مرة تانية',
+    loadFailed: 'تعذّر تحميل القائمة، جرّب مرة أخرى',
     error: 'حصلت مشكلة',
     pickDish: 'اختار طبق من المنيو',
     dishTitle: 'تفاصيل الطبق',

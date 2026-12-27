@@ -432,7 +432,7 @@ class AppProject {
   /// The newest build that finished successfully, when the server's history
   /// still lists one. [build] is the newest build of any state, so a cancelled
   /// or failed retry used to hide the files of the build that did succeed:
-  /// the page then offered «بناء نسخة تانية» and no download at all, although
+  /// the page then offered «بناء نسخة أخرى» and no download at all, although
   /// the APK, the AAB and the source of the earlier build were all there.
   AppBuild? lastSuccess;
 
@@ -669,7 +669,7 @@ class AppsStore extends ChangeNotifier {
     } on ApiException catch (e) {
       _loadError = friendlyApiMessage(e);
     } catch (_) {
-      _loadError = 'تعذّر تحميل تطبيقاتك. جرّب مرة تانية.';
+      _loadError = 'تعذّر تحميل تطبيقاتك. جرّب مرة أخرى.';
     } finally {
       _loading = false;
       notifyListeners();
@@ -2065,10 +2065,10 @@ String friendlyApiMessage(Object e) {
     // got an answer (no connection, CORS, DNS, timeout). Anything else with
     // no status came from our side and must not be blamed on the network.
     if (e.message.contains('تعذّر الاتصال')) {
-      return 'تعذّر الاتصال بالسيرفر. جرّب مرة تانية.';
+      return 'تعذّر الاتصال بالسيرفر. جرّب مرة أخرى.';
     }
     final arabic = RegExp(r'[\u0600-\u06FF]').hasMatch(e.message);
-    return arabic ? e.message : 'حصل خطأ. جرّب مرة تانية.';
+    return arabic ? e.message : 'حصل خطأ. جرّب مرة أخرى.';
   }
   const byCode = <String, String>{
     'DOWNLOAD_MOVED': 'صفحتك قديمة. حدّث الصفحة وجرّب التحميل مجددًا.',
@@ -2081,7 +2081,7 @@ String friendlyApiMessage(Object e) {
     // store_cart"); the owner never sees those words, so the refusal points
     // him at the screen that fixes it instead.
     'FEATURE_DEPENDENCY_MISSING':
-        'في مميزات مختارة محتاجة مميزات تانية. افتح «تعديل المكوّنات» وضيف الناقص، وبعدها ابني.',
+        'في مميزات مختارة محتاجة مميزات أخرى. افتح «تعديل المكوّنات» وضيف الناقص، وبعدها ابني.',
     'FEATURE_NOT_ENABLED':
         'هذه الميزة غير مفعّلة في هذا التطبيق. فعّلها من «تعديل المكوّنات» أولًا.',
     'CLOUD_BUILD_BUSY':

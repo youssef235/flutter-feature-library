@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 final class _OfflineRepository implements ProfileRepository {
   @override
   Future<UserProfile> fetchProfile(String userId) =>
-      throw const ApiException('تعذّر الاتصال بالسيرفر. جرّب مرة تانية.');
+      throw const ApiException('تعذّر الاتصال بالسيرفر. جرّب مرة أخرى.');
 
   @override
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
@@ -87,7 +87,7 @@ void main() {
     await offline.loadFor(identity);
 
     expect(offline.state.status, ProfileStatus.error);
-    expect(offline.state.message, 'تعذّر الاتصال بالسيرفر. جرّب مرة تانية.');
+    expect(offline.state.message, 'تعذّر الاتصال بالسيرفر. جرّب مرة أخرى.');
     await offline.close();
   });
 

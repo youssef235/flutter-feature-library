@@ -406,7 +406,7 @@ final class StoreCatalogStrings {
     notFound: 'هذا غير موجود',
     mustBuyProduct: 'لازم تشتري المنتج الأول',
     pickRating: 'اختار تقييم من ١ لـ ٥ نجوم',
-    loadFailed: 'تعذّر التحميل، جرّب مرة تانية',
+    loadFailed: 'تعذّر التحميل، جرّب مرة أخرى',
     searchPlaceholder: 'دور على قطعة أو ماركة',
   );
 

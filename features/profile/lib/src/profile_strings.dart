@@ -56,7 +56,7 @@ final class ProfileStrings {
   static const ProfileStrings ar = ProfileStrings(
     title: 'الملف الشخصي',
     editTitle: 'تعديل الملف الشخصي',
-    error: 'حصل خطأ. جرّب مرة تانية.',
+    error: 'حصل خطأ. جرّب مرة أخرى.',
     name: 'الاسم',
     nameHint: 'اسمك كما يظهر للعملاء',
     nameRequired: 'الاسم مطلوب',

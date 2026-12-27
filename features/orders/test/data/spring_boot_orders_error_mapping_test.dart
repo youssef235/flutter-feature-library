@@ -22,7 +22,7 @@ class _Api implements ApiClient {
 }
 
 void main() {
-  const failure = ApiException('تعذّر الاتصال بالسيرفر. جرّب مرة تانية.');
+  const failure = ApiException('تعذّر الاتصال بالسيرفر. جرّب مرة أخرى.');
   final repo = SpringBootOrdersRepository(apiClient: _Api(failure));
 
   test('myOrders maps ApiException to OrdersException with the message', () {

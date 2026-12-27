@@ -189,7 +189,7 @@ void main() {
     expect(m(const ApiException('Boom', statusCode: 500)), contains('السيرفر'));
     expect(
       m(const ApiException('Some English text')),
-      'حصل خطأ. جرّب مرة تانية.',
+      'حصل خطأ. جرّب مرة أخرى.',
     );
     expect(m(const ApiException('رسالة عربية')), 'رسالة عربية');
     // A bare exception is not proof the request never arrived.
@@ -200,7 +200,7 @@ void main() {
     // The transport layer's own words are the only thing that say it.
     expect(
       friendlyApiMessage(
-        const ApiException('تعذّر الاتصال بالسيرفر. جرّب مرة تانية.'),
+        const ApiException('تعذّر الاتصال بالسيرفر. جرّب مرة أخرى.'),
       ),
       contains('تعذّر الاتصال'),
     );
