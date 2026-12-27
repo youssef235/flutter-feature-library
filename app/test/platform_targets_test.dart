@@ -35,7 +35,7 @@ void main() {
         expect(err, isA<RequirementsUnresolved>());
         final e = err! as RequirementsUnresolved;
         expect(e.errors.map((x) => x.code), contains('TARGET_UNSUPPORTED'));
-        expect(e.message, contains('مش مدعوم على المخرج'));
+        expect(e.message, contains('غير مدعوم على المخرج'));
       },
     );
 

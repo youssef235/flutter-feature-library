@@ -72,7 +72,7 @@ const oldTemplates = <String, Map<String, Object>>{
   'blank': {
     'title': 'تطبيق فارغ',
     'kind': 'تطبيق مخصص',
-    'blurb': 'ابدأ بالحسابات والإشعارات وأضف المكوّنات اللي تحتاجها.',
+    'blurb': 'ابدأ بالحسابات والإشعارات وأضف المكوّنات التي تحتاجها.',
     'previewFeature': 'auth',
     'screens': 6,
     'color': 0xFF2DD4BF,
