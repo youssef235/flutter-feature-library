@@ -61,7 +61,7 @@ final class StoreHeartsLink extends StorePart {
           if (favs.cubit.state.lastFailureCode == 'feature_disabled') {
             catalog.cubit.hideFavorite();
           } else {
-            say('مقدرناش نحفظ المفضلة، جرّب تاني');
+            say('تعذّر حفظ المفضلة، جرّب مجددًا');
           }
         }
       } else {

@@ -54,7 +54,7 @@ class _DashSupportInboxPageState extends State<DashSupportInboxPage> {
     if (api == null) {
       setState(() {
         _loading = false;
-        _error = 'مش قادر أوصل للسيرفر. سجّل دخولك تاني.';
+        _error = 'تعذّر الوصول إلى السيرفر. سجّل دخولك مجددًا.';
       });
       return;
     }
@@ -174,7 +174,7 @@ class _DashSupportInboxPageState extends State<DashSupportInboxPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'مفيش رسايل دعم لسه',
+              'لا توجد رسائل دعم بعد',
               key: const Key('support.empty'),
               style: t.a(15),
             ),
@@ -275,7 +275,7 @@ class _DashSupportInboxPageState extends State<DashSupportInboxPage> {
           borderRadius: BorderRadius.circular(2),
         ),
         child: Text(
-          'اختار محادثة من القائمة عشان تشوف الرسايل وترد.',
+          'اختر محادثة من القائمة لعرض الرسائل والرد.',
           key: const Key('support.pick'),
           style: t.p(12, FontWeight.w400, t.muted),
         ),

@@ -329,7 +329,7 @@ class _EmbeddedPreviewPanelState extends State<EmbeddedPreviewPanel> {
                                         const SizedBox(height: 14),
                                         Text(
                                           _recovering
-                                              ? 'السيرفر مش بيرد دلوقتي، بنحاول تاني…'
+                                              ? 'السيرفر لا يستجيب الآن، نعيد المحاولة…'
                                               : 'بنحمل معاينة تطبيقك…',
                                           key: const Key('preview.loading.text'),
                                           textAlign: TextAlign.center,
@@ -344,7 +344,7 @@ class _EmbeddedPreviewPanelState extends State<EmbeddedPreviewPanel> {
                                         if (_slow && !_recovering) ...[
                                           const SizedBox(height: 6),
                                           const Text(
-                                            'أول تحميل بياخد شوية ثواني. سيب الصفحة زي ما هي.',
+                                            'أول تحميل يستغرق ثوانٍ. اترك الصفحة كما هي.',
                                             key: Key('preview.loading.slow'),
                                             textAlign: TextAlign.center,
                                             style: TextStyle(
@@ -387,7 +387,7 @@ class _EmbeddedPreviewPanelState extends State<EmbeddedPreviewPanel> {
                                       const SizedBox(height: 8),
                                       const Text(
                                         'المعاينة محتاجة جلسة التطبيق من السيرفر، '
-                                        'ولسه ماجتش. جرّب كمان شوية.',
+                                        'ولم تصل بعد. جرّب بعد قليل.',
                                         key: Key('preview.failed.reason'),
                                         textAlign: TextAlign.center,
                                         style: TextStyle(
@@ -454,7 +454,7 @@ class NoPreviewNote extends StatelessWidget {
   Widget build(BuildContext context) => const Padding(
     padding: EdgeInsets.symmetric(vertical: 12),
     child: Text(
-      'مفيش معاينة لهذا النوع من التطبيقات',
+      'لا توجد معاينة لهذا النوع من التطبيقات',
       key: Key('preview.none'),
       style: TextStyle(color: Color(0xFF8D97B4), fontSize: 12.5),
     ),

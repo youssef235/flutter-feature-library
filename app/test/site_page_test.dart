@@ -119,10 +119,10 @@ void main() {
   });
 
   for (final c in <(String, int, String)>[
-    ('SITE_BUILD_DISABLED', 409, 'بناء الموقع متوقف على السيرفر ده.'),
-    ('SITE_BUILD_RUNNING', 409, 'في بناء موقع شغال دلوقتي للتطبيق ده. استنى يخلص.'),
-    ('SITE_BUILD_NOT_CONFIGURED', 503, 'بناء الموقع مش متاح على السيرفر ده.'),
-    ('APP_NOT_FOUND', 404, 'التطبيق ده مش تابع للحساب اللي داخل بيه.'),
+    ('SITE_BUILD_DISABLED', 409, 'بناء الموقع متوقف على هذا السيرفر.'),
+    ('SITE_BUILD_RUNNING', 409, 'يوجد بناء موقع جارٍ لهذا التطبيق الآن. انتظر انتهاءه.'),
+    ('SITE_BUILD_NOT_CONFIGURED', 503, 'بناء الموقع غير متاح على هذا السيرفر.'),
+    ('APP_NOT_FOUND', 404, 'هذا التطبيق ليس تابعًا للحساب المسجّل به.'),
   ]) {
     testWidgets('${c.$1} is shown as its own sentence, not a spinner',
         (tester) async {

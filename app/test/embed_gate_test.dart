@@ -68,7 +68,7 @@ void main() {
     );
     await t.pump();
     expect(find.byKey(const Key('embed.failed')), findsOneWidget);
-    expect(find.text('مفيش اتصال بالسيرفر'), findsOneWidget);
+    expect(find.text('لا يوجد اتصال بالسيرفر'), findsOneWidget);
     await t.tap(find.byKey(const Key('embed.retry')));
     await t.pump();
     await t.pump();

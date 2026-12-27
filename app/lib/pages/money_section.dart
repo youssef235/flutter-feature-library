@@ -69,9 +69,9 @@ class _MoneySectionState extends State<MoneySection> {
             ),
           ),
           content: Text(
-            'مفيش تحويل: السعر اللي هو ١٠٠ هيفضل ١٠٠، والرمز اللي جنبه هو اللي '
+            'لا يوجد تحويل: السعر 100 يبقى 100، والرمز المجاور هو ما '
             'بيتغير (${from.symbol} ← ${currency.symbol}). '
-            'لو الأرقام دي متسعّرة بالعملة القديمة، عدّلها بإيدك بعد التغيير.',
+            'إذا كانت هذه الأرقام مسعّرة بالعملة القديمة، عدّلها يدويًا بعد التغيير.',
             key: const Key('money.currency.warning'),
             style: TextStyle(color: Pui.ink, fontSize: 13, height: 1.6),
           ),
@@ -170,7 +170,7 @@ class _MoneySectionState extends State<MoneySection> {
           ),
           const SizedBox(height: 4),
           Text(
-            'كل سعر وكل رقم في التطبيق بيتكتب بالعملة دي. الاختيار بيوصل للبناء الجاي.',
+            'كل سعر وكل رقم في التطبيق يُكتب بهذه العملة. الاختيار يصل إلى البناء القادم.',
             style: TextStyle(color: Pui.muted, fontSize: 12, height: 1.5),
           ),
           const SizedBox(height: 14),

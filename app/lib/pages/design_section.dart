@@ -209,7 +209,7 @@ class _DesignSectionState extends State<DesignSection> {
           // Two discs used to fall back to the dark template colours, so four
           // different choices read as four blue circles with no words.
           Text(
-            'الكارت والخلفية لسه على الافتراضي (لون القالب). دوس على أي دايرة '
+            'البطاقة والخلفية على الافتراضي (لون القالب) بعد. اضغط على أي دائرة '
             'تختار لون، والاختيار بيتحفظ على التطبيق.',
             key: const Key('design.colors.hint'),
             style: TextStyle(color: Pui.muted, fontSize: 12, height: 1.5),

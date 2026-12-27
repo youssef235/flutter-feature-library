@@ -170,7 +170,7 @@ class _Head extends StatelessWidget {
         Text('ما التطبيق الذي تريد بناءه؟', style: t.a(26)),
         const SizedBox(height: 6),
         Text(
-          'اختر القالب الذي يناسب فكرتك، وتقدر تخصصه بعدين.',
+          'اختر القالب الذي يناسب فكرتك، ويمكنك تخصيصه لاحقًا.',
           style: t.p(12, FontWeight.w400, t.muted),
         ),
       ],
@@ -301,10 +301,10 @@ class _CopyList extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 40),
         child: Column(
           children: [
-            Text('مفيش تطبيق تنسخ منه', style: t.a(17)),
+            Text('لا يوجد تطبيق تنسخ منه', style: t.a(17)),
             const SizedBox(height: 8),
             Text(
-              'لما يبقى عندك تطبيق، هتقدر تبدأ واحد جديد بنفس قالبه ومميزاته.',
+              'عندما يصبح لديك تطبيق، يمكنك بدء تطبيق جديد بنفس قالبه ومميزاته.',
               textAlign: TextAlign.center,
               style: t.p(12, FontWeight.w400, t.muted),
             ),
@@ -368,7 +368,7 @@ class _Note extends StatelessWidget {
         TextSpan(
           children: [
             TextSpan(
-              text: p == null ? 'مفيش قالب مختار' : 'القالب المختار: ',
+              text: p == null ? 'لا يوجد قالب مختار' : 'القالب المختار: ',
               style: t.p(11, FontWeight.w400, t.muted),
             ),
             if (p != null) ...[

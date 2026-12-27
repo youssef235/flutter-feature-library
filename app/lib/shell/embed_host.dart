@@ -17,7 +17,7 @@ class EmbedRejectedApp extends StatelessWidget {
       color: Color(0xFFFFFFFF),
       child: Center(
         child: Text(
-          'المعاينة دي مش متاحة',
+          'هذه المعاينة غير متاحة',
           key: Key('embed.rejected'),
           style: TextStyle(color: Color(0xFF111827), fontSize: 14),
         ),

@@ -57,7 +57,7 @@ class _AppPreviewPageState extends State<AppPreviewPage> {
                       _login ? Icons.home_outlined : Icons.login_rounded,
                       size: 18,
                     ),
-                    label: Text(_login ? 'ارجع للتطبيق' : 'شوف شاشة الدخول'),
+                    label: Text(_login ? 'ارجع للتطبيق' : 'عرض شاشة الدخول'),
                   ),
                   TextButton.icon(
                     key: const Key('app_preview.close'),

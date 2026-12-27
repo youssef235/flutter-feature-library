@@ -119,10 +119,10 @@ enum SiteBuildRefusal {
   }
 
   String get text => switch (this) {
-        SiteBuildRefusal.disabled => 'بناء الموقع متوقف على السيرفر ده.',
-        SiteBuildRefusal.running => 'في بناء موقع شغال دلوقتي للتطبيق ده. استنى يخلص.',
-        SiteBuildRefusal.notConfigured => 'بناء الموقع مش متاح على السيرفر ده.',
-        SiteBuildRefusal.notFound => 'التطبيق ده مش تابع للحساب اللي داخل بيه.',
+        SiteBuildRefusal.disabled => 'بناء الموقع متوقف على هذا السيرفر.',
+        SiteBuildRefusal.running => 'يوجد بناء موقع جارٍ لهذا التطبيق الآن. انتظر انتهاءه.',
+        SiteBuildRefusal.notConfigured => 'بناء الموقع غير متاح على هذا السيرفر.',
+        SiteBuildRefusal.notFound => 'هذا التطبيق ليس تابعًا للحساب المسجّل به.',
         SiteBuildRefusal.unknown => 'البناء ما اشتغلش.',
       };
 }

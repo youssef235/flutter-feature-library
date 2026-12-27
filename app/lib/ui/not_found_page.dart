@@ -52,7 +52,7 @@ class NotFoundPage extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         const Text(
-                          'الصفحة دي مش موجودة',
+                          'هذه الصفحة غير موجودة',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: PlatformPalette.ink,

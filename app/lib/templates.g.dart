@@ -91,7 +91,7 @@ const AppTemplate blankTemplate = AppTemplate(
   id: 'blank',
   title: 'تطبيق فارغ',
   kind: 'تطبيق مخصص',
-  blurb: 'ابدأ بالحسابات والإشعارات وأضف المكوّنات اللي تحتاجها.',
+  blurb: 'ابدأ بالحسابات والإشعارات وأضف المكوّنات التي تحتاجها.',
   screens: 6,
   iconKey: 'blank',
   colorValue: 0xFF111418,

@@ -487,7 +487,7 @@ class _AppsList extends StatelessWidget {
                 // The welcome banner right above carries the only "new app"
                 // button, so the list does not repeat it.
                 Text(
-                  apps.isEmpty ? 'مفيش تطبيقات' : 'مرتّبة بالأحدث',
+                  apps.isEmpty ? 'لا توجد تطبيقات' : 'مرتّبة بالأحدث',
                   style: TextStyle(color: Pui.muted, fontSize: 11),
                 ),
               ],
@@ -503,7 +503,7 @@ class _AppsList extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'لسه مفيش تطبيقات. ابدأ من «تطبيق جديد».',
+                      'لا توجد تطبيقات بعد. ابدأ من «تطبيق جديد».',
                       style: TextStyle(color: Pui.muted, fontSize: 12.5),
                     ),
                   ),
@@ -740,7 +740,7 @@ class _Activity extends StatelessWidget {
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: Text(
-                  'لسه مفيش نشاط. ابدأ بتطبيق جديد.',
+                  'لا يوجد نشاط بعد. ابدأ بتطبيق جديد.',
                   style: TextStyle(color: Pui.muted, fontSize: 12.5),
                 ),
               ),

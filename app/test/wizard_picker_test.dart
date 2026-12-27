@@ -57,7 +57,7 @@ void main() {
     expect(after, lessThan(before));
     await tester.enterText(find.byKey(const Key('component-search')), 'zzzz');
     await tester.pump();
-    expect(find.text('مفيش مكوّن بالاسم ده.'), findsOneWidget);
+    expect(find.text('لا يوجد مكوّن بهذا الاسم.'), findsOneWidget);
   });
 
   testWidgets('the chosen filter shows only components that are on', (
@@ -163,7 +163,7 @@ void main() {
       'المظهر',
     );
     await tester.pump();
-    expect(find.text('مفيش مكوّن بالاسم ده.'), findsOneWidget);
+    expect(find.text('لا يوجد مكوّن بهذا الاسم.'), findsOneWidget);
     expect(find.textContaining('المظهر (فاتح / داكن)'), findsNothing);
   });
 
@@ -176,7 +176,7 @@ void main() {
       'admin',
     );
     await tester.pump();
-    expect(find.text('مفيش مكوّن بالاسم ده.'), findsOneWidget);
+    expect(find.text('لا يوجد مكوّن بهذا الاسم.'), findsOneWidget);
     expect(find.textContaining('بيضيف:'), findsNothing);
   });
 }

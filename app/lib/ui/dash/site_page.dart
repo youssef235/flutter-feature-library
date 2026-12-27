@@ -182,7 +182,7 @@ class _SitePageState extends State<SitePage> {
               )
             else if (build == null)
               Text(
-                'لسه مفيش بناء موقع للتطبيق ده.',
+                'لا يوجد بناء موقع لهذا التطبيق بعد.',
                 key: const Key('site.empty'),
                 style: TextStyle(color: Midnight.label, fontSize: 12),
               )
@@ -246,7 +246,7 @@ class _SitePageState extends State<SitePage> {
                       ? 'الموقع بيتبني…'
                       : (_site?.history.isEmpty ?? true)
                           ? 'ابنِ الموقع'
-                          : 'ابنِ الموقع تاني',
+                          : 'ابنِ الموقع مجددًا',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -321,7 +321,7 @@ class _SitePageState extends State<SitePage> {
           if (build.stale) ...[
             const SizedBox(height: 10),
             Text(
-              'الموقع مش محدّث: بيانات التطبيق اتغيرت بعد آخر بناء. ابنيه تاني.',
+              'الموقع غير محدّث: تغيّرت بيانات التطبيق بعد آخر بناء. ابنِه مجددًا.',
               key: const Key('site.stale'),
               style: TextStyle(
                 color: Midnight.brand,
@@ -405,7 +405,7 @@ class _SitePageState extends State<SitePage> {
         'SUCCESS' => 'خلص',
         'FAILURE' => 'فشل',
         'TIMED_OUT' => 'عدّى الوقت',
-        'CANCELED' => 'اتلغى',
+        'CANCELED' => 'أُلغي',
         _ => b.status,
       };
 

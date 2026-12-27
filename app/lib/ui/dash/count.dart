@@ -29,7 +29,7 @@ class DashPlural {
 }
 
 const dashApps = DashPlural(
-  zero: 'مفيش تطبيقات',
+  zero: 'لا توجد تطبيقات',
   one: 'تطبيق واحد',
   dual: 'تطبيقان',
   few: 'تطبيقات',
@@ -37,7 +37,7 @@ const dashApps = DashPlural(
 );
 
 const dashFeatures = DashPlural(
-  zero: 'مفيش مميزات',
+  zero: 'لا توجد مميزات',
   one: 'ميزة واحدة',
   dual: 'ميزتان',
   few: 'مميزات',
@@ -45,7 +45,7 @@ const dashFeatures = DashPlural(
 );
 
 const dashScreens = DashPlural(
-  zero: 'مفيش شاشات',
+  zero: 'لا توجد شاشات',
   one: 'شاشة واحدة',
   dual: 'شاشتان',
   few: 'شاشات',
@@ -53,7 +53,7 @@ const dashScreens = DashPlural(
 );
 
 const dashBuilds = DashPlural(
-  zero: 'مفيش بيلدات',
+  zero: 'لا توجد بيلدات',
   one: 'بيلد واحد',
   dual: 'بيلدان',
   few: 'بيلدات',

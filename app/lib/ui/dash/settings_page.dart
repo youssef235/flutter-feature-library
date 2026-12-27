@@ -34,7 +34,7 @@ class DashSettingsPage extends StatelessWidget {
         Text('إعدادات اللوحة', style: t.a(19, FontWeight.w700)),
         const SizedBox(height: 6),
         Text(
-          'اللي بتغيّره هنا بيتحفظ على التطبيق، وباين في المعاينة على طول.',
+          'ما تغيّره هنا يُحفظ على التطبيق، ويظهر في المعاينة فورًا.',
           style: t.p(11.5, FontWeight.w500, t.muted),
         ),
         const SizedBox(height: 18),
@@ -55,14 +55,14 @@ class DashSettingsPage extends StatelessWidget {
         _Section(
           t: t,
           title: 'صفحات الداشبورد',
-          note: 'ترتيب الصفحات، إخفاؤها، والأسماء اللي تظهر للفريق.',
+          note: 'ترتيب الصفحات وإخفاؤها والأسماء التي تظهر للفريق.',
           child: DashboardCustomizer(store: store, app: app),
         ),
         const SizedBox(height: 16),
         _Section(
           t: t,
           title: 'بيانات التطبيق',
-          note: 'معلومات ثابتة، مش بتتغيّر من هنا.',
+          note: 'معلومات ثابتة لا تتغيّر من هنا.',
           child: Column(
             children: [
               _fact(t, 'الاسم', app.name),
@@ -73,7 +73,7 @@ class DashSettingsPage extends StatelessWidget {
               _fact(t, 'المكوّنات', dashDigits('${app.components.length}')),
               _fact(
                 t,
-                'اتعمل في',
+                'أُنشئ في',
                 dashDigits('${created.day}/${created.month}/${created.year}'),
                 last: true,
               ),
