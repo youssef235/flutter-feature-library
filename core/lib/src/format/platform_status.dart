@@ -17,6 +17,12 @@ abstract final class PlatformStatus {
     'تم الإلغاء': 'Canceled',
     'قيد المراجعة': 'Under review',
     'مؤكد': 'Confirmed',
+    // The owner's refund list: the stored step keeps its value, the label the
+    // list shows reads فصحى.
+    'يحتاج استرداد': 'Needs a refund',
+    'محتاج استرداد': 'Needs a refund',
+    'تم استرداد المبلغ': 'Refunded',
+    'اترجعت': 'Refunded',
     'تم التأكيد': 'Confirmed',
     'مكتمل': 'Completed',
     'مكتملة': 'Completed',
