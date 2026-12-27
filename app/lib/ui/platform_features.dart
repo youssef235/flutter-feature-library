@@ -52,7 +52,7 @@ const List<PlatformFeature> platformFeatures = [
     subtitle: 'تطبيق أندرويد جاهز للتثبيت',
     icon: Icons.android,
     status: 'جاهز',
-    about: 'ملف التثبيت المباشر لتطبيقك على أجهزة أندرويد. تقدر تبعته لعملائك أو تجرّبه على جهازك قبل النشر.',
+    about: 'ملف التثبيت المباشر لتطبيقك على أجهزة أندرويد. يمكنك إرساله لعملائك أو تجربته على جهازك قبل النشر.',
     stats: [
       ('الحجم', '٢٤٫٦ م.ب'),
       ('الإصدار', '1.0.2'),
@@ -78,7 +78,7 @@ const List<PlatformFeature> platformFeatures = [
     subtitle: 'الملف المطلوب للنشر على Google Play',
     icon: Icons.inventory_2_outlined,
     status: 'جاهز',
-    about: 'صيغة Android App Bundle اللي بيطلبها متجر Google Play. المتجر نفسه بيولّد منها أصغر ملف لكل جهاز.',
+    about: 'صيغة Android App Bundle التي يطلبها متجر Google Play. والمتجر نفسه يولّد منها أصغر ملف لكل جهاز.',
     stats: [('الحجم', '٣١٫٢ م.ب'), ('الإصدار', '1.0.2'), ('versionCode', '١٢')],
     rowsTitle: 'قبل الرفع على المتجر',
     rows: [
@@ -95,12 +95,12 @@ const List<PlatformFeature> platformFeatures = [
   ),
   PlatformFeature(
     id: 'signing-key',
-    mine: 'مفتاح التوقيع الخاص بتطبيقك، مش بتاع حد غيرك',
+    mine: 'مفتاح التوقيع الخاص بتطبيقك، وليس مفتاح غيره',
     title: 'مفتاح التوقيع',
     subtitle: 'هوية تطبيقك على المتجر',
     icon: Icons.key_outlined,
     status: 'عرض فقط',
-    about: 'المفتاح اللي بيثبت إن التحديثات جاية منك. بيانات المفتاح هنا للعرض، والمفتاح نفسه بيتحفظ بشكل آمن ولا يظهر.',
+    about: 'المفتاح الذي يثبت أن التحديثات صادرة منك. بيانات المفتاح هنا للعرض، والمفتاح نفسه يُحفظ بشكل آمن ولا يظهر.',
     stats: [
       ('الخوارزمية', 'RSA 2048'),
       ('الصلاحية', '٢٥ سنة'),
@@ -114,7 +114,7 @@ const List<PlatformFeature> platformFeatures = [
     actions: ['تصدير نسخة احتياطية', 'توليد مفتاح جديد'],
     steps: [
       'احتفظ بنسخة احتياطية في مكان آمن',
-      'لو ضاع المفتاح مش هتقدر تحدّث التطبيق على المتجر',
+      'إذا ضاع المفتاح لن تتمكن من تحديث التطبيق على المتجر',
       'متشاركش المفتاح مع أي حد',
     ],
   ),
@@ -162,7 +162,7 @@ const List<PlatformFeature> platformFeatures = [
     subtitle: 'نسخة ويب من تطبيقك',
     icon: Icons.language,
     status: 'قريبًا',
-    about: 'نفس تطبيقك كموقع يفتح من المتصفح بدومين خاص بك. الصفحة دي شكل الميزة النهائي ببيانات مثال.',
+    about: 'نفس تطبيقك كموقع يفتح من المتصفح بدومين خاص بك. هذه الصفحة شكل الميزة النهائي ببيانات مثال.',
     stats: [
       ('الدومين', 'alnada.example'),
       ('الحالة', 'غير منشور'),
@@ -183,7 +183,7 @@ const List<PlatformFeature> platformFeatures = [
     subtitle: 'إصدار آيفون وآيباد',
     icon: Icons.phone_iphone,
     status: 'قريبًا',
-    about: 'بناء iOS متاح من المنصة: unsigned build وتصدير السورس. التوقيع والتثبيت بيتموا على ماك بـXcode وحساب Apple. الصفحة دي شكل الميزة النهائي ببيانات مثال.',
+    about: 'بناء iOS متاح من المنصة: unsigned build وتصدير السورس. والتوقيع والتثبيت يتمان على ماك بـXcode وحساب Apple. هذه الصفحة شكل الميزة النهائي ببيانات مثال.',
     stats: [
       ('الحد الأدنى', 'iOS 14'),
       ('Bundle ID', 'com.example.alnada'),
@@ -204,7 +204,7 @@ const List<PlatformFeature> platformFeatures = [
     subtitle: 'إدارة المخزون والحسابات للأعمال',
     icon: Icons.account_tree_outlined,
     status: 'قريبًا',
-    about: 'تطبيق سطح مكتب (Flutter Desktop) لإدارة المخزون والمشتريات والحسابات، متصل ببيانات تطبيقك. الصفحة دي شكل الميزة النهائي ببيانات مثال.',
+    about: 'تطبيق سطح مكتب (Flutter Desktop) لإدارة المخزون والمشتريات والحسابات، متصل ببيانات تطبيقك. هذه الصفحة شكل الميزة النهائي ببيانات مثال.',
     stats: [
       ('المنصة', 'Windows / macOS'),
       ('الوحدات', '٦'),
@@ -226,7 +226,7 @@ const List<PlatformFeature> platformFeatures = [
     subtitle: 'متابعة العملاء والفرص',
     icon: Icons.groups_outlined,
     status: 'قريبًا',
-    about: 'تطبيق سطح مكتب (Flutter Desktop) لمتابعة العملاء والفرص والمهام. الصفحة دي شكل الميزة النهائي ببيانات مثال.',
+    about: 'تطبيق سطح مكتب (Flutter Desktop) لمتابعة العملاء والفرص والمهام. هذه الصفحة شكل الميزة النهائي ببيانات مثال.',
     stats: [
       ('المنصة', 'Windows / macOS'),
       ('الوحدات', '٤'),
@@ -266,7 +266,7 @@ void showDemoDialog(BuildContext context, String action) {
         ),
         title: Text(action, style: PuiText.h3),
         content: const Text(
-          'عرض توضيحي. الإجراء ده غير موصّل بعد بالخدمة الفعلية، فمفيش حاجة اتنفذت.',
+          'عرض توضيحي. هذا الإجراء غير موصول بعد بالخدمة الفعلية، فلم يُنفَّذ شيء.',
           style: PuiText.body,
         ),
         actions: [
@@ -358,7 +358,7 @@ class PlatformFeaturesSection extends StatelessWidget {
       ),
       const SizedBox(height: 4),
       const Text(
-        'إضافات هتتوفر في المنصة نفسها، مش جزء من تسليم تطبيق معيّن',
+        'إضافات ستتوفر في المنصة نفسها، وليست جزءًا من تسليم تطبيق معيّن',
         style: PuiText.mut,
       ),
       const SizedBox(height: 12),
@@ -480,7 +480,7 @@ class PlatformFeaturePage extends StatelessWidget {
             child: Text(
               f.isDelivery
                   ? '${f.mine} ($appName). من مخرجات بناء نسخة الموبايل.'
-                  : 'قدرة قادمة للمنصة نفسها، مش جزء من تسليم $appName. '
+                  : 'قدرة قادمة للمنصة نفسها، وليست جزءًا من تسليم $appName. '
                         'تطبيقك اتبنى كموبايل بس.',
               key: const Key('platform.owner_note'),
               style: PuiText.body,

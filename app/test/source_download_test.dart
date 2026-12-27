@@ -112,7 +112,7 @@ void main() {
     await t.pumpAndSettle();
     expect(calls, 1);
     expect(find.textContaining('بدأ تنزيل كود المصدر'), findsOneWidget);
-    expect(find.textContaining('غير موصّل'), findsNothing);
+    expect(find.textContaining('غير موصول'), findsNothing);
     // The APK page has no live action: it still says it is not connected.
     final apk = deliveryFeatures.firstWhere((f) => f.id == 'apk');
     await t.pumpWidget(
@@ -122,6 +122,6 @@ void main() {
     );
     await t.tap(find.byKey(const Key('platform.action.0')));
     await t.pumpAndSettle();
-    expect(find.textContaining('غير موصّل'), findsOneWidget);
+    expect(find.textContaining('غير موصول'), findsOneWidget);
   });
 }
