@@ -66,7 +66,7 @@ final class SpringBootBookingCatalogRepository
       if (e.statusCode == 404) {
         throw const BookingCatalogException(
           'not_found',
-          'المكان ده مش موجود أو اتشال.',
+          'هذا المكان غير موجود أو أُزيل.',
         );
       }
       throw _failure(e);

@@ -11,7 +11,7 @@ final class FakeBookingRatingRepository implements BookingRatingRepository {
     if (saved.any((r) => r.bookingId == review.bookingId)) {
       throw const BookingRatingException(
         'ALREADY_REVIEWED',
-        'قيّمت الحجز ده قبل كده',
+        'قيّمت هذا الحجز من قبل',
       );
     }
     saved.add(review);

@@ -10,8 +10,8 @@ import 'dart:developer' as developer;
 const Map<String, String> serverErrorMessages = {
   'SERVICE_NOT_FOUND': 'الخدمة دي مش متاحة للحجز دلوقتي. جرّب خدمة تانية.',
   'SPECIALIST_NOT_FOUND': 'الأخصائي ده مش متاح دلوقتي.',
-  'SLOT_TAKEN': 'الميعاد ده اتحجز قبل كده. اختار ميعاد تاني.',
-  'BOOKING_NOT_FOUND': 'الحجز ده مش موجود.',
+  'SLOT_TAKEN': 'هذا الموعد محجوز من قبل. اختار ميعاد تاني.',
+  'BOOKING_NOT_FOUND': 'هذا الحجز غير موجود.',
   'INTENT_NOT_FOUND': 'عملية الدفع مش موجودة. ابدأ الحجز من الأول.',
   'AMOUNT_INVALID': 'المبلغ غير صحيح.',
   'CURRENCY_INVALID': 'العملة غير صحيحة.',

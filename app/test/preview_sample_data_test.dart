@@ -49,7 +49,7 @@ final class _OneProductStore implements StoreCatalogRepository {
   _OneProductStore({this.reviewsFail = false});
 
   /// The app owns the product but its reviews call fails: the preview must
-  /// show the app's own failure, not the template's «المنتج ده مش موجود».
+  /// show the app's own failure, not the template's «هذا المنتج غير موجود».
   final bool reviewsFail;
 
   static const own = StoreProduct(

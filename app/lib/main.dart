@@ -278,7 +278,7 @@ Future<void> main() async {
   // The preview's cart is the in-memory fake, which knows only the store
   // demo's eight products. It is priced from the app's own catalog once that
   // feature is built (see the wiring below): a pharmacy's sunscreen was
-  // refused with «المنتج ده مش موجود» and the add said it failed.
+  // refused with «هذا المنتج غير موجود» and the add said it failed.
   final previewCartRepo = previewMode && embed.ownerAppId == null
       ? previewStoreCartRepository(seeded: false)
       : null;

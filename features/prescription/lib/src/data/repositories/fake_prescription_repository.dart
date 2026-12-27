@@ -37,7 +37,7 @@ final class FakePrescriptionRepository implements PrescriptionRepository {
     if (!hasPrescription) {
       throw const PrescriptionException(
         'PRESCRIPTION_NOT_FOUND',
-        'مفيش روشتة على الطلب ده.',
+        'لا توجد روشتة على هذا الطلب.',
       );
     }
     return image;

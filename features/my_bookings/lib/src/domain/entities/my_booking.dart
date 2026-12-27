@@ -53,7 +53,7 @@ final class MyBooking {
   /// The chip override (e.g. بكرة); null falls back to [statusLabel].
   final String? badge;
 
-  /// The footer line (e.g. قيمته ★★★★★ / اتلغى قبل الموعد بيوم).
+  /// The footer line (e.g. قيمته ★★★★★ / أُلغي قبل الموعد بيوم).
   final String? note;
   final int? countdownHours;
   final int? countdownMinutes;

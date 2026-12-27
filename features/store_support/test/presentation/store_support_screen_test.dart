@@ -73,7 +73,7 @@ void main() {
       find.text('إرجاع منتج'),
       findsNWidgets(2),
     ); // the chip plus the sent bubble
-    expect(find.textContaining('تقدر تطلب الإرجاع'), findsOneWidget);
+    expect(find.textContaining('يمكنك طلب الإرجاع'), findsOneWidget);
   });
 
   testWidgets('the send square is named for a screen reader', (tester) async {

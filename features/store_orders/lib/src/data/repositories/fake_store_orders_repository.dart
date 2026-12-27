@@ -30,9 +30,9 @@ final class FakeStoreOrdersRepository implements StoreOrdersRepository {
     StoreOrder(
       number: 'SO-2650',
       status: StoreOrderStatus.delivered,
-      statusLabel: 'اتسلم',
+      statusLabel: 'تم التسليم',
       badgeStyle: 'done',
-      etaLabel: 'اتسلم ١٢ نوفمبر — ٣ منتجات',
+      etaLabel: 'تم التسليم ١٢ نوفمبر — ٣ منتجات',
       itemsSummary: '٣ منتجات',
       itemCount: 3,
       total: 3248,
@@ -41,9 +41,9 @@ final class FakeStoreOrdersRepository implements StoreOrdersRepository {
     StoreOrder(
       number: 'SO-2412',
       status: StoreOrderStatus.delivered,
-      statusLabel: 'اتسلم',
+      statusLabel: 'تم التسليم',
       badgeStyle: 'done',
-      etaLabel: 'اتسلم ٢٨ أكتوبر — منتج واحد',
+      etaLabel: 'تم التسليم ٢٨ أكتوبر — منتج واحد',
       itemsSummary: 'منتج واحد',
       itemCount: 1,
       total: 499,
@@ -83,13 +83,13 @@ final class FakeStoreOrdersRepository implements StoreOrdersRepository {
     ],
     steps: [
       StoreOrderStep(
-        title: 'اتأكد الطلب',
+        title: 'تم تأكيد الطلب',
         subtitle: '',
         atLabel: 'النهاردة ١٠:٢٤ ص',
         state: StoreOrderStepState.done,
       ),
       StoreOrderStep(
-        title: 'اتجهز واتسلم للشحن',
+        title: 'تم التجهيز والتسليم للشحن',
         subtitle: '',
         atLabel: 'النهاردة ٢:١٠ م',
         state: StoreOrderStepState.done,
@@ -102,12 +102,12 @@ final class FakeStoreOrdersRepository implements StoreOrdersRepository {
       ),
       StoreOrderStep(
         title: 'خرج للتوصيل',
-        subtitle: 'المندوب هيتصل بيك قبل الوصول',
+        subtitle: 'سيتصل بك المندوب قبل الوصول',
         atLabel: '',
         state: StoreOrderStepState.pending,
       ),
       StoreOrderStep(
-        title: 'اتسلم',
+        title: 'تم التسليم',
         subtitle: 'متوقع ٢٨ نوفمبر',
         atLabel: '',
         state: StoreOrderStepState.pending,
@@ -154,6 +154,6 @@ final class FakeStoreOrdersRepository implements StoreOrdersRepository {
         total: card.total,
       );
     }
-    throw const StoreOrdersException('not_found', 'الطلب ده مش موجود');
+    throw const StoreOrdersException('not_found', 'هذا الطلب غير موجود');
   }
 }

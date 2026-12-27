@@ -607,7 +607,7 @@ class _CouponRowState extends State<_CouponRow> {
         ),
         if (error.isNotEmpty)
           // Its own node: merged into the field it used to rename the textbox
-          // to «الكود ده مش موجود», so a reader lost the field's own name.
+          // to «هذا الكود غير موجود», so a reader lost the field's own name.
           Semantics(
             container: true,
             liveRegion: true,

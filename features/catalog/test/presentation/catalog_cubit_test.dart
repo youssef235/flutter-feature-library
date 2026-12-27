@@ -118,7 +118,7 @@ void main() {
       await cubit.load('ghost');
 
       expect(cubit.state.status, CatalogStatus.failure);
-      expect(cubit.state.errorMessage, 'المطعم ده مش موجود.');
+      expect(cubit.state.errorMessage, 'هذا المطعم غير موجود.');
     });
   });
 }

@@ -39,7 +39,7 @@ void main() {
     expect(find.text('الكل'), findsOneWidget);
     expect(find.text('بانتظار الدفع'), findsOneWidget);
     expect(find.text('قيد التوصيل'), findsOneWidget);
-    expect(find.text('اتسلمت'), findsOneWidget);
+    expect(find.text('تم التسليم'), findsWidgets);
     expect(find.text('ملغية'), findsOneWidget);
     expect(find.textContaining('SO-2841'), findsOneWidget);
     expect(find.text('في الطريق'), findsOneWidget);
@@ -83,7 +83,7 @@ void main() {
     expect(find.textContaining('أرامكس'), findsNothing);
     expect(find.textContaining('رقم التتبع'), findsOneWidget);
     expect(find.textContaining('447821930'), findsOneWidget);
-    expect(find.text('اتأكد الطلب'), findsOneWidget);
+    expect(find.text('تم تأكيد الطلب'), findsOneWidget);
     expect(find.text('في الطريق إليك'), findsOneWidget);
     expect(find.text('وصل مركز توزيع القاهرة'), findsOneWidget);
     // The totals block sits below the fold: scroll the list to build it.

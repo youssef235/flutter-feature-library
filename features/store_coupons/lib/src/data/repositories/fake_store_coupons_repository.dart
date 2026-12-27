@@ -69,16 +69,16 @@ final class FakeStoreCouponsRepository implements StoreCouponsRepository {
     await Future<void>.delayed(const Duration(milliseconds: 50));
     final coupon = _catalog[code];
     if (coupon == null) {
-      throw const StoreCouponsException('not_found', 'الكوبون ده مش موجود');
+      throw const StoreCouponsException('not_found', 'هذا الكوبون غير موجود');
     }
     if (coupon.state == StoreCouponState.used) {
       throw const StoreCouponsException(
         'already_used',
-        'الكوبون ده اتستخدم قبل كده',
+        'هذا الكوبون استُخدم من قبل',
       );
     }
     if (coupon.state == StoreCouponState.expired) {
-      throw const StoreCouponsException('expired', 'الكوبون ده انتهى');
+      throw const StoreCouponsException('expired', 'هذا الكوبون انتهى');
     }
     final used = StoreCoupon(
       code: coupon.code,

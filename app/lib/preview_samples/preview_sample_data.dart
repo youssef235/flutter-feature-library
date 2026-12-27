@@ -493,7 +493,7 @@ class PreviewStoreCatalogRepository implements StoreCatalogRepository {
 
   /// True when the app's own catalog sells this product. Its reviews then
   /// belong to the app, and a failed call must not turn into the template's
-  /// «المنتج ده مش موجود».
+  /// «هذا المنتج غير موجود».
   Future<bool> _ownsProduct(String productId) async {
     try {
       await live!.product(productId);

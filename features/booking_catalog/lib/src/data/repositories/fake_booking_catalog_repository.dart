@@ -69,7 +69,7 @@ final class FakeBookingCatalogRepository implements BookingCatalogRepository {
     promo: BookingPromo(
       title: 'خصم ٢٥٪ على أول حجز',
       subtitle: 'للعملاء الجداد — على كل خدمات العناية والسبا',
-      cta: 'احجز دلوقتي',
+      cta: 'احجز الآن',
     ),
   );
 
@@ -163,7 +163,7 @@ final class FakeBookingCatalogRepository implements BookingCatalogRepository {
   Future<BookingServiceDetail> serviceDetail(String serviceId) async {
     await Future<void>.delayed(_delay);
     if (serviceId == _haircut.id) return _haircut;
-    throw const BookingCatalogException('not_found', 'الخدمة دي مش موجودة');
+    throw const BookingCatalogException('not_found', 'هذه الخدمة غير موجودة');
   }
 
   @override
@@ -211,7 +211,7 @@ final class FakeBookingCatalogRepository implements BookingCatalogRepository {
       ),
       _ => throw const BookingCatalogException(
         'not_found',
-        'الأخصائي ده مش موجود',
+        'هذا الأخصائي غير موجود',
       ),
     };
   }
@@ -256,7 +256,7 @@ final class FakeBookingCatalogRepository implements BookingCatalogRepository {
     }
     throw const BookingCatalogException(
       'not_found',
-      'المكان ده مش موجود أو اتشال.',
+      'هذا المكان غير موجود أو أُزيل.',
     );
   }
 }

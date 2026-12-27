@@ -124,12 +124,12 @@ void main() {
       _Repo(
         failWith: const BookingCatalogException(
           'not_found',
-          'المكان ده مش موجود أو اتشال.',
+          'هذا المكان غير موجود أو أُزيل.',
         ),
       ),
       'bvn-elegance',
     );
-    expect(find.text('المكان ده مش موجود أو اتشال.'), findsOneWidget);
+    expect(find.text('هذا المكان غير موجود أو أُزيل.'), findsOneWidget);
     await tester.tap(find.byKey(const Key('error-retry')));
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 600)),

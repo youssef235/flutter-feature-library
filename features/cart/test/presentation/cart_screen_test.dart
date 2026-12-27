@@ -56,7 +56,7 @@ void main() {
       );
       await tester.tap(find.byKey(const Key('cart.coupon.apply')));
       await tester.pump();
-      expect(find.text('كود الخصم ده مش صحيح.'), findsOneWidget);
+      expect(find.text('كود الخصم هذا غير صحيح.'), findsOneWidget);
 
       await tester.enterText(
         find.byKey(const Key('cart.coupon.field')),

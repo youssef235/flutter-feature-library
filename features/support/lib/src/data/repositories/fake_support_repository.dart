@@ -13,14 +13,14 @@ final class FakeSupportRepository implements SupportRepository {
         final base = DateTime(now.year, now.month, now.day, 22, 15);
         return [
           const SupportMessageSeed.agent(
-            'أهلًا يا فندم، معاك سارة من الدعم. أقدر أساعدك في إيه؟',
+            'أهلًا، معك سارة من الدعم. كيف أساعدك؟',
           ).at(base),
           const SupportMessageSeed.user(
             'أهلين، الطلب #١٠٤٣ اتأخر عن الوقت المكتوب',
           ).at(base.add(const Duration(minutes: 1))),
           const SupportMessageSeed.agent(
             'حقك علينا والله. الطيار عنده زحمة '
-            'في التحرير، هيوصل خلال ٨ دقايق كحد أقصى. وضفنا ٥٠ نقطة '
+            'في التحرير، سيصل خلال ٨ دقائق كحد أقصى. وأضفنا ٥٠ نقطة '
             'ولاء لحسابك تعويض',
           ).at(base.add(const Duration(minutes: 2))),
           const SupportMessageSeed.user(
@@ -64,10 +64,10 @@ final class FakeSupportRepository implements SupportRepository {
           'وهنرد عليك خلال دقيقة.';
     }
     if (body.contains('دفع') || body.contains('فلوس') || body.contains('خصم')) {
-      return 'حقك علينا. لو الخصم اتم بالغلط هيرجع خلال من ٣ لـ ٥ أيام عمل، '
-          'وجاري مراجعة العملية دلوقتي.';
+      return 'نعتذر عن ذلك. إذا تم الخصم بالخطأ فسيُعاد خلال ٣ إلى ٥ أيام عمل، '
+          'وتجري مراجعة العملية الآن.';
     }
-    return 'شكرًا لتواصلك معانا يا فندم. فريق الدعم هيرد عليك خلال دقيقة.';
+    return 'شكرًا لتواصلك معنا. سيرد عليك فريق الدعم خلال دقيقة.';
   }
 }
 

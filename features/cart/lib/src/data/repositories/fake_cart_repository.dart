@@ -38,7 +38,7 @@ final class FakeCartRepository implements CartRepository {
     if (code.trim().toUpperCase() == sampleCoupon.code) {
       return Future.value(sampleCoupon);
     }
-    throw const CartException('coupon_unknown', 'كود الخصم ده مش صحيح.');
+    throw const CartException('coupon_unknown', 'كود الخصم هذا غير صحيح.');
   }
 
   @override

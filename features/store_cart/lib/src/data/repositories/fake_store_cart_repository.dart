@@ -274,7 +274,7 @@ final class FakeStoreCartRepository implements StoreCartRepository {
     await Future<void>.delayed(const Duration(milliseconds: 50));
     final product = _catalog[productId] ?? productLookup?.call(productId);
     if (product == null) {
-      throw const StoreCartException('product_not_found', 'المنتج ده مش موجود');
+      throw const StoreCartException('product_not_found', 'هذا المنتج غير موجود');
     }
     _entries.add(
       StoreCartEntry(
@@ -305,7 +305,7 @@ final class FakeStoreCartRepository implements StoreCartRepository {
     if (index < 0) {
       throw const StoreCartException(
         'entry_not_found',
-        'السطر ده مش موجود في السلة',
+        'هذا السطر غير موجود في السلة',
       );
     }
     if (quantity <= 0) {
@@ -339,7 +339,7 @@ final class FakeStoreCartRepository implements StoreCartRepository {
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 50));
     if (code.trim().toUpperCase() != _knownCode) {
-      throw const StoreCartException('coupon_not_found', 'الكود ده مش موجود');
+      throw const StoreCartException('coupon_not_found', 'هذا الكود غير موجود');
     }
     _couponCode = code.trim().toUpperCase();
     return _view(shipping, cityId: cityId);
