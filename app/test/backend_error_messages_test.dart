@@ -25,7 +25,7 @@ void main() {
       expect(m, isNot(contains('raw english')), reason: c);
       expect(
         m,
-        isNot('حصل خطأ. جرّب مرة تانية.'),
+        isNot('حصل خطأ. جرّب مرة أخرى.'),
         reason: '$c has no generic fallback',
       );
       seen.add(m);
@@ -52,7 +52,7 @@ void main() {
     // A transport failure: the core says so in its own words, no status.
     expect(
       friendlyApiMessage(
-        const ApiException('تعذّر الاتصال بالسيرفر. جرّب مرة تانية.'),
+        const ApiException('تعذّر الاتصال بالسيرفر. جرّب مرة أخرى.'),
       ),
       contains('تعذّر الاتصال'),
     );
