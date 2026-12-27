@@ -29,7 +29,7 @@ Future<void> _openAndCheck(WidgetTester t, PlatformFeature f) async {
   // A real action is not connected: it says so instead of pretending.
   await t.tap(find.byKey(const Key('platform.action.0')));
   await t.pumpAndSettle();
-  expect(find.textContaining('غير موصّل'), findsOneWidget);
+  expect(find.textContaining('غير موصول'), findsOneWidget);
   await t.tap(find.text('تمام'));
   await t.pumpAndSettle();
   await t.tap(find.byKey(const Key('platform.back')));

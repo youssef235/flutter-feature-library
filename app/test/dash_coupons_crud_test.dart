@@ -62,7 +62,7 @@ void main() {
     final api = FakeOwnerAdminApi();
     await _pump(tester, api);
     expect(api.calls, contains('coupons'));
-    expect(find.text('مفيش كوبونات على التطبيق ده لحد دلوقتي.'), findsOneWidget);
+    expect(find.text('لا توجد كوبونات على هذا التطبيق حتى الآن.'), findsOneWidget);
   });
 
   testWidgets('a store coupon is created with kind store', (tester) async {
@@ -147,7 +147,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(api.calls, contains('deleteCoupon:SAVE10'));
-    expect(find.text('الكوبون «SAVE10» اتشال.'), findsOneWidget);
+    expect(find.text('حُذف الكوبون «SAVE10».'), findsOneWidget);
     expect(api.couponsList, isEmpty);
   });
 
@@ -162,7 +162,7 @@ void main() {
     await tester.tap(find.text('احذف الكوبون'));
     await tester.pumpAndSettle();
 
-    expect(find.text('الكوبون «SAVE10» لسه موجود، متحذفش.'), findsOneWidget);
+    expect(find.text('الكوبون «SAVE10» ما زال موجودًا، ولم يُحذف.'), findsOneWidget);
   });
 }
 

@@ -616,7 +616,7 @@ void main() {
       ),
     );
     await tester.pump(const Duration(milliseconds: 50));
-    expect(find.text('مفيش حجوزات على التطبيق ده لحد دلوقتي.'), findsOneWidget);
+    expect(find.text('لا توجد حجوزات على هذا التطبيق حتى الآن.'), findsOneWidget);
   });
 
   testWidgets('a booking opens in full from its own route', (tester) async {
