@@ -58,4 +58,48 @@ void main() {
       isFalse,
     );
   });
+
+  testWidgets('a chip reads English and sends the word the server knows', (
+    tester,
+  ) async {
+    // The chip on screen is the platform's words, so it reads English. What
+    // the message carries is the stored word: the auto-reply matches on that,
+    // and sending the English one left an English app with the wrong reply.
+    AppMoney.apply(languageCode: 'en');
+    final cubit = StoreSupportCubit(
+      repository: FakeStoreSupportRepository(),
+      eventBus: EventBus(),
+    );
+    await tester.runAsync(() => cubit.loadFor('u1'));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const StoreSupportScreen(
+            config: StoreSupportConfig(),
+            strings: StoreSupportStrings.en,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Return a product'), findsOneWidget);
+    expect(find.text('إرجاع منتج'), findsNothing);
+
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Return a product'));
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+    });
+    await tester.pumpAndSettle();
+
+    final sent = cubit.state.messages
+        .where((m) => m.isFromUser)
+        .map((m) => m.body)
+        .toList();
+    expect(sent, contains('إرجاع منتج'),
+        reason: 'the wire word changed, so the auto-reply no longer matches it');
+    expect(find.text('Return a product'), findsWidgets);
+  });
 }

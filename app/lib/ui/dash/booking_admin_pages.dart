@@ -800,7 +800,12 @@ class _OsmPinPickerState extends State<_OsmPinPicker> {
             width: _tile,
             height: _tile,
             child: Image.network(
-              'https://tile.openstreetmap.org/$_zoom/$wrapped/$ty.png',
+              // OpenStreetMap's main tile server answers a browser app with
+              // its «403 Access blocked» image: the app was reading tiles
+              // directly, which their usage policy forbids. The German
+              // OpenStreetMap instance serves the same tiles to a browser
+              // without a key, so the venue map draws again (28 Dec 2026).
+              'https://tile.openstreetmap.de/$_zoom/$wrapped/$ty.png',
               fit: BoxFit.cover,
               gaplessPlayback: true,
               errorBuilder: (_, _, _) => Container(color: t.field),

@@ -123,7 +123,7 @@ class _SupportScreenState extends State<SupportScreen> {
                 itemCount: quickReplies.length,
                 separatorBuilder: (_, __) => const SizedBox(width: 6),
                 itemBuilder: (context, i) => GestureDetector(
-                  onTap: () => _send(_s.quickReply(quickReplies[i])),
+                  onTap: () => _send(quickReplies[i]),
                   child: Container(
                     alignment: Alignment.center,
                     padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -323,7 +323,7 @@ class _MessageBubble extends StatelessWidget {
             // The server's words stay as written; only the digits follow the
             // app's language, so an English app reads «خلال 8 دقايق».
             isUser
-                ? AppMoney.serverText(message.body)
+                ? s.quickReply(AppMoney.serverText(message.body))
                 : PlatformText.of(message.body),
             style: TextStyle(
               fontSize: 12.5,
