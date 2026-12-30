@@ -193,11 +193,15 @@ class _StoreHomeScreenState extends State<StoreHomeScreen> {
                   // The bag opens the cart the host supplied (rule 11: the
                   // catalog never imports the cart). It used to open the
                   // categories, so the cart was unreachable from the home.
+                  // The route has to exist on screen, not only in the
+                  // cubit: a preview whose feature list leaves the cart out
+                  // still carried `/store-cart`, so the bag drew and its tap
+                  // went nowhere (30 Dec 2026). The shell answers.
                   onCart: switch (context.read<StoreCatalogCubit>().cartRoute) {
-                    final String route => () => Navigator.of(
-                      context,
-                    ).pushNamed(route),
-                    null => null,
+                    final String route
+                        when AvailableRoutes.has(context, route) =>
+                      () => Navigator.of(context).pushNamed(route),
+                    _ => null,
                   },
                 ),
                 // A feature that fills this named slot lands here without the

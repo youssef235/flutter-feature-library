@@ -1193,6 +1193,14 @@ class _BannaAppState extends State<BannaApp> {
       themeMode: _themeMode == ThemeMode.system
           ? (MidnightThemeConfig.light ? ThemeMode.light : ThemeMode.dark)
           : _themeMode,
+      // What this preview really shows, for a control that has to know
+      // whether it leads anywhere. The catalog is handed `/store-cart`
+      // whichever features the page picked, so a preview with no cart drew a
+      // bag whose tap did nothing (30 Dec 2026).
+      builder: (context, child) => AvailableRoutes(
+        routes: routeMap.keys.toSet(),
+        child: child ?? const SizedBox.shrink(),
+      ),
       // Arabic is the app's language: without delegates and a supported
       // locale, Material's own words (the back button's label, pickers) stay
       // English inside an Arabic screen.
@@ -1605,13 +1613,19 @@ class _BannaAppState extends State<BannaApp> {
       // The default text style of the whole app, above every route: a Text
       // that is not inside a Material still gets an Arabic family instead of
       // the engine default.
-      builder: (context, child) => DefaultTextStyle.merge(
-        style: const TextStyle(
-          fontFamily: Pui.font,
-          fontFamilyFallback: kArabicFallback,
-        ),
-        child: AppVisibility(
-          child: VersionGuard(child: child ?? const SizedBox.shrink()),
+      // The same answer for the app the customer opens: a feature's route is
+      // only reachable if this build put it on screen, so a control that has
+      // to know asks here rather than trusting the string it was handed.
+      builder: (context, child) => AvailableRoutes(
+        routes: routeMap.keys.toSet(),
+        child: DefaultTextStyle.merge(
+          style: const TextStyle(
+            fontFamily: Pui.font,
+            fontFamilyFallback: kArabicFallback,
+          ),
+          child: AppVisibility(
+            child: VersionGuard(child: child ?? const SizedBox.shrink()),
+          ),
         ),
       ),
       // The front door is the sign-in page for everyone: a signed-out visitor
