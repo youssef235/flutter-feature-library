@@ -29,11 +29,22 @@ rm -rf build/web
 # control, and it is on the critical path in Egypt. The local canvaskit files
 # stay published as a fallback for the day a build does honour the flag.
 # --web-content-hash puts the content hash in the entrypoint's name
-# (main.dart.<hash>.js). Without it the bundle is served as /main.dart.js with
-# `max-age=0, must-revalidate` and every visit re-downloads 1.5 MB (measured
-# 23 Dec 2026: 15 s for the bundle from our own origin). With the hash in the
-# name, `_headers` can answer it `immutable` for a year, because a new deploy
-# ships a new name.
+# (main.dart.<hash>.js), and `_headers` answers /main.dart.*.js `immutable` for
+# a year on that basis.
+#
+# MEASURED 30 Dec 2026: production does not get this. The live site serves
+# /main.dart.js with `max-age=0, must-revalidate`, has no version.txt, no
+# precache_manifest.json and no window.__BUILD, and the bundle carries no
+# APP_VERSION sha - which means the Cloudflare Pages build is not running this
+# script at all. See docs/web-production-build-contract.md for the table and the
+# one-pass check. Do not read the flags below as a description of the live site;
+# they are what this script would produce if it were the Pages build command.
+#
+# With the unhashed name every visit revalidates the bundle. Measured the same
+# day on one warm profile with no deploy between: first load 1,606,528 bytes
+# transferred for main.dart.js (5,795,174 decoded), next load 300 bytes with the
+# same decoded size - a 304, no body. The repeat-visit cost is the round trip,
+# not the download.
 flutter build web --release --no-wasm-dry-run --no-web-resources-cdn --web-content-hash --base-href / \
   --dart-define API_BASE_URL="${HOST%/}" --dart-define APP_VERSION="$SHA"
 "$ROOT/tools/strip_web_build.sh" build/web
