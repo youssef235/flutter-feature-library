@@ -1199,7 +1199,7 @@ class _BannaAppState extends State<BannaApp> {
       // bag whose tap did nothing (30 Dec 2026).
       builder: (context, child) => AvailableRoutes(
         routes: routeMap.keys.toSet(),
-        child: child ?? const SizedBox.shrink(),
+        child: _debugOverlay(child ?? const SizedBox.shrink(), routeMap),
       ),
       // Arabic is the app's language: without delegates and a supported
       // locale, Material's own words (the back button's label, pickers) stay
@@ -1497,6 +1497,43 @@ class _BannaAppState extends State<BannaApp> {
     super.dispose();
   }
 
+  /// Temporary, 30 Dec 2026: the routes this app put on screen and every push
+  /// through one, shown only when the URL carries `?debug=1`. It exists to
+  /// answer one question the dead cart raised and no screenshot could settle:
+  /// which routes are on the table, and what happens when one is pushed.
+  /// Remove it as soon as that is answered.
+  final List<String> _routeLog = <String>[];
+  bool get _routeDebug =>
+      Uri.base.queryParameters.containsKey('debug') ||
+      Uri.base.fragment.contains('debug=1');
+
+  Widget _debugOverlay(Widget child, Map<String, WidgetBuilder> routeMap) {
+    if (!_routeDebug) return child;
+    return Stack(
+      children: [
+        child,
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: Container(
+            color: const Color(0xE6000000),
+            padding: const EdgeInsets.fromLTRB(6, 4, 6, 6),
+            child: Text(
+              'routes(${routeMap.length}): ${routeMap.keys.join(', ')}\n'
+              'log: ${_routeLog.isEmpty ? '-' : _routeLog.join(' | ')}',
+              style: const TextStyle(
+                fontSize: 10,
+                height: 1.3,
+                color: Color(0xFFFFFFFF),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final baseRoutes = <String, WidgetBuilder>{
@@ -1504,6 +1541,7 @@ class _BannaAppState extends State<BannaApp> {
         for (final e in feature.routes.entries)
           e.key: (context) {
             _ensureRouteData(feature);
+            if (_routeDebug) _routeLog.add('push ${e.key}');
             return e.value(context);
           },
       ..._ensureLoadedRoutes(),
@@ -1618,7 +1656,7 @@ class _BannaAppState extends State<BannaApp> {
       // to know asks here rather than trusting the string it was handed.
       builder: (context, child) => AvailableRoutes(
         routes: routeMap.keys.toSet(),
-        child: DefaultTextStyle.merge(
+        child: _debugOverlay(DefaultTextStyle.merge(
           style: const TextStyle(
             fontFamily: Pui.font,
             fontFamilyFallback: kArabicFallback,
@@ -1626,7 +1664,7 @@ class _BannaAppState extends State<BannaApp> {
           child: AppVisibility(
             child: VersionGuard(child: child ?? const SizedBox.shrink()),
           ),
-        ),
+        ), routeMap),
       ),
       // The front door is the sign-in page for everyone: a signed-out visitor
       // signs in, and a saved session still jumps to the home
