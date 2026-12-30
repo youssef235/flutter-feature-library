@@ -161,16 +161,13 @@
         if (!b) return;
         b.classList.add('stuck');
         window.__bootStuck = why;
-        // 23 Dec 2026: on a slow link the engine can take a minute or more, and
-        // the line still said the same «still loading» it says at second one.
-        // A visitor reads that as a page that died. After this long the honest
-        // reason is the network, so the line says it (measured that day: one
-        // load pulled the 1.5 MB bundle for 111 s and drew its first frame at
-        // 137 s, then the app worked normally).
-        if (why === 'no-first-frame') {
-          var title = document.getElementById('boot-slow-title');
-          if (title) title.textContent = 'الشبكة بطيئة، لسه بنحمّل التطبيق…';
-        }
+        // 30 Dec 2026: this used to blame the network here («الشبكة بطيئة»).
+        // Wrong twice: it fires at 18 s while the engine is still legitimately
+        // downloading, and on a healthy link the cold cost is the bundle plus
+        // CanvasKit, not a bad connection (measured that day: first Flutter
+        // frame at 35-60 s cold, 6-9 s warm). The line stays a progress
+        // statement; the longer-wait sentence comes from the 90 s timer below
+        // and never names the network.
         diag(why);
       }
       // The line under the message is for us, not for a customer: it reads as
@@ -236,6 +233,16 @@
         if (b) b.classList.add('waited');
       }, 5000);
       setTimeout(function () { stuck('no-first-frame'); }, 18000);
+
+      // Only after far more than the worst cold boot measured (60 s on
+      // 30 Dec, so 90 s here) does the line admit it is taking long. It says
+      // what is true - still working, longer than expected - and leaves the
+      // retry beside it. No verdict on the network at any point.
+      setTimeout(function () {
+        if (gone) return;
+        var title = document.getElementById('boot-slow-title');
+        if (title) title.textContent = 'التحميل بياخد وقت أطول من المتوقع… لسه بنكمل';
+      }, 90000);
 
       // The one case that keeps the browser sentence: this browser cannot run
       // the engine at all, so waiting longer would never help.
