@@ -139,7 +139,15 @@ abstract final class PlatformText {
     // The home promo banner. The server composes it, so it is the platform's
     // own words and reads English in an English app.
     'خصم ٢٥٪ على أول حجز': '25% off your first booking',
+    // The same banner once the digits are Latin: the server text reaches the
+    // dictionary after the app normalises them.
+    'خصم 25% على أول حجز': '25% off your first booking',
+    'خصم 25٪ على أول حجز': '25% off your first booking',
+    'خصم ٢٥% على أول حجز': '25% off your first booking',
     'للعملاء الجدد — على كل الخدمات': 'For new customers — on every service',
+    // The demo banner the previews draw, worded slightly differently.
+    'للعملاء الجداد — على كل خدمات العناية والسبا':
+        'For new customers — on every care and spa service',
     'احجز الآن': 'Book now',
     // The clinic's specialty chips: the platform catalogue's values, not the
     // business's own words. A chip is exactly one of these.
