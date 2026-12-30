@@ -1562,6 +1562,15 @@ class _BannaAppState extends State<BannaApp> {
     for (final f in widget.features.whereType<ProfileAwareFeature>()) {
       f.profileEnabled = previewHasProfile;
     }
+    // A store home draws a bag in its header. When this page hides the cart
+    // route, the bag has nothing to open: measured live, three taps on it did
+    // nothing at all. The shortcut is cleared instead, so no control on
+    // screen is dead.
+    if (!shownRoutes.containsKey(StoreCartFeature.homeRoute)) {
+      for (final f in widget.features.whereType<StoreCatalogFeature>()) {
+        f.cubit.clearCartRoute();
+      }
+    }
     final routeMap = {
       ...shownRoutes,
       ...moreRoutes(shownRoutes, tabs: embedTabs.map((t) => t.route)),
