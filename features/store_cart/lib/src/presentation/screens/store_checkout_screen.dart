@@ -723,69 +723,77 @@ class _AddressDialogState extends State<_AddressDialog> {
   @override
   Widget build(BuildContext context) {
     final t = widget.s ?? StoreCartStrings.forAppLanguage;
-    return AlertDialog(
-      title: Text(t.shippingAddress),
-      content: SizedBox(
-        width: 340,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final address in widget.saved)
-              InkWell(
-                key: Key('checkout.address.saved.${address.id}'),
-                onTap: () => Navigator.of(context).pop(('saved', address.id)),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        address.label,
-                        style: MidnightType.bodyStrong.copyWith(
-                          color: Midnight.ink,
+    // The dialog's own direction follows the app, not the Arabic-first frame
+    // around it: in an English app the field's placeholder sat on the right
+    // and wrapped the wrong way.
+    return Directionality(
+      textDirection: AppMoney.language.isArabic
+          ? TextDirection.rtl
+          : TextDirection.ltr,
+      child: AlertDialog(
+        title: Text(t.shippingAddress),
+        content: SizedBox(
+          width: 340,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final address in widget.saved)
+                InkWell(
+                  key: Key('checkout.address.saved.${address.id}'),
+                  onTap: () => Navigator.of(context).pop(('saved', address.id)),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          address.label,
+                          style: MidnightType.bodyStrong.copyWith(
+                            color: Midnight.ink,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        address.cityName.isEmpty
-                            ? address.details
-                            : '${address.details} · ${address.cityName}',
-                        style: MidnightType.label.copyWith(
-                          color: Midnight.muted,
+                        const SizedBox(height: 2),
+                        Text(
+                          address.cityName.isEmpty
+                              ? address.details
+                              : '${address.details} · ${address.cityName}',
+                          style: MidnightType.label.copyWith(
+                            color: Midnight.muted,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
+              if (widget.saved.isNotEmpty)
+                Divider(height: 1, thickness: 1, color: Midnight.line),
+              const SizedBox(height: 10),
+              TextField(
+                key: const Key('checkout.address-field'),
+                controller: _controller,
+                autofocus: true,
+                minLines: 1,
+                maxLines: 3,
+                textInputAction: TextInputAction.done,
+                decoration: InputDecoration(hintText: t.newAddressHint),
+                onSubmitted: (_) => _save(),
               ),
-            if (widget.saved.isNotEmpty)
-              Divider(height: 1, thickness: 1, color: Midnight.line),
-            const SizedBox(height: 10),
-            TextField(
-              key: const Key('checkout.address-field'),
-              controller: _controller,
-              autofocus: true,
-              minLines: 1,
-              maxLines: 3,
-              textInputAction: TextInputAction.done,
-              decoration: InputDecoration(hintText: t.newAddressHint),
-              onSubmitted: (_) => _save(),
-            ),
-          ],
+            ],
+          ),
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(t.cancel),
+          ),
+          TextButton(
+            key: const Key('checkout.address-save'),
+            onPressed: _save,
+            child: Text(t.save),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(t.cancel),
-        ),
-        TextButton(
-          key: const Key('checkout.address-save'),
-          onPressed: _save,
-          child: Text(t.save),
-        ),
-      ],
     );
   }
 }
