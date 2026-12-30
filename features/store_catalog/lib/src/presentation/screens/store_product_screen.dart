@@ -513,7 +513,8 @@ class _Bar extends StatelessWidget {
               style: MidnightType.section.copyWith(color: Midnight.ink),
             ),
           ),
-          if (cartRoute != null)
+          // Same rule as the home's bag: no route on screen, no button.
+          if (cartRoute != null && AvailableRoutes.has(context, cartRoute!))
             Semantics(
               button: true,
               label: t.cart,
