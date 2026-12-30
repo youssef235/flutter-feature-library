@@ -7,8 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _entries = [
-  MoreEntry('طلباتي', Icons.receipt_long_rounded, '/store-orders'),
-  MoreEntry('الإشعارات', Icons.notifications_rounded, '/notifications'),
+  MoreEntry('طلباتي', 'My orders', Icons.receipt_long_rounded, '/store-orders'),
+  MoreEntry('الإشعارات', 'Notifications', Icons.notifications_rounded, '/notifications'),
 ];
 
 void main() {

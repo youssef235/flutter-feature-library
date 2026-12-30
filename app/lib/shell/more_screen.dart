@@ -18,10 +18,16 @@ String arDigits(Object n) => n.toString().split('').map((c) {
 }).join();
 
 class MoreEntry {
-  const MoreEntry(this.label, this.icon, this.route);
+  const MoreEntry(this.label, this.labelEn, this.icon, this.route);
+
+  /// The row's words in Arabic, then in English: platform chrome, so it
+  /// follows the app's language. A row with no English keeps its own word.
   final String label;
+  final String labelEn;
   final IconData icon;
   final String route;
+
+  String labelFor(bool arabic) => arabic ? label : labelEn;
 }
 
 /// Everything a store app can reach that has no tab of its own. Payment is
@@ -32,34 +38,34 @@ class MoreEntry {
 const List<MoreEntry> storeMoreEntries = [
   // The store's own tabs (cart, orders) become rows: the store nav has four
   // tabs and these two have no tab of their own there.
-  MoreEntry('طلباتي', Icons.receipt_long_rounded, '/store-orders'),
-  MoreEntry('السلة', Icons.shopping_cart_rounded, '/store-cart'),
-  MoreEntry('الإشعارات', Icons.notifications_rounded, '/notifications'),
-  MoreEntry('المفضلة', Icons.favorite_rounded, '/store-favorites'),
-  MoreEntry('الكوبونات', Icons.local_offer_rounded, '/store-coupons'),
-  MoreEntry('الدعم', Icons.support_agent_rounded, '/store-support'),
+  MoreEntry('طلباتي', 'My orders', Icons.receipt_long_rounded, '/store-orders'),
+  MoreEntry('السلة', 'Cart', Icons.shopping_cart_rounded, '/store-cart'),
+  MoreEntry('الإشعارات', 'Notifications', Icons.notifications_rounded, '/notifications'),
+  MoreEntry('المفضلة', 'Favourites', Icons.favorite_rounded, '/store-favorites'),
+  MoreEntry('الكوبونات', 'Coupons', Icons.local_offer_rounded, '/store-coupons'),
+  MoreEntry('الدعم', 'Support', Icons.support_agent_rounded, '/store-support'),
   // The restaurant family's own screens. In the restaurant template they own
   // tabs; in an app composed on the blank template nothing else would reach
   // them, and a component the owner picked with no way in is a lie. Measured
   // live: a blank app with قائمة الطعام/الطلبات picked showed neither.
-  MoreEntry('المنيو', Icons.restaurant_menu_rounded, '/catalog/menu'),
-  MoreEntry('طلبات المطعم', Icons.receipt_rounded, '/orders'),
-  MoreEntry('سلة المطعم', Icons.shopping_basket_rounded, '/cart'),
-  MoreEntry('مفضلة المطعم', Icons.favorite_border_rounded, '/favorites'),
+  MoreEntry('المنيو', 'Menu', Icons.restaurant_menu_rounded, '/catalog/menu'),
+  MoreEntry('طلبات المطعم', 'Restaurant orders', Icons.receipt_rounded, '/orders'),
+  MoreEntry('سلة المطعم', 'Restaurant cart', Icons.shopping_basket_rounded, '/cart'),
+  MoreEntry('مفضلة المطعم', 'Restaurant favourites', Icons.favorite_border_rounded, '/favorites'),
   // Restaurant features that have no tab: without these rows a picked
   // coupons/support/addresses/loyalty/rating feature could not be opened.
-  MoreEntry('عناويني', Icons.location_on_rounded, '/addresses'),
-  MoreEntry('الكوبونات', Icons.local_offer_rounded, '/coupons'),
-  MoreEntry('نقاط الولاء', Icons.card_giftcard_rounded, '/loyalty'),
-  MoreEntry('الدعم', Icons.support_agent_rounded, '/support'),
-  MoreEntry('التقييمات', Icons.star_rounded, '/rating'),
+  MoreEntry('عناويني', 'My addresses', Icons.location_on_rounded, '/addresses'),
+  MoreEntry('الكوبونات', 'Coupons', Icons.local_offer_rounded, '/coupons'),
+  MoreEntry('نقاط الولاء', 'Loyalty points', Icons.card_giftcard_rounded, '/loyalty'),
+  MoreEntry('الدعم', 'Support', Icons.support_agent_rounded, '/support'),
+  MoreEntry('التقييمات', 'Reviews', Icons.star_rounded, '/rating'),
   // Bookings features that have no tab.
-  MoreEntry('بحث الحجوزات', Icons.search_rounded, '/booking-search'),
-  MoreEntry('الفروع', Icons.store_mall_directory_rounded, '/booking-branches'),
-  MoreEntry('التذكيرات', Icons.alarm_rounded, '/booking-reminders'),
-  MoreEntry('دردشة الحجز', Icons.chat_bubble_rounded, '/booking-chat'),
-  MoreEntry('المظهر', Icons.brightness_6_rounded, '/theme-mode'),
-  MoreEntry('الإعدادات', Icons.settings_rounded, '/settings'),
+  MoreEntry('بحث الحجوزات', 'Booking search', Icons.search_rounded, '/booking-search'),
+  MoreEntry('الفروع', 'Branches', Icons.store_mall_directory_rounded, '/booking-branches'),
+  MoreEntry('التذكيرات', 'Reminders', Icons.alarm_rounded, '/booking-reminders'),
+  MoreEntry('دردشة الحجز', 'Booking chat', Icons.chat_bubble_rounded, '/booking-chat'),
+  MoreEntry('المظهر', 'Appearance', Icons.brightness_6_rounded, '/theme-mode'),
+  MoreEntry('الإعدادات', 'Settings', Icons.settings_rounded, '/settings'),
 ];
 
 List<MoreEntry> moreEntriesFor(
@@ -168,7 +174,7 @@ class MoreRows extends StatelessWidget {
               builder: (context, count, _) => _Row(
                 key: Key('more_${e.route}'),
                 icon: e.icon,
-                label: e.label,
+                label: e.labelFor(AppMoney.language.isArabic),
                 badge: count,
                 onTap: () => Navigator.of(context).pushNamed(e.route),
               ),
@@ -177,7 +183,7 @@ class MoreRows extends StatelessWidget {
             _Row(
               key: Key('more_${e.route}'),
               icon: e.icon,
-              label: e.label,
+              label: e.labelFor(AppMoney.language.isArabic),
               onTap: () => Navigator.of(context).pushNamed(e.route),
             ),
           Divider(height: 1, thickness: 1, color: Midnight.line),
@@ -186,7 +192,7 @@ class MoreRows extends StatelessWidget {
           _Row(
             key: const Key('more_sign_out'),
             icon: Icons.logout_rounded,
-            label: 'تسجيل الخروج',
+            label: AppMoney.language.isArabic ? 'تسجيل الخروج' : 'Sign out',
             onTap: onSignOut!,
           ),
       ],

@@ -193,9 +193,11 @@ class _StoreHomeScreenState extends State<StoreHomeScreen> {
                   // The bag opens the cart the host supplied (rule 11: the
                   // catalog never imports the cart). It used to open the
                   // categories, so the cart was unreachable from the home.
-                  onCart: () {
-                    final route = context.read<StoreCatalogCubit>().cartRoute;
-                    if (route != null) Navigator.of(context).pushNamed(route);
+                  onCart: switch (context.read<StoreCatalogCubit>().cartRoute) {
+                    final String route => () => Navigator.of(
+                      context,
+                    ).pushNamed(route),
+                    null => null,
                   },
                 ),
                 // A feature that fills this named slot lands here without the
@@ -439,7 +441,10 @@ class _Bar extends StatelessWidget {
   final String? searchHint;
   final ValueListenable<int>? cartCount;
   final VoidCallback onSearch;
-  final VoidCallback onCart;
+
+  /// Null when the app has no cart route: the bag is not drawn, because a
+  /// button that opens nothing is worse than no button.
+  final VoidCallback? onCart;
 
   @override
   Widget build(BuildContext context) {
@@ -476,20 +481,21 @@ class _Bar extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: MidnightSpace.x2),
-                ValueListenableBuilder<int>(
-                  valueListenable: cartCount ?? ValueNotifier<int>(0),
-                  builder: (context, count, _) => _BarIcon(
-                    iconKey: 'ui_bag',
-                    onTap: onCart,
-                    keyName: 'home.cart',
-                    badge: count,
-                    // The badge is a number on its own; a screen reader said
-                    // «١» for the bag. The name says what the button opens.
-                    semanticLabel: count > 0
-                        ? '${s.cart}, ${s.cartPieces(arabicDigits('$count'))}'
-                        : s.cart,
+                if (onCart != null)
+                  ValueListenableBuilder<int>(
+                    valueListenable: cartCount ?? ValueNotifier<int>(0),
+                    builder: (context, count, _) => _BarIcon(
+                      iconKey: 'ui_bag',
+                      onTap: onCart!,
+                      keyName: 'home.cart',
+                      badge: count,
+                      // The badge is a number on its own; a screen reader said
+                      // «١» for the bag. The name says what the button opens.
+                      semanticLabel: count > 0
+                          ? '${s.cart}, ${s.cartPieces(arabicDigits('$count'))}'
+                          : s.cart,
+                    ),
                   ),
-                ),
               ],
             ),
           ),
