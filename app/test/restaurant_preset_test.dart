@@ -15,7 +15,7 @@ void main() {
         id: 'cafe',
         previewAppId: null,
         sampleRestaurant: true,
-        tabs: [PresetTab('القائمة', 'restaurant_menu_rounded', '/cafe-menu')],
+        tabs: [PresetTab('القائمة', 'Menu', 'restaurant_menu_rounded', '/cafe-menu')],
       ),
     ]);
     expect(RestaurantDefaults.idFor(template: 'cafe', env: ''), isEmpty);

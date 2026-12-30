@@ -7,7 +7,17 @@ import '../presets/presets.dart';
 /// One tab of a template preview: a label, an icon and the route whose
 /// screen it shows.
 class PreviewTab {
-  const PreviewTab(this.label, this.icon, this.route, {this.iconKey});
+  const PreviewTab(this.label, this.icon, this.route,
+      {this.iconKey, this.labelEn});
+
+  /// The platform's words for this tab in English; the Arabic label is the
+  /// one the app draws when the app speaks Arabic.
+  final String? labelEn;
+
+  /// The tab's word in the app's language.
+  String labelFor(bool arabic) =>
+      arabic ? label : (labelEn ?? label);
+
   final String label;
   final IconData icon;
   final String route;
@@ -53,10 +63,13 @@ List<PreviewTab> tabsWithRoutes(List<PreviewTab> all, Iterable<String> routes) {
 /// The front door of each family, for an app that carries a family its
 /// template has no tab for.
 const List<PreviewTab> familyTabs = [
-  PreviewTab('المتجر', Icons.storefront_rounded, '/store'),
-  PreviewTab('المنيو', Icons.restaurant_menu_rounded, '/catalog/menu'),
-  PreviewTab('احجز', Icons.event_available_rounded, '/booking-home'),
-  PreviewTab('حجوزاتي', Icons.event_note_rounded, '/my-bookings'),
+  PreviewTab('المتجر', Icons.storefront_rounded, '/store', labelEn: 'Store'),
+  PreviewTab('المنيو', Icons.restaurant_menu_rounded, '/catalog/menu',
+      labelEn: 'Menu'),
+  PreviewTab('احجز', Icons.event_available_rounded, '/booking-home',
+      labelEn: 'Book'),
+  PreviewTab('حجوزاتي', Icons.event_note_rounded, '/my-bookings',
+      labelEn: 'My bookings'),
 ];
 
 /// A bottom-tab frame around a template's real screens, so the preview
@@ -226,7 +239,8 @@ class _PreviewShellState extends State<PreviewShell> {
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
-                                      widget.tabs[i].label,
+                                      widget.tabs[i]
+                                          .labelFor(AppMoney.language.isArabic),
                                       style: MidnightType.label.copyWith(
                                         color: i == _index
                                             ? Midnight.ink

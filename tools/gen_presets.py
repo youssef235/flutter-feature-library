@@ -58,7 +58,9 @@ def load():
             if not re.fullmatch(r"[0-9A-F]{6}", pk["backdrop"]):
                 sys.exit("%s: picker.backdrop must be 6 upper-case hex digits" % name)
         for t in d["tabs"]:
-            if set(t) != {"label", "icon", "route"} or not NAME.match(t["icon"]) or not t["route"].startswith("/"):
+            if (set(t) - {"labelEn"} != {"label", "icon", "route"}
+                    or not NAME.match(t["icon"]) or not t["route"].startswith("/")
+                    or ("labelEn" in t and not (isinstance(t["labelEn"], str) and t["labelEn"]))):
                 sys.exit("%s: bad tab %r" % (name, t))
         presets.append(d)
     orders = [d["order"] for d in presets]
@@ -80,7 +82,7 @@ def render_presets(presets):
         out.append("    openComponents: %s," % ("true" if d["openComponents"] else "false"))
         out.append("    tabs: [")
         for t in d["tabs"]:
-            out.append("      PresetTab(%s, %s, %s)," % (q(t["label"]), q(t["icon"]), q(t["route"])))
+            out.append("      PresetTab(%s, %s, %s, %s)," % (q(t["label"]), q(t.get("labelEn") or t["label"]), q(t["icon"]), q(t["route"])))
         out.append("    ],")
         out.append("  ),")
     out.append("];")

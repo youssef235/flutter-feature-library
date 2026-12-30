@@ -11,11 +11,11 @@ const List<Preset> builtInPresets = [
     components: ['auth', 'profile', 'settings', 'notifications'],
     openComponents: true,
     tabs: [
-      PresetTab('الرئيسية', 'home_outlined', '/store'),
-      PresetTab('احجز', 'event_available', '/booking-home'),
-      PresetTab('حجوزاتي', 'event_note_rounded', '/my-bookings'),
-      PresetTab('حسابي', 'person_outline', '/profile'),
-      PresetTab('المزيد', 'grid_view_rounded', '/__more'),
+      PresetTab('الرئيسية', 'Home', 'home_outlined', '/store'),
+      PresetTab('احجز', 'Book', 'event_available', '/booking-home'),
+      PresetTab('حجوزاتي', 'My bookings', 'event_note_rounded', '/my-bookings'),
+      PresetTab('حسابي', 'Account', 'person_outline', '/profile'),
+      PresetTab('المزيد', 'More', 'grid_view_rounded', '/__more'),
     ],
   ),
   Preset(
@@ -27,10 +27,10 @@ const List<Preset> builtInPresets = [
     components: ['auth', 'booking_catalog', 'booking_flow', 'booking_payment', 'my_bookings', 'booking_reminders', 'booking_rating', 'booking_search', 'booking_branches', 'booking_chat'],
     openComponents: false,
     tabs: [
-      PresetTab('الرئيسية', 'home_rounded', '/booking-home'),
-      PresetTab('حجوزاتي', 'event_note_rounded', '/my-bookings'),
-      PresetTab('حسابي', 'person_rounded', '/profile'),
-      PresetTab('المزيد', 'grid_view_rounded', '/__more'),
+      PresetTab('الرئيسية', 'Home', 'home_rounded', '/booking-home'),
+      PresetTab('حجوزاتي', 'My bookings', 'event_note_rounded', '/my-bookings'),
+      PresetTab('حسابي', 'Account', 'person_rounded', '/profile'),
+      PresetTab('المزيد', 'More', 'grid_view_rounded', '/__more'),
     ],
   ),
   Preset(
@@ -42,10 +42,10 @@ const List<Preset> builtInPresets = [
     components: ['auth', 'booking_catalog', 'booking_flow', 'my_bookings', 'booking_rating', 'booking_reminders', 'booking_search', 'booking_branches', 'notifications', 'profile', 'settings'],
     openComponents: false,
     tabs: [
-      PresetTab('الرئيسية', 'home_rounded', '/booking-home'),
-      PresetTab('مواعيدي', 'event_note_rounded', '/my-bookings'),
-      PresetTab('حسابي', 'person_rounded', '/profile'),
-      PresetTab('المزيد', 'grid_view_rounded', '/__more'),
+      PresetTab('الرئيسية', 'Home', 'home_rounded', '/booking-home'),
+      PresetTab('مواعيدي', 'My appointments', 'event_note_rounded', '/my-bookings'),
+      PresetTab('حسابي', 'Account', 'person_rounded', '/profile'),
+      PresetTab('المزيد', 'More', 'grid_view_rounded', '/__more'),
     ],
   ),
   Preset(
@@ -57,10 +57,10 @@ const List<Preset> builtInPresets = [
     components: ['auth', 'store_catalog', 'store_cart', 'store_payment', 'store_orders', 'prescription', 'addresses', 'notifications', 'profile', 'settings'],
     openComponents: false,
     tabs: [
-      PresetTab('الرئيسية', 'home_outlined', '/store'),
-      PresetTab('الأقسام', 'grid_view_outlined', '/store-categories'),
-      PresetTab('طلباتي', 'receipt_long_rounded', '/store-orders'),
-      PresetTab('حسابي', 'person_outline', '/profile'),
+      PresetTab('الرئيسية', 'Home', 'home_outlined', '/store'),
+      PresetTab('الأقسام', 'Categories', 'grid_view_outlined', '/store-categories'),
+      PresetTab('طلباتي', 'My orders', 'receipt_long_rounded', '/store-orders'),
+      PresetTab('حسابي', 'Account', 'person_outline', '/profile'),
     ],
   ),
   Preset(
@@ -72,11 +72,11 @@ const List<Preset> builtInPresets = [
     components: ['auth', 'catalog', 'cart', 'orders', 'favorites', 'rating', 'addresses', 'coupons', 'loyalty', 'support'],
     openComponents: false,
     tabs: [
-      PresetTab('المنيو', 'restaurant_menu_rounded', '/catalog/menu'),
-      PresetTab('طلباتي', 'receipt_long_rounded', '/orders'),
-      PresetTab('المفضلة', 'favorite_rounded', '/favorites'),
-      PresetTab('حسابي', 'person_rounded', '/profile'),
-      PresetTab('المزيد', 'grid_view_rounded', '/__more'),
+      PresetTab('المنيو', 'Menu', 'restaurant_menu_rounded', '/catalog/menu'),
+      PresetTab('طلباتي', 'My orders', 'receipt_long_rounded', '/orders'),
+      PresetTab('المفضلة', 'Favourites', 'favorite_rounded', '/favorites'),
+      PresetTab('حسابي', 'Account', 'person_rounded', '/profile'),
+      PresetTab('المزيد', 'More', 'grid_view_rounded', '/__more'),
     ],
   ),
   Preset(
@@ -88,10 +88,10 @@ const List<Preset> builtInPresets = [
     components: ['auth', 'store_catalog', 'store_cart', 'store_payment', 'store_orders', 'store_favorites', 'store_coupons', 'store_support', 'addresses', 'notifications', 'profile', 'settings'],
     openComponents: false,
     tabs: [
-      PresetTab('الرئيسية', 'home_outlined', '/store'),
-      PresetTab('الأقسام', 'grid_view_outlined', '/store-categories'),
-      PresetTab('المفضلة', 'favorite_border', '/store-favorites'),
-      PresetTab('حسابي', 'person_outline', '/profile'),
+      PresetTab('الرئيسية', 'Home', 'home_outlined', '/store'),
+      PresetTab('الأقسام', 'Categories', 'grid_view_outlined', '/store-categories'),
+      PresetTab('المفضلة', 'Favourites', 'favorite_border', '/store-favorites'),
+      PresetTab('حسابي', 'Account', 'person_outline', '/profile'),
     ],
   ),
 ];
