@@ -29,22 +29,26 @@
     {
       "label": "الرئيسية",
       "icon": "home_rounded",
-      "route": "/booking-home"
+      "route": "/booking-home",
+      "labelEn": "Home"
     },
     {
       "label": "حجوزاتي",
       "icon": "event_note_rounded",
-      "route": "/my-bookings"
+      "route": "/my-bookings",
+      "labelEn": "My bookings"
     },
     {
       "label": "حسابي",
       "icon": "person_rounded",
-      "route": "/profile"
+      "route": "/profile",
+      "labelEn": "Account"
     },
     {
       "label": "المزيد",
       "icon": "grid_view_rounded",
-      "route": "/__more"
+      "route": "/__more",
+      "labelEn": "More"
     }
   ],
   "picker": {

@@ -23,27 +23,32 @@
     {
       "label": "الرئيسية",
       "icon": "home_outlined",
-      "route": "/store"
+      "route": "/store",
+      "labelEn": "Home"
     },
     {
       "label": "احجز",
       "icon": "event_available",
-      "route": "/booking-home"
+      "route": "/booking-home",
+      "labelEn": "Book"
     },
     {
       "label": "حجوزاتي",
       "icon": "event_note_rounded",
-      "route": "/my-bookings"
+      "route": "/my-bookings",
+      "labelEn": "My bookings"
     },
     {
       "label": "حسابي",
       "icon": "person_outline",
-      "route": "/profile"
+      "route": "/profile",
+      "labelEn": "Account"
     },
     {
       "label": "المزيد",
       "icon": "grid_view_rounded",
-      "route": "/__more"
+      "route": "/__more",
+      "labelEn": "More"
     }
   ],
   "picker": null

@@ -23,8 +23,8 @@ void main() {
         previewAppId: 'tpl-cafe',
         sampleRestaurant: false,
         tabs: [
-          PresetTab('القائمة', 'restaurant_menu_rounded', '/cafe-menu'),
-          PresetTab('حسابي', 'person_rounded', '/profile'),
+          PresetTab('القائمة', 'Menu', 'restaurant_menu_rounded', '/cafe-menu'),
+          PresetTab('حسابي', 'Account', 'person_rounded', '/profile'),
         ],
       ),
     ]);
