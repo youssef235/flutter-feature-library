@@ -319,7 +319,7 @@ class _SpecialtyTile extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          specialty.name,
+          PlatformText.of(AppMoney.serverText(specialty.name)),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
@@ -463,7 +463,10 @@ class _VenueRow extends StatelessWidget {
               ),
               const SizedBox(height: 3),
               Text(
-                venue.tags,
+                // A venue's tag is a catalogue specialty where the owner
+                // picked one, so the dictionary translates what it knows and
+                // leaves the owner's own words alone.
+                PlatformText.of(venue.tags),
                 style: MidnightType.meta.copyWith(color: Midnight.muted),
               ),
             ],
@@ -659,7 +662,7 @@ class _PromoBanner extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  AppMoney.serverText(promo.title),
+                  PlatformText.of(AppMoney.serverText(promo.title)),
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 14.5,
@@ -668,7 +671,7 @@ class _PromoBanner extends StatelessWidget {
                 ),
                 const SizedBox(height: 5),
                 Text(
-                  AppMoney.serverText(promo.subtitle),
+                  PlatformText.of(AppMoney.serverText(promo.subtitle)),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.88),
                     fontSize: 11,
@@ -685,7 +688,7 @@ class _PromoBanner extends StatelessWidget {
                     borderRadius: BorderRadius.circular(2),
                   ),
                   child: Text(
-                    promo.cta,
+                    PlatformText.of(promo.cta),
                     style: TextStyle(
                       color: Midnight.action,
                       fontSize: 11,
