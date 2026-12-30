@@ -14,10 +14,8 @@ abstract final class PlatformText {
   static String of(String value) {
     if (AppMoney.language.isArabic) return value;
     if (value.isEmpty) return value;
-    final sentence =
-        _sentences[value.trim()] ??
-        _sentences[AppMoney.normalizeDigits(value).trim()];
-    if (sentence != null) return Bidi.isolateArabicRuns(sentence);
+    final sentence = known(value);
+    if (sentence != null) return sentence;
     var s = AppMoney.normalizeDigits(value).replaceAll('،', ',');
     for (final rule in _patterns) {
       s = s.replaceAllMapped(rule.$1, rule.$2);
@@ -40,6 +38,22 @@ abstract final class PlatformText {
     return Bidi.isolateArabicRuns(AppMoney.oneCount(s));
   }
 
+  /// The whole sentence in the app's language, or null when the dictionary
+  /// does not know it.
+  ///
+  /// [of] rewrites an unknown string word by word, which is right for a
+  /// sentence the server composed out of platform words and owner data. It is
+  /// wrong for one fixed sentence a caller owns: a hint the dictionary has not
+  /// learned yet would come out half translated. A caller with one sentence of
+  /// its own asks here and keeps its own text when the answer is null.
+  static String? known(String value) {
+    if (AppMoney.language.isArabic || value.isEmpty) return null;
+    final sentence =
+        _sentences[value.trim()] ??
+        _sentences[AppMoney.normalizeDigits(value).trim()];
+    return sentence == null ? null : Bidi.isolateArabicRuns(sentence);
+  }
+
   /// Replaces a whole word only: «الشحن» is not inside «الشحنة».
   static String _replaceWord(String text, String from, String to) {
     final pattern = RegExp(
@@ -54,6 +68,13 @@ abstract final class PlatformText {
   /// The platform's own messages, whole. A message the dictionary does not
   /// know stays exactly as the server wrote it.
   static const Map<String, String> _sentences = {
+    // The search bar's own words. A template ships a hint of its own
+    // («دور على دوا أو منتج» for a pharmacy), and the host hands it to the
+    // store as `searchHint`; it is the platform's copy, not the owner's, so an
+    // English app reads it in English. Measured 30 Dec 2026: the pharmacy home
+    // in an English preview still said «دور على دوا أو منتج».
+    'دور على دوا أو منتج': 'Search for a medicine or a product',
+    'دور على قطعة أو ماركة': 'Search for a piece or a brand',
     'طلبك بيتجهز': 'Your order is being prepared',
     'جهزنا طلبك وبيتجهز للشحن — التوصيل من 2 لـ 4 أيام عمل':
         'We packed your order and it is ready to ship — delivery in 2 to 4 '
