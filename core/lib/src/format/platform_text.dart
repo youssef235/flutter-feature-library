@@ -136,6 +136,17 @@ abstract final class PlatformText {
         'One moment while I check... your shipment reached the Cairo '
         'distribution centre and should go out for delivery tomorrow '
         'morning.',
+    // The home promo banner. The server composes it, so it is the platform's
+    // own words and reads English in an English app.
+    'خصم ٢٥٪ على أول حجز': '25% off your first booking',
+    'للعملاء الجدد — على كل الخدمات': 'For new customers — on every service',
+    'احجز الآن': 'Book now',
+    // The clinic's specialty chips: the platform catalogue's values, not the
+    // business's own words. A chip is exactly one of these.
+    'حلاقة': 'Barber',
+    'أسنان': 'Dentist',
+    'سبا': 'Spa',
+    'تدريب': 'Training',
     // The platform's notes on a booking.
     'أُلغي قبل الموعد بيوم': 'Canceled a day before',
     'اتلغى قبل الموعد بيوم': 'Canceled a day before',
@@ -152,6 +163,10 @@ abstract final class PlatformText {
       (m) => 'Redeemed: ${m[1]} EGP discount',
     ),
     (RegExp(r'(\d+)\s*٪'), (m) => '${m[1]}%'),
+    (
+      RegExp(r'^التوصيل خلال (.+)$'),
+      (m) => 'Delivery within ${m[1]}',
+    ),
     // «قيمته ★★★★★»: the platform's note that the customer rated a visit.
     (RegExp(r'^قيمته (.*)$'), (m) => 'You rated it ${m[1]}'),
   ];
@@ -166,6 +181,9 @@ abstract final class PlatformText {
     'صالح لمدة': 'Valid for',
     'انتهى في': 'Expired on',
     'نهاية الأسبوع': 'the end of the week',
+    'أيام عمل': 'working days',
+    'أيام': 'days',
+    'يوم': 'day',
     'أقرب موعد': 'Next available',
     'أقرب ميعاد': 'Next available',
     'العضوية البلاتينية': 'Platinum membership',

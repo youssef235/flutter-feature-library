@@ -151,4 +151,26 @@ void main() {
       'النهاردة — التوصيل المتوقع ٢٨ نوفمبر',
     );
   });
+
+  group('the home banner and the clinic chips', () {
+    setUp(() => AppMoney.apply(languageCode: 'en'));
+
+    test('the promo banner reads English', () {
+      expect(PlatformText.of('خصم ٢٥٪ على أول حجز'), '25% off your first booking');
+      expect(PlatformText.of('للعملاء الجدد — على كل الخدمات'),
+          'For new customers — on every service');
+      expect(PlatformText.of('احجز الآن'), 'Book now');
+    });
+
+    test('a specialty chip reads English', () {
+      expect(PlatformText.of('حلاقة'), 'Barber');
+      expect(PlatformText.of('أسنان'), 'Dentist');
+      expect(PlatformText.of('سبا'), 'Spa');
+      expect(PlatformText.of('تدريب'), 'Training');
+    });
+
+    test('the shipping line keeps its estimate and reads English', () {
+      expect(PlatformText.of('التوصيل خلال ٢-٣ أيام'), 'Delivery within 2-3 days');
+    });
+  });
 }
