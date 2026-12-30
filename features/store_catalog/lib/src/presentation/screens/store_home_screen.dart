@@ -453,6 +453,15 @@ class _Bar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
+    // The host's word for the bar is platform copy: a pharmacy's
+    // «دور على دوا أو منتج» is the template's, not the owner's, so an English
+    // app reads it in English. A word the dictionary does not know passes
+    // through exactly as it came.
+    final wanted = searchHint ?? storeSearchHintFallback;
+    // The dictionary's whole-sentence answer, or the caller's own words
+    // untouched: a hint it has not learned yet must not come out half
+    // translated.
+    final hint = PlatformText.known(wanted) ?? wanted;
     return Container(
       decoration: BoxDecoration(
         color: Midnight.brand,
@@ -509,6 +518,8 @@ class _Bar extends StatelessWidget {
           // so a reader could not find it. The clinic's is a named button.
           Semantics(
             button: true,
+            // The action's name, not the bar's placeholder: a reader hears
+            // what the button does («ابحث في المتجر»), the eye reads the hint.
             label: s.searchHint,
             child: GestureDetector(
               key: const Key('home.search'),
@@ -529,7 +540,7 @@ class _Bar extends StatelessWidget {
                     // the Arabic one and overflowed the 44px bar at 390 wide.
                     Expanded(
                       child: Text(
-                        searchHint ?? storeSearchHintFallback,
+                        hint,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: MidnightType.searchHint.copyWith(
