@@ -27,12 +27,21 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
        super(const StoreCatalogState());
 
   /// Host-supplied route of the cart (rule 11: no import of the cart
-  /// feature). Null hides the cart shortcut on the product screen.
-  final String? cartRoute;
+  /// feature). Null hides the cart shortcut on the product screen and the bag
+  /// in the home header.
+  ///
+  /// A host that hides the cart's route (a preview whose selection leaves the
+  /// cart out) must clear this too: an icon that pushes a route nobody
+  /// registered does nothing at all, and a control that does nothing is a
+  /// defect, not a shortcut.
+  String? cartRoute;
 
   /// Host-supplied route of the sign-in page. Null keeps the heart's answer
   /// a sentence with no button to go there.
   final String? signInRoute;
+
+  /// Clears the cart shortcut when its route is not part of the app.
+  void clearCartRoute() => cartRoute = null;
 
   /// The reviews route, when the catalog's config has reviews on. Null keeps
   /// the rating line on the product page plain text, with nothing to open.
