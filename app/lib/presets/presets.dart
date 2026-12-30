@@ -6,8 +6,12 @@ import 'presets.g.dart';
 
 /// One tab of a preset's preview, as data: label, icon name, route.
 class PresetTab {
-  const PresetTab(this.label, this.icon, this.route);
+  const PresetTab(this.label, this.labelEn, this.icon, this.route);
+
+  /// The tab's words in Arabic, then in English: platform chrome, so it
+  /// follows the app's language, never the device's.
   final String label;
+  final String labelEn;
   final String icon;
   final String route;
 }
@@ -109,6 +113,7 @@ class Presets {
     t.label,
     iconFor(t.icon),
     t.route,
+    labelEn: t.labelEn,
     iconKey: uiIconKeyFor(iconKeys[t.icon]) ?? iconKeys[t.icon],
   );
 

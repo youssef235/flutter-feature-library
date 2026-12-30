@@ -27,15 +27,39 @@
   "sampleRestaurant": false,
   "sampleStore": false,
   "tabs": [
-    {"label": "الرئيسية", "icon": "home_rounded", "route": "/booking-home"},
-    {"label": "مواعيدي", "icon": "event_note_rounded", "route": "/my-bookings"},
-    {"label": "حسابي", "icon": "person_rounded", "route": "/profile"},
-    {"label": "المزيد", "icon": "grid_view_rounded", "route": "/__more"}
+    {
+      "label": "الرئيسية",
+      "icon": "home_rounded",
+      "route": "/booking-home",
+      "labelEn": "Home"
+    },
+    {
+      "label": "مواعيدي",
+      "icon": "event_note_rounded",
+      "route": "/my-bookings",
+      "labelEn": "My appointments"
+    },
+    {
+      "label": "حسابي",
+      "icon": "person_rounded",
+      "route": "/profile",
+      "labelEn": "Account"
+    },
+    {
+      "label": "المزيد",
+      "icon": "grid_view_rounded",
+      "route": "/__more",
+      "labelEn": "More"
+    }
   ],
   "picker": {
     "order": 4,
     "name": "عيادة",
-    "lines": ["خدمات العيادة والأطباء", "حجز ميعاد من التطبيق", "تذكير قبل الميعاد وتقييم بعده"],
+    "lines": [
+      "خدمات العيادة والأطباء",
+      "حجز ميعاد من التطبيق",
+      "تذكير قبل الميعاد وتقييم بعده"
+    ],
     "backdrop": "CFE3F7"
   }
 }

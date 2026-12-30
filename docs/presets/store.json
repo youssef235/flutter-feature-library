@@ -6,7 +6,20 @@
   "blurb": "كتالوج منتجات، سلة، دفع، طلبات وكوبونات ودعم.",
   "screens": 24,
   "color": "111418",
-  "components": ["auth", "store_catalog", "store_cart", "store_payment", "store_orders", "store_favorites", "store_coupons", "store_support", "addresses", "notifications", "profile", "settings"],
+  "components": [
+    "auth",
+    "store_catalog",
+    "store_cart",
+    "store_payment",
+    "store_orders",
+    "store_favorites",
+    "store_coupons",
+    "store_support",
+    "addresses",
+    "notifications",
+    "profile",
+    "settings"
+  ],
   "previewFeature": "store_catalog",
   "openComponents": false,
   "icon": "layers_outlined",
@@ -15,10 +28,39 @@
   "sampleRestaurant": false,
   "sampleStore": true,
   "tabs": [
-    {"label": "الرئيسية", "icon": "home_outlined", "route": "/store"},
-    {"label": "الأقسام", "icon": "grid_view_outlined", "route": "/store-categories"},
-    {"label": "المفضلة", "icon": "favorite_border", "route": "/store-favorites"},
-    {"label": "حسابي", "icon": "person_outline", "route": "/profile"}
+    {
+      "label": "الرئيسية",
+      "icon": "home_outlined",
+      "route": "/store",
+      "labelEn": "Home"
+    },
+    {
+      "label": "الأقسام",
+      "icon": "grid_view_outlined",
+      "route": "/store-categories",
+      "labelEn": "Categories"
+    },
+    {
+      "label": "المفضلة",
+      "icon": "favorite_border",
+      "route": "/store-favorites",
+      "labelEn": "Favourites"
+    },
+    {
+      "label": "حسابي",
+      "icon": "person_outline",
+      "route": "/profile",
+      "labelEn": "Account"
+    }
   ],
-  "picker": {"order": 0, "name": "متجر", "lines": ["كتالوج منتجات وأقسام", "سلة وشراء ودفع أونلاين", "إدارة الطلبات والإشعارات"], "backdrop": "B4D3FC"}
+  "picker": {
+    "order": 0,
+    "name": "متجر",
+    "lines": [
+      "كتالوج منتجات وأقسام",
+      "سلة وشراء ودفع أونلاين",
+      "إدارة الطلبات والإشعارات"
+    ],
+    "backdrop": "B4D3FC"
+  }
 }

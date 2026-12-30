@@ -6,7 +6,18 @@
   "blurb": "منتجات صيدلية، سلة ودفع، توصيل للعنوان، ورفع صورة الروشتة على الطلب.",
   "screens": 24,
   "color": "111418",
-  "components": ["auth", "store_catalog", "store_cart", "store_payment", "store_orders", "prescription", "addresses", "notifications", "profile", "settings"],
+  "components": [
+    "auth",
+    "store_catalog",
+    "store_cart",
+    "store_payment",
+    "store_orders",
+    "prescription",
+    "addresses",
+    "notifications",
+    "profile",
+    "settings"
+  ],
   "previewFeature": "store_catalog",
   "openComponents": false,
   "icon": "local_pharmacy",
@@ -15,10 +26,39 @@
   "sampleRestaurant": false,
   "sampleStore": false,
   "tabs": [
-    {"label": "الرئيسية", "icon": "home_outlined", "route": "/store"},
-    {"label": "الأقسام", "icon": "grid_view_outlined", "route": "/store-categories"},
-    {"label": "طلباتي", "icon": "receipt_long_rounded", "route": "/store-orders"},
-    {"label": "حسابي", "icon": "person_outline", "route": "/profile"}
+    {
+      "label": "الرئيسية",
+      "icon": "home_outlined",
+      "route": "/store",
+      "labelEn": "Home"
+    },
+    {
+      "label": "الأقسام",
+      "icon": "grid_view_outlined",
+      "route": "/store-categories",
+      "labelEn": "Categories"
+    },
+    {
+      "label": "طلباتي",
+      "icon": "receipt_long_rounded",
+      "route": "/store-orders",
+      "labelEn": "My orders"
+    },
+    {
+      "label": "حسابي",
+      "icon": "person_outline",
+      "route": "/profile",
+      "labelEn": "Account"
+    }
   ],
-  "picker": {"order": 3, "name": "صيدلية", "lines": ["منتجات صيدلية وأقسام", "ارفع صورة الروشتة على الطلب", "توصيل للعنوان أو استلام من الفرع"], "backdrop": "C9E4D2"}
+  "picker": {
+    "order": 3,
+    "name": "صيدلية",
+    "lines": [
+      "منتجات صيدلية وأقسام",
+      "ارفع صورة الروشتة على الطلب",
+      "توصيل للعنوان أو استلام من الفرع"
+    ],
+    "backdrop": "C9E4D2"
+  }
 }
