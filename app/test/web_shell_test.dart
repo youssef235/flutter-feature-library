@@ -90,6 +90,24 @@ void main() {
     expect(js, contains('caches.delete(k)'));
   });
 
+  test('the boot line says what the wait is made of', () {
+    final html = index.readAsStringSync();
+    // 30 Dec 2026, store preview: the first frame landed at 17.9s, and the
+    // timeline said why — main.dart.js 1.6 MB and canvaskit 1.5 MB arrived by
+    // 10.2s, then seven font files were fetched one family after another from
+    // 11.9s to 15.3s. The diag line counted only the engine, so it read
+    // «engine 3 files» while the app sat in its own font loads. It counts both.
+    expect(html, contains("' · fonts ' + fonts"));
+    expect(html, contains("n.indexOf('.woff2')"));
+    // And no timer puts the network verdict back: #578 removed it because 18s
+    // is an ordinary cold start, not a bad connection.
+    expect(
+      html,
+      isNot(contains("textContent = 'الشبكة بطيئة")),
+      reason: 'the splash must not accuse the network; #578 settled that',
+    );
+  });
+
   test('the worker itself is never cached by the CDN', () {
     expect(headers.existsSync(), isTrue);
     final text = headers.readAsStringSync();
