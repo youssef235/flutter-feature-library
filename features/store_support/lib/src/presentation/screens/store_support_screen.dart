@@ -124,7 +124,7 @@ class _StoreSupportScreenState extends State<StoreSupportScreen> {
                 itemCount: storeQuickReplies.length,
                 separatorBuilder: (_, __) => const SizedBox(width: 6),
                 itemBuilder: (context, i) => GestureDetector(
-                  onTap: () => _send(_s.quickReply(storeQuickReplies[i])),
+                  onTap: () => _send(storeQuickReplies[i]),
                   child: Container(
                     alignment: Alignment.center,
                     padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -288,7 +288,7 @@ class _MessageBubble extends StatelessWidget {
         children: [
           Text(
             isUser
-                ? AppMoney.serverText(message.body)
+                ? s.quickReply(AppMoney.serverText(message.body))
                 : PlatformText.of(message.body),
             style: MidnightType.body.copyWith(
               height: 1.6,
