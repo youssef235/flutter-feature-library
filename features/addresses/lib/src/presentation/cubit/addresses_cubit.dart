@@ -47,14 +47,22 @@ final class AddressesCubit extends Cubit<AddressesState> {
         ),
       );
     } on AddressesException catch (e) {
-      emit(
-        state.copyWith(
-          status: AddressesStatus.failure,
-          errorMessage: () => e.message,
-        ),
-      );
+      _fail(e.message);
+    } on Object catch (_) {
+      // A reply the repository could not read is still an answer: the screen
+      // has to stop spinning and say so. Before this it stayed on the spinner
+      // for good, with no message and no way out (31 Dec 2026).
+      _fail(AddressesStrings.forAppLanguage.loadFailed);
     }
   }
+
+  /// One place that ends a request in a failure the screen can show.
+  void _fail(String message) => emit(
+    state.copyWith(
+      status: AddressesStatus.failure,
+      errorMessage: () => message,
+    ),
+  );
 
   /// The cities the app ships to, with the owner's price for each.
   Future<List<AddressCity>> loadCities() => _repository.cities();
@@ -101,12 +109,10 @@ final class AddressesCubit extends Cubit<AddressesState> {
       }
       return true;
     } on AddressesException catch (e) {
-      emit(
-        state.copyWith(
-          status: AddressesStatus.failure,
-          errorMessage: () => e.message,
-        ),
-      );
+      _fail(e.message);
+      return false;
+    } on Object catch (_) {
+      _fail(AddressesStrings.forAppLanguage.saveFailed);
       return false;
     }
   }
@@ -133,12 +139,10 @@ final class AddressesCubit extends Cubit<AddressesState> {
       await _reload();
       return true;
     } on AddressesException catch (e) {
-      emit(
-        state.copyWith(
-          status: AddressesStatus.failure,
-          errorMessage: () => e.message,
-        ),
-      );
+      _fail(e.message);
+      return false;
+    } on Object catch (_) {
+      _fail(AddressesStrings.forAppLanguage.saveFailed);
       return false;
     }
   }
@@ -166,12 +170,9 @@ final class AddressesCubit extends Cubit<AddressesState> {
         );
       }
     } on AddressesException catch (e) {
-      emit(
-        state.copyWith(
-          status: AddressesStatus.failure,
-          errorMessage: () => e.message,
-        ),
-      );
+      _fail(e.message);
+    } on Object catch (_) {
+      _fail(AddressesStrings.forAppLanguage.saveFailed);
     }
   }
 
@@ -188,12 +189,9 @@ final class AddressesCubit extends Cubit<AddressesState> {
         ),
       );
     } on AddressesException catch (e) {
-      emit(
-        state.copyWith(
-          status: AddressesStatus.failure,
-          errorMessage: () => e.message,
-        ),
-      );
+      _fail(e.message);
+    } on Object catch (_) {
+      _fail(AddressesStrings.forAppLanguage.saveFailed);
     }
   }
 
