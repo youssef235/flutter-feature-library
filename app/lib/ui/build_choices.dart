@@ -53,10 +53,14 @@ const kBuildChoices = <BuildChoice>[
     abi: ApkAbi.emulator,
     advanced: true,
   ),
-  // iOS is not offered: the build host is Linux, so there is no way to
-  // produce an iOS build here, and offering a choice that always fails at
-  // dispatch (the workflow's abi input only accepts the Android values) is
-  // worse than not offering it. It comes back when there is a real iOS path.
+  // iOS is not offered, and it is not a server limitation: the backend
+  // dispatches iOS builds today (18 Dec 2026, 276a2a45; proven on 19 Dec,
+  // run 50524856469, the ios job on macos-latest finished SUCCESS) and the
+  // build workflow has a platform input for it. What is missing is signing.
+  // The build produces an unsigned artifact that cannot be installed on an
+  // iPhone, and signing needs an Apple developer account. A button that
+  // yields a file the owner cannot install is worse than no button, so the
+  // choice comes back when there is signing, not when there is a dispatch.
 ];
 
 /// Starts [choice] on [app] and says what happened. One place, so a build
