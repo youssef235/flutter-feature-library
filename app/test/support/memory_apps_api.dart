@@ -24,6 +24,14 @@ class MemoryAppsApi implements AppsApi, AppsApiOne {
   /// a new request rather than a redraw of the old answer.
   int listCalls = 0;
 
+  /// What the templates endpoint answers per template. A template that is
+  /// absent answers empty, the way a server with no preset list for it does,
+  /// and the screen keeps its own rule.
+  final Map<String, List<String>> acceptedByTemplate = {};
+
+  /// Templates whose components answer was asked for, in order.
+  final List<String> acceptedAsked = [];
+
   /// Holds the next [list] call open until completed, so a retry can be
   /// pressed while a request is still in flight.
   Completer<void>? hold;
@@ -31,6 +39,13 @@ class MemoryAppsApi implements AppsApi, AppsApiOne {
   void _maybeFail(String op) {
     final e = failNext.remove(op) ?? failAlways[op];
     if (e != null) throw e;
+  }
+
+  @override
+  Future<List<String>> acceptedComponents(String templateId) async {
+    acceptedAsked.add(templateId);
+    _maybeFail('acceptedComponents');
+    return acceptedByTemplate[templateId] ?? const [];
   }
 
   @override

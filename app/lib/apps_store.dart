@@ -90,6 +90,21 @@ class AppTemplate {
   /// (the template's own components), never a made-up total.
   static final Map<String, int> serverFeatureCounts = {};
 
+  /// The components a save on each template will keep, as the server answers.
+  ///
+  /// The picker used to decide this itself, from [allows]: the same rule in
+  /// two places, and the two drifted. A template's preset is what a new app
+  /// starts with, while the server keeps more than that (theme_mode, the
+  /// account surface, banners), so the dashboard could offer a component the
+  /// save refused, or hide one it would have kept. Filled from the templates
+  /// endpoint; empty for a template the server has not answered for.
+  static final Map<String, Set<String>> serverAcceptedComponents = {};
+
+  /// Templates the server was already asked about. Kept apart from the answer
+  /// so a template it has nothing to say about is not asked on every load,
+  /// and still keeps its own rule.
+  static final Set<String> serverAcceptedAsked = {};
+
   /// The server's feature count for this template, or null before it answers.
   int? get serverFeatureCount => serverFeatureCounts[id];
 
@@ -128,11 +143,17 @@ class AppTemplate {
 
   /// Whether [featureId] belongs to this template. A template with
   /// [openComponents] (the custom one) may use anything.
-  bool allows(String featureId) =>
-      openComponents ||
-      core.contains(featureId) ||
-      optional.contains(featureId) ||
-      components.contains(featureId);
+  bool allows(String featureId) {
+    // The server's own answer wins: it is the one that decides a save. A
+    // template it has not answered for keeps the local rule, so a dashboard
+    // without a backend still offers something sensible.
+    final accepted = serverAcceptedComponents[id];
+    if (accepted != null) return accepted.contains(featureId);
+    return openComponents ||
+        core.contains(featureId) ||
+        optional.contains(featureId) ||
+        components.contains(featureId);
+  }
 
   static AppTemplate byId(String id) =>
       all.firstWhere((t) => t.id == id, orElse: () => blank);
@@ -638,11 +659,42 @@ class AppsStore extends ChangeNotifier {
     });
   }
 
+  /// Fills [AppTemplate.serverAcceptedComponents] from the templates endpoint,
+  /// for every template this account can meet: the ones its apps use and the
+  /// ones the wizard offers. A template the server does not answer for keeps
+  /// its own rule, so a failure hides nothing.
+  Future<void> loadAcceptedComponents(AppsApi api) async {
+    final ids = <String>{
+      for (final app in _apps) app.templateId,
+      for (final template in AppTemplate.all) template.id,
+    }.where((id) => !AppTemplate.serverAcceptedAsked.contains(id)).toList();
+    if (ids.isEmpty) return;
+    AppTemplate.serverAcceptedAsked.addAll(ids);
+    final answers = await Future.wait(ids.map((id) async {
+      try {
+        final accepted = await api.acceptedComponents(id);
+        return accepted.isEmpty ? null : MapEntry(id, accepted.toSet());
+      } catch (_) {
+        return null;
+      }
+    }));
+    var learned = false;
+    for (final answer in answers) {
+      if (answer == null) continue;
+      AppTemplate.serverAcceptedComponents[answer.key] = answer.value;
+      learned = true;
+    }
+    if (learned) notifyListeners();
+  }
+
   Future<void> _loadFrom(String uid, AppsApi api) async {
     _loading = true;
     _loadError = null;
     _loadNeedsSignIn = false;
     notifyListeners();
+    // What a save keeps, per template, asked of the server that decides it.
+    // Not awaited: the app list must not wait on the picker's question.
+    unawaited(loadAcceptedComponents(api));
     try {
       final local = await _readLocal();
       final server = await api.list(uid);
