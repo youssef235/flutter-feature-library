@@ -864,7 +864,11 @@ class HttpAppsApi implements AppsApi, AppsApiOne {
       'apps/templates/${Uri.encodeComponent(templateId)}/components',
     );
     if (body is! Map<String, dynamic>) return const [];
-    final accepted = body['acceptedFeatures'] ?? body['components'];
+    // Only the field that answers the question. A server that predates it
+    // still serves `components` — the preset, which is narrower than what a
+    // save keeps — and reading that as the answer would hide components the
+    // server would have kept. No answer keeps the screen's own rule instead.
+    final accepted = body['acceptedFeatures'];
     if (accepted is! List) return const [];
     return [
       for (final id in accepted)
