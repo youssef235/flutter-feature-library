@@ -975,15 +975,17 @@ class MidnightAppBar extends StatelessWidget {
     required this.title,
     this.onBack,
     this.trailing,
-    this.backLabel = 'رجوع',
+    this.backLabel,
   });
 
   final String title;
   final VoidCallback? onBack;
   final Widget? trailing;
 
-  /// What the back control announces to a screen reader.
-  final String backLabel;
+  /// What the back control announces to a screen reader. Null reads the
+  /// app's own language: this bar is used by every feature screen, and an
+  /// English app announced «رجوع» on all of them (31 Dec 2026).
+  final String? backLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -994,7 +996,9 @@ class MidnightAppBar extends StatelessWidget {
           if (onBack != null || Navigator.of(context).canPop()) ...[
             Semantics(
               button: true,
-              label: backLabel,
+              label:
+                  backLabel ??
+                  (AppMoney.language.isArabic ? 'رجوع' : 'Back'),
               excludeSemantics: true,
               child: GestureDetector(
                 onTap: onBack ?? () => Navigator.of(context).maybePop(),
@@ -1004,8 +1008,16 @@ class MidnightAppBar extends StatelessWidget {
                   decoration: BoxDecoration(
                     border: Border.all(color: Midnight.line),
                   ),
-                  child:
-                      Icon(Icons.chevron_right, size: 18, color: Midnight.ink),
+                  // Back points right in Arabic and left in English: a
+                  // right-pointing chevron on an English screen points the
+                  // wrong way (31 Dec 2026).
+                  child: Icon(
+                    Directionality.of(context) == TextDirection.rtl
+                        ? Icons.chevron_right
+                        : Icons.chevron_left,
+                    size: 18,
+                    color: Midnight.ink,
+                  ),
                 ),
               ),
             ),
