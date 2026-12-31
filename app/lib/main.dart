@@ -1209,7 +1209,7 @@ class _BannaAppState extends State<BannaApp> {
       // Arabic is the app's language: without delegates and a supported
       // locale, Material's own words (the back button's label, pickers) stay
       // English inside an Arabic screen.
-      locale: _locale ?? const Locale('ar'),
+      locale: appLocale(_locale),
       supportedLocales: const [Locale('ar'), Locale('en')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       initialRoute: shellRoute,
@@ -1613,7 +1613,7 @@ class _BannaAppState extends State<BannaApp> {
       // Arabic is the app's language: without delegates and a supported
       // locale, Material's own words (the back button's label, pickers) stay
       // English inside an Arabic screen.
-      locale: _locale ?? const Locale('ar'),
+      locale: appLocale(_locale),
       supportedLocales: const [Locale('ar'), Locale('en')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       // The default text style of the whole app, above every route: a Text
@@ -1762,6 +1762,16 @@ class _BannaAppState extends State<BannaApp> {
     );
   }
 }
+
+/// The locale the app runs in: the one its owner picked in Settings, and
+/// otherwise the app's own language.
+///
+/// Material's own words — the back button's label, a picker's month names —
+/// come from this locale, not from the app's strings. With a hardcoded `ar`
+/// default an English app showed «رجوع» on every screen it could go back from
+/// (31 Dec 2026, seen on the pharmacy preview).
+Locale appLocale(Locale? chosen) =>
+    chosen ?? Locale(AppMoney.language.locale);
 
 /// Where a finished sign-in lands: the app the person was opening, or his own
 /// apps. Never '/home': that is the public landing page, and landing there
