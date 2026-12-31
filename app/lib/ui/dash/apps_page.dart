@@ -63,6 +63,24 @@ class _DashAppsPageState extends State<DashAppsPage> {
   String _sort = 'activity'; // آخر نشاط, الاسم
   final TextEditingController _search = TextEditingController();
 
+  /// The store is bound to whoever is signed in, from the lifecycle, not from
+  /// build(). Calling it inside build() made the bind a side effect of
+  /// painting: a rebuild could clear the error and restart a load, so the same
+  /// failure looked intermittent depending on when Flutter happened to rebuild.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _bindStore();
+  }
+
+  void _bindStore() {
+    final auth = widget.features.whereType<AuthFeature>().firstOrNull;
+    final state = auth?.cubit.state;
+    widget.store.bindUser(
+      state is AuthSignedIn ? state.session.userId : null,
+    );
+  }
+
   @override
   void dispose() {
     _search.dispose();
@@ -101,14 +119,16 @@ class _DashAppsPageState extends State<DashAppsPage> {
     final t = Dash.of(context);
     final features = widget.features;
     final auth = features.whereType<AuthFeature>().firstOrNull;
-    return BlocBuilder<AuthCubit, AuthState>(
+    return BlocConsumer<AuthCubit, AuthState>(
       bloc: auth?.cubit,
+      // The user changing is the only thing that re-binds the store, and it is
+      // listened for rather than done while building.
+      listener: (context, state) => _bindStore(),
       builder: (context, state) {
         final session = state is AuthSignedIn ? state.session : null;
         final name = (session?.displayName.isNotEmpty ?? false)
             ? session!.displayName
             : (session?.email ?? '');
-        widget.store.bindUser(session?.userId);
         return ListenableBuilder(
           listenable: widget.store,
           builder: (context, _) => DashShell(
@@ -139,7 +159,7 @@ class _DashAppsPageState extends State<DashAppsPage> {
                   onSort: (v) => setState(() => _sort = v),
                 ),
                 const SizedBox(height: 4),
-                _body(t),
+                _body(t, auth),
                 const SizedBox(height: 26),
                 _BuildsBlock(t, store: widget.store),
               ],
@@ -150,9 +170,24 @@ class _DashAppsPageState extends State<DashAppsPage> {
     );
   }
 
-  Widget _body(Dash t) {
+  Widget _body(Dash t, AuthFeature? auth) {
     final store = widget.store;
     if (store.loadError != null) {
+      // Two different failures, two different answers. An expired session
+      // cannot be fixed by retrying: the only way forward is signing in again,
+      // so the screen says that and the button goes there.
+      if (store.loadNeedsSignIn) {
+        return _ErrorState(
+          t,
+          title: 'انتهت جلستك',
+          lines: const [
+            'سجّل الدخول من جديد لعرض تطبيقاتك.',
+            'التطبيقات التي بنيتها محفوظة ولم تُفقد.',
+          ],
+          onRetry: () => auth?.cubit.signOut(),
+          action: 'تسجيل الدخول',
+        );
+      }
       return _ErrorState(
         t,
         title: 'تعذّر جلب تطبيقاتك',
@@ -907,12 +942,17 @@ class _ErrorState extends StatelessWidget {
     required this.title,
     required this.lines,
     required this.onRetry,
+    this.action = 'إعادة المحاولة',
   });
 
   final Dash t;
   final String title;
   final List<String> lines;
   final VoidCallback onRetry;
+
+  /// What the one button under the message says. An expired session offers
+  /// signing in; everything else offers a retry.
+  final String action;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -934,7 +974,7 @@ class _ErrorState extends StatelessWidget {
           GestureDetector(
             onTap: onRetry,
             child: Text(
-              'إعادة المحاولة',
+              action,
               style: t
                   .p(11.5, FontWeight.w600)
                   .copyWith(
