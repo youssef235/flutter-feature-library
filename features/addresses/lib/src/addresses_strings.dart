@@ -18,6 +18,7 @@ final class AddressesStrings {
     required this.edit,
     required this.delete,
     required this.saveFailed,
+    required this.loadFailed,
     required this.editTitle,
     required this.city,
     required this.labelField,
@@ -43,6 +44,10 @@ final class AddressesStrings {
   final String edit;
   final String delete;
   final String saveFailed;
+
+  /// A load that ended in something we did not expect. The screen used to
+  /// stay on its spinner for this, with no way out (31 Dec 2026).
+  final String loadFailed;
   final String editTitle;
   final String city;
   final String labelField;
@@ -74,6 +79,7 @@ final class AddressesStrings {
     edit: 'تعديل',
     delete: 'حذف',
     saveFailed: 'تعذّر حفظ العنوان. جرّب مجددًا.',
+    loadFailed: 'تعذّر جلب العناوين. جرّب مجددًا.',
     editTitle: 'تعديل العنوان',
     city: 'المدينة',
     labelField: 'اسم العنوان',
@@ -98,6 +104,7 @@ final class AddressesStrings {
     edit: 'Edit',
     delete: 'Delete',
     saveFailed: 'We could not save the address. Try again.',
+    loadFailed: 'We could not load your addresses. Try again.',
     editTitle: 'Edit the address',
     city: 'City',
     labelField: 'Address name',
