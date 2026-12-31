@@ -1507,8 +1507,35 @@ class _BannaAppState extends State<BannaApp> {
       Uri.base.queryParameters.containsKey('debug') ||
       Uri.base.fragment.contains('debug=1');
 
+  bool _debugErrorsHooked = false;
+
+  /// A tap whose handler throws, or a route builder that throws, leaves the
+  /// screen unchanged and says nothing in a release build. Behind `?debug=1`
+  /// only, record the error so a dead control names its own reason instead of
+  /// leaving us guessing whether the tap even arrived (31 Dec 2026).
+  void _hookDebugErrors() {
+    if (_debugErrorsHooked) return;
+    _debugErrorsHooked = true;
+    final previous = FlutterError.onError;
+    FlutterError.onError = (details) {
+      _note('ERR ${details.exceptionAsString()}');
+      previous?.call(details);
+    };
+    WidgetsBinding.instance.platformDispatcher.onError = (error, stack) {
+      _note('UNCAUGHT $error');
+      return false;
+    };
+  }
+
+  /// The bar is a few lines at the bottom of the screen: keep each entry short
+  /// so the routes list above it stays readable.
+  void _note(String line) {
+    _routeLog.add(line.length > 160 ? '${line.substring(0, 160)}...' : line);
+  }
+
   Widget _debugOverlay(Widget child, Map<String, WidgetBuilder> routeMap) {
     if (!_routeDebug) return child;
+    _hookDebugErrors();
     return Stack(
       children: [
         child,
@@ -1540,9 +1567,17 @@ class _BannaAppState extends State<BannaApp> {
       for (final feature in widget.features)
         for (final e in feature.routes.entries)
           e.key: (context) {
-            _ensureRouteData(feature);
-            if (_routeDebug) _routeLog.add('push ${e.key}');
-            return e.value(context);
+            // The log line comes first: a route whose data step throws failed
+            // before it was recorded, so a dead tap and a tap that never
+            // arrived looked exactly alike (31 Dec 2026).
+            if (_routeDebug) _note('push ${e.key}');
+            try {
+              _ensureRouteData(feature);
+              return e.value(context);
+            } on Object catch (err) {
+              if (_routeDebug) _note('THREW ${e.key}: $err');
+              rethrow;
+            }
           },
       ..._ensureLoadedRoutes(),
     };
