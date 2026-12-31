@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:app_core/app_core.dart' show ApiException;
+import 'package:app_core/app_core.dart' show ApiException, AppMoney;
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -2067,74 +2067,159 @@ class AppsStore extends ChangeNotifier {
 /// shown raw. A request that never reached the server is the only thing
 /// called "could not connect"; every other failure names the reason the
 /// server gave.
+/// The dashboard's own lines for a failed call, in its own language.
+///
+/// The dashboard has an English switch, and these lines were Arabic only: an
+/// owner reading the dashboard in English met Arabic exactly when something
+/// went wrong (31 Dec 2026).
+String _pick(String arabic, String english) =>
+    AppMoney.language.isArabic ? arabic : english;
+
+const Map<String, String> _friendlyByCodeAr = {
+  'DOWNLOAD_MOVED': 'صفحتك قديمة. حدّث الصفحة وجرّب التحميل مجددًا.',
+  'BUILD_NOT_READY': 'لم يكتمل البناء بعد.',
+  'BUILD_LIMIT_REACHED':
+      'انتهى عدد مرات البناء المتاح هذا الشهر. يتجدد أول الشهر القادم.',
+  'ENGINE_REQUIRED': 'يحتاج الطلب إلى تحديد محرك البناء. حدّث الصفحة وجرّب مجددًا.',
+  'BUILD_ALREADY_RUNNING': 'يوجد بناء جارٍ لهذا التطبيق الآن. نتابعه.',
+  'FEATURE_DEPENDENCY_MISSING':
+      'في مميزات مختارة محتاجة مميزات أخرى. افتح «تعديل المكوّنات» وضيف الناقص، وبعدها ابني.',
+  'FEATURE_NOT_ENABLED':
+      'هذه الميزة غير مفعّلة في هذا التطبيق. فعّلها من «تعديل المكوّنات» أولًا.',
+  'CLOUD_BUILD_BUSY':
+      'يوجد بناء جارٍ بالفعل على حسابك. انتظر انتهاءه ثم ابدأ البناء.',
+  'APP_NOT_FOUND': 'هذا التطبيق غير موجود. ربما حُذف. حدّث الصفحة.',
+  'BUILD_NOT_FOUND': 'هذا البناء غير موجود. حدّث الصفحة وجرّب مجددًا.',
+  'INVALID_TRANSITION':
+      'هذه الحالة نهائية ولا يمكن تغييرها مجددًا. حدّث الصفحة واطّلع على الحالة الحالية.',
+  'APP_NAME_REQUIRED': 'اكتب اسم التطبيق.',
+  'FEATURES_REQUIRED': 'اختار مكوّن واحد على الأقل.',
+  'APP_FEATURES_INVALID':
+      'يوجد مكوّن غير مناسب لقالب هذا التطبيق أو غير معروف. راجع المكوّنات وجرّب مجددًا.',
+  'INVALID_ABI': 'نوع الـAPK هذا غير مدعوم. اختر نوعًا آخر.',
+  'APP_FIREBASE_REGISTRATION_FAILED':
+      'تعذّر تسجيل التطبيق في Firebase، فلم يبدأ البناء. المشكلة من السيرفر لا منك.',
+};
+
+const Map<String, String> _friendlyByCodeEn = {
+  'DOWNLOAD_MOVED': 'Your page is out of date. Refresh it and try the download again.',
+  'BUILD_NOT_READY': 'The build is not finished yet.',
+  'BUILD_LIMIT_REACHED':
+      "You have used this month's builds. They renew on the first of next month.",
+  'ENGINE_REQUIRED':
+      'The request needs a build engine. Refresh the page and try again.',
+  'BUILD_ALREADY_RUNNING': 'A build for this app is running now. We are following it.',
+  'FEATURE_DEPENDENCY_MISSING':
+      'Some selected features need other features. Open "Edit components", add the missing ones, then build.',
+  'FEATURE_NOT_ENABLED':
+      'This feature is turned off for this app. Turn it on from "Edit components" first.',
+  'CLOUD_BUILD_BUSY':
+      'A build is already running on your account. Wait for it to finish, then start the build.',
+  'APP_NOT_FOUND': 'This app does not exist. It may have been deleted. Refresh the page.',
+  'BUILD_NOT_FOUND': 'This build does not exist. Refresh the page and try again.',
+  'INVALID_TRANSITION':
+      'This state is final and cannot be changed again. Refresh the page to see the current state.',
+  'APP_NAME_REQUIRED': 'Write the app name.',
+  'FEATURES_REQUIRED': 'Choose at least one component.',
+  'APP_FEATURES_INVALID':
+      'A component is not valid for this app template or is not known. Check the components and try again.',
+  'INVALID_ABI': 'This APK type is not supported. Choose another one.',
+  'APP_FIREBASE_REGISTRATION_FAILED':
+      'The app could not be registered in Firebase, so the build did not start. The problem is on the server, not yours.',
+};
+
+/// A user-presentable reason an apps action failed, in the dashboard's
+/// language. Known backend codes and statuses get a specific message; any
+/// other English or empty backend text is never shown raw. A request that
+/// never reached the server is the only thing called "could not connect";
+/// every other failure names the reason the server gave.
 String friendlyApiMessage(Object e) {
   if (e is! ApiException) {
     // Something broke on our side (a parse, a null, a bug): not the network.
-    return 'حدث خطأ غير متوقع. جرّب مجددًا، وإذا تكرر أرسل لي هذه الرسالة.';
+    return _pick(
+      'حدث خطأ غير متوقع. جرّب مجددًا، وإذا تكرر أرسل لي هذه الرسالة.',
+      'Something unexpected broke. Try again, and send me this message if it keeps happening.',
+    );
   }
 
   if (e.statusCode == null) {
     // The transport layer says so in its own words when the request never
     // got an answer (no connection, CORS, DNS, timeout). Anything else with
     // no status came from our side and must not be blamed on the network.
-    if (e.message.contains('تعذّر الاتصال')) {
-      return 'تعذّر الاتصال بالسيرفر. جرّب مرة أخرى.';
+    if (e.message.contains('تعذّر الاتصال') ||
+        e.message.contains('could not reach the server')) {
+      return _pick(
+        'تعذّر الاتصال بالسيرفر. جرّب مرة أخرى.',
+        'We could not reach the server. Try again.',
+      );
     }
     final arabic = RegExp(r'[\u0600-\u06FF]').hasMatch(e.message);
-    return arabic ? e.message : 'حصل خطأ. جرّب مرة أخرى.';
+    final english = !arabic;
+    if (AppMoney.language.isArabic) {
+      return arabic ? e.message : 'حصل خطأ. جرّب مرة أخرى.';
+    }
+    // An English dashboard keeps an English line it already has.
+    return english && e.message.trim().isNotEmpty
+        ? e.message
+        : 'Something went wrong. Try again.';
   }
-  const byCode = <String, String>{
-    'DOWNLOAD_MOVED': 'صفحتك قديمة. حدّث الصفحة وجرّب التحميل مجددًا.',
-    'BUILD_NOT_READY': 'لم يكتمل البناء بعد.',
-    'BUILD_LIMIT_REACHED':
-        'انتهى عدد مرات البناء المتاح هذا الشهر. يتجدد أول الشهر القادم.',
-    'ENGINE_REQUIRED': 'يحتاج الطلب إلى تحديد محرك البناء. حدّث الصفحة وجرّب مجددًا.',
-    'BUILD_ALREADY_RUNNING': 'يوجد بناء جارٍ لهذا التطبيق الآن. نتابعه.',
-    // The server names the pair in its own ids ("store_orders needs
-    // store_cart"); the owner never sees those words, so the refusal points
-    // him at the screen that fixes it instead.
-    'FEATURE_DEPENDENCY_MISSING':
-        'في مميزات مختارة محتاجة مميزات أخرى. افتح «تعديل المكوّنات» وضيف الناقص، وبعدها ابني.',
-    'FEATURE_NOT_ENABLED':
-        'هذه الميزة غير مفعّلة في هذا التطبيق. فعّلها من «تعديل المكوّنات» أولًا.',
-    'CLOUD_BUILD_BUSY':
-        'يوجد بناء جارٍ بالفعل على حسابك. انتظر انتهاءه ثم ابدأ البناء.',
-    'APP_NOT_FOUND': 'هذا التطبيق غير موجود. ربما حُذف. حدّث الصفحة.',
-    'BUILD_NOT_FOUND': 'هذا البناء غير موجود. حدّث الصفحة وجرّب مجددًا.',
-    'INVALID_TRANSITION': 'هذه الحالة نهائية ولا يمكن تغييرها مجددًا. حدّث الصفحة واطّلع على الحالة الحالية.',
-    'APP_NAME_REQUIRED': 'اكتب اسم التطبيق.',
-    'FEATURES_REQUIRED': 'اختار مكوّن واحد على الأقل.',
-    'APP_FEATURES_INVALID': 'يوجد مكوّن غير مناسب لقالب هذا التطبيق أو غير معروف. راجع المكوّنات وجرّب مجددًا.',
-    'INVALID_ABI': 'نوع الـAPK هذا غير مدعوم. اختر نوعًا آخر.',
-    'APP_FIREBASE_REGISTRATION_FAILED': 'تعذّر تسجيل التطبيق في Firebase، فلم يبدأ البناء. المشكلة من السيرفر لا منك.',
-  };
-  final byKnown = byCode[e.code];
+  final byKnown = (AppMoney.language.isArabic
+      ? _friendlyByCodeAr
+      : _friendlyByCodeEn)[e.code];
   if (byKnown != null) return byKnown;
   switch (e.statusCode) {
     case 401:
-      return 'انتهت جلستك. سجّل دخولك من جديد.';
+      return _pick(
+        'انتهت جلستك. سجّل دخولك من جديد.',
+        'Your session ended. Sign in again.',
+      );
     case 403:
-      return 'غير مسموح لك بهذا الإجراء.';
+      return _pick('غير مسموح لك بهذا الإجراء.', 'You are not allowed to do this.');
     case 404:
-      return 'لا نجد المطلوب. حدّث الصفحة وجرّب مجددًا.';
+      return _pick(
+        'لا نجد المطلوب. حدّث الصفحة وجرّب مجددًا.',
+        'We cannot find what you asked for. Refresh the page and try again.',
+      );
     case 409:
-      return 'هذا الإجراء غير متاح الآن. جرّب بعد قليل.';
+      return _pick(
+        'هذا الإجراء غير متاح الآن. جرّب بعد قليل.',
+        'This action is not available right now. Try again shortly.',
+      );
     case 410:
-      return 'صفحتك قديمة. حدّث الصفحة وجرّب مجددًا.';
+      return _pick(
+        'صفحتك قديمة. حدّث الصفحة وجرّب مجددًا.',
+        'Your page is out of date. Refresh it and try again.',
+      );
     case 429:
-      return 'طلبات كثيرة. انتظر قليلًا وجرّب مجددًا.';
+      return _pick(
+        'طلبات كثيرة. انتظر قليلًا وجرّب مجددًا.',
+        'Too many requests. Wait a moment and try again.',
+      );
     case final int c when c >= 500:
-      return 'لدى السيرفر مشكلة مؤقتة. جرّب بعد قليل.';
+      return _pick(
+        'لدى السيرفر مشكلة مؤقتة. جرّب بعد قليل.',
+        'The server has a temporary problem. Try again shortly.',
+      );
   }
   // A 400/422 and anything unmapped: the server said why, so say it.
   final hasArabic = RegExp(r'[\u0600-\u06FF]').hasMatch(e.message);
-  if (hasArabic) return e.message;
+  if (AppMoney.language.isArabic) {
+    if (hasArabic) return e.message;
+  } else if (e.message.trim().isNotEmpty && !hasArabic) {
+    return e.message;
+  }
   if (e.code != null) {
     // The code is the part a customer can quote back: the server's English
     // text never reaches the screen (backend_error_messages_test).
-    return 'رفض السيرفر الطلب (${e.code}). جرّب مجددًا، وإذا تكرر أرسل هذا الكود.';
+    return _pick(
+      'رفض السيرفر الطلب (${e.code}). جرّب مجددًا، وإذا تكرر أرسل هذا الكود.',
+      'The server refused the request (${e.code}). Try again, and send this code if it keeps happening.',
+    );
   }
-  return 'رفض السيرفر الطلب (${e.statusCode}). جرّب مجددًا.';
+  return _pick(
+    'رفض السيرفر الطلب (${e.statusCode}). جرّب مجددًا.',
+    'The server refused the request (${e.statusCode}). Try again.',
+  );
 }
 
 class AppsFailure implements Exception {
