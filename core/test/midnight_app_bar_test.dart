@@ -1,31 +1,48 @@
-import 'package:app_core/app_core.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_test/flutter_test.dart';
+/// The app bar's back control follows the app's language.
+///
+/// Every feature screen draws `MidnightAppBar`. Its back control announced
+/// «رجوع» to a screen reader and pointed right whatever the app's language
+/// was, so an English app had an Arabic label and an arrow pointing the wrong
+/// way (31 Dec 2026).
+library;
 
-/// The app bar's back control used to be a bare gesture with no name, so a
-/// screen reader announced nothing for it. It is a button named رجوع now.
+import 'package:app_core/app_core.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
 void main() {
-  testWidgets('the back control is a button named رجوع', (tester) async {
-    final handle = tester.ensureSemantics();
+  tearDown(AppMoney.reset);
+
+  Future<void> pumpBar(WidgetTester tester, TextDirection direction) async {
     await tester.pumpWidget(
-      Directionality(
-        textDirection: TextDirection.rtl,
-        child: MediaQuery(
-          data: const MediaQueryData(),
-          child: Navigator(
-            onGenerateRoute: (_) => PageRouteBuilder<void>(
-              pageBuilder: (_, _, _) => MidnightAppBar(
-                title: 'الملف الشخصي',
-                onBack: () {},
-              ),
-            ),
+      MaterialApp(
+        home: Directionality(
+          // The app's own frame: an Arabic app runs right to left, an English
+          // one left to right.
+          textDirection: direction,
+          child: Scaffold(
+            body: MidnightAppBar(title: 'Saved addresses', onBack: () {}),
           ),
         ),
       ),
     );
-    await tester.pumpAndSettle();
+  }
+
+  testWidgets('an English app says Back and points left', (tester) async {
+    AppMoney.apply(languageCode: 'en');
+    await pumpBar(tester, TextDirection.ltr);
+
+    expect(find.bySemanticsLabel('Back'), findsOneWidget);
+    expect(find.bySemanticsLabel('رجوع'), findsNothing);
+    expect(find.byIcon(Icons.chevron_left), findsOneWidget);
+    expect(find.byIcon(Icons.chevron_right), findsNothing);
+  });
+
+  testWidgets('an Arabic app still says رجوع and points right', (tester) async {
+    AppMoney.reset();
+    await pumpBar(tester, TextDirection.rtl);
 
     expect(find.bySemanticsLabel('رجوع'), findsOneWidget);
-    handle.dispose();
+    expect(find.byIcon(Icons.chevron_right), findsOneWidget);
   });
 }
