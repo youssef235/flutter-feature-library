@@ -435,7 +435,7 @@ final class HttpApiClient
           _expiryReported = true;
           onSessionExpired?.call();
         }
-        throw const ApiException(
+        throw ApiException(
           sessionExpiredMessage,
           statusCode: 401,
           code: 'SESSION_EXPIRED',
@@ -475,17 +475,35 @@ final class HttpApiClient
     try {
       decoded = jsonDecode(response.body);
     } on FormatException {
-      throw const ApiException(_unreadableMessage);
+      throw ApiException(_unreadableMessage);
     }
     return decoded;
   }
 }
 
+/// The lines this client writes itself, in the app's own language.
+///
+/// They were Arabic constants, so an English app answered every failure it
+/// could not explain - a dead connection, a session that ended, a reply it
+/// could not read - in Arabic (31 Dec 2026).
+String _copy(String arabic, String english) =>
+    AppMoney.language.isArabic ? arabic : english;
+
 /// Shown when a signed-in request gets 401.
-const sessionExpiredMessage = 'انتهت الجلسة. سجّل دخولك من جديد.';
-const _genericMessage = 'حصل خطأ. جرّب مرة أخرى.';
-const _offlineMessage = 'تعذّر الاتصال بالسيرفر. جرّب مرة أخرى.';
-const _unreadableMessage = 'السيرفر رد برد غير مفهوم. جرّب مرة أخرى.';
+String get sessionExpiredMessage => _copy(
+  'انتهت الجلسة. سجّل دخولك من جديد.',
+  'Your session ended. Sign in again.',
+);
+String get _genericMessage =>
+    _copy('حصل خطأ. جرّب مرة أخرى.', 'Something went wrong. Try again.');
+String get _offlineMessage => _copy(
+  'تعذّر الاتصال بالسيرفر. جرّب مرة أخرى.',
+  'We could not reach the server. Try again.',
+);
+String get _unreadableMessage => _copy(
+  'السيرفر رد برد غير مفهوم. جرّب مرة أخرى.',
+  'The server sent a reply we could not read. Try again.',
+);
 
 /// Turns transport failures (no network, CORS block, DNS, timeout) into an
 /// [ApiException] so every repository and cubit shows an error with a
@@ -520,7 +538,7 @@ final class _GuardedClient extends http.BaseClient {
     } on ApiException {
       rethrow;
     } on Object {
-      throw const ApiException(_offlineMessage);
+      throw ApiException(_offlineMessage);
     }
   }
 
