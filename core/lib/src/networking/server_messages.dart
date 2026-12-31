@@ -215,7 +215,8 @@ const Map<String, String> serverErrorMessagesEn = {
   'AMOUNT_INVALID': 'The amount is not valid.',
   'CURRENCY_INVALID': 'The currency is not valid.',
   'DESCRIPTION_TOO_LONG': 'The description is longer than allowed.',
-  'FEATURE_NOT_ENABLED': 'This feature is off for this app. Turn it on in the app settings.',
+  'FEATURE_NOT_ENABLED':
+      'This feature is turned off for this app. Turn it on from the dashboard.',
   'NOT_FOUND': 'This item does not exist.',
   'FORBIDDEN': 'You are not allowed to do this.',
   'VALIDATION_FAILED': 'Some fields are missing or not valid.',
@@ -344,7 +345,8 @@ const Map<String, String> serverErrorMessagesEn = {
   'PAYMENT_KEYS_INCOMPLETE': 'The payment keys are incomplete.',
   'PRESCRIPTION_NOT_FOUND': 'There is no prescription on this order.',
   'PRODUCT_NOT_FOUND': 'This product does not exist.',
-  'PROVIDER_BAD_RESPONSE': 'The payment provider sent a reply that could not be read.',
+  'PROVIDER_BAD_RESPONSE':
+      'The payment provider did not respond correctly. Try again, and use another payment method if it keeps failing.',
   'PROVIDER_REFUSED': 'The payment provider refused the operation.',
   'PROVIDER_UNREACHABLE': 'The payment provider is not reachable.',
   'PURGE_NOT_CONFIRMED': 'The deletion was not confirmed.',
