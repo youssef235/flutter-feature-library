@@ -1127,7 +1127,12 @@ class _BannaAppState extends State<BannaApp> {
         f<BookingRemindersFeature>()?.loadFor(uid);
         f<MyBookingsFeature>()?.loadFor(uid);
       case 'shared':
-        break; // admin, theme mode: nothing to preload
+        // admin, theme mode and banners have nothing to preload; addresses
+        // does, and it is in this group because it belongs to the account
+        // rather than to one template. Nothing loaded it, so its screen kept
+        // its opening spinner for good (31 Dec 2026, seen on the pharmacy
+        // preview: still turning after 35 seconds).
+        _addressesFeature?.loadFor(uid);
       default:
         if (!_connectorHost.loadFor(group, uid)) {
           throw StateError('unknown loader group "$group"');
