@@ -1,5 +1,7 @@
 import 'dart:developer' as developer;
 
+import '../format/app_money.dart';
+
 /// Arabic copy for the server's machine codes.
 ///
 /// A code the platform knows gets its own sentence. Anything else falls back to
@@ -198,6 +200,185 @@ const Map<String, String> serverErrorMessages = {
   'WEBHOOK_STATUS_INVALID': 'حالة إشعار الدفع غير صحيحة.',
 };
 
+/// The same codes in English: one short sentence each, saying what the
+/// customer can do about it.
+///
+/// An English app used to read whatever the server wrote, and the Arabic
+/// generic line when it wrote nothing. The code decides the sentence now, in
+/// the app's own language (31 Dec 2026).
+const Map<String, String> serverErrorMessagesEn = {
+  'SERVICE_NOT_FOUND': 'This service is not available for booking right now.',
+  'SPECIALIST_NOT_FOUND': 'This specialist is not available right now.',
+  'SLOT_TAKEN': 'This time slot is already booked.',
+  'BOOKING_NOT_FOUND': 'This booking does not exist.',
+  'INTENT_NOT_FOUND': 'This payment does not exist. Start the booking again.',
+  'AMOUNT_INVALID': 'The amount is not valid.',
+  'CURRENCY_INVALID': 'The currency is not valid.',
+  'DESCRIPTION_TOO_LONG': 'The description is longer than allowed.',
+  'FEATURE_NOT_ENABLED': 'This feature is off for this app. Turn it on in the app settings.',
+  'NOT_FOUND': 'This item does not exist.',
+  'FORBIDDEN': 'You are not allowed to do this.',
+  'VALIDATION_FAILED': 'Some fields are missing or not valid.',
+  'PAYMENT_UNAVAILABLE': 'Payment is not available right now.',
+  'VALIDATION_ERROR': 'Some fields are not valid. Check the required fields.',
+  'INVALID_CREDENTIALS': 'The email or password is not correct. Try again.',
+  'EMAIL_TAKEN': 'This email is already registered. Use another one.',
+  'PHONE_TAKEN': 'This phone number is already registered. Use another one.',
+  'INVALID_INPUT': 'The data sent is not valid. Check it and try again.',
+  'WEAK_PASSWORD': 'The password is too weak. Choose a stronger one.',
+  'INVALID_CODE': 'The code is not correct or has expired. Request a new one.',
+  'TOO_MANY_REQUESTS': 'Too many attempts in a short time. Wait a moment and try again.',
+  'UNAUTHORIZED': 'Your session ended. Sign in again.',
+  'SIGN_IN_REQUIRED': 'Your session ended. Sign in again.',
+  'TOKEN_EXPIRED': 'Your session ended. Sign in again.',
+  'WRONG_TOKEN_TYPE': 'This session is not valid for the app. Sign in again.',
+  'INVALID_GOOGLE_TOKEN': 'Google sign-in did not complete. If this email is linked to another Google account, sign in with the email and password.',
+  'ADDRESS_NOT_FOUND': 'This address does not exist.',
+  'ADDRESS_REQUIRED': 'A delivery address is required.',
+  'ALREADY_RATED': 'You have already rated this order.',
+  'ALREADY_REVIEWED': 'You have already reviewed this product.',
+  'ALREADY_USED': 'This coupon has already been used.',
+  'API_KEY_EXISTS': 'An API key with this name already exists.',
+  'API_KEY_INVALID': 'The API key is not valid.',
+  'API_KEY_NOT_FOUND': 'This API key does not exist.',
+  'APP_COLOR_INVALID': 'The color is not valid. Choose a valid color.',
+  'APP_CONFIG_TOO_LARGE': 'The app configuration file is larger than allowed.',
+  'APP_DASHBOARD_COLOR_INVALID': 'The dashboard color is not valid.',
+  'APP_DASHBOARD_LANGUAGE_INVALID': 'The dashboard language is not supported.',
+  'APP_DASHBOARD_LOGO_INVALID': 'The dashboard logo is not valid.',
+  'APP_FEATURES_INVALID': 'The selected features are not valid.',
+  'APP_FIREBASE_CONFIG_INVALID': 'The Firebase configuration is not valid.',
+  'APP_ID_RESERVED': 'This identifier is reserved. Choose another one.',
+  'APP_NOT_FOUND': 'This app does not exist.',
+  'APP_NOT_OWNER': 'This app is not yours.',
+  'APP_SERVICE_FEE_INVALID': 'The service fee is not valid.',
+  'APP_THEME_COLOR_INVALID': 'The theme color is not valid.',
+  'APP_THEME_MODE_INVALID': 'The theme mode is not valid.',
+  'BAD_TIMEZONE': 'The timezone is not valid.',
+  'BLUEPRINT_CONFLICT': 'The app blueprint has a conflict.',
+  'BLUEPRINT_INVALID': 'The app blueprint is not valid.',
+  'BLUEPRINT_NOT_FOUND': 'The app blueprint does not exist.',
+  'BLUEPRINT_NO_UPCASTER': 'The app blueprint cannot be upgraded to the required version.',
+  'BLUEPRINT_REQUIRED': 'An app blueprint is required.',
+  'BLUEPRINT_RESOLVER_INVALID': 'A reference in the app blueprint is not valid.',
+  'BLUEPRINT_SCHEMA_TOO_NEW': 'The app blueprint is newer than this server supports.',
+  'BLUEPRINT_TOO_LARGE': 'The app blueprint is larger than allowed.',
+  'BUILD_ALREADY_RUNNING': 'A build is already running. Wait for it to finish.',
+  'BUILD_ARTIFACT_MISSING': 'The build file is missing.',
+  'BUILD_LIMIT_REACHED': 'You have reached the build limit.',
+  'BUILD_NOT_CONFIGURED': 'Building is not configured on the server.',
+  'BUILD_NOT_FOUND': 'This build does not exist.',
+  'BUILD_NOT_READY': 'This build is not finished yet.',
+  'BUILD_QUEUE_FULL': 'The build queue is full. Try again shortly.',
+  'CART_EMPTY': 'Your cart is empty.',
+  'CATEGORY_NOT_FOUND': 'This category does not exist.',
+  'CITY_NOT_FOUND': 'This city does not exist.',
+  'CITY_REQUIRED': 'A city is required.',
+  'CLOUD_BUILD_BUSY': 'The build service is busy. Try again shortly.',
+  'CLOUD_BUILD_NOT_CONFIGURED': 'The cloud build service is not set up.',
+  'COUPON_ALREADY_USED': 'This coupon has already been used.',
+  'COUPON_EXPIRED': 'This coupon has expired.',
+  'COUPON_NOT_APPLICABLE': 'This coupon does not apply to your order.',
+  'COUPON_NOT_FOUND': 'This coupon does not exist.',
+  'COUPON_NOT_USABLE': 'This coupon cannot be used right now.',
+  'COUPON_UNKNOWN': 'This coupon code is not recognized.',
+  'DAY_CLOSED': 'This day is closed for booking.',
+  'DAY_NOT_FOUND': 'This day does not exist.',
+  'DISPATCH_FAILED': 'The build could not be sent. Try again.',
+  'ENCRYPTION_FAILED': 'The data could not be encrypted.',
+  'ENGINE_REQUIRED': 'An app engine is required.',
+  'ENGINE_UNKNOWN': 'The app engine is not recognized.',
+  'ENTRY_NOT_FOUND': 'This item is not in the cart.',
+  'EXPORT_FAILED': 'The file could not be exported. Try again.',
+  'FEATURES_REQUIRED': 'Choose at least one feature.',
+  'FEATURE_DEPENDENCY_MISSING': 'This feature needs another feature that is not selected.',
+  'GITHUB_UNAVAILABLE': 'GitHub is not reachable right now. Try again shortly.',
+  'IMAGE_NOT_ALLOWED': 'An image cannot be added to this request.',
+  'INSUFFICIENT_POINTS': 'You do not have enough points.',
+  'INVALID_ABI': 'This build architecture is not supported.',
+  'INVALID_ARTIFACT': 'The build file is not valid.',
+  'INVALID_CHOICE': 'The choice is not valid.',
+  'INVALID_EMAIL': 'The email is not valid.',
+  'INVALID_FILTER': 'The filter is not valid.',
+  'INVALID_MESSAGE': 'The message is not valid.',
+  'INVALID_NAME': 'The name is not valid.',
+  'INVALID_PLATFORM': 'This platform is not supported.',
+  'INVALID_RATING': 'The rating is not valid.',
+  'INVALID_SHIPPING': 'The shipping method is not valid.',
+  'INVALID_SORT': 'This sort order is not supported.',
+  'INVALID_STARS': 'The number of stars is not valid.',
+  'INVALID_STARTS_AT': 'The start time is not valid.',
+  'INVALID_TAB': 'This tab is not recognized.',
+  'INVALID_TAG': 'The tag is not valid.',
+  'INVALID_TIP': 'The tip amount is not valid.',
+  'INVALID_VALUE': 'The value is not valid.',
+  'KEYSTORE_NOT_FOUND': 'The signing file is missing.',
+  'KEYSTORE_UNREADABLE': 'The signing file cannot be read.',
+  'LOCAL_BUILD_DISABLED': 'Local building is turned off.',
+  'LOCAL_BUILD_NOT_STARTED': 'No local build has started.',
+  'LOCAL_BUILD_UNAVAILABLE': 'Local building is not available.',
+  'LOCAL_BUILD_UNSUPPORTED': 'Local building is not supported for this request.',
+  'MAIL_BODY_FAILED': 'The email body could not be prepared.',
+  'MAIL_NOT_CONFIGURED': 'Sending email is not set up.',
+  'MAIL_REFUSED': 'The mail server refused to send the email.',
+  'MAIL_UNREACHABLE': 'The mail server is not reachable.',
+  'MEDIA_EMPTY': 'The file is empty.',
+  'MEDIA_NOT_FOUND': 'This file does not exist.',
+  'MEDIA_QUOTA_BYTES': 'The file space is full.',
+  'MEDIA_QUOTA_FILES': 'The file count has reached its limit.',
+  'MEDIA_TOO_LARGE': 'The file is larger than allowed.',
+  'MEDIA_TYPE_UNSUPPORTED': 'This file type is not supported.',
+  'METHODS_LIMIT': 'The number of payment methods has reached its limit.',
+  'METHOD_NOT_FOUND': 'This payment method does not exist.',
+  'NOTHING_TO_SAVE': 'There is nothing to save.',
+  'NOT_APP_OWNER': 'This app is not yours.',
+  'NOT_CANCELABLE': 'This booking cannot be cancelled.',
+  'NOT_PURCHASED': 'This feature is available after purchase only.',
+  'NOT_RATED': 'You have not rated this order yet.',
+  'NOT_RESCHEDULABLE': 'This booking cannot be moved to another time.',
+  'NOT_REVIEWED': 'This product has no published review.',
+  'NO_APP_FOR_PAYMENT_SETTINGS': 'There is no app for payment settings.',
+  'ORDER_NOT_CANCELABLE': 'This order cannot be cancelled.',
+  'ORDER_NOT_FOUND': 'This order does not exist.',
+  'PACKAGE_NOT_FOUND': 'This package does not exist.',
+  'PAYMENT_KEYS_INCOMPLETE': 'The payment keys are incomplete.',
+  'PRESCRIPTION_NOT_FOUND': 'There is no prescription on this order.',
+  'PRODUCT_NOT_FOUND': 'This product does not exist.',
+  'PROVIDER_BAD_RESPONSE': 'The payment provider sent a reply that could not be read.',
+  'PROVIDER_REFUSED': 'The payment provider refused the operation.',
+  'PROVIDER_UNREACHABLE': 'The payment provider is not reachable.',
+  'PURGE_NOT_CONFIRMED': 'The deletion was not confirmed.',
+  'REFERENCE_AMBIGUOUS': 'The transaction reference is ambiguous.',
+  'REFUND_NOT_FOUND': 'There is no pending refund for this order.',
+  'REQUEST_NOT_FOUND': 'This request does not exist.',
+  'RESTAURANT_NOT_FOUND': 'This restaurant does not exist.',
+  'REWARD_LOCKED': 'This reward is locked.',
+  'REWARD_NOT_FOUND': 'This reward does not exist.',
+  'SECRETS_DISABLED': 'Secret management is turned off.',
+  'SECRET_NOT_FOUND': 'This secret does not exist.',
+  'SECRET_UNREADABLE': 'This secret could not be read.',
+  'SIGNING_DISABLED': 'App signing is turned off.',
+  'SIGNING_LINK_INVALID': 'The signing link is not valid.',
+  'SITE_BUILD_DISABLED': 'Site building is turned off.',
+  'SITE_BUILD_NOT_CONFIGURED': 'Site building is not set up.',
+  'SITE_BUILD_NOT_FOUND': 'This site build does not exist.',
+  'SITE_BUILD_RUNNING': 'A site build is running now.',
+  'SITE_DOMAIN_NOT_SET': 'The site domain is not set.',
+  'SITE_DOMAIN_NOT_VERIFIED': 'The site domain is not verified.',
+  'SITE_KEY_NOT_FOUND': 'The site key does not exist.',
+  'SITE_MANIFEST_INCOMPLETE': 'The site manifest is incomplete.',
+  'SLOT_NOT_FOUND': 'This time slot does not exist.',
+  'SOURCE_NOT_AVAILABLE': 'The requested source is not available.',
+  'TEMPLATE_NOT_BUILDABLE': 'This template cannot be built.',
+  'UNKNOWN_CITY': 'This city is not recognized.',
+  'VALUE_TOO_LARGE': 'The value is larger than allowed.',
+  'VENUE_NOT_FOUND': 'This venue does not exist.',
+  'WEBHOOK_INVALID': 'The payment notification is not valid.',
+  'WEBHOOK_SIGNATURE_INVALID': 'The payment notification signature is not valid.',
+  'WEBHOOK_STATUS_INVALID': 'The payment notification status is not valid.',
+};
+
+
 /// What a field is called on screen, so a rejected body reads
 /// «الاسم الكامل مطلوب» and not the server's English field name.
 const Map<String, String> fieldLabels = {
@@ -244,6 +425,44 @@ String? validationMessage(List<Object?>? violations) {
 
 /// The line shown when the server fails without a code the app knows.
 const String genericServerMessage = 'حدث خطأ من السيرفر. جرّب مرة أخرى.';
+const String genericServerMessageEn = 'The server failed. Try again.';
+
+/// The field names a rejected body can name, in English.
+const Map<String, String> fieldLabelsEn = {
+  'displayName': 'Full name',
+  'fullName': 'Full name',
+  'name': 'Name',
+  'email': 'Email',
+  'password': 'Password',
+  'newPassword': 'Password',
+  'phone': 'Phone number',
+  'code': 'Code',
+  'orderId': 'Order number',
+  'title': 'Title',
+  'description': 'Description',
+  'amount': 'Amount',
+  'city': 'City',
+  'address': 'Address',
+  'rating': 'Rating',
+};
+
+/// A rejected body in English: no grammatical gender to agree with, so the
+/// same shape serves every field.
+String? validationMessageEn(List<Object?>? violations) {
+  if (violations == null || violations.isEmpty) return null;
+  final said = <String>{};
+  for (final raw in violations) {
+    if (raw is! Map) continue;
+    final field = raw['field'];
+    final kind = raw['kind'];
+    if (field is! String) continue;
+    final label = fieldLabelsEn[field] ?? field;
+    said.add(kind == 'REQUIRED'
+        ? '$label is required.'
+        : '$label is not valid.');
+  }
+  return said.isEmpty ? null : said.join(' ');
+}
 
 final RegExp _arabic = RegExp(r'[\u0600-\u06FF]');
 
@@ -259,6 +478,26 @@ String arabicErrorMessage(String? code, String? raw,
   if (byField != null) return byField;
   final known = code == null ? null : serverErrorMessages[code];
   return known ?? genericServerMessage;
+}
+
+/// The sentence a customer may see for a failed request, in the app's own
+/// language.
+///
+/// Arabic reads the app's own sentence, built from the fields when the body
+/// names them. English reads the code's English sentence; an unknown code
+/// falls back to the server's words only when they are already English, so an
+/// English app is never answered in Arabic and never shows a raw dump.
+String errorMessage(String? code, String? raw, {List<Object?>? violations}) {
+  if (AppMoney.language.isArabic) {
+    return arabicErrorMessage(code, raw, violations: violations);
+  }
+  final byField = validationMessageEn(violations);
+  if (byField != null) return byField;
+  final known = code == null ? null : serverErrorMessagesEn[code];
+  if (known != null) return known;
+  final text = raw?.trim() ?? '';
+  if (text.isNotEmpty && !_arabic.hasMatch(text)) return text;
+  return genericServerMessageEn;
 }
 
 /// Keeps the server's own words, with its code and status, in the log.
