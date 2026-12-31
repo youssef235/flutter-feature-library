@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'app_visibility.dart';
+import 'debug_error_log.dart';
 import 'apps_api.dart';
 import 'composition_closure.dart';
 import 'presets/presets.dart';
@@ -97,6 +98,9 @@ SemanticsHandle? _semantics;
 /// importing another feature.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Debug only: an error the framework swallows in release gets a console
+  // line naming the route it happened on.
+  installDebugErrorLog();
   // Screens ask for the newest data when the app comes back to the front.
   AppRefresh.install();
   // `?a11y=1` turns the semantics tree on at boot. Without it Flutter web
@@ -1186,6 +1190,7 @@ class _BannaAppState extends State<BannaApp> {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       navigatorKey: _navigatorKey,
+      navigatorObservers: [RouteWatch()],
       scaffoldMessengerKey: PushService.instance.messengerKey,
       theme: theme,
       darkTheme: theme,
@@ -1199,7 +1204,7 @@ class _BannaAppState extends State<BannaApp> {
       // bag whose tap did nothing (30 Dec 2026).
       builder: (context, child) => AvailableRoutes(
         routes: routeMap.keys.toSet(),
-        child: _debugOverlay(child ?? const SizedBox.shrink(), routeMap),
+        child: child ?? const SizedBox.shrink(),
       ),
       // Arabic is the app's language: without delegates and a supported
       // locale, Material's own words (the back button's label, pickers) stay
@@ -1497,69 +1502,6 @@ class _BannaAppState extends State<BannaApp> {
     super.dispose();
   }
 
-  /// Temporary, 30 Dec 2026: the routes this app put on screen and every push
-  /// through one, shown only when the URL carries `?debug=1`. It exists to
-  /// answer one question the dead cart raised and no screenshot could settle:
-  /// which routes are on the table, and what happens when one is pushed.
-  /// Remove it as soon as that is answered.
-  final List<String> _routeLog = <String>[];
-  bool get _routeDebug =>
-      Uri.base.queryParameters.containsKey('debug') ||
-      Uri.base.fragment.contains('debug=1');
-
-  bool _debugErrorsHooked = false;
-
-  /// A tap whose handler throws, or a route builder that throws, leaves the
-  /// screen unchanged and says nothing in a release build. Behind `?debug=1`
-  /// only, record the error so a dead control names its own reason instead of
-  /// leaving us guessing whether the tap even arrived (31 Dec 2026).
-  void _hookDebugErrors() {
-    if (_debugErrorsHooked) return;
-    _debugErrorsHooked = true;
-    final previous = FlutterError.onError;
-    FlutterError.onError = (details) {
-      _note('ERR ${details.exceptionAsString()}');
-      previous?.call(details);
-    };
-    WidgetsBinding.instance.platformDispatcher.onError = (error, stack) {
-      _note('UNCAUGHT $error');
-      return false;
-    };
-  }
-
-  /// The bar is a few lines at the bottom of the screen: keep each entry short
-  /// so the routes list above it stays readable.
-  void _note(String line) {
-    _routeLog.add(line.length > 160 ? '${line.substring(0, 160)}...' : line);
-  }
-
-  Widget _debugOverlay(Widget child, Map<String, WidgetBuilder> routeMap) {
-    if (!_routeDebug) return child;
-    _hookDebugErrors();
-    return Stack(
-      children: [
-        child,
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 0,
-          child: Container(
-            color: const Color(0xE6000000),
-            padding: const EdgeInsets.fromLTRB(6, 4, 6, 6),
-            child: Text(
-              'routes(${routeMap.length}): ${routeMap.keys.join(', ')}\n'
-              'log: ${_routeLog.isEmpty ? '-' : _routeLog.join(' | ')}',
-              style: const TextStyle(
-                fontSize: 10,
-                height: 1.3,
-                color: Color(0xFFFFFFFF),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -1567,17 +1509,8 @@ class _BannaAppState extends State<BannaApp> {
       for (final feature in widget.features)
         for (final e in feature.routes.entries)
           e.key: (context) {
-            // The log line comes first: a route whose data step throws failed
-            // before it was recorded, so a dead tap and a tap that never
-            // arrived looked exactly alike (31 Dec 2026).
-            if (_routeDebug) _note('push ${e.key}');
-            try {
-              _ensureRouteData(feature);
-              return e.value(context);
-            } on Object catch (err) {
-              if (_routeDebug) _note('THREW ${e.key}: $err');
-              rethrow;
-            }
+            _ensureRouteData(feature);
+            return e.value(context);
           },
       ..._ensureLoadedRoutes(),
     };
@@ -1691,7 +1624,7 @@ class _BannaAppState extends State<BannaApp> {
       // to know asks here rather than trusting the string it was handed.
       builder: (context, child) => AvailableRoutes(
         routes: routeMap.keys.toSet(),
-        child: _debugOverlay(DefaultTextStyle.merge(
+        child: DefaultTextStyle.merge(
           style: const TextStyle(
             fontFamily: Pui.font,
             fontFamilyFallback: kArabicFallback,
@@ -1699,7 +1632,7 @@ class _BannaAppState extends State<BannaApp> {
           child: AppVisibility(
             child: VersionGuard(child: child ?? const SizedBox.shrink()),
           ),
-        ), routeMap),
+        ),
       ),
       // The front door is the sign-in page for everyone: a signed-out visitor
       // signs in, and a saved session still jumps to the home
