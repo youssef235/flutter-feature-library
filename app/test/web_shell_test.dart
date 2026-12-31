@@ -25,12 +25,17 @@ void main() {
     // The cache name is the build, so a deploy starts from an empty cache.
     expect(html, contains('window.__BUILD'));
     // And when the deployer wrote no stamp (21 Dec 2026: Cloudflare's own build
-    // published an index.html without one), the version comes from the build's
-    // version.txt, then from the bundle's ETag and the worker's ETag together.
+    // published an index.html without one), the version comes from the bundle's
+    // ETag and the worker's ETag together.
     // The worker's own ETag has to be in the name: a deploy that changes only
     // the worker leaves the bundle's ETag identical, and a constant `?v=` would
     // keep the old worker installed for good (23 Dec 2026).
-    expect(html, contains("fetch('/version.txt'"));
+    // The version.txt branch is gone on purpose (30 Dec 2026, #584): production
+    // answers /version.txt with 200 text/html and the whole shell, because the
+    // SPA fallback swallows any missing path, so the HEAD+GET could never
+    // return a stamp and only cost a round trip on every load. This assertion
+    // is what keeps a silent request from coming back without its reason.
+    expect(html, isNot(contains("fetch('/version.txt'")));
     expect(html, contains("headEtag('/flutter_bootstrap.js')"));
     expect(html, contains("headEtag('/service_worker.js')"));
     expect(html, contains("r.headers.get('etag')"));
