@@ -458,9 +458,7 @@ final class HttpApiClient
       // An English app reads the server's own words; an Arabic one gets the
       // app's sentence, built from the fields that failed when the body names
       // them.
-      final shown = AppMoney.language.isArabic
-          ? arabicErrorMessage(code, message, violations: violations)
-          : (message.isEmpty ? genericServerMessage : message);
+      final shown = errorMessage(code, message, violations: violations);
       if (shown != message) {
         logServerError(status: response.statusCode, code: code, raw: message);
       }
