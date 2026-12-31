@@ -725,6 +725,11 @@ class SentNotificationsPage {
 abstract interface class AppsApi {
   Future<List<ServerApp>> list(String userId);
 
+  /// The components a save on this template will keep, as the server answers
+  /// (its `acceptedFeatures`). Empty when the server has no answer, and then
+  /// the screen keeps its own rule instead of offering nothing.
+  Future<List<String>> acceptedComponents(String templateId);
+
   Future<ServerApp> create(
     String userId, {
     required String name,
@@ -852,6 +857,20 @@ class HttpAppsApi implements AppsApi, AppsApiOne {
 
   static String _app(String uid, String id) =>
       'apps/${Uri.encodeComponent(uid)}/${Uri.encodeComponent(id)}';
+
+  @override
+  Future<List<String>> acceptedComponents(String templateId) async {
+    final body = await _client.getJsonAny(
+      'apps/templates/${Uri.encodeComponent(templateId)}/components',
+    );
+    if (body is! Map<String, dynamic>) return const [];
+    final accepted = body['acceptedFeatures'] ?? body['components'];
+    if (accepted is! List) return const [];
+    return [
+      for (final id in accepted)
+        if (id is String && id.isNotEmpty) id,
+    ];
+  }
 
   @override
   Future<ServerApp> fetchOne(String userId, String appId) async {
