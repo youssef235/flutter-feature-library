@@ -181,8 +181,8 @@ class _DashAppsPageState extends State<DashAppsPage> {
           t,
           title: 'انتهت جلستك',
           lines: const [
-            'سجّل الدخول من جديد عشان نعرض تطبيقاتك.',
-            'التطبيقات اللي بنيتها محفوظة ولم تُفقد.',
+            'سجّل الدخول من جديد لعرض تطبيقاتك.',
+            'التطبيقات التي بنيتها محفوظة ولم تُفقد.',
           ],
           onRetry: () => auth?.cubit.signOut(),
           action: 'تسجيل الدخول',
