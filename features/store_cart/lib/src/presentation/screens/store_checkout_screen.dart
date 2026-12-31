@@ -604,58 +604,67 @@ class _CityDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = s ?? StoreCartStrings.forAppLanguage;
-    return AlertDialog(
-      title: Text(t.deliveryCity),
-      content: SizedBox(
-        width: 320,
-        child: cities.isEmpty
-            ? Text(t.noCitiesYet)
-            : Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (final city in cities)
-                    InkWell(
-                      key: Key('checkout.city.${city.id}'),
-                      onTap: () => Navigator.of(context).pop(city),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        child: Row(
-                          children: [
-                            Icon(
-                              city.id == current?.id
-                                  ? Icons.radio_button_checked
-                                  : Icons.radio_button_unchecked,
-                              size: 18,
-                              color: Midnight.muted,
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                city.name,
-                                style: MidnightType.bodyStrong.copyWith(
-                                  color: Midnight.ink,
-                                ),
-                              ),
-                            ),
-                            Text(
-                              cartFormatPrice(city.price),
-                              style: MidnightType.label.copyWith(
+    // The dialog's own direction follows the app, not the Arabic-first frame
+    // around it, exactly as the shipping-address dialog beside it does: in an
+    // English app this one put the title and the city rows on the wrong side
+    // (31 Dec 2026).
+    return Directionality(
+      textDirection: AppMoney.language.isArabic
+          ? TextDirection.rtl
+          : TextDirection.ltr,
+      child: AlertDialog(
+        title: Text(t.deliveryCity),
+        content: SizedBox(
+          width: 320,
+          child: cities.isEmpty
+              ? Text(t.noCitiesYet)
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final city in cities)
+                      InkWell(
+                        key: Key('checkout.city.${city.id}'),
+                        onTap: () => Navigator.of(context).pop(city),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          child: Row(
+                            children: [
+                              Icon(
+                                city.id == current?.id
+                                    ? Icons.radio_button_checked
+                                    : Icons.radio_button_unchecked,
+                                size: 18,
                                 color: Midnight.muted,
                               ),
-                            ),
-                          ],
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  city.name,
+                                  style: MidnightType.bodyStrong.copyWith(
+                                    color: Midnight.ink,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                cartFormatPrice(city.price),
+                                style: MidnightType.label.copyWith(
+                                  color: Midnight.muted,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                ],
-              ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(t.cancel),
+                  ],
+                ),
         ),
-      ],
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(t.cancel),
+          ),
+        ],
+      ),
     );
   }
 }
