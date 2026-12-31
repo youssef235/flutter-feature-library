@@ -585,6 +585,12 @@ class AppsStore extends ChangeNotifier {
   /// Why the list could not be loaded, null when it loaded.
   String? get loadError => _loadError;
 
+  /// Whether the failed load failed because the session is over (401), which
+  /// the page must say plainly: «إعادة المحاولة» can never fix it, only
+  /// signing in again can. Every other failure keeps the retry.
+  bool get loadNeedsSignIn => _loadNeedsSignIn;
+  bool _loadNeedsSignIn = false;
+
   /// The signed-in owner whose apps this store holds, or null when signed
   /// out. Owner-side tools (sending a notification) need it.
   String? get userId => _userId;
@@ -606,6 +612,7 @@ class AppsStore extends ChangeNotifier {
     _loaded = false;
     _loading = false;
     _loadError = null;
+    _loadNeedsSignIn = false;
     _poller?.cancel();
     _apps.clear();
     _activity.clear();
@@ -634,6 +641,7 @@ class AppsStore extends ChangeNotifier {
   Future<void> _loadFrom(String uid, AppsApi api) async {
     _loading = true;
     _loadError = null;
+    _loadNeedsSignIn = false;
     notifyListeners();
     try {
       final local = await _readLocal();
@@ -667,8 +675,13 @@ class AppsStore extends ChangeNotifier {
       await Future.wait([for (final a in List.of(_apps)) _refreshBuild(a)]);
       _syncPoller();
     } on ApiException catch (e) {
+      // 30 Dec 2026: an expired session used to land on the same «تعذّر جلب
+      // تطبيقاتك» screen with a «إعادة المحاولة» that could never succeed.
+      // The page now says which of the two happened.
+      _loadNeedsSignIn = e.statusCode == 401 || e.code == 'SESSION_EXPIRED';
       _loadError = friendlyApiMessage(e);
     } catch (_) {
+      _loadNeedsSignIn = false;
       _loadError = 'تعذّر تحميل تطبيقاتك. جرّب مرة أخرى.';
     } finally {
       _loading = false;
