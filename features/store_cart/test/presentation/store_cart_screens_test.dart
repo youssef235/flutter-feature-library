@@ -345,6 +345,12 @@ void main() {
       find.byKey(const Key('checkout.address-field')),
       'شارع التحرير ٥، القاهرة',
     );
+    // The dialog now asks for the number the courier calls: without it the
+    // order cannot be delivered and Save refuses.
+    await tester.enterText(
+      find.byKey(const Key('checkout.address-phone')),
+      '01012345678',
+    );
     await tester.tap(find.byKey(const Key('checkout.address-save')));
     await tester.pumpAndSettle();
 

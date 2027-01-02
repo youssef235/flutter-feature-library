@@ -242,6 +242,16 @@ void main() {
     expect(cubit.state.cart!.shippingCost, 30);
   });
 
+  test('a typed address keeps the number the courier calls', () async {
+    // A delivery with no number is one the pharmacy cannot make: the number
+    // typed in the address dialog rides the address to the server.
+    final repo = FakeStoreCartRepository();
+    final c = StoreCartCubit(repository: repo, eventBus: EventBus());
+    await c.loadFor('u1');
+    await c.saveAddress('٥ شارع التحرير', phone: '01012345678');
+    expect(c.state.addresses.last.phone, '01012345678');
+  });
+
   test(
     'a saved address is the order one without the customer picking it',
     () async {
@@ -251,6 +261,7 @@ void main() {
       await repo.saveAddress(
         'u1',
         details: '٥ شارع التحرير',
+        phone: '01012345678',
         cityId: 'cty-giza',
       );
       final c = StoreCartCubit(repository: repo, eventBus: EventBus());

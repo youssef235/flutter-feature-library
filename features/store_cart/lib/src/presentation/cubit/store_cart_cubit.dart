@@ -156,7 +156,7 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
 
   /// Saves the address the customer typed, with the city it belongs to, and
   /// makes it the one this order ships to.
-  Future<void> saveAddress(String details) async {
+  Future<void> saveAddress(String details, {String phone = ''}) async {
     final userId = state.userId;
     final text = details.trim();
     if (userId == null || text.isEmpty) return;
@@ -164,6 +164,7 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
       final saved = await _repository.saveAddress(
         userId,
         details: text,
+        phone: phone.trim(),
         cityId: state.selectedCity?.id,
       );
       if (isClosed) return;
