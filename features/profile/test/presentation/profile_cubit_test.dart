@@ -77,6 +77,20 @@ void main() {
     expect(cubit.state.message, isNotEmpty);
   });
 
+  test('an empty name answers in the app language, not one hardcoded one',
+      () async {
+    await cubit.loadFor(identity);
+    addTearDown(() => AppMoney.language = AppLanguage.arabicEgypt);
+
+    AppMoney.language = AppLanguage.english;
+    await cubit.save(cubit.state.profile!.copyWith(displayName: ' '));
+    expect(cubit.state.message, ProfileStrings.en.nameRequired);
+
+    AppMoney.language = AppLanguage.arabicEgypt;
+    await cubit.save(cubit.state.profile!.copyWith(displayName: '  '));
+    expect(cubit.state.message, ProfileStrings.ar.nameRequired);
+  });
+
   test('an offline load shows the clean Arabic message, not the toString',
       () async {
     final offline = ProfileCubit(

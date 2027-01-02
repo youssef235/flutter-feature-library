@@ -5,6 +5,7 @@ import '../../domain/entities/user_identity.dart';
 import '../../domain/entities/user_profile.dart';
 import '../../domain/repositories/profile_repository.dart';
 import '../../profile_events.dart';
+import '../../profile_strings.dart';
 import 'profile_state.dart';
 
 /// Owns the profile feature's state: who is signed in, their profile, and
@@ -102,7 +103,7 @@ final class ProfileCubit extends Cubit<ProfileState> {
       emit(
         state.copyWith(
           status: ProfileStatus.error,
-          message: 'Name is required',
+          message: ProfileStrings.forAppLanguage.nameRequired,
         ),
       );
       return;
