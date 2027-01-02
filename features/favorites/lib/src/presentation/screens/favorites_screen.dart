@@ -10,10 +10,14 @@ import '../../favorites_strings.dart';
 
 Color get _amber => Midnight.action;
 
+/// Dish glyph from a dish's name, in the app's own language: a favourite
+/// written in English used to fall back to the generic glyph.
 IconData _glyph(String name) {
-  if (name.contains('برجر')) return Icons.lunch_dining;
-  if (name.contains('شاورما')) return Icons.kebab_dining;
-  if (name.contains('شيك') || name.contains('عصير')) {
+  final lowered = name.toLowerCase();
+  bool says(List<String> words) => words.any(lowered.contains);
+  if (says(['برجر', 'burger'])) return Icons.lunch_dining;
+  if (says(['شاورما', 'shawarma'])) return Icons.kebab_dining;
+  if (says(['شيك', 'عصير', 'shake', 'juice'])) {
     return Icons.local_drink_outlined;
   }
   return Icons.restaurant;
