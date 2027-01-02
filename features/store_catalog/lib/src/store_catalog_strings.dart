@@ -261,11 +261,15 @@ final class StoreCatalogStrings {
   String discountsUpTo(String n) => '$discountsUpToPrefix $n$discountSuffix';
   String discountPercent(String n) => '$n$discountSuffix';
   String discount(String n) => discountTpl.replaceAll('{n}', n);
-  String size(String v) => sizeTpl.replaceAll('{s}', v);
+  /// The size is the catalogue's own text, so its digits follow the app:
+  /// an English screen reads «Size 42», not «Size ٤٢».
+  String size(String v) => sizeTpl.replaceAll('{s}', AppMoney.serverText(v));
   String reviewCount(String n) =>
       AppMoney.oneCount(reviewCountTpl.replaceAll('{n}', n));
   String reviewSize(String v, String ago) =>
-      reviewSizeTpl.replaceAll('{s}', v).replaceAll('{ago}', ago);
+      reviewSizeTpl
+          .replaceAll('{s}', AppMoney.serverText(v))
+          .replaceAll('{ago}', ago);
   String helpful(String n) => helpfulTpl.replaceAll('{n}', n);
   String stars(String n) => AppMoney.oneCount(starTpl.replaceAll('{n}', n));
   String resultCount(String n) =>
