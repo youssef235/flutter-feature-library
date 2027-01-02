@@ -99,6 +99,7 @@ final class StoreAddress {
     required this.id,
     required this.label,
     required this.details,
+    this.phone = '',
     this.cityId = '',
     this.cityName = '',
   });
@@ -111,6 +112,11 @@ final class StoreAddress {
   /// The street line the courier reads.
   final String details;
 
+  /// The number the courier calls. Empty on an address saved before the
+  /// checkout asked for one; the order is useless without it, so the dialog
+  /// asks now.
+  final String phone;
+
   /// The city this address sits in; empty when it was saved before cities.
   final String cityId;
   final String cityName;
@@ -122,6 +128,7 @@ final class StoreAddress {
     id: '${j['id'] ?? ''}',
     label: '${j['label'] ?? ''}',
     details: '${j['details'] ?? ''}',
+    phone: '${j['phone'] ?? ''}',
     cityId: '${j['cityId'] ?? ''}',
     cityName: '${j['cityName'] ?? ''}',
   );

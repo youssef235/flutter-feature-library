@@ -677,7 +677,7 @@ Future<void> _editAddress(
   StoreCartCubit cubit,
   StoreCartStrings s,
 ) async {
-  final answer = await showDialog<(String, String)>(
+  final answer = await showDialog<(String, String, String)>(
     context: context,
     builder: (_) => _AddressDialog(
       initial: cubit.state.addressLabel,
@@ -686,12 +686,12 @@ Future<void> _editAddress(
     ),
   );
   if (answer == null) return;
-  final (kind, value) = answer;
+  final (kind, value, phone) = answer;
   if (kind == 'saved') {
     final match = cubit.state.addresses.where((a) => a.id == value).firstOrNull;
     if (match != null) await cubit.selectSavedAddress(match);
   } else {
-    await cubit.saveAddress(value);
+    await cubit.saveAddress(value, phone: phone);
   }
 }
 
@@ -716,17 +716,27 @@ class _AddressDialogState extends State<_AddressDialog> {
   late final TextEditingController _controller = TextEditingController(
     text: widget.initial,
   );
+  final _phoneController = TextEditingController();
+
+  /// The delivery needs both halves; an empty one is refused with a reason
+  /// instead of a Save that silently does nothing.
+  bool _refused = false;
 
   @override
   void dispose() {
     _controller.dispose();
+    _phoneController.dispose();
     super.dispose();
   }
 
   void _save() {
     final text = _controller.text.trim();
-    if (text.isEmpty) return;
-    Navigator.of(context).pop(('new', text));
+    final phone = _phoneController.text.trim();
+    if (text.isEmpty || phone.isEmpty) {
+      setState(() => _refused = true);
+      return;
+    }
+    Navigator.of(context).pop(('new', text, phone));
   }
 
   @override
@@ -750,7 +760,11 @@ class _AddressDialogState extends State<_AddressDialog> {
               for (final address in widget.saved)
                 InkWell(
                   key: Key('checkout.address.saved.${address.id}'),
-                  onTap: () => Navigator.of(context).pop(('saved', address.id)),
+                  onTap: () => Navigator.of(context).pop((
+                    'saved',
+                    address.id,
+                    address.phone,
+                  )),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     child: Column(
@@ -788,6 +802,27 @@ class _AddressDialogState extends State<_AddressDialog> {
                 decoration: InputDecoration(hintText: t.newAddressHint),
                 onSubmitted: (_) => _save(),
               ),
+              const SizedBox(height: 10),
+              TextField(
+                key: const Key('checkout.address-phone'),
+                controller: _phoneController,
+                keyboardType: TextInputType.phone,
+                textInputAction: TextInputAction.done,
+                decoration: InputDecoration(
+                  labelText: t.addressPhoneLabel,
+                  hintText: t.addressPhoneHint,
+                ),
+                onSubmitted: (_) => _save(),
+              ),
+              if (_refused) ...[
+                const SizedBox(height: 8),
+                Text(
+                  t.addressPhoneRequired,
+                  style: MidnightType.label.copyWith(
+                    color: SemanticColors.danger,
+                  ),
+                ),
+              ],
             ],
           ),
         ),

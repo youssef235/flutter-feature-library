@@ -75,6 +75,9 @@ final class StoreCartStrings {
     required this.noCitiesYet,
     required this.cancel,
     required this.newAddressHint,
+    required this.addressPhoneLabel,
+    required this.addressPhoneHint,
+    required this.addressPhoneRequired,
     required this.save,
     required this.addressNotSavedTpl,
     required this.writeCouponFirst,
@@ -155,6 +158,12 @@ final class StoreCartStrings {
   final String noCitiesYet;
   final String cancel;
   final String newAddressHint;
+
+  /// The courier's number: a delivery with no number is one the pharmacy
+  /// cannot make.
+  final String addressPhoneLabel;
+  final String addressPhoneHint;
+  final String addressPhoneRequired;
   final String save;
 
   // The words the cubit says when a tap cannot go through.
@@ -254,6 +263,9 @@ final class StoreCartStrings {
     noCitiesYet: 'لا توجد مدن توصيل بعد. على صاحب المتجر إضافة مدينة أولًا.',
     cancel: 'إلغاء',
     newAddressHint: 'عنوان جديد: الشارع، رقم المبنى، علامة مميزة',
+    addressPhoneLabel: 'رقم الموبايل للتوصيل',
+    addressPhoneHint: 'مثال: 01012345678',
+    addressPhoneRequired: 'اكتب رقم موبايل لوصول الطلب؛ المندوب سيتصل بك عليه.',
     save: 'حفظ',
     addressNotSavedTpl:
         'وُضع العنوان لهذا الطلب، لكنه لم يُحفظ في قائمة العناوين ({e})',
@@ -332,6 +344,10 @@ final class StoreCartStrings {
         'No delivery cities yet. The store owner has to add one first.',
     cancel: 'Cancel',
     newAddressHint: 'New address: street, building number, a landmark',
+    addressPhoneLabel: 'Delivery phone number',
+    addressPhoneHint: 'For example 01012345678',
+    addressPhoneRequired:
+        'Add a mobile number so the order can reach you; the courier calls it.',
     save: 'Save',
     addressNotSavedTpl:
         'The address is on this order but did not join the saved list ({e})',

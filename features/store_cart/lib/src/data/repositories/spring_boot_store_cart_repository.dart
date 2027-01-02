@@ -198,6 +198,7 @@ final class SpringBootStoreCartRepository implements StoreCartRepository {
   Future<StoreAddress> saveAddress(
     String userId, {
     required String details,
+    required String phone,
     String? cityId,
   }) async {
     try {
@@ -206,6 +207,7 @@ final class SpringBootStoreCartRepository implements StoreCartRepository {
         body: {
           'label': 'المنزل',
           'details': details,
+          'phone': phone,
           if (cityId != null && cityId.isNotEmpty) 'cityId': cityId,
         },
       );

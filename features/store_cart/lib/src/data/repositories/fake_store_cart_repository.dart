@@ -63,6 +63,7 @@ final class FakeStoreCartRepository implements StoreCartRepository {
   Future<StoreAddress> saveAddress(
     String userId, {
     required String details,
+    required String phone,
     String? cityId,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 10));
@@ -77,6 +78,7 @@ final class FakeStoreCartRepository implements StoreCartRepository {
       id: 'adr-${_nextAddress++}',
       label: 'المنزل',
       details: details,
+      phone: phone,
       cityId: city?.id ?? '',
       cityName: city?.name ?? '',
     );
