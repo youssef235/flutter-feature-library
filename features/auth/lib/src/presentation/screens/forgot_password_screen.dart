@@ -67,7 +67,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = e.message;
+        _error = authFailureText(e);
       });
     }
   }
@@ -93,7 +93,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = e.message;
+        _error = authFailureText(e);
       });
     }
   }

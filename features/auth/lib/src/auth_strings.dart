@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'domain/repositories/auth_repository.dart';
 
 /// The words the sign-in, sign-up and password screens draw, in the app's own
 /// language.
@@ -77,7 +78,19 @@ final class AuthStrings {
     required this.weakPassword,
     required this.requestNotFound,
     required this.tooManyTries,
+    required this.resetRequestMissing,
+    required this.resetCodeWrong,
+    required this.passwordTooShort,
   });
+
+  /// A reset asked for an address that never asked for one.
+  final String resetRequestMissing;
+
+  /// The reset code did not match.
+  final String resetCodeWrong;
+
+  /// A password shorter than the server accepts.
+  final String passwordTooShort;
 
   final String loginTitle;
   final String loginSubtitleOwner;
@@ -243,6 +256,9 @@ final class AuthStrings {
     weakPassword: 'كلمة المرور ٨ حروف على الأقل.',
     requestNotFound: 'لا يوجد طلب استعادة لهذا البريد.',
     tooManyTries: 'حاولت مرات كثيرة. انتظر قليلًا وجرّب مجددًا.',
+    resetRequestMissing: 'لا يوجد طلب لاستعادة هذا البريد.',
+    resetCodeWrong: 'الكود غلط أو انتهت صلاحيته. اطلب كود جديد من صاحب التطبيق.',
+    passwordTooShort: 'كلمة المرور ٨ حروف على الأقل.',
   );
 
   static const AuthStrings en = AuthStrings(
@@ -319,5 +335,23 @@ final class AuthStrings {
     weakPassword: 'The password needs at least 8 letters.',
     requestNotFound: 'There is no recovery request for that email.',
     tooManyTries: 'Too many tries. Wait a bit and try again.',
+    resetRequestMissing: 'No reset was asked for this email.',
+    resetCodeWrong: 'That code is wrong or expired. Ask the app owner for a new one.',
+    passwordTooShort: 'A password is 8 characters or more.',
   );
+}
+
+/// The customer's words for a failure the repository reported. Arabic keeps
+/// the repository's own sentence, letter for letter; an English app reads the
+/// one the failure's code names. A failure with no code is the server's own
+/// sentence and stays as it came.
+String authFailureText(AuthException e) {
+  if (AppMoney.language.isArabic) return e.message;
+  final s = AuthStrings.forAppLanguage;
+  return switch (e.code) {
+    'reset_missing' => s.resetRequestMissing,
+    'reset_code_wrong' => s.resetCodeWrong,
+    'password_too_short' => s.passwordTooShort,
+    _ => e.message,
+  };
 }

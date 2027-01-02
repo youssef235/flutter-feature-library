@@ -7,6 +7,7 @@ import '../../auth_events.dart';
 import '../../domain/entities/auth_session.dart';
 import '../../domain/repositories/auth_repository.dart';
 import 'auth_state.dart';
+import '../../auth_strings.dart';
 
 /// Drives the auth screens and publishes the feature's outgoing events.
 ///
@@ -21,6 +22,13 @@ final class AuthCubit extends Cubit<AuthState> {
        _eventBus = eventBus,
        _store = store,
        super(const AuthSignedOut());
+
+  /// The customer's words for a failure. Arabic keeps the repository's own
+  /// sentence, letter for letter; an English app reads the one the code names.
+  /// A failure with no code is the server's own sentence and stays as it came.
+  String _failure(AuthException e) => authFailureText(e);
+
+
 
   static const String sessionKey = 'feature_auth.session.v1';
 
@@ -144,8 +152,8 @@ final class AuthCubit extends Cubit<AuthState> {
       _eventBus.emit(UserSignedIn(session));
       emit(AuthSignedIn(session));
     } on AuthException catch (e) {
-      _eventBus.emit(AuthFailed(e.message));
-      emit(AuthSignedOut(errorMessage: e.message));
+      _eventBus.emit(AuthFailed(_failure(e)));
+      emit(AuthSignedOut(errorMessage: _failure(e)));
     }
   }
 }
