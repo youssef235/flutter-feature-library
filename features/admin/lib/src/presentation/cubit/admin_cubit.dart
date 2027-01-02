@@ -1,7 +1,9 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/entities/admin_collection.dart';
 import '../../domain/repositories/admin_repository.dart';
+import '../../admin_strings.dart';
 
 enum AdminStatus { idle, loading, ready, failure }
 
@@ -42,6 +44,19 @@ final class AdminCubit extends Cubit<AdminState> {
   }) : _repository = repository,
        super(const AdminState());
 
+  /// The owner's words for a failure. Arabic keeps the repository's own
+  /// sentence, letter for letter; an English app reads the one the code names.
+  String _failure(AdminException e) {
+    if (AppMoney.language.isArabic) return e.message;
+    final s = AdminStrings.forAppLanguage;
+    return switch (e.code) {
+      'server' => s.serverUnreachable,
+      'not_found' => s.itemNotFound,
+      _ => e.message,
+    };
+  }
+
+
   final AdminRepository _repository;
   final String appId;
   final AdminCollection collection;
@@ -61,7 +76,7 @@ final class AdminCubit extends Cubit<AdminState> {
       emit(
         state.copyWith(
           status: AdminStatus.failure,
-          errorMessage: () => e.message,
+          errorMessage: () => _failure(e),
         ),
       );
     }
@@ -85,7 +100,7 @@ final class AdminCubit extends Cubit<AdminState> {
       );
     } on AdminException catch (e) {
       emit(
-        state.copyWith(deletingId: () => null, errorMessage: () => e.message),
+        state.copyWith(deletingId: () => null, errorMessage: () => _failure(e)),
       );
     }
   }
