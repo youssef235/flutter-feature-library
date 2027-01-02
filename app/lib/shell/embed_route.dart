@@ -326,6 +326,45 @@ class EmbedRoute {
     );
   }
 
+  /// The same preview address, carrying the app's look.
+  ///
+  /// The server hands out the address of the preview it serves. That address
+  /// is the embed route with the app's id and its features and no look, so the
+  /// browser button opened it in the template's own design (a dark #111418
+  /// header and Arabic) while the iframe beside it showed the app's colors:
+  /// the look travels in the fragment's query, and the served address had
+  /// none. This adds the look keys the address is missing and writes nothing
+  /// over a key the server already chose.
+  static String withLook(String url, Map<String, String> look) {
+    if (look.isEmpty) return url;
+    final hash = url.indexOf('#');
+    if (hash < 0) return url;
+    final fragment = url.substring(hash + 1);
+    // Anything that is not the embed route keeps its address exactly: a
+    // dashboard link (`#/apps/<id>/overview`) must never grow a query.
+    if (!fragment.startsWith(prefix)) return url;
+    final q = fragment.indexOf('?');
+    final path = q < 0 ? fragment : fragment.substring(0, q);
+    final query = q < 0 ? '' : fragment.substring(q + 1);
+    final present = <String>{};
+    if (query.isNotEmpty) {
+      for (final part in query.split('&')) {
+        final eq = part.indexOf('=');
+        final key = eq < 0 ? part : part.substring(0, eq);
+        if (key.isNotEmpty) present.add(key);
+      }
+    }
+    final added = <String>[
+      for (final k in lookKeys.keys)
+        if (look[k] != null && !present.contains(k))
+          '$k=${k == 'n' ? Uri.encodeQueryComponent(look[k]!) : look[k]}',
+    ];
+    if (added.isEmpty) return url;
+    // What the server wrote first, what it was missing after it.
+    final merged = [if (query.isNotEmpty) query, ...added].join('&');
+    return '${url.substring(0, hash)}#$path?$merged';
+  }
+
   /// The URL for one app: its features and its own look.
   static String urlForLook(
     String templateId, {

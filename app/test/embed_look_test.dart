@@ -160,6 +160,55 @@ void main() {
     });
   });
 
+
+  group('a served preview address carries the look', () {
+    const served = 'https://www.benaa.site/#/preview-embed/tpl-store'
+        '?a=c38bf7a3-0e91-48d0-ab81-65fde841283c&f=store_catalog';
+
+    test('the keys it is missing are added, the ones it has are kept', () {
+      final out = EmbedRoute.withLook(served, const {
+        'm': 'light',
+        'p': '8C3B23',
+        'n': 'متجري',
+      });
+      // What the server chose stays exactly as it wrote it.
+      expect(out, contains('a=c38bf7a3-0e91-48d0-ab81-65fde841283c'));
+      expect(out, contains('f=store_catalog'));
+      // What it was missing arrives, and the name is encoded.
+      expect(out, contains('m=light'));
+      expect(out, contains('p=8C3B23'));
+      expect(out, contains('n=${Uri.encodeQueryComponent('متجري')}'));
+      // The address still parses back to the same app and the same look.
+      final r = EmbedRoute.parse(Uri.parse(out))!;
+      expect(r.ownerAppId, 'c38bf7a3-0e91-48d0-ab81-65fde841283c');
+      expect(r.look['p'], '8C3B23');
+      expect(r.look['n'], 'متجري');
+    });
+
+    test('a key the address already carries is not overwritten', () {
+      final out = EmbedRoute.withLook(
+        'https://www.benaa.site/#/preview-embed/tpl-store?p=222222',
+        const {'p': '111111', 'm': 'dark'},
+      );
+      expect(out, contains('p=222222'));
+      expect(out.contains('p=111111'), isFalse);
+      expect(out, contains('m=dark'));
+    });
+
+    test('an address that is not a preview route is left exactly alone', () {
+      for (final other in const [
+        'https://www.benaa.site/#/apps/c38bf7a3-0e91-48d0-ab81-65fde841283c/overview',
+        'https://www.benaa.site/#/apps',
+        'https://www.benaa.site/apps',
+      ]) {
+        expect(EmbedRoute.withLook(other, const {'p': '111111'}), other,
+            reason: other);
+      }
+      // Nothing to add, nothing to change.
+      expect(EmbedRoute.withLook(served, const {}), served);
+    });
+  });
+
   group('applying the look before the app builds', () {
     tearDown(MidnightThemeConfig.reset);
 
