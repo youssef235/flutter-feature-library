@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../coupons_events.dart';
 import '../../domain/entities/coupon.dart';
 import '../../domain/repositories/coupons_repository.dart';
+import '../../coupons_strings.dart';
 
 part 'coupons_state.dart';
 
@@ -17,6 +18,20 @@ final class CouponsCubit extends Cubit<CouponsState> {
   }) : _repository = repository,
        _eventBus = eventBus,
        super(const CouponsState());
+
+  /// The customer's words for a failure. Arabic keeps the repository's own
+  /// sentence, letter for letter; an English app reads the one the code names.
+  String _failure(CouponsException e) {
+    if (AppMoney.language.isArabic) return e.message;
+    final s = CouponsStrings.forAppLanguage;
+    return switch (e.code) {
+      'not_found' => s.notFound,
+      'already_used' => s.alreadyUsed,
+      'expired' => s.expiredError,
+      _ => e.message,
+    };
+  }
+
 
   final CouponsRepository _repository;
   final EventBus _eventBus;
@@ -45,7 +60,7 @@ final class CouponsCubit extends Cubit<CouponsState> {
       emit(
         state.copyWith(
           status: CouponsStatus.failure,
-          errorMessage: () => e.message,
+          errorMessage: () => _failure(e),
         ),
       );
     }
@@ -64,7 +79,7 @@ final class CouponsCubit extends Cubit<CouponsState> {
       emit(
         state.copyWith(
           status: CouponsStatus.failure,
-          errorMessage: () => e.message,
+          errorMessage: () => _failure(e),
         ),
       );
       return false;
