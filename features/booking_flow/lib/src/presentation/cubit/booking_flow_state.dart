@@ -18,6 +18,8 @@ final class BookingFlowState {
     this.selectedPeriod,
     this.selectedPeriodLabel,
     this.paymentChoice = 'onsite',
+    this.customerPhone = '',
+    this.profilePhone = '',
     this.settings = BookingSettings.defaults,
     this.confirming = false,
     this.confirmed,
@@ -50,6 +52,14 @@ final class BookingFlowState {
   /// "deposit" (العربون), "full" or "onsite" (ادفع في المكان).
   final String paymentChoice;
 
+  /// The mobile number the confirmation screen shows and sends: what the
+  /// customer typed, or what the account already held.
+  final String customerPhone;
+
+  /// The number the account held when the screen opened; a different
+  /// [customerPhone] is one worth saving back to the profile.
+  final String profilePhone;
+
   /// The owner's payment settings from the server.
   final BookingSettings settings;
   final bool confirming;
@@ -76,6 +86,8 @@ final class BookingFlowState {
     String? Function()? selectedPeriod,
     String? Function()? selectedPeriodLabel,
     String? paymentChoice,
+    String? customerPhone,
+    String? profilePhone,
     BookingSettings? settings,
     bool? confirming,
     ConfirmedBooking? confirmed,
@@ -101,6 +113,8 @@ final class BookingFlowState {
         ? selectedPeriodLabel()
         : this.selectedPeriodLabel,
     paymentChoice: paymentChoice ?? this.paymentChoice,
+    customerPhone: customerPhone ?? this.customerPhone,
+    profilePhone: profilePhone ?? this.profilePhone,
     settings: settings ?? this.settings,
     confirming: confirming ?? this.confirming,
     confirmed: confirmed ?? this.confirmed,

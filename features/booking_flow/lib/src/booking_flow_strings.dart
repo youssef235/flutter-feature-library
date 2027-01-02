@@ -52,6 +52,11 @@ final class BookingFlowStrings {
     required this.slot,
     required this.duration,
     required this.paymentMethod,
+    required this.phoneLabel,
+    required this.phoneHint,
+    required this.phoneRequired,
+    required this.phoneInvalid,
+    required this.phoneSavedNote,
     required this.depositTitleTpl,
     required this.depositRestTpl,
     required this.fullTitleTpl,
@@ -110,6 +115,14 @@ final class BookingFlowStrings {
   final String slot;
   final String duration;
   final String paymentMethod;
+
+  /// The mobile number the venue will call. It is the one field this flow
+  /// asks for: a booking with no number is a booking the clinic cannot use.
+  final String phoneLabel;
+  final String phoneHint;
+  final String phoneRequired;
+  final String phoneInvalid;
+  final String phoneSavedNote;
   final String depositTitleTpl;
   final String depositRestTpl;
   final String fullTitleTpl;
@@ -185,6 +198,11 @@ final class BookingFlowStrings {
     slot: 'الموعد',
     duration: 'المدة',
     paymentMethod: 'طريقة الدفع',
+    phoneLabel: 'رقم الموبايل',
+    phoneHint: 'مثال: 01012345678',
+    phoneRequired: 'اكتب رقم موبايل لتأكيد الحجز؛ العيادة تحتاج إلى الاتصال بك.',
+    phoneInvalid: 'رقم الموبايل غير صحيح.',
+    phoneSavedNote: 'يُحفظ الرقم في حسابك للمرات القادمة.',
     depositTitleTpl: 'عربون {v}',
     depositRestTpl: 'والباقي {v} كاش في المكان — بيثبت ميعادك',
     fullTitleTpl: 'المبلغ كامل {v}',
@@ -242,6 +260,13 @@ final class BookingFlowStrings {
     slot: 'Time',
     duration: 'Duration',
     paymentMethod: 'Payment method',
+    phoneLabel: 'Phone number',
+    phoneHint: 'For example 01012345678',
+    phoneRequired:
+        'Add a mobile number so the booking can go through; the venue needs '
+        'to call you.',
+    phoneInvalid: 'That mobile number is not valid.',
+    phoneSavedNote: 'Saved to your account for next time.',
     depositTitleTpl: 'Deposit {v}',
     depositRestTpl: 'The rest, {v}, is cash at the venue; it holds your time',
     fullTitleTpl: 'The full amount {v}',

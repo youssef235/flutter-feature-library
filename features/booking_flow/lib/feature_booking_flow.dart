@@ -6,6 +6,7 @@ export 'src/booking_flow_strings.dart';
 export 'src/booking_flow_config.dart';
 export 'src/booking_flow_events.dart';
 export 'src/booking_flow_feature.dart';
+export 'src/domain/customer_phone.dart';
 export 'src/domain/entities/booking_availability.dart';
 export 'src/domain/entities/booking_settings.dart';
 export 'src/domain/entities/confirmed_booking.dart';

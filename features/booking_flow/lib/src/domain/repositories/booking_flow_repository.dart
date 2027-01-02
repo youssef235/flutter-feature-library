@@ -13,6 +13,15 @@ abstract interface class BookingFlowRepository {
   /// server does not send them.
   Future<BookingSettings> settings();
 
+  /// The mobile number the account already holds, or null when its profile
+  /// carries none. The confirmation screen starts filled in from here.
+  Future<String?> customerPhone(String userId);
+
+  /// Stores the number the customer typed on the confirmation screen in the
+  /// account's profile, so the venue can reach them and the next booking is
+  /// already filled in.
+  Future<void> saveCustomerPhone(String userId, String phone);
+
   /// Confirms the booking; the deposit payment is a recorded choice
   /// only (stub). Throws [BookingFlowException] on taken slots (409)
   /// or unknown days/slots (404).

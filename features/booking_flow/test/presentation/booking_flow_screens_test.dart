@@ -24,6 +24,12 @@ final class _OneDayRepository implements BookingFlowRepository {
   Future<BookingSettings> settings() async => BookingSettings.defaults;
 
   @override
+  Future<String?> customerPhone(String userId) async => '01000000000';
+
+  @override
+  Future<void> saveCustomerPhone(String userId, String phone) async {}
+
+  @override
   Future<ConfirmedBooking> confirm(
     String userId, {
     required String serviceId,

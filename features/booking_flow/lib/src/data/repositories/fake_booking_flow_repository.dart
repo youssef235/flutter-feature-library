@@ -9,9 +9,16 @@ import '../../domain/repositories/booking_flow_repository.dart';
 /// (٢٥٪ rounded). Mirrors the backend seeder.
 final class FakeBookingFlowRepository implements BookingFlowRepository {
   /// Lets a test pin the owner's payment settings.
-  FakeBookingFlowRepository({this.settingsOverride});
+  FakeBookingFlowRepository({
+    this.settingsOverride,
+    this.customerPhoneValue = '01000000000',
+  });
 
   final BookingSettings? settingsOverride;
+
+  /// The number the fake account holds; null is a customer who never added
+  /// one, which is the case the confirmation screen has to refuse.
+  String? customerPhoneValue;
 
   static const _delay = Duration(milliseconds: 50);
 
@@ -21,6 +28,14 @@ final class FakeBookingFlowRepository implements BookingFlowRepository {
   @override
   Future<BookingSettings> settings() async =>
       settingsOverride ?? BookingSettings.defaults;
+
+  @override
+  Future<String?> customerPhone(String userId) async => customerPhoneValue;
+
+  @override
+  Future<void> saveCustomerPhone(String userId, String phone) async {
+    customerPhoneValue = phone;
+  }
 
   static BookingSlot _slot(String timeLabel, String period, bool available) =>
       BookingSlot(timeLabel: timeLabel, period: period, available: available);
