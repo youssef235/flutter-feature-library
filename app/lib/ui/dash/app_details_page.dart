@@ -1006,6 +1006,7 @@ class _BrowserPreviewState extends State<_BrowserPreview> {
     final path = EmbedRoute.urlForLook(
       templateId,
       features: widget.app.components,
+      look: EmbedRoute.lookOf(widget.app.settings, name: widget.app.name),
       appId: widget.app.id,
     );
     // `Uri.base.origin` throws off the web (a file: base in tests and on a
@@ -1033,7 +1034,16 @@ class _BrowserPreviewState extends State<_BrowserPreview> {
     // any app id and any feature list (an open template accepts what the app
     // really has), so the platform builds that address itself instead of
     // telling the owner his app cannot be seen.
-    final url = served.isNotEmpty ? served : _ownPreviewUrl();
+    // A served address names the app and its features but carries no look,
+    // so the browser button opened the template's own design while the iframe
+    // beside it showed the app's colors. The look is added here, and nothing
+    // the server wrote is overwritten.
+    final url = served.isNotEmpty
+        ? EmbedRoute.withLook(
+            served,
+            EmbedRoute.lookOf(widget.app.settings, name: widget.app.name),
+          )
+        : _ownPreviewUrl();
     if (url == null || url.isEmpty) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
