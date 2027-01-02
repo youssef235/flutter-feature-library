@@ -167,6 +167,23 @@ void main() {
     }
   });
 
+  test('the picker offers only the four the deployed backend builds', () {
+    // The dashboard deploys ahead of the backend. A code the live build does
+    // not accept would preview in its own symbol and build in EGP, so the
+    // picker offers the four the live backend takes and the other eight come
+    // back with the deploy that accepts them.
+    expect(
+      [for (final c in AppCurrency.selectable) c.code],
+      ['EGP', 'SAR', 'AED', 'USD'],
+    );
+    for (final c in AppCurrency.selectable) {
+      // Still a real currency: the preview link and the stored setting read
+      // the full list, and this list may only narrow what is offered.
+      expect(AppCurrency.all, contains(c), reason: c.code);
+      expect(AppCurrency.byCode(c.code).code, c.code, reason: c.code);
+    }
+  });
+
   test('a currency with three decimals keeps its thousandths', () {
     // The Kuwaiti dinar is written in thousandths: two decimals would round
     // a real price. The dinar, the Bahraini and Omani riyal and the Jordanian
