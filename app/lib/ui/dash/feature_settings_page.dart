@@ -150,7 +150,8 @@ class _DashFeatureSettingsPageState extends State<DashFeatureSettingsPage> {
         ),
         const SizedBox(height: 6),
         Text(
-          'كل ميزة في التطبيق والقيم التي تعمل بها. ما تغيّره هنا يُحفظ على التطبيق، ويصل إلى البناء القادم، ويظهر في المعاينة فورًا.',
+          'كل ميزة في التطبيق والقيم التي تعمل بها. ما تغيّره هنا يُحفظ '
+          'على التطبيق، ويظهر في المعاينة، ويصل إلى البناء القادم.',
           style: t.p(11.5, FontWeight.w500, t.muted),
         ),
         const SizedBox(height: 18),
