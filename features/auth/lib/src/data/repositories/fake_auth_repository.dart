@@ -172,15 +172,22 @@ final class FakeAuthRepository implements AuthRepository {
     await Future<void>.delayed(_latency);
     final key = _normalize(email);
     if (_resetCodes[key] == null) {
-      throw const AuthException('لا يوجد طلب لاستعادة هذا البريد.');
+      throw const AuthException(
+        'لا يوجد طلب لاستعادة هذا البريد.',
+        code: 'reset_missing',
+      );
     }
     if (_resetCodes[key] != code.trim()) {
       throw const AuthException(
         'الكود غلط أو انتهت صلاحيته. اطلب كود جديد من صاحب التطبيق.',
+        code: 'reset_code_wrong',
       );
     }
     if (newPassword.length < 8) {
-      throw const AuthException('كلمة المرور ٨ حروف على الأقل.');
+      throw const AuthException(
+        'كلمة المرور ٨ حروف على الأقل.',
+        code: 'password_too_short',
+      );
     }
     final user = _users[key]!;
     _users[key] = _FakeUser(

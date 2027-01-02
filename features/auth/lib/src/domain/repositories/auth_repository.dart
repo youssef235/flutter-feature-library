@@ -2,8 +2,13 @@ import '../entities/auth_session.dart';
 
 /// A rejected auth call. [message] is safe to show to the user.
 final class AuthException implements Exception {
-  const AuthException(this.message);
+  const AuthException(this.message, {this.code = ''});
+
   final String message;
+
+  /// What failed, when the failure is one the screens word themselves. Empty
+  /// for a server sentence, which is shown as it came.
+  final String code;
 
   @override
   String toString() => 'AuthException: $message';
