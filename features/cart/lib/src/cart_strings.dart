@@ -31,7 +31,11 @@ final class CartStrings {
     required this.currencySuffix,
     required this.decreaseTpl,
     required this.increaseTpl,
+    required this.couponUnknown,
   });
+
+  /// A discount code the server does not know.
+  final String couponUnknown;
 
   final String title;
   final String clear;
@@ -107,6 +111,7 @@ final class CartStrings {
     currencySuffix: 'ج',
     decreaseTpl: 'قلّل كمية {name}',
     increaseTpl: 'زوّد كمية {name}',
+    couponUnknown: 'كود الخصم هذا غير صحيح.',
   );
 
   static const CartStrings en = CartStrings(
@@ -133,5 +138,6 @@ final class CartStrings {
     currencySuffix: 'EGP',
     decreaseTpl: 'One {name} less',
     increaseTpl: 'One {name} more',
+    couponUnknown: 'That discount code is not right.',
   );
 }

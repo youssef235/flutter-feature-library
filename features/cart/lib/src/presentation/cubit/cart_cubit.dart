@@ -6,6 +6,7 @@ import '../../cart_events.dart';
 import '../../domain/entities/cart.dart';
 import '../../domain/repositories/cart_repository.dart';
 import 'cart_state.dart';
+import '../../cart_strings.dart';
 
 /// The cart: merges dishes the host forwards through [addDish] (the
 /// catalog emits `DishAddedToCart`; the host maps it onto the cart's
@@ -20,6 +21,18 @@ final class CartCubit extends Cubit<CartState> {
   }) : _repository = repository,
        _eventBus = eventBus,
        super(const CartState());
+
+  /// The customer's words for a failure. Arabic keeps the repository's own
+  /// sentence, letter for letter; an English app reads the one the code names.
+  String _failure(CartException e) {
+    if (AppMoney.language.isArabic) return e.message;
+    final s = CartStrings.forAppLanguage;
+    return switch (e.code) {
+      'coupon_unknown' => s.couponUnknown,
+      _ => e.message,
+    };
+  }
+
 
   final CartRepository _repository;
   final EventBus _eventBus;
@@ -44,7 +57,7 @@ final class CartCubit extends Cubit<CartState> {
         ),
       );
     } on CartException catch (e) {
-      emit(state.copyWith(status: CartStatus.failure, errorMessage: e.message));
+      emit(state.copyWith(status: CartStatus.failure, errorMessage: _failure(e)));
     }
   }
 
@@ -114,7 +127,7 @@ final class CartCubit extends Cubit<CartState> {
       await _persist(state.cart.entries, coupon);
       emit(state.copyWith(couponError: () => null));
     } on CartException catch (e) {
-      emit(state.copyWith(couponError: () => e.message));
+      emit(state.copyWith(couponError: () => _failure(e)));
     }
   }
 

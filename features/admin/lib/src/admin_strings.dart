@@ -65,7 +65,11 @@ final class AdminStrings {
     required this.imageTooBigOneMb,
     required this.uploadUnavailable,
     required this.uploadNoUrl,
+    required this.serverUnreachable,
   });
+
+  /// The server did not answer.
+  final String serverUnreachable;
 
   final String name;
   final String icon;
@@ -203,6 +207,7 @@ final class AdminStrings {
     imageTooBigOneMb: 'الصورة أكبر من 1 ميجا.',
     uploadUnavailable: 'رفع الصور غير متاح هنا.',
     uploadNoUrl: 'السيرفر مرجّعش رابط الصورة.',
+    serverUnreachable: 'تعذّر الاتصال بالسيرفر.',
   );
 
   static const AdminStrings en = AdminStrings(
@@ -264,5 +269,6 @@ final class AdminStrings {
     imageTooBigOneMb: 'The image is over 1 MB.',
     uploadUnavailable: 'Image upload is not available here.',
     uploadNoUrl: 'The server did not send an image link.',
+    serverUnreachable: 'I cannot reach the server.',
   );
 }
