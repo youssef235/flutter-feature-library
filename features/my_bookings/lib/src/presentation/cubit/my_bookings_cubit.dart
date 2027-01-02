@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/entities/my_booking.dart';
 import '../../domain/repositories/my_bookings_repository.dart';
 import '../../my_bookings_events.dart';
+import '../../my_bookings_strings.dart';
 
 part 'my_bookings_state.dart';
 
@@ -16,6 +17,19 @@ final class MyBookingsCubit extends Cubit<MyBookingsState> {
   }) : _repository = repository,
        _eventBus = eventBus,
        super(const MyBookingsState());
+
+  /// The customer's words for a failure. Arabic keeps the repository's own
+  /// sentence, letter for letter; an English app reads the one the code names.
+  String _failure(MyBookingsException e) {
+    if (AppMoney.language.isArabic) return e.message;
+    final s = MyBookingsStrings.forAppLanguage;
+    return switch (e.code) {
+      'not_cancelable' => s.cannotCancel,
+      final code when code.endsWith('not_found') => s.notFound,
+      _ => e.message,
+    };
+  }
+
 
   final MyBookingsRepository _repository;
   final EventBus _eventBus;
@@ -64,7 +78,7 @@ final class MyBookingsCubit extends Cubit<MyBookingsState> {
       emit(
         state.copyWith(
           status: MyBookingsStatus.failure,
-          errorMessage: () => e.message,
+          errorMessage: () => _failure(e),
         ),
       );
     }
@@ -116,7 +130,7 @@ final class MyBookingsCubit extends Cubit<MyBookingsState> {
       emit(
         state.copyWith(
           detailStatus: MyBookingsStatus.failure,
-          errorMessage: () => e.message,
+          errorMessage: () => _failure(e),
         ),
       );
     }
@@ -138,7 +152,7 @@ final class MyBookingsCubit extends Cubit<MyBookingsState> {
       );
       _eventBus.emit(MyBookingCanceled(bookingId: bookingId));
     } on MyBookingsException catch (e) {
-      emit(state.copyWith(canceling: false, errorMessage: () => e.message));
+      emit(state.copyWith(canceling: false, errorMessage: () => _failure(e)));
     }
   }
 

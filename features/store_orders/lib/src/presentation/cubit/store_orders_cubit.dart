@@ -20,6 +20,18 @@ final class StoreOrdersCubit extends Cubit<StoreOrdersState> {
        _eventBus = eventBus,
        super(const StoreOrdersState());
 
+  /// The customer's words for a failure. Arabic keeps the repository's own
+  /// sentence, letter for letter; an English app reads the one the code names.
+  String _failure(StoreOrdersException e) {
+    if (AppMoney.language.isArabic) return e.message;
+    final s = StoreOrdersStrings.forAppLanguage;
+    return switch (e.code) {
+      final code when code.endsWith('not_found') => s.notFound,
+      _ => e.message,
+    };
+  }
+
+
   final StoreOrdersRepository _repository;
   final EventBus _eventBus;
 
@@ -44,7 +56,7 @@ final class StoreOrdersCubit extends Cubit<StoreOrdersState> {
       emit(
         state.copyWith(
           status: StoreOrdersStatus.failure,
-          errorMessage: () => e.message,
+          errorMessage: () => _failure(e),
         ),
       );
     } catch (_) {
@@ -68,7 +80,7 @@ final class StoreOrdersCubit extends Cubit<StoreOrdersState> {
       emit(
         state.copyWith(
           status: StoreOrdersStatus.failure,
-          errorMessage: () => e.message,
+          errorMessage: () => _failure(e),
         ),
       );
     } catch (_) {
@@ -95,7 +107,7 @@ final class StoreOrdersCubit extends Cubit<StoreOrdersState> {
       emit(
         state.copyWith(
           detailStatus: StoreOrdersStatus.failure,
-          errorMessage: () => e.message,
+          errorMessage: () => _failure(e),
         ),
       );
     } catch (_) {
