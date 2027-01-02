@@ -23,6 +23,18 @@ final class AddressesCubit extends Cubit<AddressesState> {
        _config = config,
        super(const AddressesState());
 
+  /// The customer's words for a failure. Arabic keeps the repository's own
+  /// sentence, letter for letter; an English app reads the one the code names.
+  String _failure(AddressesException e) {
+    if (AppMoney.language.isArabic) return e.message;
+    final s = AddressesStrings.forAppLanguage;
+    return switch (e.code) {
+      final code when code.endsWith('not_found') => s.notFound,
+      _ => e.message,
+    };
+  }
+
+
   final AddressesRepository _repository;
   final EventBus _eventBus;
   final AddressesConfig _config;
@@ -47,7 +59,7 @@ final class AddressesCubit extends Cubit<AddressesState> {
         ),
       );
     } on AddressesException catch (e) {
-      _fail(e.message);
+      _fail(_failure(e));
     } on Object catch (_) {
       // A reply the repository could not read is still an answer: the screen
       // has to stop spinning and say so. Before this it stayed on the spinner
@@ -109,7 +121,7 @@ final class AddressesCubit extends Cubit<AddressesState> {
       }
       return true;
     } on AddressesException catch (e) {
-      _fail(e.message);
+      _fail(_failure(e));
       return false;
     } on Object catch (_) {
       _fail(AddressesStrings.forAppLanguage.saveFailed);
@@ -139,7 +151,7 @@ final class AddressesCubit extends Cubit<AddressesState> {
       await _reload();
       return true;
     } on AddressesException catch (e) {
-      _fail(e.message);
+      _fail(_failure(e));
       return false;
     } on Object catch (_) {
       _fail(AddressesStrings.forAppLanguage.saveFailed);
@@ -170,7 +182,7 @@ final class AddressesCubit extends Cubit<AddressesState> {
         );
       }
     } on AddressesException catch (e) {
-      _fail(e.message);
+      _fail(_failure(e));
     } on Object catch (_) {
       _fail(AddressesStrings.forAppLanguage.saveFailed);
     }
@@ -189,7 +201,7 @@ final class AddressesCubit extends Cubit<AddressesState> {
         ),
       );
     } on AddressesException catch (e) {
-      _fail(e.message);
+      _fail(_failure(e));
     } on Object catch (_) {
       _fail(AddressesStrings.forAppLanguage.saveFailed);
     }
