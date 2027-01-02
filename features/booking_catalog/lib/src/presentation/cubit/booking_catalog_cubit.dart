@@ -26,6 +26,19 @@ final class BookingCatalogCubit extends Cubit<BookingCatalogState> {
   final BookingCatalogRepository _repository;
   final EventBus _eventBus;
 
+  /// The customer's words for a failure: the code picks the sentence in
+  /// the app's own language, so an English app never reads Arabic.
+  String _failure(BookingCatalogException e) {
+    // Arabic keeps the repository's own words, letter for letter. An English
+    // app gets the sentence the code names.
+    if (AppMoney.language.isArabic) return e.message;
+    final s = BookingCatalogStrings.forAppLanguage;
+    return switch (e.code) {
+      final code when code.endsWith('not_found') => s.notFound,
+      _ => e.message,
+    };
+  }
+
   Future<void> Function()? _retryLoad;
 
   /// Re-runs the last load that was started; the screen's retry button.
@@ -44,7 +57,7 @@ final class BookingCatalogCubit extends Cubit<BookingCatalogState> {
       emit(
         state.copyWith(
           status: BookingCatalogStatus.failure,
-          errorMessage: () => e.message,
+          errorMessage: () => _failure(e),
         ),
       );
     } catch (_) {
@@ -92,7 +105,7 @@ final class BookingCatalogCubit extends Cubit<BookingCatalogState> {
       emit(
         state.copyWith(
           serviceStatus: BookingCatalogStatus.failure,
-          errorMessage: () => e.message,
+          errorMessage: () => _failure(e),
         ),
       );
     }
@@ -148,7 +161,7 @@ final class BookingCatalogCubit extends Cubit<BookingCatalogState> {
       emit(
         state.copyWith(
           specialistStatus: BookingCatalogStatus.failure,
-          errorMessage: () => e.message,
+          errorMessage: () => _failure(e),
         ),
       );
     }
@@ -205,7 +218,7 @@ final class BookingCatalogCubit extends Cubit<BookingCatalogState> {
       emit(
         state.copyWith(
           venueStatus: BookingCatalogStatus.failure,
-          errorMessage: () => e.message,
+          errorMessage: () => _failure(e),
         ),
       );
     } catch (_) {

@@ -24,6 +24,20 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
        _eventBus = eventBus,
        super(BookingFlowState(paymentChoice: defaultPaymentChoice));
 
+  /// The customer's words for a failure. Arabic keeps the repository's own
+  /// sentence, letter for letter; an English app reads the one the code names.
+  String _failure(BookingFlowException e) {
+    if (AppMoney.language.isArabic) return e.message;
+    final s = BookingFlowStrings.forAppLanguage;
+    return switch (e.code) {
+      'slot_taken' => s.slotTaken,
+      'day_closed' => s.dayOff,
+      'not_found' => s.notFound,
+      _ => e.message,
+    };
+  }
+
+
   final BookingFlowRepository _repository;
   final EventBus _eventBus;
 
@@ -76,7 +90,7 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
       emit(
         state.copyWith(
           status: BookingFlowStatus.failure,
-          errorMessage: () => e.message,
+          errorMessage: () => _failure(e),
         ),
       );
     } catch (_) {
@@ -162,7 +176,7 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
         ),
       );
     } on BookingFlowException catch (e) {
-      emit(state.copyWith(rescheduling: false, errorMessage: () => e.message));
+      emit(state.copyWith(rescheduling: false, errorMessage: () => _failure(e)));
       if (e.code == 'slot_taken' || e.code == 'day_closed') {
         await _refreshAvailability();
       }
@@ -318,7 +332,7 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
         ),
       );
     } on BookingFlowException catch (e) {
-      emit(state.copyWith(confirming: false, errorMessage: () => e.message));
+      emit(state.copyWith(confirming: false, errorMessage: () => _failure(e)));
       if (e.code == 'slot_taken' || e.code == 'day_closed') {
         await _refreshAvailability();
       }

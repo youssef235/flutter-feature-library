@@ -14,6 +14,8 @@ import 'package:app_core/app_core.dart';
 final class StoreCartStrings {
   const StoreCartStrings({
     required this.error,
+    required this.notFound,
+    required this.couponNotFound,
     required this.emptyTitle,
     required this.emptyMessage,
     required this.emptyHint,
@@ -84,6 +86,12 @@ final class StoreCartStrings {
   });
 
   final String error;
+
+  /// A cart, line or order the server no longer has.
+  final String notFound;
+
+  /// A coupon code the server does not honour.
+  final String couponNotFound;
   final String emptyTitle;
   final String emptyMessage;
   final String emptyHint;
@@ -183,6 +191,8 @@ final class StoreCartStrings {
 
   static const StoreCartStrings ar = StoreCartStrings(
     error: 'حصل خطأ',
+    notFound: 'هذا غير موجود',
+    couponNotFound: 'هذا الكود غير موجود',
     emptyTitle: 'سلتك فاضية',
     emptyMessage: 'لم تُضف أي منتج بعد.',
     emptyHint: 'تصفّح المنتجات، وكل ما تضيفه ستجده هنا.',
@@ -258,6 +268,8 @@ final class StoreCartStrings {
 
   static const StoreCartStrings en = StoreCartStrings(
     error: 'Something went wrong',
+    notFound: 'That item is not there',
+    couponNotFound: 'That code is not there',
     emptyTitle: 'Your cart is empty',
     emptyMessage: 'You have not added anything yet.',
     emptyHint: 'Browse the products; anything you add shows up here.',
