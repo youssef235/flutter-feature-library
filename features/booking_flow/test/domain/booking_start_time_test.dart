@@ -54,6 +54,50 @@ void main() {
       expect(bookingStartsAt(dateId: '2026-12-22', timeLabel: '١٢:٠٠ م'), isNull);
     });
 
+    test('reads a Latin marker before the slot period', () {
+      // A night slot labelled «4:00 AM» is four in the morning; the period
+      // must not win over the label's own marker.
+      expect(
+        bookingStartsAt(
+          dateId: '2026-12-22',
+          timeLabel: '4:00 AM',
+          period: 'night',
+        )!.hour,
+        4,
+      );
+      expect(
+        bookingStartsAt(
+          dateId: '2026-12-22',
+          timeLabel: '4:00 PM',
+          period: 'morning',
+        )!.hour,
+        16,
+      );
+    });
+
+    test('reads a Latin noon as noon, and leaves the Arabic one alone', () {
+      // «12 PM» is not ambiguous the way «١٢ م» is: it is noon, the instant
+      // «١٢ ص» names.
+      expect(
+        bookingStartsAt(dateId: '2026-12-22', timeLabel: '12:00 PM')!.hour,
+        12,
+      );
+      expect(bookingStartsAt(dateId: '2026-12-22', timeLabel: '١٢:٠٠ م'), isNull);
+      expect(
+        bookingStartsAt(dateId: '2026-12-22', timeLabel: '١٢:٠٠ ص')!.hour,
+        12,
+      );
+      // The Arabic labels keep their own reading.
+      expect(
+        bookingStartsAt(dateId: '2026-12-22', timeLabel: '٤:٠٠ م')!.hour,
+        16,
+      );
+      expect(
+        bookingStartsAt(dateId: '2026-12-22', timeLabel: '٤:٠٠ ص')!.hour,
+        4,
+      );
+    });
+
     test('returns null for a date that is not yyyy-MM-dd', () {
       expect(bookingStartsAt(dateId: '٢٢ ديسمبر', timeLabel: '٥:٣٠ م'), isNull);
       expect(bookingStartsAt(dateId: '', timeLabel: '٥:٣٠ م'), isNull);
