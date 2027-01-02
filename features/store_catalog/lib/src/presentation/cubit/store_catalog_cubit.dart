@@ -26,6 +26,18 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
        _eventBus = eventBus,
        super(const StoreCatalogState());
 
+  /// The customer's words for a failure. Arabic keeps the repository's own
+  /// sentence, letter for letter; an English app reads the one the code names.
+  String _failure(StoreCatalogException e) {
+    if (AppMoney.language.isArabic) return e.message;
+    final s = StoreCatalogStrings.forAppLanguage;
+    return switch (e.code) {
+      final code when code.endsWith('not_found') => s.notFound,
+      _ => e.message,
+    };
+  }
+
+
   /// Host-supplied route of the cart (rule 11: no import of the cart
   /// feature). Null hides the cart shortcut on the product screen and the bag
   /// in the home header.
@@ -103,7 +115,7 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
       emit(
         state.copyWith(
           status: StoreCatalogStatus.failure,
-          errorMessage: () => e.message,
+          errorMessage: () => _failure(e),
         ),
       );
     } catch (_) {
@@ -181,7 +193,7 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
       emit(
         state.copyWith(
           listingStatus: StoreCatalogStatus.failure,
-          errorMessage: () => e.message,
+          errorMessage: () => _failure(e),
         ),
       );
     }
@@ -209,7 +221,7 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
       emit(
         state.copyWith(
           listingStatus: StoreCatalogStatus.failure,
-          errorMessage: () => e.message,
+          errorMessage: () => _failure(e),
         ),
       );
     }
@@ -284,7 +296,7 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
       emit(
         state.copyWith(
           detailStatus: StoreCatalogStatus.failure,
-          errorMessage: () => e.message,
+          errorMessage: () => _failure(e),
         ),
       );
     }
@@ -380,7 +392,7 @@ final class StoreCatalogCubit extends Cubit<StoreCatalogState> {
       emit(
         state.copyWith(
           searchStatus: StoreCatalogStatus.failure,
-          errorMessage: () => e.message,
+          errorMessage: () => _failure(e),
         ),
       );
     }

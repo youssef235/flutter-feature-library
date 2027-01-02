@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/entities/store_review.dart';
 import '../../domain/repositories/store_catalog_repository.dart';
 import '../../store_catalog_events.dart';
+import '../../store_catalog_strings.dart';
 
 part 'store_reviews_state.dart';
 
@@ -17,6 +18,18 @@ final class StoreReviewsCubit extends Cubit<StoreReviewsState> {
   }) : _repository = repository,
        _eventBus = eventBus,
        super(const StoreReviewsState());
+
+  /// The customer's words for a failure. Arabic keeps the repository's own
+  /// sentence, letter for letter; an English app reads the one the code names.
+  String _failure(StoreCatalogException e) {
+    if (AppMoney.language.isArabic) return e.message;
+    final s = StoreCatalogStrings.forAppLanguage;
+    return switch (e.code) {
+      final code when code.endsWith('not_found') => s.notFound,
+      _ => e.message,
+    };
+  }
+
 
   final StoreCatalogRepository _repository;
   final EventBus _eventBus;
@@ -55,7 +68,7 @@ final class StoreReviewsCubit extends Cubit<StoreReviewsState> {
       emit(
         state.copyWith(
           status: StoreReviewsStatus.failure,
-          errorMessage: () => e.message,
+          errorMessage: () => _failure(e),
         ),
       );
     }
@@ -88,7 +101,7 @@ final class StoreReviewsCubit extends Cubit<StoreReviewsState> {
       emit(
         state.copyWith(
           status: StoreReviewsStatus.failure,
-          errorMessage: () => e.message,
+          errorMessage: () => _failure(e),
         ),
       );
     }
@@ -129,7 +142,7 @@ final class StoreReviewsCubit extends Cubit<StoreReviewsState> {
       emit(
         state.copyWith(
           submitStatus: StoreReviewSubmitStatus.failed,
-          submitMessage: () => e.message,
+          submitMessage: () => _failure(e),
           submitCode: () => e.code,
         ),
       );
