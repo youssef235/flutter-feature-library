@@ -85,14 +85,16 @@ class MyBookingDetailScreen extends StatelessWidget {
                       padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
                       children: [
                         Text(
-                          b.whenLabel,
+                          // The server's words; an English app reads their
+                          // digits as Latin (AppMoney.serverText).
+                          AppMoney.serverText(b.whenLabel),
                           style: MidnightType.displayXl.copyWith(
                             color: Midnight.ink,
                           ),
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          '${b.title} — ${b.venueName}',
+                          AppMoney.serverText('${b.title} — ${b.venueName}'),
                           style: MidnightType.body.copyWith(
                             color: Midnight.muted,
                           ),
@@ -158,7 +160,9 @@ class MyBookingDetailScreen extends StatelessWidget {
                                 b.customerPhone.isNotEmpty) ...[
                               _Line(
                                 s.customer,
-                                b.customerName.isEmpty ? '—' : b.customerName,
+                                b.customerName.isEmpty
+                                    ? '—'
+                                    : AppMoney.serverText(b.customerName),
                               ),
                               _Line(
                                 s.phone,
@@ -171,7 +175,10 @@ class MyBookingDetailScreen extends StatelessWidget {
                               myBookingsPrice(b.remainingEgp),
                             ),
                             if (b.address.isNotEmpty)
-                              _Line(s.address, b.address),
+                              _Line(
+                                s.address,
+                                AppMoney.serverText(b.address),
+                              ),
                           ],
                         ),
                         if (b.cancelable) ...[
