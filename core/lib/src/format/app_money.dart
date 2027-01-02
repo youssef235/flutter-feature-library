@@ -131,6 +131,13 @@ class AppCurrency {
     tryLira,
   ];
 
+  /// The currencies the picker offers right now: the four the deployed
+  /// backend builds. The other eight are defined above and stay in [all] so
+  /// a settings value or a preview link keeps working; they return to the
+  /// picker with the backend deploy that accepts them (#149). Offering one
+  /// before that would preview in its own symbol and build in EGP.
+  static const selectable = <AppCurrency>[egp, sar, aed, usd];
+
   /// The currency for [code], or EGP when the code is empty or unknown: an
   /// app never loses its prices because a setting went missing.
   static AppCurrency byCode(String? code) {

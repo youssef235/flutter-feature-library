@@ -183,7 +183,7 @@ class _MoneySectionState extends State<MoneySection> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final currency in AppCurrency.all)
+              for (final currency in AppCurrency.selectable)
                 _chip(
                   key: Key('money.currency.${currency.code}'),
                   label: '${currency.symbol}  ${currency.code}',

@@ -1474,7 +1474,7 @@ class _NewAppWizardState extends State<NewAppWizard> {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              for (final c in AppCurrency.all)
+              for (final c in AppCurrency.selectable)
                 _lookChip(
                   '${c.symbol}  ${c.code}',
                   chosen: _currency == c.code,
