@@ -9,6 +9,7 @@ import 'package:app_core/app_core.dart';
 final class BookingFlowStrings {
   const BookingFlowStrings({
     required this.error,
+    required this.notFound,
     required this.chooseSlot,
     required this.slotChanged,
     required this.ok,
@@ -64,6 +65,9 @@ final class BookingFlowStrings {
   });
 
   final String error;
+
+  /// A service, day or slot the server no longer has.
+  final String notFound;
   final String chooseSlot;
   final String slotChanged;
   final String ok;
@@ -138,6 +142,7 @@ final class BookingFlowStrings {
 
   static const BookingFlowStrings ar = BookingFlowStrings(
     error: 'حصل خطأ',
+    notFound: 'هذا غير موجود.',
     chooseSlot: 'اختار الموعد',
     slotChanged: 'تم تغيير ميعاد الحجز.',
     ok: 'تمام',
@@ -194,6 +199,7 @@ final class BookingFlowStrings {
 
   static const BookingFlowStrings en = BookingFlowStrings(
     error: 'Something went wrong',
+    notFound: 'That is no longer there.',
     chooseSlot: 'Pick a time',
     slotChanged: 'Your booking time was changed.',
     ok: 'Done',
