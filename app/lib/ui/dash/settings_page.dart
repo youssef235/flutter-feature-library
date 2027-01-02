@@ -34,7 +34,7 @@ class DashSettingsPage extends StatelessWidget {
         Text('إعدادات اللوحة', style: t.a(19, FontWeight.w700)),
         const SizedBox(height: 6),
         Text(
-          'ما تغيّره هنا يُحفظ على التطبيق، ويظهر في المعاينة تحت فورًا، '
+          'ما تغيّره هنا يُحفظ على التطبيق، ويظهر في المعاينة، '
           'ويوصل للمتجر مع البناء الجاي.',
           style: t.p(11.5, FontWeight.w500, t.muted),
         ),
