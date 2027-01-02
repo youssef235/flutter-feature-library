@@ -1004,6 +1004,11 @@ void main() {
       expect(flow.cubit.state.selectedDateId, '2026-11-27');
 
       flow.cubit.selectSlot('٦:٠٠');
+      // The confirmation asks for the customer's number and refuses without
+      // one, because a booking the venue cannot call is not a booking. The
+      // screen loads it from the profile as it opens; the host wiring here
+      // does the same step.
+      await flow.cubit.loadCustomerPhone('u1');
       final confirmed = expectLater(
         eventBus.on<BookingConfirmed>(),
         emits(isA<BookingConfirmed>()),
