@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/entities/loyalty_account.dart';
 import '../../domain/repositories/loyalty_repository.dart';
 import '../../loyalty_events.dart';
+import '../../loyalty_strings.dart';
 
 part 'loyalty_state.dart';
 
@@ -17,6 +18,20 @@ final class LoyaltyCubit extends Cubit<LoyaltyState> {
   }) : _repository = repository,
        _eventBus = eventBus,
        super(const LoyaltyState());
+
+  /// The customer's words for a failure. Arabic keeps the repository's own
+  /// sentence, letter for letter; an English app reads the one the code names.
+  String _failure(LoyaltyException e) {
+    if (AppMoney.language.isArabic) return e.message;
+    final s = LoyaltyStrings.forAppLanguage;
+    return switch (e.code) {
+      'not_found' => s.notFound,
+      'locked' => s.rewardLocked,
+      'insufficient' => s.insufficientPoints,
+      _ => e.message,
+    };
+  }
+
 
   final LoyaltyRepository _repository;
   final EventBus _eventBus;
@@ -45,7 +60,7 @@ final class LoyaltyCubit extends Cubit<LoyaltyState> {
       emit(
         state.copyWith(
           status: LoyaltyStatus.failure,
-          errorMessage: () => e.message,
+          errorMessage: () => _failure(e),
         ),
       );
     }
@@ -80,7 +95,7 @@ final class LoyaltyCubit extends Cubit<LoyaltyState> {
       emit(
         state.copyWith(
           status: LoyaltyStatus.failure,
-          errorMessage: () => e.message,
+          errorMessage: () => _failure(e),
         ),
       );
       return false;

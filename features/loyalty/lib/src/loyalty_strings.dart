@@ -22,6 +22,8 @@ final class LoyaltyStrings {
     required this.cancel,
     required this.redeem,
     required this.notFound,
+    required this.rewardLocked,
+    required this.insufficientPoints,
   });
 
   final String title;
@@ -37,6 +39,12 @@ final class LoyaltyStrings {
   final String cancel;
   final String redeem;
   final String notFound;
+
+  /// A reward the customer has not unlocked yet.
+  final String rewardLocked;
+
+  /// Not enough points for the reward they picked.
+  final String insufficientPoints;
 
   /// Whether these words are Arabic; the digits follow them.
   final bool isArabic;
@@ -88,6 +96,8 @@ final class LoyaltyStrings {
     cancel: 'إلغاء',
     redeem: 'استبدال',
     notFound: 'هذه المكافأة غير موجودة',
+    rewardLocked: 'هذه المكافأة ما زالت مقفلة',
+    insufficientPoints: 'نقاطك غير كافية لهذه المكافأة',
   );
 
   static const LoyaltyStrings en = LoyaltyStrings(
@@ -105,5 +115,7 @@ final class LoyaltyStrings {
     cancel: 'Cancel',
     redeem: 'Redeem',
     notFound: 'That reward is not there',
+    rewardLocked: 'That reward is still locked',
+    insufficientPoints: 'You do not have enough points for that reward',
   );
 }
