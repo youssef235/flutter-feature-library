@@ -74,6 +74,45 @@ void main() {
       );
     });
 
+    testWidgets('a chocolate cake is not a drink', (tester) async {
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final cubit = FavoritesCubit(
+        repository: FakeFavoritesRepository(),
+        eventBus: EventBus(),
+      );
+      await cubit.loadFor('u-1');
+
+      Widget screen() => MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const FavoritesScreen(config: FavoritesConfig()),
+        ),
+      );
+
+      await tester.pumpWidget(screen());
+      final drinks = tester.widgetList(find.byIcon(Icons.local_drink_outlined)).length;
+      final generic = tester.widgetList(find.byIcon(Icons.restaurant)).length;
+
+      await cubit.onDishFavorited(
+        itemId: 'fav-choc',
+        itemName: 'Chocolate Cake',
+        price: 90,
+        rating: 4.2,
+      );
+      await tester.pumpWidget(screen());
+      await tester.pump();
+
+      // «Chocolate» carries «cola» inside it: the drink glyph must not grow,
+      // and the dish takes the generic one.
+      expect(
+        tester.widgetList(find.byIcon(Icons.local_drink_outlined)).length,
+        drinks,
+      );
+      expect(tester.widgetList(find.byIcon(Icons.restaurant)).length, generic + 1);
+    });
+
     testWidgets('hidden ratings config removes the stars', (tester) async {
       tester.view.physicalSize = const Size(390, 2400);
       tester.view.devicePixelRatio = 1;

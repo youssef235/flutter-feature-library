@@ -10,11 +10,24 @@ import '../../favorites_strings.dart';
 
 Color get _amber => Midnight.action;
 
+/// True when [lowered] names one of [words]. Arabic writes the article on the
+/// word («البرجر»), so an Arabic word is looked for inside the name; a Latin
+/// word has to be a whole word, or «Chocolate Cake» reads as a cola.
+bool _says(String lowered, List<String> words) {
+  final tokens = lowered.split(_latinSplit).toSet();
+  return words.any((w) => _arabicLetter.hasMatch(w)
+      ? lowered.contains(w)
+      : tokens.contains(w));
+}
+
+final _arabicLetter = RegExp(r'[\u0600-\u06FF]');
+final _latinSplit = RegExp(r'[^a-z0-9]+');
+
 /// Dish glyph from a dish's name, in the app's own language: a favourite
 /// written in English used to fall back to the generic glyph.
 IconData _glyph(String name) {
   final lowered = name.toLowerCase();
-  bool says(List<String> words) => words.any(lowered.contains);
+  bool says(List<String> words) => _says(lowered, words);
   if (says(['برجر', 'burger'])) return Icons.lunch_dining;
   if (says(['شاورما', 'shawarma'])) return Icons.kebab_dining;
   if (says(['شيك', 'عصير', 'shake', 'juice'])) {
