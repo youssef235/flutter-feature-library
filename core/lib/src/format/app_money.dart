@@ -55,6 +55,38 @@ class AppCurrency {
     englishSymbol: 'AED',
     decimals: 0,
   );
+  // The Gulf currencies whose dinar and riyal carry three decimals: prices
+  // there are written in thousandths, and two would round a real amount.
+  static const kwd = AppCurrency(
+    code: 'KWD',
+    symbol: 'د.ك',
+    englishSymbol: 'KWD',
+    decimals: 3,
+  );
+  static const qar = AppCurrency(
+    code: 'QAR',
+    symbol: 'ر.ق',
+    englishSymbol: 'QAR',
+    decimals: 2,
+  );
+  static const bhd = AppCurrency(
+    code: 'BHD',
+    symbol: 'د.ب',
+    englishSymbol: 'BHD',
+    decimals: 3,
+  );
+  static const omr = AppCurrency(
+    code: 'OMR',
+    symbol: 'ر.ع',
+    englishSymbol: 'OMR',
+    decimals: 3,
+  );
+  static const jod = AppCurrency(
+    code: 'JOD',
+    symbol: 'د.أ',
+    englishSymbol: 'JOD',
+    decimals: 3,
+  );
   static const usd = AppCurrency(
     code: 'USD',
     symbol: r'$',
@@ -62,9 +94,42 @@ class AppCurrency {
     decimals: 2,
     symbolBefore: true,
   );
+  static const eur = AppCurrency(
+    code: 'EUR',
+    symbol: '€',
+    englishSymbol: '€',
+    decimals: 2,
+    symbolBefore: true,
+  );
+  static const gbp = AppCurrency(
+    code: 'GBP',
+    symbol: '£',
+    englishSymbol: '£',
+    decimals: 2,
+    symbolBefore: true,
+  );
+  static const tryLira = AppCurrency(
+    code: 'TRY',
+    symbol: '₺',
+    englishSymbol: '₺',
+    decimals: 2,
+  );
 
   /// Every currency an owner can pick, in the dashboard's order.
-  static const all = <AppCurrency>[egp, sar, aed, usd];
+  static const all = <AppCurrency>[
+    egp,
+    sar,
+    aed,
+    kwd,
+    qar,
+    bhd,
+    omr,
+    jod,
+    usd,
+    eur,
+    gbp,
+    tryLira,
+  ];
 
   /// The currency for [code], or EGP when the code is empty or unknown: an
   /// app never loses its prices because a setting went missing.

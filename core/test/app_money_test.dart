@@ -134,4 +134,63 @@ void main() {
       'طلب 1043 — مطعم الشرق',
     );
   });
+
+  test('every currency the dashboard offers is one the app can render', () {
+    // The list is the dashboard's order, and the backend refuses anything
+    // outside it: a code here that the backend does not build (or the other
+    // way round) is a setting an owner can pick and never see.
+    expect(
+      [for (final c in AppCurrency.all) c.code],
+      [
+        'EGP',
+        'SAR',
+        'AED',
+        'KWD',
+        'QAR',
+        'BHD',
+        'OMR',
+        'JOD',
+        'USD',
+        'EUR',
+        'GBP',
+        'TRY',
+      ],
+    );
+    for (final c in AppCurrency.all) {
+      expect(AppCurrency.byCode(c.code).code, c.code, reason: c.code);
+      // Lower case is the same currency, because a settings value is typed.
+      expect(
+        AppCurrency.byCode(c.code.toLowerCase()).code,
+        c.code,
+        reason: c.code,
+      );
+    }
+  });
+
+  test('a currency with three decimals keeps its thousandths', () {
+    // The Kuwaiti dinar is written in thousandths: two decimals would round
+    // a real price. The dinar, the Bahraini and Omani riyal and the Jordanian
+    // dinar are the four.
+    for (final code in ['KWD', 'BHD', 'OMR', 'JOD']) {
+      expect(AppCurrency.byCode(code).decimals, 3, reason: code);
+    }
+    AppMoney.apply(currencyCode: 'KWD');
+    expect(AppMoney.amount(1.5), '١.٥٠٠');
+    expect(AppMoney.price(1.5), '١.٥٠٠ د.ك');
+    AppMoney.apply(currencyCode: 'BHD', languageCode: 'en');
+    expect(AppMoney.price(12.25), '12.250 BHD');
+    // Two-decimal currencies are untouched by that.
+    expect(AppCurrency.byCode('QAR').decimals, 2);
+  });
+
+  test('a symbol that reads before the amount does so in both languages', () {
+    AppMoney.apply(currencyCode: 'EUR', languageCode: 'en');
+    expect(AppMoney.price(19.99), '€19.99');
+    expect(AppMoney.price(1499), '€1,499.00');
+    AppMoney.apply(currencyCode: 'GBP', languageCode: 'en');
+    expect(AppMoney.price(19.99), '£19.99');
+    // The lira keeps its symbol after the amount, like the Arabic ones.
+    AppMoney.apply(currencyCode: 'TRY');
+    expect(AppMoney.price(19.99), '١٩.٩٩ ₺');
+  });
 }
