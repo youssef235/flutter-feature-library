@@ -182,6 +182,123 @@ const Set<String> _bookingIds = {
 };
 const Set<String> _commerceIds = {..._orderIds, ..._bookingIds};
 
+/// The dashboard ids (`assets/dashboard/sections.json`) that feed each page.
+///
+/// The owner's customization is saved under those ids — `settings.dashboard`
+/// carries `{order, hidden, labels}` keyed by them — so a page that wants the
+/// customization has to know which ids it answers to. A list, not one id,
+/// because the same page comes from more than one feature: a menu's products
+/// are `catalog.items` and a store's are `store_catalog.products`, and both
+/// draw «المنتجات».
+///
+/// An empty list is a decision, not a gap: coupons, notifications, support,
+/// the dashboard's own settings and the rest have no section in that file, so
+/// the customizer never saves anything for them and there is nothing to read.
+const Map<StorePageKind, List<String>> storePageIds = {
+  StorePageKind.products: ['store_catalog.products', 'catalog.items'],
+  StorePageKind.categories: [
+    'store_catalog.categories',
+    'catalog.categories',
+  ],
+  StorePageKind.banners: ['banners.banners'],
+  StorePageKind.bookings: [],
+  StorePageKind.bookingDeposits: ['booking_payment.booking_deposits'],
+  StorePageKind.bookingSettings: [],
+  StorePageKind.bookingChats: [],
+  StorePageKind.bookingReminders: [],
+  StorePageKind.specialties: ['booking_branches.specialties'],
+  StorePageKind.venues: ['booking_branches.venues'],
+  StorePageKind.services: ['booking_catalog.services'],
+  StorePageKind.specialists: ['booking_catalog.specialists'],
+  StorePageKind.coupons: [],
+  StorePageKind.loyalty: [],
+  StorePageKind.notifications: [],
+  StorePageKind.support: [],
+  StorePageKind.passwordResets: [],
+  StorePageKind.shippingCities: [],
+  StorePageKind.payments: [],
+  StorePageKind.overview: [],
+  StorePageKind.ordersAdmin: ['orders.orders', 'store_orders.orders'],
+  StorePageKind.prescriptions: ['prescription.prescriptions'],
+  StorePageKind.customersAdmin: [],
+  StorePageKind.reportsAdmin: [],
+  StorePageKind.reviewsAdmin: [],
+  StorePageKind.features: [],
+  StorePageKind.settings: [],
+};
+
+/// One line of the app dashboard's menu: the page and the word the owner gave
+/// it, or the feature's own word when he gave none.
+class StoreNavItem {
+  const StoreNavItem(this.kind, this.label);
+
+  final StorePageKind kind;
+  final String label;
+}
+
+/// The dashboard's menu for [app], read from the app's features and from the
+/// customization the owner saved in `settings.dashboard`.
+///
+/// The pages the app has are the pages its features bring; then the owner's
+/// `hidden` removes some, his `labels` renames some, and his `order` puts the
+/// ones it names first in his sequence while the rest keep their place after
+/// it — the same three rules `resolveDashboard` applies to the shell, so the
+/// sidebar and the dashboard can no longer disagree.
+List<StoreNavItem> storeNavItems(AppProject app) {
+  // The order the pages have always had: «المتابعة» opens the menu and the
+  // dashboard's own settings close it, everything else in the enum's order.
+  final base = <StorePageKind>[
+    if (StorePageKind.overview.showsFor(app)) StorePageKind.overview,
+    for (final k in StorePageKind.values)
+      if (k != StorePageKind.overview &&
+          k != StorePageKind.settings &&
+          k.showsFor(app))
+        k,
+    if (StorePageKind.settings.showsFor(app)) StorePageKind.settings,
+  ];
+
+  final dashboard = app.settings['dashboard'];
+  final custom = dashboard is Map ? dashboard : const {};
+  List<String> strings(Object? v) =>
+      v is List ? v.whereType<String>().toList() : const [];
+  final order = strings(custom['order']);
+  final hidden = strings(custom['hidden']).toSet();
+  final labels = custom['labels'];
+
+  // The pages the saved order names, in the saved sequence. An id that feeds
+  // no page the app has is skipped, so a leftover id from a removed feature
+  // cannot push anything around.
+  final ordered = <StorePageKind>[];
+  for (final id in order) {
+    for (final k in base) {
+      if (ordered.contains(k)) continue;
+      if ((storePageIds[k] ?? const []).contains(id)) ordered.add(k);
+    }
+  }
+  final kinds = [
+    ...ordered,
+    ...base.where((k) => !ordered.contains(k)),
+  ];
+
+  final out = <StoreNavItem>[];
+  for (final k in kinds) {
+    final ids = storePageIds[k] ?? const <String>[];
+    if (ids.any(hidden.contains)) continue;
+    String? saved;
+    if (labels is Map) {
+      for (final id in ids) {
+        final text = labels[id];
+        if (text is String && text.trim().isNotEmpty) {
+          saved = text.trim();
+          break;
+        }
+      }
+    }
+    out.add(StoreNavItem(k, saved ?? k.labelFor(app)));
+  }
+  return out;
+}
+
 /// `#/apps/<appId>/<page>`. Anything else is not a store page.
 class StoreRoute {
   const StoreRoute(this.appId, this.kind, {this.category});
@@ -579,18 +696,11 @@ class _Nav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // المتابعة opens the dashboard and its settings close it: the rest sit in
-    // between in the order the pages are defined.
-    final items = [
-      for (final k in StorePageKind.values)
-        if (k.showsFor(app) && k == StorePageKind.overview) k,
-      for (final k in StorePageKind.values)
-        if (k.showsFor(app) &&
-            k != StorePageKind.overview &&
-            k != StorePageKind.settings)
-          k,
-      if (StorePageKind.settings.showsFor(app)) StorePageKind.settings,
-    ];
+    // المتابعة opens the dashboard and its settings close it, and the owner's
+    // own order, names and hidden pages come from settings.dashboard: this
+    // menu used to draw the enum's order and the features' own words while the
+    // customizer saved his choices where nothing read them.
+    final items = storeNavItems(app);
     return Container(
       decoration: BoxDecoration(
         color: t.panel,
@@ -601,8 +711,12 @@ class _Nav extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _row('التطبيق', current: false, onTap: onApp),
-          for (final k in items)
-            _row(k.labelFor(app), current: k == current, onTap: () => onGo(k)),
+          for (final item in items)
+            _row(
+              item.label,
+              current: item.kind == current,
+              onTap: () => onGo(item.kind),
+            ),
         ],
       ),
     );
