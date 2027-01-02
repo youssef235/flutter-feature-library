@@ -20,6 +20,18 @@ final class CatalogCubit extends Cubit<CatalogState> {
        _eventBus = eventBus,
        super(const CatalogState());
 
+  /// The customer's words for a failure. Arabic keeps the repository's own
+  /// sentence, letter for letter; an English app reads the one the code names.
+  String _failure(CatalogException e) {
+    if (AppMoney.language.isArabic) return e.message;
+    final s = CatalogStrings.forAppLanguage;
+    return switch (e.code) {
+      'restaurant_not_found' => s.restaurantNotFound,
+      _ => e.message,
+    };
+  }
+
+
   final CatalogRepository _repository;
   final EventBus _eventBus;
 
@@ -52,7 +64,7 @@ final class CatalogCubit extends Cubit<CatalogState> {
       );
     } on CatalogException catch (e) {
       emit(
-        state.copyWith(status: CatalogStatus.failure, errorMessage: e.message),
+        state.copyWith(status: CatalogStatus.failure, errorMessage: _failure(e)),
       );
     } catch (_) {
       emit(

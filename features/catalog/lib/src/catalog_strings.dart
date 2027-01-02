@@ -50,7 +50,11 @@ final class CatalogStrings {
     required this.addToCartTpl,
     required this.addSelectionTpl,
     required this.addToCartPriceTpl,
+    required this.restaurantNotFound,
   });
+
+  /// A failure the screen words itself.
+  final String restaurantNotFound;
 
   final String loadFailed;
   final String error;
@@ -180,6 +184,7 @@ final class CatalogStrings {
     addToCartTpl: 'ضيف {name} للسلة',
     addSelectionTpl: 'ضيف {name} للسلة — {price}',
     addToCartPriceTpl: 'إضافة للسلة — {price}',
+    restaurantNotFound: 'هذا المطعم غير موجود.',
   );
 
   static const CatalogStrings en = CatalogStrings(
@@ -225,5 +230,6 @@ final class CatalogStrings {
     addToCartTpl: 'Add {name} to the cart',
     addSelectionTpl: 'Add {name} to the cart — {price}',
     addToCartPriceTpl: 'Add to the cart — {price}',
+    restaurantNotFound: 'That restaurant is not there.',
   );
 }

@@ -17,6 +17,18 @@ final class BookingRatingCubit extends Cubit<BookingRatingState> {
        _eventBus = eventBus,
        super(const BookingRatingState());
 
+  /// The customer's words for a failure. Arabic keeps the repository's own
+  /// sentence, letter for letter; an English app reads the one the code names.
+  String _failure(BookingRatingException e) {
+    if (AppMoney.language.isArabic) return e.message;
+    final s = BookingRatingStrings.forAppLanguage;
+    return switch (e.code) {
+      'ALREADY_REVIEWED' => s.alreadyReviewed,
+      _ => e.message,
+    };
+  }
+
+
   final BookingRatingRepository _repository;
   final EventBus _eventBus;
 
@@ -101,7 +113,7 @@ final class BookingRatingCubit extends Cubit<BookingRatingState> {
       emit(
         state.copyWith(
           status: BookingRatingStatus.failure,
-          errorMessage: () => e.message,
+          errorMessage: () => _failure(e),
         ),
       );
     }

@@ -28,7 +28,11 @@ final class RatingStrings {
     required this.tagPackaging,
     required this.tagPortion,
     required this.tagSauce,
+    required this.alreadyRated,
   });
+
+  /// A failure the screen words itself.
+  final String alreadyRated;
 
   final String title;
   final String skip;
@@ -107,6 +111,7 @@ final class RatingStrings {
     tagPackaging: 'التغليف ممتاز',
     tagPortion: 'الكمية كافية',
     tagSauce: 'الصوص حلو',
+    alreadyRated: 'قيّمت هذا الطلب من قبل.',
   );
 
   static const RatingStrings en = RatingStrings(
@@ -130,5 +135,6 @@ final class RatingStrings {
     tagPackaging: 'The packaging was great',
     tagPortion: 'The portion was enough',
     tagSauce: 'The sauce was good',
+    alreadyRated: 'You already rated this order.',
   );
 }
