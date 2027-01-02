@@ -42,6 +42,23 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
   ShippingMethod get _shipping =>
       state.cart?.shippingMethod ?? kStoreShippingMethod;
 
+  /// The customer's words for a failure. The repository carries a code and
+  /// a developer-facing message; the screen draws the sentence the app's own
+  /// language asks for, so an English app never reads Arabic.
+  String _failure(StoreCartException e) {
+    // Arabic keeps the repository's own words, letter for letter: an app the
+    // owner already ships must not change. An English app gets the sentence
+    // the code names, because the repository's is Arabic.
+    if (AppMoney.language.isArabic) return e.message;
+    final s = StoreCartStrings.forAppLanguage;
+    return switch (e.code) {
+      'coupon_not_found' => s.couponNotFound,
+      // product_not_found, entry_not_found, not_found: one sentence.
+      final code when code.endsWith('not_found') => s.notFound,
+      _ => e.message,
+    };
+  }
+
   Future<void> Function()? _retryLoad;
 
   /// Re-runs the last load that was started; the screen's retry button.
@@ -167,7 +184,7 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
         state.copyWith(
           addressLabel: text,
           errorMessage: () =>
-              StoreCartStrings.forAppLanguage.addressNotSaved(e.message),
+              StoreCartStrings.forAppLanguage.addressNotSaved(_failure(e)),
         ),
       );
     }
@@ -223,7 +240,7 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
         ),
       );
     } on StoreCartException catch (e) {
-      emit(state.copyWith(couponBusy: false, couponError: () => e.message));
+      emit(state.copyWith(couponBusy: false, couponError: () => _failure(e)));
     }
   }
 
@@ -246,7 +263,7 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
         ),
       );
     } on StoreCartException catch (e) {
-      emit(state.copyWith(couponBusy: false, couponError: () => e.message));
+      emit(state.copyWith(couponBusy: false, couponError: () => _failure(e)));
     }
   }
 
@@ -262,7 +279,7 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
       emit(
         state.copyWith(
           status: StoreCartStatus.failure,
-          errorMessage: () => e.message,
+          errorMessage: () => _failure(e),
         ),
       );
     }
@@ -341,7 +358,7 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
       emit(state.copyWith(status: StoreCartStatus.ready, cart: cart));
       return true;
     } on StoreCartException catch (e) {
-      emit(state.copyWith(errorMessage: () => e.message));
+      emit(state.copyWith(errorMessage: () => _failure(e)));
       return false;
     }
   }
@@ -385,7 +402,7 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
       final cart = await call(userId);
       emit(state.copyWith(status: StoreCartStatus.ready, cart: cart));
     } on StoreCartException catch (e) {
-      emit(state.copyWith(errorMessage: () => e.message));
+      emit(state.copyWith(errorMessage: () => _failure(e)));
     }
   }
 
@@ -401,7 +418,7 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
       );
       emit(state.copyWith(status: StoreCartStatus.ready, cart: cart));
     } on StoreCartException catch (e) {
-      emit(state.copyWith(errorMessage: () => e.message));
+      emit(state.copyWith(errorMessage: () => _failure(e)));
     }
   }
 
@@ -519,7 +536,7 @@ final class StoreCartCubit extends Cubit<StoreCartState> {
       await _refresh(userId);
       if (announce) _announce(result);
     } on StoreCartException catch (e) {
-      emit(state.copyWith(checkingOut: false, errorMessage: () => e.message));
+      emit(state.copyWith(checkingOut: false, errorMessage: () => _failure(e)));
     } catch (_) {
       // Anything else (a timeout, a bad body) used to escape and leave the
       // button spinning forever, which reads as "the button does nothing".

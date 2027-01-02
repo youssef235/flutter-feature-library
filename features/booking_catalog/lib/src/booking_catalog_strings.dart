@@ -9,6 +9,7 @@ import 'package:app_core/app_core.dart';
 final class BookingCatalogStrings {
   const BookingCatalogStrings({
     required this.error,
+    required this.notFound,
     required this.specialties,
     required this.featuredSpecialists,
     required this.nearYou,
@@ -59,6 +60,9 @@ final class BookingCatalogStrings {
   });
 
   final String error;
+
+  /// A venue or service the server no longer has.
+  final String notFound;
   final String specialties;
   final String featuredSpecialists;
   final String nearYou;
@@ -134,6 +138,7 @@ final class BookingCatalogStrings {
 
   static const BookingCatalogStrings ar = BookingCatalogStrings(
     error: 'حصل خطأ',
+    notFound: 'هذا المكان غير موجود أو أُزيل.',
     specialties: 'التخصصات',
     featuredSpecialists: 'أخصائيين مميزين',
     nearYou: 'قريب منك',
@@ -186,6 +191,7 @@ final class BookingCatalogStrings {
 
   static const BookingCatalogStrings en = BookingCatalogStrings(
     error: 'Something went wrong',
+    notFound: 'That place is gone or was removed.',
     specialties: 'Specialities',
     featuredSpecialists: 'Featured specialists',
     nearYou: 'Near you',
