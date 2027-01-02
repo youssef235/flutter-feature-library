@@ -5,6 +5,7 @@ import '../../domain/entities/order_rating.dart';
 import '../../domain/repositories/ratings_repository.dart';
 import '../../rating_events.dart';
 import 'rating_state.dart';
+import '../../rating_strings.dart';
 
 /// The rating form: the host starts it with [startRating] for a
 /// delivered order, the user rates food and courier, and [submit]
@@ -16,6 +17,18 @@ final class RatingCubit extends Cubit<RatingState> {
   }) : _repository = repository,
        _eventBus = eventBus,
        super(const RatingState());
+
+  /// The customer's words for a failure. Arabic keeps the repository's own
+  /// sentence, letter for letter; an English app reads the one the code names.
+  String _failure(RatingsException e) {
+    if (AppMoney.language.isArabic) return e.message;
+    final s = RatingStrings.forAppLanguage;
+    return switch (e.code) {
+      'already_rated' => s.alreadyRated,
+      _ => e.message,
+    };
+  }
+
 
   final RatingsRepository _repository;
   final EventBus _eventBus;
@@ -96,7 +109,7 @@ final class RatingCubit extends Cubit<RatingState> {
       _eventBus.emit(OrderRated(orderId: context.orderId));
     } on RatingsException catch (e) {
       emit(
-        state.copyWith(status: RatingStatus.failure, errorMessage: e.message),
+        state.copyWith(status: RatingStatus.failure, errorMessage: _failure(e)),
       );
     }
   }

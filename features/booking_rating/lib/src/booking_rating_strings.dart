@@ -27,7 +27,11 @@ final class BookingRatingStrings {
     required this.tagPrice,
     required this.tagService,
     required this.tagStory,
+    required this.alreadyReviewed,
   });
+
+  /// A failure the screen words itself.
+  final String alreadyReviewed;
 
   /// Whether these words are Arabic; the counters follow them.
   final bool isArabic;
@@ -103,6 +107,7 @@ final class BookingRatingStrings {
     tagPrice: 'السعر',
     tagService: 'المعاملة',
     tagStory: 'جودة القصة',
+    alreadyReviewed: 'قيّمت هذا الحجز من قبل',
   );
 
   static const BookingRatingStrings en = BookingRatingStrings(
@@ -125,5 +130,6 @@ final class BookingRatingStrings {
     tagPrice: 'Price',
     tagService: 'Service',
     tagStory: 'The story',
+    alreadyReviewed: 'You already reviewed this booking.',
   );
 }
