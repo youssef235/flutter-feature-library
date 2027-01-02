@@ -152,18 +152,23 @@ class _AddressCard extends StatelessWidget {
   /// Null reads the app's own language.
   final AddressesStrings? s;
 
+/// The glyph an address label stands for, in either language: an English
+/// address saved as «Home» used to get the generic pin.
+IconData addressLabelIcon(String label) {
+  if (saysWord(label, ['منزل', 'home', 'house'])) return Icons.home_outlined;
+  if (saysWord(label, ['شغل', 'عمل', 'work', 'office'])) {
+    return Icons.work_outline;
+  }
+  return Icons.location_on_outlined;
+}
+
   final SavedAddress address;
   final MidnightTint tint;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
   final VoidCallback onMakeDefault;
 
-  IconData get _icon {
-    final l = address.label;
-    if (l.contains('منزل')) return Icons.home_outlined;
-    if (l.contains('شغل') || l.contains('عمل')) return Icons.work_outline;
-    return Icons.location_on_outlined;
-  }
+  IconData get _icon => addressLabelIcon(address.label);
 
   @override
   Widget build(BuildContext context) {

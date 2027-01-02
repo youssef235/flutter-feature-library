@@ -13,19 +13,6 @@ const Color ordersAmber = SemanticColors.warning;
 const Color ordersGreen = SemanticColors.success;
 const Color ordersRed = SemanticColors.danger;
 
-/// True when [lowered] names one of [words]. Arabic writes the article on the
-/// word («البرجر»), so an Arabic word is looked for inside the name; a Latin
-/// word has to be a whole word, or «Chocolate Cake» reads as a cola.
-bool _says(String lowered, List<String> words) {
-  final tokens = lowered.split(_latinSplit).toSet();
-  return words.any((w) => _arabicLetter.hasMatch(w)
-      ? lowered.contains(w)
-      : tokens.contains(w));
-}
-
-final _arabicLetter = RegExp(r'[\u0600-\u06FF]');
-final _latinSplit = RegExp(r'[^a-z0-9]+');
-
 /// Dish glyph from a line's name (Material stand-in for the design art).
 ///
 /// A catalogue is written in the app's own language, so the name is matched
@@ -33,7 +20,7 @@ final _latinSplit = RegExp(r'[^a-z0-9]+');
 /// while the same dish written in Arabic got the burger one.
 IconData orderLineIcon(String name) {
   final lowered = name.toLowerCase();
-  bool says(List<String> words) => _says(lowered, words);
+  bool says(List<String> words) => saysWord(lowered, words);
   if (says(['برجر', 'burger'])) return Icons.lunch_dining;
   if (says(['شاورما', 'shawarma'])) return Icons.kebab_dining;
   if (says(['بيتزا', 'pizza'])) return Icons.local_pizza;
