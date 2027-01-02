@@ -9,6 +9,16 @@ import '../../booking_reminders_strings.dart';
 
 /// تذكيرات المواعيد (design b9): the three reminder cards with their
 /// switches and حجوزاتك الجاية. Pure UI (rule 12).
+/// The glyph a reminder's title stands for, in either language: an English
+/// app's «Haircut» used to get the calendar glyph while the Arabic word got
+/// the scissors.
+IconData reminderIcon(String title) {
+  if (saysWord(title, ['حلاقة', 'haircut', 'barber', 'hair'])) {
+    return Icons.content_cut;
+  }
+  return Icons.calendar_month_outlined;
+}
+
 class BookingRemindersScreen extends StatelessWidget {
   const BookingRemindersScreen({
     super.key,
@@ -205,9 +215,7 @@ class BookingRemindersScreen extends StatelessWidget {
                                       borderRadius: BorderRadius.circular(13),
                                     ),
                                     child: Icon(
-                                      u.title.contains('حلاقة')
-                                          ? Icons.content_cut
-                                          : Icons.calendar_month_outlined,
+                                      reminderIcon(u.title),
                                       size: 20,
                                       color: _accent,
                                     ),

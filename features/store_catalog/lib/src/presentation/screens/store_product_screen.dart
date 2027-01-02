@@ -31,6 +31,30 @@ class StoreProductScreen extends StatefulWidget {
   State<StoreProductScreen> createState() => _StoreProductScreenState();
 }
 
+/// The swatch a colour name stands for, in either language: an English
+/// catalogue's «Navy» used to fall back to the grey default while the same
+/// colour written in Arabic got its own.
+Color storeColorSwatch(String label) {
+  if (saysWord(label, ['بنفسج', 'purple', 'violet'])) {
+    return const Color(0xFF8B5CF6);
+  }
+  if (saysWord(label, ['أزرق', 'سماوي', 'blue', 'sky', 'azure'])) {
+    return const Color(0xFF0EA5E9);
+  }
+  if (saysWord(label, ['أبيض', 'white'])) return const Color(0xFFE5E7EB);
+  if (saysWord(label, ['أسود', 'كحلي', 'black', 'navy'])) {
+    return const Color(0xFF111827);
+  }
+  if (saysWord(label, ['أحمر', 'وردي', 'red', 'pink', 'rose'])) {
+    return const Color(0xFFF43F5E);
+  }
+  if (saysWord(label, ['أخضر', 'green'])) return const Color(0xFF22C55E);
+  if (saysWord(label, ['بني', 'جمل', 'brown', 'tan', 'camel'])) {
+    return const Color(0xFF92400E);
+  }
+  return const Color(0xFF64748B);
+}
+
 class _StoreProductScreenState extends State<StoreProductScreen> {
   StoreCatalogStrings get _s =>
       widget.strings ?? StoreCatalogStrings.forAppLanguage;
@@ -39,24 +63,7 @@ class _StoreProductScreenState extends State<StoreProductScreen> {
   String? _color;
   int _quantity = 1;
 
-  static Color _swatch(String label) {
-    if (label.contains('بنفسج')) return const Color(0xFF8B5CF6);
-    if (label.contains('أزرق') || label.contains('سماوي')) {
-      return const Color(0xFF0EA5E9);
-    }
-    if (label.contains('أبيض')) return const Color(0xFFE5E7EB);
-    if (label.contains('أسود') || label.contains('كحلي')) {
-      return const Color(0xFF111827);
-    }
-    if (label.contains('أحمر') || label.contains('وردي')) {
-      return const Color(0xFFF43F5E);
-    }
-    if (label.contains('أخضر')) return const Color(0xFF22C55E);
-    if (label.contains('بني') || label.contains('جمل')) {
-      return const Color(0xFF92400E);
-    }
-    return const Color(0xFF64748B);
-  }
+  static Color _swatch(String label) => storeColorSwatch(label);
 
   /// The add button tells the truth: the toast waits for the answer and only
   /// says «اتضاف للسلة» when the line really landed.
