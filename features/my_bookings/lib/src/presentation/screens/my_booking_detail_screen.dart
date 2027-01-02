@@ -149,7 +149,11 @@ class MyBookingDetailScreen extends StatelessWidget {
                         ),
                         Column(
                           children: [
-                            _Line(s.bookingNumber, b.number),
+                            // A booking number is an identifier the
+                            // customer reads out and types, so its digits
+                            // stay Latin in both languages, like an order
+                            // number (AppMoney.code).
+                            _Line(s.bookingNumber, AppMoney.code(b.number)),
                             if (b.customerName.isNotEmpty ||
                                 b.customerPhone.isNotEmpty) ...[
                               _Line(
