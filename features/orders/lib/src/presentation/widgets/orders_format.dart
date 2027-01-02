@@ -14,14 +14,20 @@ const Color ordersGreen = SemanticColors.success;
 const Color ordersRed = SemanticColors.danger;
 
 /// Dish glyph from a line's name (Material stand-in for the design art).
+///
+/// A catalogue is written in the app's own language, so the name is matched
+/// in both: an English menu's «Classic Burger» used to get the generic glyph
+/// while the same dish written in Arabic got the burger one.
 IconData orderLineIcon(String name) {
-  if (name.contains('برجر')) return Icons.lunch_dining;
-  if (name.contains('شاورما')) return Icons.kebab_dining;
-  if (name.contains('بيتزا')) return Icons.local_pizza;
-  if (name.contains('بطاطس') || name.contains('أجنحة')) {
+  final lowered = name.toLowerCase();
+  bool says(List<String> words) => words.any(lowered.contains);
+  if (says(['برجر', 'burger'])) return Icons.lunch_dining;
+  if (says(['شاورما', 'shawarma'])) return Icons.kebab_dining;
+  if (says(['بيتزا', 'pizza'])) return Icons.local_pizza;
+  if (says(['بطاطس', 'أجنحة', 'fries', 'wings'])) {
     return Icons.fastfood;
   }
-  if (name.contains('شيك') || name.contains('بيبسي')) {
+  if (says(['شيك', 'بيبسي', 'shake', 'pepsi', 'cola'])) {
     return Icons.local_drink_outlined;
   }
   return Icons.restaurant;

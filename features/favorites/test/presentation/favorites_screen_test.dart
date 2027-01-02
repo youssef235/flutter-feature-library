@@ -35,6 +35,45 @@ void main() {
       expect(find.text('أضف للسلة'), findsWidgets);
     });
 
+    testWidgets('an English dish name still gets its own glyph', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final cubit = FavoritesCubit(
+        repository: FakeFavoritesRepository(),
+        eventBus: EventBus(),
+      );
+      await cubit.loadFor('u-1');
+
+      Widget screen() => MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const FavoritesScreen(config: FavoritesConfig()),
+        ),
+      );
+
+      await tester.pumpWidget(screen());
+      final before = tester.widgetList(find.byIcon(Icons.lunch_dining)).length;
+
+      await cubit.onDishFavorited(
+        itemId: 'fav-en',
+        itemName: 'Classic Burger',
+        price: 120,
+        rating: 4.5,
+      );
+      await tester.pumpWidget(screen());
+      await tester.pump();
+
+      // One more dish glyph than the Arabic catalogue drew: before, an
+      // English name fell back to the generic restaurant glyph.
+      expect(
+        tester.widgetList(find.byIcon(Icons.lunch_dining)).length,
+        before + 1,
+      );
+    });
+
     testWidgets('hidden ratings config removes the stars', (tester) async {
       tester.view.physicalSize = const Size(390, 2400);
       tester.view.devicePixelRatio = 1;
