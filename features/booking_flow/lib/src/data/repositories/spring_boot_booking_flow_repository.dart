@@ -89,6 +89,51 @@ final class SpringBootBookingFlowRepository implements BookingFlowRepository {
   }
 
   @override
+  Future<String?> customerPhone(String userId) async {
+    try {
+      final json = await _apiClient.getJson(
+        'profiles/${Uri.encodeComponent(userId)}',
+      );
+      final raw = json['phone'];
+      final phone = raw is String ? raw.trim() : '';
+      return phone.isEmpty ? null : phone;
+    } on ApiException {
+      // A profile read must never block the flow: the field stays empty and
+      // the customer types the number.
+      debugPrint(
+        '[booking] the profile phone could not be read; the customer types it',
+      );
+      return null;
+    }
+  }
+
+  @override
+  Future<void> saveCustomerPhone(String userId, String phone) async {
+    try {
+      // The profile endpoint writes the whole editable set, so the name the
+      // account already holds rides along untouched.
+      final current = await _apiClient.getJson(
+        'profiles/${Uri.encodeComponent(userId)}',
+      );
+      final name = '${current['displayName'] ?? ''}'.trim();
+      if (name.isEmpty) {
+        // The server refuses a write with no name; the booking still goes
+        // through rather than stranding the customer on a profile problem.
+        debugPrint(
+          '[booking] the profile holds no name; the phone was not saved',
+        );
+        return;
+      }
+      await _apiClient.putJson(
+        'profiles/${Uri.encodeComponent(userId)}',
+        body: {'displayName': name, 'phone': phone},
+      );
+    } on ApiException catch (e) {
+      throw _failure(e);
+    }
+  }
+
+  @override
   Future<ConfirmedBooking> confirm(
     String userId, {
     required String serviceId,

@@ -47,6 +47,8 @@ void main() {
 
   test('confirm emits BookingConfirmed with the deposit', () async {
     await start();
+    // The confirmation now asks for the number the venue will call.
+    await cubit.loadCustomerPhone('u1');
     cubit.selectSlot('٦:٠٠');
     final confirmed = expectLater(
       eventBus.on<BookingConfirmed>(),
@@ -60,6 +62,7 @@ void main() {
 
   test('full payment charges everything', () async {
     await start();
+    await cubit.loadCustomerPhone('u1');
     cubit.selectSlot('٦:٠٠');
     cubit.choosePayment('full');
     await cubit.confirm('u1');

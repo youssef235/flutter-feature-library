@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../booking_flow_strings.dart';
 import '../../domain/booking_start_time.dart';
+import '../../domain/customer_phone.dart';
 import '../../domain/entities/booking_availability.dart';
 import '../../domain/entities/booking_settings.dart';
 import '../../domain/entities/confirmed_booking.dart';
@@ -275,6 +276,27 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
   int get displayDepositEgp =>
       (state.priceEgp * state.settings.depositPercent / 100).round();
 
+  /// Loads the number the account already holds, so the confirmation screen
+  /// starts filled in. Never overwrites what the customer already typed.
+  Future<void> loadCustomerPhone(String userId) async {
+    if (state.customerPhone.isNotEmpty) return;
+    try {
+      final phone = await _repository.customerPhone(userId);
+      if (isClosed || phone == null || phone.trim().isEmpty) return;
+      if (state.customerPhone.isNotEmpty) return;
+      emit(state.copyWith(customerPhone: phone, profilePhone: phone));
+    } catch (_) {
+      // The field stays empty and the customer types the number; a profile
+      // read that failed is not a reason to block the booking.
+    }
+  }
+
+  /// The number the customer is typing on the confirmation screen.
+  void setCustomerPhone(String value) {
+    if (value == state.customerPhone) return;
+    emit(state.copyWith(customerPhone: value));
+  }
+
   /// The ادفع العربون وأكد CTA (design b6). On success the confirmed
   /// booking lands in state and BookingConfirmed leaves on the bus.
   /// The user dismissed the confirmation; the host closes the flow.
@@ -285,8 +307,27 @@ final class BookingFlowCubit extends Cubit<BookingFlowState> {
     final timeLabel = state.selectedTimeLabel;
     final dateLabel = selectedDateLabel;
     if (day == null || timeLabel == null || dateLabel == null) return;
-    emit(state.copyWith(confirming: true));
+    // A booking with no number is a booking the venue cannot use: the clinic
+    // has no one to call, and nothing else in the app asks for it.
+    final s = BookingFlowStrings.forAppLanguage;
+    final typed = state.customerPhone.trim();
+    final phone = normalizeCustomerPhone(typed);
+    if (phone == null) {
+      emit(
+        state.copyWith(
+          errorMessage: () => typed.isEmpty ? s.phoneRequired : s.phoneInvalid,
+        ),
+      );
+      return;
+    }
+    emit(state.copyWith(confirming: true, errorMessage: () => null));
     try {
+      // A number the account did not hold is kept there too, so the next
+      // booking is filled in and the profile matches what the venue was told.
+      if (phone != state.profilePhone) {
+        await _repository.saveCustomerPhone(userId, phone);
+        emit(state.copyWith(profilePhone: phone, customerPhone: phone));
+      }
       final booking = await _repository.confirm(
         userId,
         serviceId: state.serviceId,

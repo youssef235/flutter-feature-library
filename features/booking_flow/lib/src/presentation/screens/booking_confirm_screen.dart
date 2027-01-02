@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,7 +12,7 @@ import '../widgets/flow_format.dart';
 /// The confirmation step in the Atelier language: hairline detail rows, the
 /// deposit-vs-full choice as hairline cells, the totals as hairline rows and
 /// one filled action. On success the pane flips to the confirmation view.
-class BookingConfirmScreen extends StatelessWidget {
+class BookingConfirmScreen extends StatefulWidget {
   const BookingConfirmScreen({
     super.key,
     required this.config,
@@ -28,8 +30,47 @@ class BookingConfirmScreen extends StatelessWidget {
   final String userId;
 
   @override
+  State<BookingConfirmScreen> createState() => _BookingConfirmScreenState();
+}
+
+class _BookingConfirmScreenState extends State<BookingConfirmScreen> {
+  late final TextEditingController _phoneController;
+  late final BookingFlowCubit _cubit;
+  late final StreamSubscription<BookingFlowState> _phoneSub;
+
+  @override
+  void initState() {
+    super.initState();
+    _cubit = context.read<BookingFlowCubit>();
+    _phoneController = TextEditingController(text: _cubit.state.customerPhone);
+    _phoneSub = _cubit.stream.listen((_) => _syncPhone());
+    // The number the account already holds fills the field; a customer who
+    // never added one types it here, because a booking with no number is one
+    // the venue cannot use.
+    _cubit.loadCustomerPhone(widget.userId);
+  }
+
+  /// The profile answer lands after the first frame; the field follows it
+  /// without fighting what the customer is already typing.
+  void _syncPhone() {
+    final phone = _cubit.state.customerPhone;
+    if (!mounted || phone == _phoneController.text) return;
+    _phoneController.value = TextEditingValue(
+      text: phone,
+      selection: TextSelection.collapsed(offset: phone.length),
+    );
+  }
+
+  @override
+  void dispose() {
+    _phoneSub.cancel();
+    _phoneController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final s = strings ?? BookingFlowStrings.forAppLanguage;
+    final s = widget.strings ?? BookingFlowStrings.forAppLanguage;
     return MidnightScaffold(
       tint: MidnightTint.app,
       bottom: BlocBuilder<BookingFlowCubit, BookingFlowState>(
@@ -39,7 +80,7 @@ class BookingConfirmScreen extends StatelessWidget {
           }
           final cubit = context.read<BookingFlowCubit>();
           final depositAllowed =
-              config.depositOptionEnabled && state.settings.depositEnabled;
+              widget.config.depositOptionEnabled && state.settings.depositEnabled;
           final payNow = switch (state.paymentChoice) {
             'full' => state.priceEgp,
             'onsite' => 0,
@@ -59,7 +100,7 @@ class BookingConfirmScreen extends StatelessWidget {
                 label: state.confirming ? s.confirming : label,
                 onTap: state.confirming || state.selectedTimeLabel == null
                     ? null
-                    : () => cubit.confirm(userId),
+                    : () => cubit.confirm(widget.userId),
               ),
             ),
           );
@@ -83,7 +124,7 @@ class BookingConfirmScreen extends StatelessWidget {
                     return const Center(child: CircularProgressIndicator());
                   }
                   final depositAllowed =
-                      config.depositOptionEnabled &&
+                      widget.config.depositOptionEnabled &&
                       state.settings.depositEnabled;
                   final deposit = cubit.displayDepositEgp;
                   final payNow = switch (state.paymentChoice) {
@@ -101,6 +142,12 @@ class BookingConfirmScreen extends StatelessWidget {
                         timeLabel: timeLabel,
                         period: state.selectedPeriod ?? '',
                         periodLabel: state.selectedPeriodLabel ?? '',
+                      ),
+                      const SizedBox(height: 20),
+                      _PhoneField(
+                        s: s,
+                        controller: _phoneController,
+                        onChanged: cubit.setCustomerPhone,
                       ),
                       const SizedBox(height: 20),
                       _PaymentChoice(
@@ -186,6 +233,44 @@ class _FilledAction extends StatelessWidget {
         ),
       ),
     ),
+  );
+}
+
+/// The one field this screen asks for: the number the venue will call.
+class _PhoneField extends StatelessWidget {
+  const _PhoneField({
+    required this.s,
+    required this.controller,
+    required this.onChanged,
+  });
+
+  final BookingFlowStrings s;
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      _SectionTitle(s.phoneLabel),
+      TextField(
+        key: const Key('booking.customer-phone'),
+        controller: controller,
+        keyboardType: TextInputType.phone,
+        textInputAction: TextInputAction.done,
+        onChanged: onChanged,
+        decoration: InputDecoration(hintText: s.phoneHint),
+      ),
+      const SizedBox(height: 6),
+      Text(
+        s.phoneSavedNote,
+        style: MidnightType.body.copyWith(
+          fontSize: 11,
+          color: Midnight.muted,
+          height: 1.7,
+        ),
+      ),
+    ],
   );
 }
 
