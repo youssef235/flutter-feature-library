@@ -53,7 +53,10 @@ void main() {
     AppMoney.apply(languageCode: 'en');
     await cubit.loadFor('u1');
 
-    await cubit.remove('no-such-line');
+    // remove() is idempotent on purpose (a line already gone is the state the
+    // customer asked for), so the line the server no longer has is the one a
+    // quantity change names.
+    await cubit.changeQuantity('no-such-line', 2);
 
     expect(cubit.state.errorMessage, StoreCartStrings.en.notFound);
   });
