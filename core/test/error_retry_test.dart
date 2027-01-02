@@ -36,6 +36,24 @@ void friendlyErrorTests() {
       expect(friendlyError('Internal Server Error'), contains('حصل خطأ'));
       expect(friendlyError(null), contains('حصل خطأ'));
     });
+
+    test('an English app never reads the server\'s Arabic', () {
+      addTearDown(AppMoney.reset);
+      AppMoney.apply(languageCode: 'en');
+
+      // The backend answers in Arabic; this app's reader does not.
+      expect(
+        friendlyError('هذا غير موجود'),
+        contains('Something went wrong'),
+      );
+      expect(friendlyError(null), contains('Something went wrong'));
+      expect(friendlyError('Item not found'), contains("can't find"));
+      expect(friendlyError('Read timed out'), contains('took too long'));
+      expect(
+        friendlyError('This token type cannot use this route.'),
+        contains('not available to your account'),
+      );
+    });
   });
 }
 
